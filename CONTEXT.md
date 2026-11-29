@@ -126,9 +126,11 @@ Domain model and ubiquitous language for the ER Standing Order Hub — MNRH Emer
 | Drug orders | Auto-check ☑ based on input data |
 | Lab/IV/O2/monitoring | Always ☐ — never auto-checked |
 | Blank print — 4 pages (stemi, pe, heparin, sedation) | Open PDF from `docs/` |
-| Blank print — rtpa/nstemi/antivenom | `ED_BLANK_PRINT.apply()` → `ED_PRINT_BOOTSTRAP.showResults()` → `window.print()` |
+| Blank print — nstemi/antivenom | `ED_BLANK_PRINT.apply()` → `ED_PRINT_BOOTSTRAP.showResults()` → `window.print()` |
+| Blank print — rtpa V1/V2 | `ED_BLANK_PRINT.apply()` → `ED_RTPA_ORDER.enterBlankMode()` → `window.print()`; next edit or `afterprint` re-syncs |
+| rtpa print guard | Print Order needs HN + 10–250 kg; < 35 / > 150 kg needs a confirm; raw Ctrl+P on an incomplete or unconfirmed order prints a warning page only |
 | Blank print — NIHSS | `tools/nihss.html?print-blank-direct=true` popup → `printBlank()` (clear inputs → `recalc()` → `window.print()`) |
-| rtpa "NIHSS เปล่า" button | `window.open('tools/nihss.html?print-blank-direct=true', '_blank', ...)` popup print |
+| rtpa "Blank NIHSS" button | `window.open('tools/nihss.html?print-blank-direct=true', '_blank', ...)` popup print |
 | NSTEMI use-current-time | Defaults unchecked (blank dotted lines) |
 | Other 4 pages use-current-time | Default checked (auto-fill current time) |
 | A4 page | `@page { size: A4 portrait; margin: 0 }`, `page-break-inside: avoid` |
@@ -335,4 +337,10 @@ Similarly, standalone tools in `tools/` (like `nihss.html` and `Urgent-Clinic-Ho
 - **Decision** (confirmed by the requesting physician): age ≥ 75 → 0.75 mg/kg q12h; eGFR < 30 → auto once daily with manual override; fondaparinux CI below eGFR 20; keep Thai 0.4/0.6 mL syringe selection; keep 0.6 mg/kg alteplase as an institutional option with accurate wording; add screen-only rescue tips for sICH and angioedema without changing the printed order; V1 rt-PA stays alteplase-only.
 - **Amendment (2026-11-22, PR 21 review, confirmed by the requesting physician)**: NSTE-ACS enoxaparin is 1 mg/kg q12h at every age; the 0.75 mg/kg age ≥ 75 regimen belongs to STEMI (ExTRACT-TIMI 25) and the UA/NSTEMI label has no age adjustment. Fondaparinux is gated on CKD-EPI eGFR < 30, reverting the < 20 decision above: ESC 2023 states CrCl < 20 mL/min (not eGFR), so the < 20 cutoff had no eGFR source, and < 30 matches the product label (CrCl < 30) and the glossary. eGFR is used as the CrCl surrogate, accepting that the two can differ.
 - **Consequences**: Enoxaparin rules live in `CLINICAL_ENGINE`. The service worker now serves all code network-first, so HTML and engines come from one deploy; the NSTEMI pages keep an inline fallback for the single transition in which the previous service worker still controls the page. Strings pinned by tests (`🖨️ Blank Order`, `🖨️ Blank NIHSS`, `⚠ Max dose capped`) keep their symbols.
+
+## ADR-41: rt-PA Live Order Ported from rTPAMNRH (2026-11-29)
+
+- **Context**: The standalone rTPAMNRH order (rtpamnrh.vercel.app) moved ahead of the er-hub rt-PA pages: integer-exact dosing (the float engine gave drip 81.06 mg at 99.95 kg, above the 81 mg cap), live Page 1 preview with 1-click printing, unusual-weight and Ctrl+P print guards, and Pages 2–4 re-checked against the MNRH paper form. er-hub's clinical wording (ADR-40 audit: DTX 140–180 mg/dL, nicardipine max 75 mL/h with SBP and DBP targets, rescue tips) was newer than rTPAMNRH's.
+- **Decision** (requested by the physician, 2026-11-29): port the engineering, safety guards, live preview and print fidelity into both V1 and V2; keep er-hub's clinical text and Page 4 title. Dose math moves into `STROKE_ENGINE` (shared by V1 and V2, including TNK); page behaviour common to both moves into `ED_RTPA_ORDER` (`shared/rtpa-order-app.js`, `shared/rtpa-order.css`). Weight bounds become 10–250 kg with confirmation below 35 kg and above 150 kg. The max-dose badge keeps er-hub's meaning (shown only when the ceiling reduced the dose), computed on integers.
+- **Consequences**: There is no Calculate & Generate step; `#results-container` is always mounted, starts collapsed on screen, and Pages 2–4 sit inside it so the print guards cover all four pages. `ED_COMPONENTS.setupCommonActions()` is no longer called on rtpa pages because it bound `#print-btn` straight to `window.print()`. The shared float bar is not used on rtpa pages. Service worker `er-hub-v125` precaches the two new shared files.
 

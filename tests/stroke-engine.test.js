@@ -213,4 +213,63 @@ describe('rt-PA Stroke Dosing Engine', () => {
             }
         }
     });
+    test('Integer-exact rounding matches a BigInt oracle at every 0.01 kg from 10 to 250 kg (ADR-41)', () => {
+        for (const [regimen, mgPerKgTenths, pushPct, maxDose, dripPct] of [[0.9, 9n, 10n, 90n, 90n], [0.6, 6n, 15n, 60n, 85n]]) {
+            for (let wc = 1000; wc <= 25000; wc++) {
+                const w = BigInt(wc);
+                // round-half-up(w * tenths / 10) in 0.01 mg
+                let total = (w * mgPerKgTenths * 2n + 10n) / 20n;
+                if (total > maxDose * 100n) total = maxDose * 100n;
+                const floorPush = (total * pushPct) / 1000n;
+                const diff = total - maxDose * dripPct;
+                const minPush = diff > 0n ? (diff + 9n) / 10n : -((-diff) / 10n);
+                const push = floorPush > minPush ? floorPush : minPush;
+                const drip = total - push * 10n;
+                const res = STROKE_ENGINE.calcRtpaDose(wc / 100, regimen);
+                assert.equal(res.formatted.totalDose, (Number(total) / 100).toFixed(2), `total @ ${wc / 100} kg ${regimen}`);
+                assert.equal(res.formatted.pushDose, (Number(push) / 10).toFixed(1), `push @ ${wc / 100} kg ${regimen}`);
+                assert.equal(res.formatted.dripDose, (Number(drip) / 100).toFixed(2), `drip @ ${wc / 100} kg ${regimen}`);
+                assert.ok(drip <= maxDose * dripPct, `drip must not exceed cap @ ${wc / 100} kg ${regimen}`);
+            }
+        }
+    });
+
+    test('Near-ceiling weights step push to 9.0 mg so drip never exceeds 81.00 / 51.00 mg', () => {
+        const std = STROKE_ENGINE.calcRtpaDose(99.95, 0.9);
+        assert.equal(std.totalDose, 89.96);
+        assert.equal(std.pushDose, 9.0);
+        assert.equal(std.dripDose, 80.96);
+        assert.equal(std.isCapped, false);
+        const low = STROKE_ENGINE.calcRtpaDose(99.9, 0.6);
+        assert.equal(low.totalDose, 59.94);
+        assert.equal(low.pushDose, 9.0);
+        assert.equal(low.dripDose, 50.94);
+        assert.equal(STROKE_ENGINE.calcRtpaDose(99.999, 0.9).isCapped, false, '99.999 kg rounds to 100.00 kg = 90.00 mg exactly, not reduced');
+        assert.equal(STROKE_ENGINE.calcRtpaDose(99.999, 0.9).totalDose, 90);
+        assert.equal(STROKE_ENGINE.calcRtpaDose(100.01, 0.9).isCapped, true, '100.01 kg (90.01 mg) is reduced to 90 mg');
+        assert.equal(STROKE_ENGINE.calcRtpaDose(35.55, 0.9).totalDose, 32.0, '35.55 kg x 0.9 = 31.995 must round to 32.00 mg');
+    });
+
+    test('Strict parsing, physiological bounds, and unusual adult weight flags', () => {
+        assert.equal(STROKE_ENGINE.calcRtpaDose('1e2', 0.9), null, 'scientific notation rejected');
+        assert.equal(STROKE_ENGINE.calcRtpaDose('70kg', 0.9), null, 'unit suffix rejected');
+        assert.equal(STROKE_ENGINE.calcRtpaDose('', 0.9), null);
+        assert.equal(STROKE_ENGINE.calcRtpaDose(9.99, 0.9), null, 'below 10 kg rejected');
+        assert.equal(STROKE_ENGINE.calcRtpaDose(250.01, 0.9), null, 'above 250 kg rejected');
+        assert.ok(STROKE_ENGINE.calcRtpaDose('10', '0.9'), 'string inputs accepted');
+        assert.equal(STROKE_ENGINE.calcRtpaDose(34.99, 0.9).isLowAdultWeight, true);
+        assert.equal(STROKE_ENGINE.calcRtpaDose(35, 0.9).isLowAdultWeight, false);
+        assert.equal(STROKE_ENGINE.calcRtpaDose(150, 0.9).isHighAdultWeight, false);
+        assert.equal(STROKE_ENGINE.calcRtpaDose(150.01, 0.9).isHighAdultWeight, true);
+        assert.equal(STROKE_ENGINE.calcTnkStrokeDose(9), null);
+        assert.equal(STROKE_ENGINE.calcTnkStrokeDose(160).isHighAdultWeight, true);
+        assert.equal(STROKE_ENGINE.calcRtpaDose(55.548, 0.9).formatted.weight, '55.55');
+    });
+
+    test('formatOrderDateTime renders Buddhist Era date and 24h time in Asia/Bangkok', () => {
+        const { dateStr, timeStr } = STROKE_ENGINE.formatOrderDateTime(true, new Date('2026-11-29T17:30:00Z'));
+        assert.equal(dateStr, '30/11/2569');
+        assert.equal(timeStr, '00:30 น.');
+        assert.deepEqual(STROKE_ENGINE.formatOrderDateTime(false), { dateStr: '_____/_____/_________', timeStr: '____:____ น.' });
+    });
 });

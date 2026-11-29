@@ -1,5 +1,16 @@
 # Changelog
 
+## [3.5.0] — 2026-11-29
+
+### rt-PA V1 and V2: Live Order, Print Guards and MNRH Form Fidelity Ported from rTPAMNRH
+
+- **Dose engine (`shared/stroke-engine.js`):** alteplase and tenecteplase doses are computed in integers (weight 0.01 kg, total 0.01 mg, push 0.1 mg). Near the ceiling the push steps up to 9.0 mg so the drip never exceeds 81 / 51 mg (previously 99.95 kg gave drip 81.06 mg); Push + Drip equals Total exactly. Strict number parsing, 10–250 kg bounds, < 35 kg and > 150 kg flags, Asia/Bangkok Buddhist Era timestamps.
+- **Live order (`shared/rtpa-order-app.js`, `shared/rtpa-order.css`, `orders/rtpa.html`, `orders/rtpa-v2.html`):** Calculate & Generate is gone. Page 1 and Pages 2–4 update on every keystroke behind a collapsible Live Preview; Print Order sits beside Clear Form and in a sticky bottom bar, disabled until HN and weight are valid. Inline field errors with a polite screen-reader announcer, mouse-wheel lock on weight, IME-safe Enter.
+- **Print safety:** < 35 kg or > 150 kg (lbs-vs-kg) needs a confirm before printing. Raw Ctrl+P / Cmd+P on an incomplete or unconfirmed order prints a warning page instead of the order. Timestamps refresh on `beforeprint`. Blank Order still prints the blank sheet.
+- **Pages 2–4:** MNRH form markup with CSS checkboxes (no ☐/○ font fallback), the hospital logo on every page, HN and order date synced from the form, a 4-column Timeline table and full-A4 print sizing. Text fixes from the paper form (revision date 08 พ.ย. 61, "elevated aPTT", consent footnote). Page 4 keeps the er-hub title.
+- **Kept from ADR-40:** DTX 140–180 mg/dL, nicardipine max 75 mL/h with SBP and DBP targets, rescue tips, V1 alteplase-only, V2 TNK option.
+- **Tests:** BigInt oracle at every 0.01 kg from 10 to 250 kg, near-ceiling, parsing and timestamp tests; live-sync, unusual-weight confirmation and print-guard DOM tests for V1 and V2 (675 total). SW cache `er-hub-v125`.
+
 ## [3.4.0] — 2026-11-22
 
 ### rt-PA and NSTEMI Re-audit: Enoxaparin Dosing, Guideline Alignment, Rescue Tips, Polish

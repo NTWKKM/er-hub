@@ -59,7 +59,10 @@ describe('Order pages: every form control value is consumed by script', () => {
     for (const rel of PAGES) {
         test(rel, () => {
             const doc = new JSDOM(fs.readFileSync(path.join(ROOT, rel), 'utf8')).window.document;
-            const js = [...doc.querySelectorAll('script:not([src])')].map(s => s.textContent).join('\n');
+            // Shared page controllers (e.g. shared/rtpa-order-app.js) read HN/weight on the page's behalf.
+            const sharedControllers = [...doc.querySelectorAll('script[src$="-order-app.js"]')]
+                .map(s => fs.readFileSync(path.resolve(path.dirname(path.join(ROOT, rel)), s.getAttribute('src')), 'utf8'));
+            const js = [...[...doc.querySelectorAll('script:not([src])')].map(s => s.textContent), ...sharedControllers].join('\n');
             const allowed = new Set(ALLOWLIST[rel] || []);
             const controls = doc.querySelectorAll(
                 'input[id]:not([type=radio]):not([type=checkbox]):not([type=hidden]):not([type=button]):not([type=submit]),select[id],textarea[id]'
