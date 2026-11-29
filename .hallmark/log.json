@@ -1,0 +1,66 @@
+[
+ {
+  "mode": "redesign",
+  "depth": "polish",
+  "scope": "app",
+  "shape": "app screen",
+  "theme": "Dose (shared/ui tokens)",
+  "sections": [
+   "orders",
+   "tools"
+  ],
+  "signature": "kept",
+  "waived": [],
+  "prompt": "reduce AI slop in orders and tools",
+  "date": "2026-11-29"
+ },
+ {
+  "mode": "redesign",
+  "depth": "full",
+  "scope": "app",
+  "shape": "app screen",
+  "theme": "dose",
+  "axes": "light/grotesk-sans/chromatic-green",
+  "hero": "none (app)",
+  "nav": "top bar, logo, name, version and connection as words",
+  "footer": "one line, hospital and department",
+  "imagery": "none",
+  "photos": [],
+  "entry": "none",
+  "fingerprint": "search + recent + three urgency groups of rows, V1/V2 segmented links",
+  "sections": [
+   "search",
+   "recent",
+   "time-critical",
+   "standing orders",
+   "tools"
+  ],
+  "signature": "filterable register, time-critical first, V1 and V2 as direct remembered links",
+  "waived": [
+   "49b"
+  ],
+  "prompt": "redesign index.html portal for fewer clicks, new design system",
+  "date": "2026-11-29"
+ },
+ {
+  "mode": "redesign",
+  "depth": "full",
+  "scope": "app",
+  "shape": "app screen",
+  "theme": "brand (DESIGN.md Braun)",
+  "signature": "MgSO4 standing-order sheet; burn TBSA + fluid panel",
+  "sections": [
+   "orders",
+   "monitoring",
+   "bp ladder",
+   "disclosures",
+   "summary aside",
+   "modules"
+  ],
+  "waived": [
+   "72"
+  ],
+  "prompt": "redesign tools/mgso4-calculator.html tools/burn-manager.html",
+  "date": "2026-11-22"
+ }
+]
