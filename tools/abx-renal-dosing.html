@@ -17,10 +17,6 @@
            Clean White Tone (โทนขาว) with Emerald/Cobalt Medical Accents, Slate Dark Mode, 48px Touch Ergonomics
            ========================================================================== */
         :root {
-            --paper: #f8fafc;
-            --ink: #0f172a;
-            --graphite: #334155;
-            --rule: #e2e8f0;
             --surface-card: #ffffff;
             --surface-hover: #f1f5f9;
             --surface-sub: #f8fafc;
@@ -54,6 +50,7 @@
             font-family: var(--font-ui), "Sarabun", -apple-system, BlinkMacSystemFont, sans-serif;
             margin: 0;
             padding: 0;
+            --page-pad: 0px; /* .top-nav breaks out by this amount; body has no padding here */
             min-height: 100vh;
             -webkit-font-smoothing: antialiased;
         }
@@ -67,6 +64,7 @@
         }
 
         .portal-wrapper {
+            width: 100%; /* body is a centring flex column (shared/base.css); without this the wrapper sizes to content and overflows below 1440px */
             max-width: 1440px;
             margin: 0 auto;
             padding: 12px 16px 40px;

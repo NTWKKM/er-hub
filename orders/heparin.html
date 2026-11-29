@@ -9,6 +9,7 @@
     <link rel="icon" type="image/png" href="../docs/Logo_of_Maharat_Nakhon_Ratchasima-removebg-preview.png">
     <link rel="stylesheet" href="../shared/base.css">
     <link rel="stylesheet" href="../shared/print.css">
+    <link rel="stylesheet" href="../shared/ui/action-bar.css">
     <style>
         .assistant-section {
             background: #fff8f2;
@@ -390,6 +391,12 @@ document.addEventListener('DOMContentLoaded', () => {
     ED_COMPONENTS.injectNavBar(undefined, '../docs/Logo_of_Maharat_Nakhon_Ratchasima-removebg-preview.png',
         'Heparin Protocol — MNRH-ED Guideline: Siriraj Heparin Guideline (Modified) &nbsp;|&nbsp; Version 1.0');
     ED_COMPONENTS.setupCommonActions();
+});
+</script>
+<script>
+// Shared order action bar: Print order, blank forms and Clear in one place (DESIGN.md, Order Action Bar)
+document.addEventListener('DOMContentLoaded', function () {
+    if (typeof ED_COMPONENTS.injectActionBar === 'function') ED_COMPONENTS.injectActionBar({"mode": "submit", "form": "heparin-form", "secondary": [{"id": "print-blank-btn", "label": "Blank PDF"}], "hide": ["print-btn"]});
 });
 </script>
 </body>

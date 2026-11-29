@@ -1,7 +1,7 @@
 // service-worker.js — Offline PWA cache for ER Standing Order Hub
 // Caches all static assets for offline access (ED wifi outages during stroke workup)
 // CRITICAL: Always keep in sync with the nav-right version string in index.html
-const CACHE_VERSION = 'er-hub-v125';
+const CACHE_VERSION = 'er-hub-v128';
 const CACHE_DATE = '29/11/2569';
 const ASSETS = [
   './',
@@ -43,6 +43,11 @@ const ASSETS = [
   './tools/er-note/er-note.css',
   './tools/er-note/er-note.js',
   './shared/base.css',
+  './shared/ui/portal.css',
+  './shared/ui/fonts.css',
+  './shared/ui/tokens.css',
+  './shared/ui/base.css',
+  './shared/ui/action-bar.css',
   './shared/print.css',
   './shared/components.js',
   './shared/calc-engine.js',

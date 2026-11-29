@@ -11,15 +11,8 @@
     <style>
         :root {
             /* Braun Paper Palette & Tokens matching index.html & DESIGN.md */
-            --paper: #ebe7df;
-            --ink: #1a1a1a;
-            --graphite: #4a4a4a;
-            --muted: #737373;
-            --rule: #d8d4c8;
-            --rule-light: #e8e5dc;
             --rule-dark: #b8b4a8;
             --signal-orange: #d84315;
-            --braun-white: #F0EDE5;
 
             /* Surface Cards */
             --surface-card: #ffffff;
@@ -62,7 +55,6 @@
             --accent-cyan-bg: #ecfeff;
             --accent-cyan-border: #a5f3fc;
 
-            --font-ui: "Inter Tight", "Neue Haas Grotesk", "Sarabun", sans-serif;
             --page-pad: 0px;
         }
 
@@ -95,7 +87,7 @@
 
         /* Sticky Top Nav overrides to match index.html Braun aesthetic */
         .top-nav {
-            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%) !important;
+            background: var(--color-accent) !important;
             border-bottom: none !important;
             box-shadow: none !important;
             height: 64px;
@@ -183,8 +175,8 @@
             transform: translateY(1px);
         }
         .tool-btn.active {
-            background: #1e3c72;
-            border-color: #1e3c72;
+            background: var(--color-accent);
+            border-color: var(--color-accent);
             color: var(--braun-white);
         }
 
@@ -823,8 +815,8 @@
             background: #ffffff;
         }
         .btn-note-add {
-            background: #1e3c72;
-            border: 1px solid #1e3c72;
+            background: var(--color-accent);
+            border: 1px solid var(--color-accent);
             color: var(--braun-white);
             padding: 9px 18px;
             border-radius: 6px;
@@ -834,7 +826,7 @@
             font-family: var(--font-ui);
             transition: all 0.15s ease;
         }
-        .btn-note-add:hover { background: #2a5298; }
+        .btn-note-add:hover { background: var(--color-accent-deep); }
 
         .timeline-scroll {
             max-height: 360px;

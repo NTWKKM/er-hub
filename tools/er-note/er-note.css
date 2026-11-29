@@ -17,11 +17,11 @@ a { color:var(--accent-2); text-decoration:none; }
 .top-nav {
   position:sticky; top:0; z-index:100;
   display:flex; align-items:center; justify-content:space-between;
-  padding:0 24px; background:linear-gradient(135deg,#1e3c72 0%,#2a5298 100%);
-  color:#F0EDE5; box-shadow:0 1px 4px rgba(0,0,0,.12); height:64px;
+  padding:0 24px; background:oklch(36% 0.1 262); /* navy, matches shared/ui/tokens.css --color-accent */
+  color:#F0EDE5; box-shadow:0 1px 4px rgba(0,0,0,.12); height:56px;
 }
 .nav-left { display:flex; align-items:center; gap:12px; }
-.nav-logo { height:34px; display:block; }
+.nav-logo { height:32px; display:block; }
 .nav-title { font-weight:700; font-size:16px; letter-spacing:.02em; }
 .nav-home { font-size:13px; color:#F0EDE5; opacity:.85; }
 .tab-bar {

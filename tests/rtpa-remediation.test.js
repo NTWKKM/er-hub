@@ -396,22 +396,22 @@ describe('rt-PA v1 & v2 Remediation Verification', () => {
         }
     });
 
-    test('Dose & Action Button Ergonomics: Neutral warm gray, vibrant blue #007BFF, medical green #24963e', () => {
+    test('Dose & Action Button Ergonomics: neutral warm gray, shared navy accent tokens', () => {
         for (const [name, content] of [['v1', rtpaV1Html], ['v2', rtpaV2Html]]) {
             // Unselected dose controls
             assert.ok(/#c9c6b8/i.test(content), `${name} must style unselected dose controls with #C9C6B8`);
             assert.ok(/#55524b/i.test(content), `${name} must style unselected dose text with #55524B (7.79:1 AAA contrast)`);
 
             // Calculate & active dose controls
-            assert.ok(/\.btn-calculate\s*\{[^}]*background-color:\s*#007bff/i.test(content), `${name} .btn-calculate must be #007BFF`);
-            assert.ok(/(?:\.dose-button\.active|\.regimen-card\.active)\s*\{[^}]*background(?:-color)?:\s*#007bff/i.test(content),
-                `${name} active dose control must be #007BFF`);
+            assert.ok(/\.btn-calculate\s*\{[^}]*background-color:\s*var\(--stroke-primary\)/i.test(content), `${name} .btn-calculate must use the navy --stroke-primary token`);
+            assert.ok(/(?:\.dose-button\.active|\.regimen-card\.active)\s*\{[^}]*background(?:-color)?:\s*var\(--stroke-primary\)/i.test(content),
+                `${name} active dose control must use --stroke-primary`);
 
             // Print button controls
-            assert.ok(/(?:\.btn-blank-order|#print-blank-btn)\s*\{[^}]*background-color:\s*#24963e/i.test(content),
-                `${name} print button must be medical green #24963e`);
-            assert.ok(/(?:\.btn-blank-order:hover|#print-blank-btn:hover)\s*\{[^}]*background-color:\s*#1e7e34/i.test(content),
-                `${name} print button hover must be #1e7e34`);
+            assert.ok(/(?:\.btn-blank-order|#print-blank-btn)\s*\{[^}]*background-color:\s*var\(--color-accent\)/i.test(content),
+                `${name} blank-order button must use the navy accent`);
+            assert.ok(/(?:\.btn-blank-order:hover|#print-blank-btn:hover)\s*\{[^}]*background-color:\s*var\(--color-accent-deep\)/i.test(content),
+                `${name} blank-order hover must use the deep navy`);
 
             // Keyboard navigation
             assert.ok(/:focus-visible/i.test(content), `${name} must provide :focus-visible styling`);

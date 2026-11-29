@@ -1,5 +1,37 @@
 # Changelog
 
+## [3.8.0] — 2026-11-29
+
+### One Navy Design System for Orders and Tools
+
+- **Navy nav everywhere:** every order and tool nav is solid navy (was a blue gradient), 56px, with version and `Online`/`Offline` as words like the portal.
+- **Shared tokens:** `shared/base.css` now imports `shared/ui/tokens.css` and maps the old Braun names onto it: warm paper, navy ink, white cards with 14px radius, 10px controls, navy focus rings. The blue (stroke), red (cardiac) and green (print) themes become one navy accent. MgSO4 and Burn (`tools/screen/tokens.css`) match.
+- **Page literals:** old blues, the nav gradient and the rt-PA green replaced with tokens; local token overrides in Electrolyte, Score Hub, Resus Timer, NIHSS V2 and ABX removed.
+- **ER NOTE and Home Medication:** nav is solid navy too (`er-note.css`, literal value; ER NOTE keeps its own stylesheet otherwise).
+- **Antimicrobial Renal Dosing:** fixed a horizontal overflow below 1440px (the wrapper now fills the body, and the nav no longer breaks out 20px past a padding-less body).
+- **Kept:** clinical red/amber/green meanings, printed A4 output, every layout.
+- **Tests:** 4 tests that pinned old colour literals now assert the tokens (703 total). SW cache `er-hub-v128`.
+
+## [3.7.0] — 2026-11-29
+
+### Shared Order Action Bar; Prototype Section Back on the Portal
+
+- **Order action bar (all 11 standing orders):** `Clear`, the page's blank-form buttons and a navy `Print order` sit in one sticky bar at the foot of every order. STEMI, Massive PE, Heparin, Sedation and Anaphylaxis now calculate and print in one click (was Calculate, scroll, Print). A visible clinical warning (e.g. the Anaphylaxis beta-blocker alert) holds the print for a second, deliberate click. rt-PA shows `Enter HN and weight to print` while Print is disabled. The page's own validation, guards and print paths are unchanged; the old buttons, float bar and rt-PA sticky strip are hidden on screen.
+- **HN first:** on desktop, an empty HN field takes focus when an order opens.
+- **Portal:** unfinished work is set apart again in an always-open Prototype section at the foot (STEMI, Massive PE, Heparin, Antivenom, Sedation, Anaphylaxis, ER NOTE, RSI, Resus Timer, Antimicrobial Renal Dosing), on a dashed tray with a caution note. Active work leads: Time-critical, then Orders and tools.
+- **Tests:** `tests/order-action-bar.test.js` (21); portal tests updated (703 total). SW cache `er-hub-v127`.
+
+## [3.6.0] — 2026-11-29
+
+### Portal: Fewer Clicks, New Design System
+
+- **One click to everything (`index.html`):** the collapsed Prototype section is gone; rows are grouped Time-critical, Standing orders, Tools, so STEMI and Massive PE sit beside rt-PA at the top. Prototype is a tag on each row.
+- **V1 / V2:** the 3D flip card is replaced by two direct links per item (rt-PA, NSTEMI, NIHSS, Antivenom). The last version chosen is remembered per item and opened by the row.
+- **Search:** a magnifier in the top bar, or any keystroke on the page, opens a filter by name, Thai or English keyword (`งู`, `potassium`) or code (`T3`); Enter opens the first match, Esc clears and closes.
+- **Recent:** the last four items opened on this device appear at the top, with no label.
+- **Design system (`shared/ui/`):** Hallmark Dose theme (warm paper) with a navy accent and self-hosted fonts; all UI text in English; tilt and flip motion removed; version and connection shown as words. Order pages and tools unchanged.
+- **Tests:** `tests/index-portal.test.js` (17) replaces `tests/index-flip-cards.test.js`; the update-toast test now expects `Updating...` (682 total). SW cache `er-hub-v126`.
+
 ## [3.5.0] — 2026-11-29
 
 ### rt-PA V1 and V2: Live Order, Print Guards and MNRH Form Fidelity Ported from rTPAMNRH

@@ -11,6 +11,7 @@
 
     <link rel="stylesheet" href="../shared/base.css">
     <link rel="stylesheet" href="../shared/print.css">
+    <link rel="stylesheet" href="../shared/ui/action-bar.css">
     <style>
         /* Specific NSTEMI style additions */
         .patient-field {
@@ -1707,6 +1708,12 @@ document.addEventListener('DOMContentLoaded', () => {
     ED_COMPONENTS.injectNavBar(undefined, '../docs/Logo_of_Maharat_Nakhon_Ratchasima-removebg-preview.png',
         'NSTEMI Standing Order — MNRH-ED Guideline: ESC 2023 NSTEMI Guidelines &nbsp;|&nbsp; Anticoag: 2025 ACC/AHA ACS &nbsp;|&nbsp; eGFR: CKD-EPI 2021 &nbsp;|&nbsp; Version 2.1.2');
     // Note: setupCommonActions() not called — it would double-wire print-btn
+});
+</script>
+<script>
+// Shared order action bar: Print order, blank forms and Clear in one place (DESIGN.md, Order Action Bar)
+document.addEventListener('DOMContentLoaded', function () {
+    if (typeof ED_COMPONENTS.injectActionBar === 'function') ED_COMPONENTS.injectActionBar({"mode": "proxy", "primary": "create-order-btn", "secondary": [{"id": "print-blank-btn", "label": "Blank order"}]});
 });
 </script>
 </body>

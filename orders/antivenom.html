@@ -10,6 +10,7 @@
 
     <link rel="stylesheet" href="../shared/base.css">
     <link rel="stylesheet" href="../shared/print.css">
+    <link rel="stylesheet" href="../shared/ui/action-bar.css">
     <style>
         /* Specific Antivenom style additions */
         .patient-field {
@@ -1032,6 +1033,12 @@ document.addEventListener('DOMContentLoaded', () => {
     ED_COMPONENTS.injectNavBar(undefined, '../docs/Logo_of_Maharat_Nakhon_Ratchasima-removebg-preview.png',
         'Antivenom Standing Order — MNRH-ED Guideline: Thai Antivenom Guideline &nbsp;|&nbsp; Version 2.0.0');
     // Note: setupCommonActions() not called — it would double-wire print-btn
+});
+</script>
+<script>
+// Shared order action bar: Print order, blank forms and Clear in one place (DESIGN.md, Order Action Bar)
+document.addEventListener('DOMContentLoaded', function () {
+    if (typeof ED_COMPONENTS.injectActionBar === 'function') ED_COMPONENTS.injectActionBar({"mode": "proxy", "primary": "create-order-btn", "secondary": [{"id": "print-blank-btn", "label": "Blank order"}, {"id": "download-pdf-btn", "label": "Original PDF"}]});
 });
 </script>
 </body>

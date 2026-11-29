@@ -1,3 +1,6 @@
+/* Shared Dose/navy tokens (same file as the portal); the vars below map the legacy names onto them. */
+@import url("./ui/tokens.css");
+
 /* ===== Self-Hosted Fonts (Thai + Latin WOFF2 Subsets) ===== */
 /* Sarabun — Thai + Latin (400, 700) */
 @font-face {
@@ -145,38 +148,43 @@
 
 /* ===== Design System & Variables ===== */
 :root {
-    /* Braun Analogue Material Palette & Universal Tokens */
-    --paper: #ebe7df;
-    --ink: #1a1a1a;
-    --graphite: #4a4a4a;
-    --muted: #737373;
-    --rule: #d8d4c8;
-    --rule-light: #e8e5dc;
-    --rule-strong: #1a1a1a;
-    --signal-orange: #d84315;
-    --braun-white: #F0EDE5;
+    /* Legacy names mapped onto the portal's Dose/navy tokens (shared/ui/tokens.css) */
+    --paper: var(--color-paper);
+    --ink: var(--color-ink);
+    --graphite: var(--color-ink-2);
+    --muted: var(--color-muted);
+    --rule: var(--color-rule);
+    --rule-light: var(--color-paper-3);
+    --rule-strong: var(--color-ink);
+    --signal-orange: oklch(55% 0.17 40);
+    --braun-white: var(--color-accent-ink);
 
-    --bg-screen: var(--paper);
-    --bg-card: #ffffff;
-    --text-primary: #1a1a1a;
-    --border-neutral: #d8d4c8;
-    --highlight-yellow: #ffeaa7;
-    --highlight-red-bg: #fff5f5;
+    --bg-screen: var(--color-paper);
+    --bg-card: var(--glint);
+    --text-primary: var(--color-ink);
+    --border-neutral: var(--color-rule);
+    --highlight-yellow: oklch(94% 0.07 95);
+    --highlight-red-bg: oklch(97% 0.02 25);
 
-    /* Domain Theme Accents */
-    --stroke-primary: #007bff;
-    --stroke-hover: #0056b3;
-    --stroke-bg-highlight: #e6f0ff;
+    /* Domain accents: every theme now shares the navy accent */
+    --stroke-primary: var(--color-accent);
+    --stroke-hover: var(--color-accent-deep);
+    --stroke-bg-highlight: var(--color-paper-2);
 
-    --cardiac-primary: #c0392b;
-    --cardiac-hover: #a93226;
-    --cardiac-bg-highlight: #fff5f5;
+    --cardiac-primary: var(--color-accent);
+    --cardiac-hover: var(--color-accent-deep);
+    --cardiac-bg-highlight: var(--color-paper-2);
 
-    --success-primary: #28a745;
-    --success-hover: #218838;
+    --success-primary: var(--color-accent);
+    --success-hover: var(--color-accent-deep);
 
-    --neutral-primary: #7f8c8d;
-    --neutral-hover: #626c6d;
+    --neutral-primary: var(--color-muted);
+    --neutral-hover: var(--color-ink-2);
+
+    /* Nav bar */
+    --nav-bg: var(--color-accent);
+    --nav-ink: var(--color-accent-ink);
+    --nav-rule: color-mix(in oklab, var(--color-accent-ink) 30%, transparent);
 
     /* Safety Tiers */
     --safety-safe-bg: #f0fdf4;
@@ -192,7 +200,7 @@
     --safety-danger-text: #991b1b;
 
     /* Typography & Fonts */
-    --font-ui: "Inter Tight", "Neue Haas Grotesk", "Sarabun", sans-serif;
+    --font-ui: var(--font-body);
     --font-mono: "JetBrains Mono", "SF Mono", monospace;
 
     /* Body horizontal/vertical padding — .top-nav's breakout math (below)
@@ -227,9 +235,9 @@ body {
     width: 100%;
     max-width: 1100px;
     background: var(--bg-card);
-    border-radius: 8px;
+    border-radius: var(--radius-card);
     border: 1px solid var(--rule);
-    box-shadow: 0 2px 10px rgba(0,0,0,0.04);
+    box-shadow: var(--shadow-card);
 }
 
 .form-container {
@@ -301,7 +309,7 @@ input[type="number"],
 select {
     padding: 9px;
     border-radius: 4px;
-    border: 1px solid #ccc;
+    border: 1px solid var(--color-muted);
     box-sizing: border-box;
     font-size: 15px;
     font-family: var(--font-ui);
@@ -312,7 +320,7 @@ select {
 .theme-stroke input[type="number"]:focus,
 .theme-stroke select:focus {
     border-color: var(--stroke-primary);
-    box-shadow: 0 0 5px rgba(0, 123, 255, 0.3);
+    box-shadow: 0 0 0 3px color-mix(in oklab, var(--color-accent) 25%, transparent);
     outline: none;
 }
 
@@ -320,7 +328,7 @@ select {
 .theme-cardiac input[type="number"]:focus,
 .theme-cardiac select:focus {
     border-color: var(--cardiac-primary);
-    box-shadow: 0 0 5px rgba(192, 57, 43, 0.3);
+    box-shadow: 0 0 0 3px color-mix(in oklab, var(--color-accent) 25%, transparent);
     outline: none;
 }
 
@@ -439,22 +447,22 @@ input[type="checkbox"] {
     display: flex;
     align-items: center;
     gap: 12px;
-    background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+    background: var(--nav-bg);
     padding: 0 24px;
-    height: 64px;
+    height: 56px;
     box-sizing: border-box;
-    color: #F0EDE5;
+    color: var(--nav-ink);
 }
 
 .nav-logo {
-    height: 38px;
+    height: 32px;
     width: auto;
     flex-shrink: 0;
     border-radius: 4px;
 }
 
 .nav-home {
-    color: #F0EDE5;
+    color: var(--nav-ink);
     text-decoration: none;
     font-weight: 700;
     display: flex;
@@ -463,9 +471,9 @@ input[type="checkbox"] {
 }
 
 .nav-title {
-    color: #F0EDE5;
+    color: var(--nav-ink);
     font-size: 14px;
-    border-left: 1px solid rgba(240, 237, 229, 0.3);
+    border-left: 1px solid var(--nav-rule);
     padding-left: 16px;
 }
 
@@ -476,7 +484,7 @@ input[type="checkbox"] {
 .nav-right {
     margin-left: auto;
     font-size: 11px;
-    color: #F0EDE5;
+    color: var(--nav-ink);
     display: flex;
     align-items: center;
     font-family: var(--font-mono, monospace);
@@ -490,12 +498,12 @@ input[type="checkbox"] {
     min-height: 48px;
     padding: 12px 16px;
     border: none;
-    border-radius: 6px;
-    color: #fff;
+    border-radius: var(--radius-input);
+    color: var(--color-accent-ink);
     font-size: 16px;
     font-weight: bold;
     cursor: pointer;
-    transition: background-color 0.2s ease, transform 0.1s ease;
+    transition: background-color var(--dur-micro) var(--ease-out), transform var(--dur-micro) var(--ease-out);
     margin-top: 10px;
     font-family: var(--font-ui);
     display: inline-flex;
@@ -732,8 +740,8 @@ input[type="checkbox"] {
   position: absolute;
   top: -40px;
   left: 0;
-  background: #1e3c72;
-  color: #F0EDE5;
+  background: var(--color-accent-deep);
+  color: var(--color-accent-ink);
   padding: 8px 16px;
   z-index: 200;
   font-family: var(--font-ui, 'Inter Tight', sans-serif);

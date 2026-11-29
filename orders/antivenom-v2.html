@@ -9,6 +9,7 @@
     <link rel="icon" type="image/png" href="../docs/Logo_of_Maharat_Nakhon_Ratchasima-removebg-preview.png">
     <link rel="stylesheet" href="../shared/base.css">
     <link rel="stylesheet" href="../shared/print.css">
+    <link rel="stylesheet" href="../shared/ui/action-bar.css">
     <style>
         /* ══ Antivenom V2 Unified Layout ══ */
         .patient-section {
@@ -834,6 +835,12 @@ document.addEventListener('DOMContentLoaded', () => {
     ED_COMPONENTS.injectNavBar(undefined, '../docs/Logo_of_Maharat_Nakhon_Ratchasima-removebg-preview.png',
         'Antivenom Standing Order V2 — Thai Red Cross & WHO Guideline &nbsp;|&nbsp; Version 2.0');
     ED_COMPONENTS.showFloatBar();
+});
+</script>
+<script>
+// Shared order action bar: Print order, blank forms and Clear in one place (DESIGN.md, Order Action Bar)
+document.addEventListener('DOMContentLoaded', function () {
+    if (typeof ED_COMPONENTS.injectActionBar === 'function') ED_COMPONENTS.injectActionBar({"mode": "proxy", "primary": "create-order-btn", "secondary": [{"id": "print-blank-btn", "label": "Blank order"}, {"id": "download-pdf-btn", "label": "Original PDF"}]});
 });
 </script>
 </body>

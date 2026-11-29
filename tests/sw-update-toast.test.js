@@ -116,7 +116,7 @@ describe('Service Worker Update Toast & Button Hotfix Verification', () => {
         const swScript = scriptMatch[1];
 
         assert.match(swScript, /activeWaitingWorker\s*=\s*worker/, 'Must track activeWaitingWorker dynamically');
-        assert.match(swScript, /กำลังอัปเดต/, 'Must provide immediate visual feedback on button click');
+        assert.match(swScript, /btn\.textContent = 'Updating\.\.\.'/, 'Must provide immediate visual feedback on button click');
         assert.match(swScript, /btn\.disabled\s*=\s*true/, 'Must disable button on click to prevent multi-trigger');
         assert.match(swScript, /setTimeout\([\s\S]*?window\.location\.reload\(\)[\s\S]*?1200\)/, 'Must provide fallback window.location.reload with 1200ms delay');
     });
@@ -136,7 +136,7 @@ describe('Service Worker Update Toast & Button Hotfix Verification', () => {
             btn.click();
 
             assert.equal(btn.disabled, true, 'Button must be disabled after click');
-            assert.match(btn.textContent, /กำลังอัปเดต/, 'Button text must indicate updating');
+            assert.match(btn.textContent, /Updating/, 'Button text must indicate updating');
             assert.equal(worker.messages.length, 1, 'Waiting worker must receive exactly one message');
             assert.equal(worker.messages[0].action, 'skipWaiting', 'Message action must be skipWaiting');
             done();
@@ -168,7 +168,7 @@ describe('Service Worker Update Toast & Button Hotfix Verification', () => {
             btn.click();
 
             assert.equal(btn.disabled, true);
-            assert.match(btn.textContent, /กำลังอัปเดต/);
+            assert.match(btn.textContent, /Updating/);
 
             // Verify message was delivered to the NEW worker, NOT the stale worker
             assert.equal(staleWorker.messages.length, 0, 'Stale worker must NOT receive postMessage');

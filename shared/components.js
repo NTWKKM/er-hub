@@ -250,7 +250,7 @@ const ED_COMPONENTS = {
         const verBadge = document.createElement('div');
         verBadge.className = 'nav-right';
         verBadge.id = 'nav-ver-display';
-        verBadge.style.cssText = 'margin-left: auto; font-size: 11px; opacity: 0.85; font-family: var(--font-mono, monospace); padding-right: 4px; display: flex; align-items: center; color: #F0EDE5;';
+        verBadge.style.cssText = 'margin-left: auto; font-size: 11px; opacity: 0.85; font-family: var(--font-mono, monospace); padding-right: 4px; display: flex; align-items: center; gap: 8px; color: var(--nav-ink, #F0EDE5);';
         nav.appendChild(verBadge);
 
         const verText = document.createElement('span');
@@ -263,21 +263,22 @@ const ED_COMPONENTS = {
 
         const statusDot = document.createElement('span');
         statusDot.id = 'online-status';
-        statusDot.style.cssText = 'width: 8px; height: 8px; border-radius: 50%; display: inline-block; margin-left: 8px; flex-shrink: 0;';
-        const isOnline = (typeof window !== 'undefined' && window.navigator && typeof window.navigator.onLine === 'boolean') ? window.navigator.onLine : (typeof navigator !== 'undefined' ? Boolean(navigator.onLine) : true);
-        statusDot.style.backgroundColor = isOnline ? '#27ae60' : '#c0392b';
-        statusDot.setAttribute('aria-label', isOnline ? 'Online' : 'Offline');
+        statusDot.className = 'nav-status';
+        statusDot.style.cssText = 'font-family: var(--font-body, sans-serif); font-size: 12px; flex-shrink: 0;';
         statusDot.setAttribute('role', 'status');
+        // Connection as a word, matching the portal bar (no coloured dot).
+        const paintStatus = (on) => {
+            statusDot.textContent = on ? 'Online' : 'Offline';
+            statusDot.dataset.state = on ? 'online' : 'offline';
+            statusDot.setAttribute('aria-label', on ? 'Online' : 'Offline');
+            statusDot.style.fontWeight = on ? '400' : '700';
+        };
+        const isOnline = (typeof window !== 'undefined' && window.navigator && typeof window.navigator.onLine === 'boolean') ? window.navigator.onLine : (typeof navigator !== 'undefined' ? Boolean(navigator.onLine) : true);
+        paintStatus(isOnline);
         verBadge.appendChild(statusDot);
-        
-        window.addEventListener('online', () => {
-            statusDot.style.backgroundColor = '#27ae60';
-            statusDot.setAttribute('aria-label', 'Online');
-        });
-        window.addEventListener('offline', () => {
-            statusDot.style.backgroundColor = '#c0392b';
-            statusDot.setAttribute('aria-label', 'Offline');
-        });
+
+        window.addEventListener('online', () => paintStatus(true));
+        window.addEventListener('offline', () => paintStatus(false));
 
         // Determine relative path to service-worker.js based on homeHref
         let swPath = href ? href.replace(/(^|\/)(index\.html)?(\?.*)?(#.*)?$/, '$1service-worker.js') : 'service-worker.js';
@@ -290,7 +291,7 @@ const ED_COMPONENTS = {
                     const match = code.match(/CACHE_VERSION\s*=\s*['"]er-hub-(v\d+)['"]/i);
                     const dateMatch = code.match(/CACHE_DATE\s*=\s*['"]([^'"]+)['"]/i);
                     if (match && match[1]) {
-                        const displayText = dateMatch && dateMatch[1] ? `${match[1]} · ${dateMatch[1]}` : match[1];
+                        const displayText = dateMatch && dateMatch[1] ? `${match[1]}, ${dateMatch[1]}` : match[1];
                         verText.textContent = displayText;
                         try { localStorage.setItem('er-hub-cached-version', displayText); } catch (_) {}
                     }
@@ -311,8 +312,8 @@ const ED_COMPONENTS = {
                     position: absolute;
                     top: -60px;
                     left: 0;
-                    background: #1e3c72;
-                    color: #F0EDE5;
+                    background: var(--color-accent-deep, #1e3c72);
+                    color: var(--color-accent-ink, #F0EDE5);
                     padding: 8px 16px;
                     z-index: 9999;
                     font-family: var(--font-ui, 'Inter Tight', -apple-system, BlinkMacSystemFont, sans-serif);
@@ -348,6 +349,8 @@ const ED_COMPONENTS = {
      * Show floating print action bar.
      */
     showFloatBar: function() {
+        // The shared order action bar replaces the float bar wherever it is mounted.
+        if (document.getElementById('order-action-bar')) return;
         let bar = document.getElementById('float-print-bar');
         if (!bar) {
             bar = document.createElement('div');
@@ -365,6 +368,176 @@ const ED_COMPONENTS = {
     hideFloatBar: function() {
         const bar = document.getElementById('float-print-bar');
         if (bar) bar.style.display = 'none';
+    },
+
+    /**
+     * Mount the shared sticky order action bar (#order-action-bar): Print order, the page's
+     * blank-form buttons and Clear, always in the same place at the foot of the screen.
+     * It drives the page's own buttons (.click()) so every validation, guard and print path
+     * stays where it is; the page's original action buttons are hidden on screen.
+     *
+     * @param {object} cfg
+     * @param {'proxy'|'submit'} cfg.mode   proxy: Print clicks cfg.primary, which validates and prints.
+     *                                      submit: Print submits cfg.form; when the order renders
+     *                                      (#results-container shown) it prints at once, unless a
+     *                                      hold selector is visible, then it waits for a second click.
+     * @param {string} [cfg.primary]        id of the page's print/create button (proxy mode)
+     * @param {string} [cfg.form]           id of the order form (submit mode)
+     * @param {Array<{id:string,label:string}>} [cfg.secondary] blank-form or PDF buttons to mirror
+     * @param {string} [cfg.clear='clear-btn'] id of the page's clear button
+     * @param {string[]} [cfg.hide]         extra ids to hide on screen (old print buttons, bars)
+     * @param {string} [cfg.hold]           selector whose visible match holds an automatic print
+     * @param {string} [cfg.disabledHint]   message shown while the primary is disabled
+     * @returns {HTMLElement|null} the bar
+     */
+    injectActionBar: function(cfg) {
+        cfg = cfg || {};
+        const doc = document;
+        if (doc.getElementById('order-action-bar')) return doc.getElementById('order-action-bar');
+        const byId = (id) => (id ? doc.getElementById(id) : null);
+        const mode = cfg.mode === 'submit' ? 'submit' : 'proxy';
+        const form = byId(cfg.form);
+        const source = mode === 'proxy' ? byId(cfg.primary) : (form && form.querySelector('[type="submit"]'));
+        if (!source) return null;
+        const clearSrc = byId(cfg.clear || 'clear-btn');
+        const results = byId('results-container');
+        const holdSel = cfg.hold || '.clinical-warning';
+
+        const PRINT_ICON = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path d="M6 9V3h12v6M6 18H4a1 1 0 0 1-1-1v-6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v6a1 1 0 0 1-1 1h-2M6 14h12v7H6z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>';
+
+        const bar = doc.createElement('div');
+        bar.id = 'order-action-bar';
+        bar.className = 'order-action-bar';
+        bar.setAttribute('role', 'region');
+        bar.setAttribute('aria-label', 'Order actions');
+        const inner = doc.createElement('div');
+        inner.className = 'oab-inner';
+        bar.appendChild(inner);
+
+        function makeBtn(cls, html, label) {
+            const b = doc.createElement('button');
+            b.type = 'button';
+            b.className = 'oab-btn ' + cls;
+            b.innerHTML = html;
+            if (label) b.setAttribute('aria-label', label);
+            return b;
+        }
+
+        const hidden = [];
+        function hideOnScreen(el) {
+            if (el && !el.classList.contains('oab-source')) { el.classList.add('oab-source'); hidden.push(el); }
+        }
+
+        // Clear (left)
+        let clearBtn = null;
+        if (clearSrc) {
+            clearBtn = makeBtn('oab-clear', 'Clear');
+            clearBtn.id = 'oab-clear';
+            clearBtn.addEventListener('click', () => { clearSrc.click(); setReady(false); setStatus(''); });
+            inner.appendChild(clearBtn);
+            hideOnScreen(clearSrc);
+        }
+
+        const status = doc.createElement('p');
+        status.className = 'oab-status';
+        status.id = 'oab-status';
+        status.setAttribute('aria-live', 'polite');
+        inner.appendChild(status);
+        function setStatus(text) { status.textContent = text || ''; }
+
+        // Secondary (blank forms, PDFs)
+        (cfg.secondary || []).forEach((s) => {
+            const src = byId(s.id);
+            if (!src) return;
+            const b = makeBtn('oab-secondary', s.label);
+            b.dataset.source = s.id;
+            b.addEventListener('click', () => src.click());
+            inner.appendChild(b);
+            hideOnScreen(src);
+        });
+
+        // Primary
+        const primary = makeBtn('oab-primary', PRINT_ICON + '<span>Print order</span>');
+        primary.id = 'oab-print';
+        inner.appendChild(primary);
+        hideOnScreen(source);
+        (cfg.hide || []).forEach((id) => hideOnScreen(byId(id)));
+        // A wrapper left holding only hidden buttons (a button row, a sticky print strip) goes too.
+        hidden.slice().forEach((el) => {
+            const parent = el.parentElement;
+            if (!parent || parent === doc.body || parent.tagName === 'FORM') return;
+            const kids = Array.prototype.filter.call(parent.children, (c) => c.tagName !== 'SCRIPT');
+            if (kids.length && kids.every((c) => c.classList.contains('oab-source'))) hideOnScreen(parent);
+        });
+
+        // Submit mode: a second click prints once the order is on screen and a hold is showing.
+        let ready = false;
+        function setReady(v) { ready = !!v; bar.classList.toggle('is-ready', ready); }
+
+        function isShown(el) {
+            for (let n = el; n && n !== doc.body; n = n.parentElement) {
+                if (n.hidden || n.classList.contains('hidden')) return false;
+                if (n.style && n.style.display === 'none') return false;
+                const view = doc.defaultView;
+                if (view && view.getComputedStyle && view.getComputedStyle(n).display === 'none') return false;
+            }
+            return true;
+        }
+        function holdShowing() {
+            return Array.prototype.some.call(doc.querySelectorAll(holdSel), isShown);
+        }
+
+        primary.addEventListener('click', () => {
+            if (primary.disabled) return;
+            if (mode === 'proxy') { source.click(); return; }
+            if (ready) { setStatus(''); window.print(); return; }
+            // Retract any earlier order so a failed submit can never print a stale one.
+            if (results) results.classList.add('hidden');
+            setStatus('');
+            if (typeof form.requestSubmit === 'function') form.requestSubmit(source);
+            else source.click();
+            if (!results || results.classList.contains('hidden')) return; // validation stopped it
+            if (holdShowing()) {
+                setReady(true);
+                setStatus('Read the warning on screen, then press Print order again.');
+                return;
+            }
+            window.print();
+        });
+
+        if (form && mode === 'submit') {
+            const reset = () => { if (ready) { setReady(false); setStatus(''); } };
+            form.addEventListener('input', reset);
+            form.addEventListener('change', reset);
+        }
+
+        // Proxy mode: mirror the page button's disabled state and say why.
+        function syncDisabled() {
+            const off = !!source.disabled;
+            primary.disabled = off;
+            primary.setAttribute('aria-disabled', off ? 'true' : 'false');
+            if (cfg.disabledHint) setStatus(off ? cfg.disabledHint : '');
+        }
+        if (mode === 'proxy') {
+            syncDisabled();
+            if (typeof MutationObserver === 'function') {
+                new MutationObserver(syncDisabled).observe(source, { attributes: true, attributeFilter: ['disabled'] });
+            }
+        }
+
+        const floatBar = byId('float-print-bar');
+        if (floatBar) floatBar.style.display = 'none';
+        doc.body.classList.add('has-action-bar');
+        doc.body.appendChild(bar);
+
+        // Land in HN on desktop when the page opens empty, so typing starts at once.
+        const hn = byId('hn');
+        const view = doc.defaultView;
+        const fine = view && typeof view.matchMedia === 'function' && view.matchMedia('(pointer: fine)').matches;
+        if (hn && !hn.value && fine && (doc.activeElement === doc.body || !doc.activeElement)) {
+            hn.focus({ preventScroll: true });
+        }
+        return bar;
     },
     /**
      * Request persistent storage to reduce eviction risk of cached clinical data.

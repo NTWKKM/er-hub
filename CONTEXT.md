@@ -30,7 +30,7 @@ Domain model and ubiquitous language for the ER Standing Order Hub — MNRH Emer
 | **NIHSS** | National Institutes of Health Stroke Scale. 11-item neurological deficit score (0–42). Standalone scoring worksheet (`tools/nihss.html`), linked from rtpa.html toolbar via "NIHSS เปล่า" popup button. |
 | **Blank Print** | Pre-formatted standing order sheet with all calculated fields as dotted lines and all checkboxes as ☐. Four pathways: PDF open (4 pages: stemi, pe, heparin, sedation), HTML blank via `ED_BLANK_PRINT.apply()` (rtpa/nstemi/antivenom), popup print via `tools/nihss.html?print-blank-direct=true` (NIHSS), or non-destructive print blank button (Home Medication). |
 | **Urgent Clinic Home Medication** | Standalone home medication and emergency immunization checklist worksheet (`tools/Urgent-Clinic-Home-Medication.html`) for discharge clinical documentation, with auto-save, plain-text clipboard copy, and A4 print blank support. |
-| **Active / Prototype Release States** | Classification of portal hub items. Active releases (01 rt-PA, 02 NSTEMI, T1 Drip Calc, T2 NIHSS, T3 Electrolyte Hub, T4 Burn Hub, T5 TB Calc, T6 MgSO4, T7 Home Meds, T8 Score Hub) are production-ready (displayed directly in the Active section). Prototypes (03 STEMI, 04 PE, 05 Heparin, 06 Antivenom, 07 Sedation, 08 Anaphylaxis, T9 ER Note, T10 RSI, T11 Resus Timer) are under evaluation (in the collapsible Prototype section). |
+| **Active / Prototype Release States** | Classification of portal hub items. Active releases (01 rt-PA, 02 NSTEMI, T1 Drip Calc, T2 NIHSS, T3 Electrolyte Hub, T4 Burn Hub, T5 TB Calc, T6 MgSO4, T7 Home Meds, T8 Score Hub) are production-ready (since ADR-42 the portal lists both kinds in urgency groups, with Prototype as a tag on the row). Prototypes (03 STEMI, 04 PE, 05 Heparin, 06 Antivenom, 07 Sedation, 08 Anaphylaxis, T9 ER Note, T10 RSI, T11 Resus Timer) are under evaluation (in the collapsible Prototype section). |
 | **Anaphylaxis** | Life-threatening systemic hypersensitivity reaction. First-line therapy is immediate Epinephrine IM (1:1000) 0.01 mg/kg (adult 0.3–0.5 mg, peds max 0.3 mg) into mid-outer thigh. |
 | **RSI (Rapid Sequence Intubation)** | High-risk emergency airway management procedure utilizing simultaneous administration of an induction agent and neuromuscular blocking paralytic to rapidly secure the airway while minimizing aspiration risk. |
 | **SOAP-ME** | Standardized pre-intubation safety checklist acronym: Suction, Oxygen, Airway, Pharmacy/Positioning, Monitoring, Equipment. |
@@ -344,3 +344,36 @@ Similarly, standalone tools in `tools/` (like `nihss.html` and `Urgent-Clinic-Ho
 - **Decision** (requested by the physician, 2026-11-29): port the engineering, safety guards, live preview and print fidelity into both V1 and V2; keep er-hub's clinical text and Page 4 title. Dose math moves into `STROKE_ENGINE` (shared by V1 and V2, including TNK); page behaviour common to both moves into `ED_RTPA_ORDER` (`shared/rtpa-order-app.js`, `shared/rtpa-order.css`). Weight bounds become 10–250 kg with confirmation below 35 kg and above 150 kg. The max-dose badge keeps er-hub's meaning (shown only when the ceiling reduced the dose), computed on integers.
 - **Consequences**: There is no Calculate & Generate step; `#results-container` is always mounted, starts collapsed on screen, and Pages 2–4 sit inside it so the print guards cover all four pages. `ED_COMPONENTS.setupCommonActions()` is no longer called on rtpa pages because it bound `#print-btn` straight to `window.print()`. The shared float bar is not used on rtpa pages. Service worker `er-hub-v125` precaches the two new shared files.
 
+## ADR-42: Portal Redesigned for Fewer Clicks, Dose System (2026-11-29)
+
+- **Context**: Reaching STEMI or Massive PE took a click on the collapsed Prototype section plus a scroll; reaching any V2 took a flip click then a row click, and the choice was forgotten on reload. 21 rows had no search. The 3D tilt and flip were decoration on a screen used under time pressure.
+- **Decision**:
+  1. Full Hallmark redesign of `index.html` on the Dose theme (deal 3/3) through a new `shared/ui/` system; Braun stays for order pages and tools until they are redesigned. Fonts stay self-hosted (Inter Tight, Sarabun, JetBrains Mono).
+  2. Every row visible at rest, grouped by urgency (Time-critical first). Prototype becomes a tag on the row. Supersedes the collapsible Prototype section.
+  3. V1 and V2 are two direct links; the last choice per item is remembered and becomes the row link. Supersedes ADR-28 (3D flip cards). Tilt removed.
+  4. Type-to-filter search behind a top-bar magnifier, opened by the button or any keystroke, matching English names and Thai and English keywords; Enter opens the first match. An unlabelled recent row of up to four items.
+  6. Follow-up the same day, by request: navy replaces the theme's green accent, the page heading and search hints are removed, and all UI text is English (`lang="en"`).
+  7. Prototype work is set apart again, by request: an always-open Prototype section at the foot of the portal, below the active groups (not collapsed, so it stays one click away).
+  5. All 24 destinations, the legacy `?order=` redirect, the SW registration block and the update toast IDs are unchanged. `tests/index-flip-cards.test.js` replaced by `tests/index-portal.test.js`. SW cache `er-hub-v126`.
+
+## ADR-43: Shared Order Action Bar (2026-11-29)
+
+- **Context**: The 11 standing orders reached print in three different ways: STEMI, PE, Heparin, Sedation and Anaphylaxis needed a Calculate click, a scroll and a Print click; rt-PA needed its form button or a sticky strip behind Live Preview; NSTEMI and Antivenom used a create button plus a green float bar. Blank and Clear buttons sat at full primary size beside them.
+- **Decision**:
+  1. One sticky bar on every order (`ED_COMPONENTS.injectActionBar`, `shared/ui/action-bar.css`): Clear, the page's blank-form buttons, and `Print order`, in the same place on every page, in English, with the portal's navy accent.
+  2. The bar drives the page's existing buttons instead of reimplementing them, so no clinical validation, dose logic or print guard moves. Original buttons are hidden on screen only.
+  3. Calculate-then-print pages print in one click once the order renders; a visible clinical warning holds the print for a deliberate second click, and editing the form re-arms the one-click path. A failed validation retracts any earlier order so a stale one cannot print.
+  4. The mount call is guarded so HTML served with an older cached `components.js` falls back to the page's own buttons (the SW version-skew case seen while building this).
+  5. On a fine pointer an empty HN field takes focus on load. SW cache `er-hub-v127`.
+- **Not changed**: the forms themselves, Thai clinical labels inside the order forms, printed A4 output, and the `Use Current Time` defaults.
+
+## ADR-44: One Navy System for Orders and Tools (2026-11-29)
+
+- **Context**: After ADR-42 and ADR-43 the portal and the action bar used the navy Dose system while order pages and tools still showed the Braun paper, a blue gradient nav, and blue, red and green per-module themes.
+- **Decision**:
+  1. `shared/ui/tokens.css` is the one token source. `shared/base.css` imports it and maps every legacy variable onto it, a restyle that keeps each page's layout and markup.
+  2. The order and tool nav is solid navy with warm-white text; version and connection read as words, as on the portal.
+  3. Module themes (stroke blue, cardiac red, print green) collapse into the navy accent. Colour that carries clinical meaning is kept.
+  4. Known blue and nav literals in pages are replaced with tokens; local overrides of legacy names are removed so pages inherit the shared values. `tools/screen/tokens.css` mirrors the shared values.
+  5. Tests that pinned old literals (`#007BFF`, `#24963e`, `--paper: #f8fafc`, nav `rgb(240, 237, 229)`, green status dot) now assert the tokens. SW cache `er-hub-v128`.
+- **Not changed**: ER NOTE's dark system, printed output, page layouts, clinical colour semantics.

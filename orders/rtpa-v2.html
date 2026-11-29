@@ -11,6 +11,7 @@
     <link rel="icon" type="image/png" href="../docs/Logo_of_Maharat_Nakhon_Ratchasima-removebg-preview.png">
     <link rel="stylesheet" href="../shared/base.css">
     <link rel="stylesheet" href="../shared/print.css">
+    <link rel="stylesheet" href="../shared/ui/action-bar.css">
     <link rel="stylesheet" href="../shared/rtpa-order.css">
 
     <style>
@@ -57,7 +58,7 @@
         .regimen-card:focus-visible,
         .btn:focus-visible,
         details summary:focus-visible {
-            outline: 2px solid #007BFF !important;
+            outline: 2px solid var(--stroke-primary) !important;
             outline-offset: 2px !important;
         }
 
@@ -119,7 +120,7 @@
 
         .patient-fields-grid .input-item input:not([type="checkbox"]):focus {
             border-color: var(--stroke-primary);
-            box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.15);
+            box-shadow: 0 0 0 3px color-mix(in oklab, var(--color-accent) 15%, transparent);
             outline: none;
         }
 
@@ -197,7 +198,7 @@
 
         .regimen-card:has(input:focus-visible),
         .regimen-card:focus-visible {
-            outline: 2px solid #0056b3;
+            outline: 2px solid var(--stroke-hover);
             outline-offset: 2px;
         }
 
@@ -207,9 +208,9 @@
         }
 
         .regimen-card.active {
-            border: 2px solid #007BFF;
-            background: #007BFF;
-            box-shadow: 0 4px 12px rgba(0, 123, 255, 0.25);
+            border: 2px solid var(--stroke-primary);
+            background: var(--stroke-primary);
+            box-shadow: 0 4px 12px color-mix(in oklab, var(--color-accent) 25%, transparent);
             outline: none;
         }
 
@@ -342,7 +343,7 @@
 
         .live-dose-push-label {
             font-weight: 600;
-            color: #0056b3;
+            color: var(--stroke-hover);
         }
 
         .live-dose-drip-label {
@@ -415,18 +416,18 @@
             font-size: 16px;
             font-weight: bold;
             margin-bottom: 10px;
-            background-color: #007BFF;
+            background-color: var(--stroke-primary);
             color: #ffffff;
             border: none;
             border-radius: 8px;
             cursor: pointer;
             transition: background-color 0.2s, box-shadow 0.2s;
-            box-shadow: 0 2px 6px rgba(0, 123, 255, 0.2);
+            box-shadow: 0 2px 6px color-mix(in oklab, var(--color-accent) 20%, transparent);
         }
 
         .btn-calculate:hover {
             background-color: #0069d9;
-            box-shadow: 0 4px 12px rgba(0, 123, 255, 0.3);
+            box-shadow: 0 4px 12px color-mix(in oklab, var(--color-accent) 30%, transparent);
         }
 
         .blank-btn-row {
@@ -441,7 +442,7 @@
             height: 44px;
             font-size: 15px;
             font-weight: bold;
-            background-color: #24963e !important;
+            background-color: var(--color-accent) !important;
             color: #ffffff !important;
             border: none !important;
             border-radius: 8px;
@@ -454,7 +455,7 @@
         }
 
         .btn-blank-order:hover {
-            background-color: #1e7e34 !important;
+            background-color: var(--color-accent-deep) !important;
         }
 
         .btn-blank-nihss {
@@ -1453,6 +1454,12 @@
                 'rt-PA Stroke FAST TRACK V2 — MNRH-ED Guideline: AHA/ASA 2026, Thai Stroke Society &nbsp;|&nbsp; Version 2.0');
         });
     </script>
+<script>
+// Shared order action bar: Print order, blank forms and Clear in one place (DESIGN.md, Order Action Bar)
+document.addEventListener('DOMContentLoaded', function () {
+    if (typeof ED_COMPONENTS.injectActionBar === 'function') ED_COMPONENTS.injectActionBar({"mode": "proxy", "primary": "form-print-btn", "secondary": [{"id": "print-blank-btn", "label": "Blank order"}, {"id": "print-nihss-blank-btn", "label": "Blank NIHSS"}], "hide": ["print-btn"], "disabledHint": "Enter HN and weight to print"});
+});
+</script>
 </body>
 
 </html>
