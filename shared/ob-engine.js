@@ -185,7 +185,7 @@ const BP_PROTOCOLS = {
         contraindications: 'ห้ามใช้ใน Cardiogenic shock, Recent MI / Acute unstable angina, Severe aortic stenosis, หรือแพ้ยา'
     },
     contraindicatedPregnancy: {
-        title: '⛔ Absolute Contraindications in Pregnancy',
+        title: 'Absolute Contraindications in Pregnancy',
         drugs: 'ACE inhibitors, ARBs, Direct Renin Inhibitors, Sodium Nitroprusside',
         reason: 'มีพิษร้ายแรงต่อทารกในครรภ์ (Teratogenic / Fetal renal failure / Oligohydramnios)'
     }
@@ -257,7 +257,7 @@ const CALCIUM_ANTIDOTES = {
         name: 'Calcium chloride 10%',
         dose: '10 mL (1 g) IV slow over 5-10 min',
         route: 'Central line / IO เท่านั้น',
-        note: '⚠️ ห้ามให้ทาง Peripheral IV เพราะทำให้เกิด severe thrombophlebitis / tissue necrosis'
+        note: 'ห้ามให้ทาง Peripheral IV เพราะทำให้เกิด severe thrombophlebitis / tissue necrosis'
     }
 };
 
@@ -533,7 +533,7 @@ function checkMgSO4Safety({ hasMyasthenia, isRenalImpaired, rr, dtrAbsent, urine
         isContraindicated = true;
         warnings.unshift({
             id: 'myasthenia',
-            text: '⛔ MYASTHENIA GRAVIS — ห้ามใช้ MgSO4 เด็ดขาด! (เสี่ยง Respiratory failure รุนแรง)',
+            text: 'MYASTHENIA GRAVIS — ห้ามใช้ MgSO4 เด็ดขาด! (เสี่ยง Respiratory failure รุนแรง)',
             severity: 'critical'
         });
     }

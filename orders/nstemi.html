@@ -17,22 +17,22 @@
         .patient-field {
             display: flex;
             flex-direction: column;
-            gap: 4px;
+            gap: var(--space-2xs);
             flex: 1 1 0;
             min-width: 0;
         }
         .patient-field label {
             font-size: 12px;
             font-weight: 600;
-            color: #555;
+            color: var(--color-muted);
             white-space: nowrap;
         }
         .patient-field input[type="text"],
         .patient-field input[type="number"],
         .patient-field select {
             width: 100%;
-            padding: 6px 8px;
-            border: 1px solid #ccc;
+            padding: 6px var(--space-xs);
+            border: 1px solid var(--color-rule);
             border-radius: 4px;
             font-size: 14px;
             box-sizing: border-box;
@@ -44,11 +44,11 @@
             font-weight: bold;
             font-size: 13px;
             margin: 10px 0 5px;
-            padding: 5px 8px;
+            padding: 5px var(--space-xs);
             border-radius: 3px;
         }
-        .sub-vh  { background: #ffeaa7; }
-        .sub-h1  { background: #fab1a0; }
+        .sub-vh  { background: var(--clin-warn-tint); }
+        .sub-h1  { background: var(--clin-danger-edge); }
 
 
 
@@ -61,17 +61,17 @@
         .killip-group-vertical label {
             display: flex;
             align-items: center;
-            gap: 8px;
-            padding: 6px 12px;
-            border: 1px solid #ddd;
+            gap: var(--space-xs);
+            padding: 6px var(--space-sm);
+            border: 1px solid var(--color-paper-3);
             border-radius: 4px;
             cursor: pointer;
             transition: background-color 0.2s, border-color 0.2s, color 0.2s, box-shadow 0.2s;
             font-size: 13px;
         }
         .killip-group-vertical label:hover {
-            background: #fff5f5;
-            border-color: #c0392b;
+            background: var(--clin-danger-bg);
+            border-color: var(--clin-danger);
         }
         .killip-group-vertical input[type="radio"] {
             margin: 0;
@@ -79,16 +79,16 @@
 
 
         .grace-summary {
-            background: #fff5f5;
-            border: 2px solid #c0392b;
+            background: var(--clin-danger-bg);
+            border: 2px solid var(--clin-danger);
             border-radius: 8px;
-            padding: 16px;
+            padding: var(--space-md);
             margin: 20px auto;
             display: flex;
             flex-wrap: wrap;
             justify-content: center;
             align-items: center;
-            gap: 24px;
+            gap: var(--space-lg);
         }
         .grace-summary > div {
             flex: 0 1 auto;
@@ -96,19 +96,19 @@
         .dapt-anticoag-row {
             display: grid;
             grid-template-columns: 1fr 1fr;
-            gap: 16px;
+            gap: var(--space-md);
             margin: 0 0 20px 0;
         }
         .grace-badge {
             display: inline-flex;
             align-items: center;
             gap: 10px;
-            background: #ffeaa7;
+            background: var(--clin-warn-tint);
             padding: 10px 18px;
             border-radius: 8px;
         }
-        .grace-num { font-size: 2.2em; font-weight: bold; color: #c0392b; font-variant-numeric: tabular-nums; }
-        .grace-label { font-size: 13px; color: #555; }
+        .grace-num { font-size: 2.2em; font-weight: bold; color: var(--clin-danger); font-variant-numeric: tabular-nums; }
+        .grace-label { font-size: 13px; color: var(--color-muted); }
 
         .risk-badge {
             display: inline-block;
@@ -118,9 +118,9 @@
             font-size: 1em;
             margin-top: 0;
         }
-        .risk-very-high { background: #c0392b; color: #fff; }
-        .risk-high      { background: #b9560d; color: #fff; }
-        .risk-non-high  { background: #27ae60; color: #fff; }
+        .risk-very-high { background: var(--clin-danger); color: var(--color-on-fill); }
+        .risk-high      { background: var(--clin-urgent); color: var(--color-on-fill); }
+        .risk-non-high  { background: var(--clin-ok); color: var(--color-on-fill); }
 
 
 
@@ -128,50 +128,50 @@
         /* ── Anticoag option states ── */
         .ac-radio-label {
             cursor: pointer; display: flex; align-items: flex-start;
-            gap: 6px; margin: 0; border-radius: 4px; padding: 4px 2px;
+            gap: 6px; margin: 0; border-radius: 4px; padding: var(--space-2xs) var(--space-3xs);
             transition: background 0.15s;
         }
-        .ac-radio-label:hover { background: #fff5f5; }
+        .ac-radio-label:hover { background: var(--clin-danger-bg); }
         .ac-radio-label.ac-disabled {
             opacity: 0.45; cursor: not-allowed;
         }
         .ac-radio-label.ac-disabled input[type="radio"] { cursor: not-allowed; }
         .ac-radio-label.ac-override-pending {
-            outline: 2px dashed #e67e22;
-            background: #fff8f0;
+            outline: 2px dashed var(--clin-urgent-fill);
+            background: var(--clin-warn-bg);
         }
         .ac-badge {
             display: inline-block;
             font-size: 11px;
             font-weight: 700;
-            padding: 2px 6px;
+            padding: var(--space-3xs) 6px;
             border-radius: 2px;
             vertical-align: middle;
-            margin-left: 4px;
+            margin-left: var(--space-2xs);
         }
-        .ac-badge-rec  { background: #d5f5e3; color: #1e8449; }
-        .ac-badge-ci   { background: #fadbd8; color: #c0392b; }
+        .ac-badge-rec  { background: var(--clin-ok-tint); color: var(--clin-ok); }
+        .ac-badge-ci   { background: var(--clin-danger-tint); color: var(--clin-danger); }
 
         .grace-breakdown {
             font-size: 12px;
-            background: #fff;
+            background: var(--color-surface);
             border: 1px solid var(--rule);
             border-radius: 4px;
-            padding: 8px 12px;
+            padding: var(--space-xs) var(--space-sm);
             min-width: 210px;
         }
         .grace-breakdown table { border-collapse: collapse; width: 100%; }
-        .grace-breakdown td { padding: 2px 4px; }
-        .grace-breakdown .total-row { border-top: 1px solid #999; font-weight: bold; }
-        .pts-pos  { color: #c0392b; text-align: right; }
-        .pts-zero { color: #bbb;    text-align: right; }
+        .grace-breakdown td { padding: var(--space-3xs) var(--space-2xs); }
+        .grace-breakdown .total-row { border-top: 1px solid var(--color-rule); font-weight: bold; }
+        .pts-pos  { color: var(--clin-danger); text-align: right; }
+        .pts-zero { color: var(--color-muted);    text-align: right; }
 
         /* ===== 2-row input layout ===== */
         .patient-section { margin-bottom: 20px; }
         .patient-fields {
             display: flex;
             flex-wrap: wrap;
-            gap: 6px 24px;
+            gap: 6px var(--space-lg);
             align-items: flex-start;
         }
         .patient-fields .inline-input-group { flex: 1 1 300px; margin-bottom: 11px; }
@@ -182,7 +182,7 @@
             .troponin-inputs {
                 flex-direction: column !important;
                 align-items: stretch !important;
-                gap: 8px !important;
+                gap: var(--space-xs) !important;
             }
             .troponin-inputs .inline-input-group {
                 width: 100% !important;
@@ -199,7 +199,7 @@
             .patient-fields {
                 display: grid;
                 grid-template-columns: 1fr 1fr;
-                gap: 8px 12px;
+                gap: var(--space-xs) var(--space-sm);
                 align-items: start;
             }
 
@@ -226,7 +226,7 @@
                 display: flex;
                 flex-wrap: wrap;
                 align-items: flex-start;
-                gap: 4px 8px;
+                gap: var(--space-2xs) var(--space-xs);
             }
 
             /* Sex radio: stack vertically, never overflow cell */
@@ -234,7 +234,7 @@
                 font-size: 13px;
                 display: flex;
                 align-items: center;
-                gap: 4px;
+                gap: var(--space-2xs);
                 white-space: normal;
                 overflow: hidden;
             }
@@ -256,7 +256,7 @@
                 display: flex;
                 flex-direction: row;
                 align-items: center;
-                gap: 8px;
+                gap: var(--space-xs);
             }
             .grace-inline-row label {
                 white-space: nowrap;
@@ -305,7 +305,7 @@
                 line-height: 1.45 !important;
             }
             .order-list li {
-                margin-bottom: 4px;
+                margin-bottom: var(--space-2xs);
             }
             .order-list-plain {
                 list-style: none;
@@ -344,7 +344,7 @@
             <!-- ROW 1 : Patient Info (single-line) -->
             <div class="patient-section">
                 <h3>1. ข้อมูลผู้ป่วย
-                    <label style="float:right; font-size:12px; font-weight:normal; color:#555; cursor:pointer; vertical-align:middle;">
+                    <label style="float:right; font-size:12px; font-weight:normal; color:var(--color-muted); cursor:pointer; vertical-align:middle;">
                         <input type="checkbox" id="use-current-time">
                         บันทึกเวลาปัจจุบัน (Use Current Time)
                     </label>
@@ -375,9 +375,9 @@
                                required placeholder="0.95">
                     </div>
                     <div class="patient-field egfr-field" style="max-width: 140px; margin-left: 10px;">
-                        <label style="font-weight: bold; color: #c0392b;">eGFR:</label>
-                        <div style="padding: 6px 8px; font-weight: bold; color: #c0392b; font-size: 14px; background: #fff5f5; border: 1px solid #fab1a0; border-radius: 4px; text-align: center;">
-                            <span id="screen-egfr">--</span> <small style="font-size: 10px; font-weight: normal; color: #777;">mL/min</small>
+                        <label style="font-weight: bold; color: var(--clin-danger);">eGFR:</label>
+                        <div style="padding: 6px 8px; font-weight: bold; color: var(--clin-danger); font-size: 14px; background: var(--clin-danger-bg); border: 1px solid var(--clin-danger-edge); border-radius: 4px; text-align: center;">
+                            <span id="screen-egfr">--</span> <small style="font-size: 10px; font-weight: normal; color: var(--color-muted);">mL/min</small>
                         </div>
                     </div>
                     <div class="patient-field asa-field">
@@ -386,12 +386,12 @@
                         <label class="gender-radio"><input type="radio" name="asa-allergy" value="yes"> มี </label>
                     </div>
                 </div>
-                <div class="troponin-box" style="margin-top:10px;padding:10px;background:#f8f9fa;border-radius:6px;">
+                <div class="troponin-box" style="margin-top:10px;padding:10px;background:var(--color-paper);border-radius:6px;">
                     <div class="troponin-header" style="display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin-bottom:8px;">
                         <strong style="font-size:13px;white-space:nowrap;">hs-Troponin I (ng/L)</strong>
                         <label class="flag-label" style="font-weight:normal; display:flex; align-items:center; gap:4px; font-size:12px; cursor:pointer;white-space:nowrap;">
                             <input type="checkbox" id="troponin-from-rphch">
-                            เจาะ Troponin จาก รพช. แล้ว <small style="color:#888;">(ไม่ต้องเจาะซ้ำ)</small>
+                            เจาะ Troponin จาก รพช. แล้ว <small style="color:var(--color-muted);">(ไม่ต้องเจาะซ้ำ)</small>
                         </label>
                     </div>
                     <div class="troponin-inputs" style="display:flex;gap:12px;align-items:center;flex-wrap:nowrap;">
@@ -457,19 +457,19 @@
                         <div class="killip-group-vertical">
                             <label title="ไม่มีภาวะหัวใจล้มเหลว (No HF)">
                                 <input type="radio" name="killip" value="1" checked>
-                                <span><strong>Class I</strong> <small style="color:#888;">(+0)</small> — No HF</span>
+                                <span><strong>Class I</strong> <small style="color:var(--color-muted);">(+0)</small> — No HF</span>
                             </label>
                             <label title="ฟังปอดมี crepitation < 1/2 ปอด หรือมีเสียง S3 gallop">
                                 <input type="radio" name="killip" value="2">
-                                <span><strong>Class II</strong> <small style="color:#888;">(+20)</small> — Mild HF</span>
+                                <span><strong>Class II</strong> <small style="color:var(--color-muted);">(+20)</small> — Mild HF</span>
                             </label>
                             <label title="ภาวะน้ำท่วมปอดเฉียบพลัน (Frank pulmonary edema, crepitation > 1/2 ปอด)">
                                 <input type="radio" name="killip" value="3">
-                                <span><strong>Class III</strong> <small style="color:#888;">(+39)</small> — Pulm Edema</span>
+                                <span><strong>Class III</strong> <small style="color:var(--color-muted);">(+39)</small> — Pulm Edema</span>
                             </label>
                             <label title="ช็อกจากการทำงานของหัวใจล้มเหลว (Cardiogenic shock, SBP < 90 mmHg)">
                                 <input type="radio" name="killip" value="4">
-                                <span><strong>Class IV</strong> <small style="color:#888;">(+59)</small> — Cardiogenic Shock</span>
+                                <span><strong>Class IV</strong> <small style="color:var(--color-muted);">(+59)</small> — Cardiogenic Shock</span>
                             </label>
                         </div>
                     </div>
@@ -533,13 +533,13 @@
             </button>
 
             <!-- Clinical Evidence & Guidelines Drawer -->
-            <div class="reference-card" style="margin-top:16px; padding:12px 16px; background:#f8f7f4; border:1px solid #d8d4c8; border-radius:8px; font-size:12.5px; color:#4a4a4a;">
+            <div class="reference-card" style="margin-top:16px; padding:12px 16px; background:var(--color-paper); border:1px solid var(--color-rule); border-radius:8px; font-size:12.5px; color:var(--color-muted);">
                 <details>
-                    <summary style="font-weight:700; cursor:pointer; color:#1a1a1a; display:flex; align-items:center; justify-content:space-between;">
+                    <summary style="font-weight:700; cursor:pointer; color:var(--color-ink); display:flex; align-items:center; justify-content:space-between;">
                         <span>ข้อมูลอ้างอิงและแนวทางเวชปฏิบัติ (Clinical Guidelines &amp; Evidence)</span>
-                        <span style="font-size:11px; color:#737373;">2025 ACC/AHA / 2023 ESC ACS / Thai ACS CPG</span>
+                        <span style="font-size:11px; color:var(--color-muted);">2025 ACC/AHA / 2023 ESC ACS / Thai ACS CPG</span>
                     </summary>
-                    <div style="margin-top:10px; padding-top:8px; border-top:1px dashed #d8d4c8; line-height:1.6;">
+                    <div style="margin-top:10px; padding-top:8px; border-top:1px dashed var(--color-rule); line-height:1.6;">
                         <ul style="margin:0; padding-left:18px;">
                             <li><strong>2023 ESC / 2025 ACC/AHA ACS Guidelines:</strong> Fondaparinux 2.5 mg SC OD is the preferred anticoagulant in non-immediate invasive strategy (Class I, Level A; OASIS-5 Trial) with lowest bleeding risk. Avoid if eGFR &lt; 30 mL/min/1.73m² (ESC 2023).</li>
                             <li><strong>Enoxaparin (LMWH):</strong> 1 mg/kg SC q12h. In eGFR &lt; 30 mL/min: adjust to 1 mg/kg SC OD. No age adjustment in NSTE-ACS (the 0.75 mg/kg regimen at age ≥75y applies to STEMI only).</li>
@@ -571,47 +571,47 @@
             </div>
             <!-- Col 3: Breakdown -->
             <div class="grace-breakdown">
-                <strong style="font-size:11px;color:#555;">Score Breakdown</strong>
+                <strong style="font-size:11px;color:var(--color-muted);">Score Breakdown</strong>
                 <table style="margin-top:4px;">
                     <tbody id="grace-breakdown-body">
                         <tr id="grace-row-age" style="display: none;">
                             <td>Age</td>
-                            <td id="grace-val-age" style="color:#888;">--</td>
+                            <td id="grace-val-age" style="color:var(--color-muted);">--</td>
                             <td id="grace-pts-age" class="pts-zero">+0</td>
                         </tr>
                         <tr id="grace-row-hr" style="display: none;">
                             <td>Heart Rate</td>
-                            <td id="grace-val-hr" style="color:#888;">--</td>
+                            <td id="grace-val-hr" style="color:var(--color-muted);">--</td>
                             <td id="grace-pts-hr" class="pts-zero">+0</td>
                         </tr>
                         <tr id="grace-row-sbp" style="display: none;">
                             <td>SBP</td>
-                            <td id="grace-val-sbp" style="color:#888;">--</td>
+                            <td id="grace-val-sbp" style="color:var(--color-muted);">--</td>
                             <td id="grace-pts-sbp" class="pts-zero">+0</td>
                         </tr>
                         <tr id="grace-row-cr" style="display: none;">
                             <td>Creatinine</td>
-                            <td id="grace-val-cr" style="color:#888;">--</td>
+                            <td id="grace-val-cr" style="color:var(--color-muted);">--</td>
                             <td id="grace-pts-cr" class="pts-zero">+0</td>
                         </tr>
                         <tr id="grace-row-killip" style="display: none;">
                             <td>Killip</td>
-                            <td id="grace-val-killip" style="color:#888;">--</td>
+                            <td id="grace-val-killip" style="color:var(--color-muted);">--</td>
                             <td id="grace-pts-killip" class="pts-zero">+0</td>
                         </tr>
                         <tr id="grace-row-arrest" style="display: none;">
                             <td>Cardiac arrest</td>
-                            <td id="grace-val-arrest" style="color:#888;">--</td>
+                            <td id="grace-val-arrest" style="color:var(--color-muted);">--</td>
                             <td id="grace-pts-arrest" class="pts-zero">+0</td>
                         </tr>
                         <tr id="grace-row-st" style="display: none;">
                             <td>ST deviation</td>
-                            <td id="grace-val-st" style="color:#888;">--</td>
+                            <td id="grace-val-st" style="color:var(--color-muted);">--</td>
                             <td id="grace-pts-st" class="pts-zero">+0</td>
                         </tr>
                         <tr id="grace-row-markers" style="display: none;">
                             <td>Elevated markers</td>
-                            <td id="grace-val-markers" style="color:#888;">--</td>
+                            <td id="grace-val-markers" style="color:var(--color-muted);">--</td>
                             <td id="grace-pts-markers" class="pts-zero">+0</td>
                         </tr>
                         <tr id="grace-row-total" class="total-row" style="display: none;">
@@ -619,7 +619,7 @@
                             <td id="grace-pts-total" class="pts-pos"><strong>--</strong></td>
                         </tr>
                         <tr id="grace-row-placeholder">
-                            <td colspan="3" style="color:#bbb; text-align: center;">กรอก HR, SBP, Cr เพื่อดู breakdown</td>
+                            <td colspan="3" style="color:var(--color-muted); text-align: center;">กรอก HR, SBP, Cr เพื่อดู breakdown</td>
                         </tr>
                     </tbody>
                 </table>
@@ -631,18 +631,18 @@
         <div class="dapt-anticoag-row">
 
             <!-- Left: DAPT Panel -->
-            <div id="dapt-panel" style="background: #fff; border: 1px solid #ddd; border-radius: 6px; padding: 12px; position: relative;">
+            <div id="dapt-panel" style="background: var(--color-surface); border: 1px solid var(--color-paper-3); border-radius: 6px; padding: 12px; position: relative;">
                 <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
-                    <strong style="font-size:11px;color:#555;margin:0;">Antiplatelet Loading (DAPT)</strong>
-                    <button type="button" id="reset-dapt-btn" style="font-size: 10px; padding: 2px 6px; cursor: pointer; background: #f8d7da; border: 1px solid #f5c6cb; border-radius: 4px; color: #721c24; border-style: solid; font-weight: bold;">ล้างตัวเลือก</button>
+                    <strong style="font-size:11px;color:var(--color-muted);margin:0;">Antiplatelet Loading (DAPT)</strong>
+                    <button type="button" id="reset-dapt-btn" style="font-size: 10px; padding: 2px 6px; cursor: pointer; background: var(--clin-danger-tint); border: 1px solid var(--clin-danger-edge); border-radius: 4px; color: var(--clin-danger-deep); border-style: solid; font-weight: bold;">ล้างตัวเลือก</button>
                 </div>
                 <div style="font-size:12px; display: flex; flex-direction: column; gap: 8px;">
                     <!-- ASA Selection -->
-                    <div style="padding-bottom: 6px; border-bottom: 1px solid #eee;">
+                    <div style="padding-bottom: 6px; border-bottom: 1px solid var(--color-paper-2);">
                         <label class="ac-radio-label" style="margin: 0; display: flex; align-items: center; gap: 6px;">
                             <input type="checkbox" id="dapt-asa" style="margin:0;">
                             <div>
-                                <strong style="color:#c0392b;">ASA 300 mg chew stat</strong>
+                                <strong style="color:var(--clin-danger);">ASA 300 mg chew stat</strong>
                                 <span id="dapt-badge-asa" class="ac-badge ac-badge-rec" style="display:inline-block;">แนะนำ</span>
                             </div>
                         </label>
@@ -655,81 +655,81 @@
                                 <input type="radio" name="dapt-p2y12" value="hold" style="margin-top:2px;">
                                 <div>
                                     <strong>ไม่โหลด P2Y12 / Hold to Cath Lab</strong>
-                                    <div style="font-size:10px; color:#666; margin-top:2px;">(แนะนำหาก Early Invasive &lt; 24h)</div>
+                                    <div style="font-size:10px; color:var(--color-muted); margin-top:2px;">(แนะนำหาก Early Invasive &lt; 24h)</div>
                                 </div>
                             </label>
                         </div>
-                        <div style="border-top: 1px solid #eee; padding-top: 6px;">
+                        <div style="border-top: 1px solid var(--color-paper-2); padding-top: 6px;">
                             <label class="ac-radio-label" style="margin: 0;">
                                 <input type="radio" name="dapt-p2y12" value="clopi300" style="margin-top:2px;">
                                 <div>
                                     <strong>Clopidogrel 300 mg</strong> (75 mg x 4 tabs) stat
-                                    <div style="font-size:10px; color:#666; margin-top:2px;">(Conservative หรือ High bleeding risk)</div>
+                                    <div style="font-size:10px; color:var(--color-muted); margin-top:2px;">(Conservative หรือ High bleeding risk)</div>
                                 </div>
                             </label>
                         </div>
-                        <div style="border-top: 1px solid #eee; padding-top: 6px;">
+                        <div style="border-top: 1px solid var(--color-paper-2); padding-top: 6px;">
                             <label class="ac-radio-label" style="margin: 0;">
                                 <input type="radio" name="dapt-p2y12" value="clopi600" style="margin-top:2px;">
                                 <div>
                                     <strong>Clopidogrel 600 mg</strong> (75 mg x 8 tabs) stat
-                                    <div style="font-size:10px; color:#666; margin-top:2px;">(Standard PCI strategy)</div>
+                                    <div style="font-size:10px; color:var(--color-muted); margin-top:2px;">(Standard PCI strategy)</div>
                                 </div>
                             </label>
                         </div>
-                        <div style="border-top: 1px solid #eee; padding-top: 6px;">
+                        <div style="border-top: 1px solid var(--color-paper-2); padding-top: 6px;">
                             <label class="ac-radio-label" style="margin: 0;">
                                 <input type="radio" name="dapt-p2y12" value="tiga180" style="margin-top:2px;">
                                 <div>
                                     <strong>Ticagrelor 180 mg</strong> (90 mg x 2 tabs) stat
-                                    <div style="font-size:10px; color:#666; margin-top:2px;">(Preferred Upstream/Loading)</div>
+                                    <div style="font-size:10px; color:var(--color-muted); margin-top:2px;">(Preferred Upstream/Loading)</div>
                                 </div>
                             </label>
                         </div>
-                        <div style="border-top: 1px solid #eee; padding-top: 6px;">
+                        <div style="border-top: 1px solid var(--color-paper-2); padding-top: 6px;">
                             <label class="ac-radio-label" style="margin: 0;">
                                 <input type="radio" name="dapt-p2y12" value="prasa60" style="margin-top:2px;">
                                 <div>
-                                    <strong style="color: #c0392b;">Prasugrel 60 mg</strong> (10 mg x 6 tabs) stat
-                                    <div style="font-size:10px; color:#666; margin-top:2px;">— ให้ใน Cath Lab เท่านั้น</div>
+                                    <strong style="color: var(--clin-danger);">Prasugrel 60 mg</strong> (10 mg x 6 tabs) stat
+                                    <div style="font-size:10px; color:var(--color-muted); margin-top:2px;">— ให้ใน Cath Lab เท่านั้น</div>
                                 </div>
                             </label>
                         </div>
                     </div>
                     
                     <!-- Recommendation Hint Box -->
-                    <div id="dapt-hint-box" style="margin-top: 6px; padding: 8px; background: #fffdf0; border: 1px solid #f1c40f; border-radius: 4px; font-size: 11px; display: none;"></div>
+                    <div id="dapt-hint-box" style="margin-top: 6px; padding: 8px; background: var(--clin-warn-bg); border: 1px solid var(--clin-warn-edge); border-radius: 4px; font-size: 11px; display: none;"></div>
                 </div>
             </div>
 
             <!-- Right: Anticoagulant Selection + Recommendation -->
             <div style="display: flex; flex-direction: column; gap: 12px;">
 
-                <div id="anticoag-panel" style="background: #fff; border: 1px solid #ddd; border-radius: 6px; padding: 12px; position: relative;">
+                <div id="anticoag-panel" style="background: var(--color-surface); border: 1px solid var(--color-paper-3); border-radius: 6px; padding: 12px; position: relative;">
                     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
-                        <strong style="font-size:11px;color:#555;margin:0;">Anticoagulant Selection</strong>
-                        <button type="button" id="reset-anticoag-btn" style="font-size: 10px; padding: 2px 6px; cursor: pointer; background: #f8d7da; border: 1px solid #f5c6cb; border-radius: 4px; color: #721c24; border-style: solid; font-weight: bold;">ล้างตัวเลือก</button>
+                        <strong style="font-size:11px;color:var(--color-muted);margin:0;">Anticoagulant Selection</strong>
+                        <button type="button" id="reset-anticoag-btn" style="font-size: 10px; padding: 2px 6px; cursor: pointer; background: var(--clin-danger-tint); border: 1px solid var(--clin-danger-edge); border-radius: 4px; color: var(--clin-danger-deep); border-style: solid; font-weight: bold;">ล้างตัวเลือก</button>
                     </div>
                     <div style="font-size:12px; display: flex; flex-direction: column; gap: 8px;">
                         <div>
                             <label id="ac-label-fonda" class="ac-radio-label" style="margin: 0;">
                                 <input type="radio" id="ac-radio-fonda" name="anticoag-choice" value="fonda" style="margin-top:2px;">
                                 <div>
-                                    <strong style="color:#c0392b;">Fondaparinux 2.5 mg SC OD</strong>
+                                    <strong style="color:var(--clin-danger);">Fondaparinux 2.5 mg SC OD</strong>
                                     <span id="ac-badge-fonda" class="ac-badge" style="display:none;"></span>
-                                    <div style="font-size:10px; color:#666; margin-top:2px;" id="ac-fonda-hint">(Preferred — eGFR --)</div>
-                                    <div id="ac-fonda-ci-msg" style="display:none; font-size:10px; color:#c0392b; margin-top:2px; font-weight:bold;"></div>
-                                    <div id="ac-fonda-override-msg" style="display:none; font-size:10px; color:#e67e22; margin-top:2px;"></div>
+                                    <div style="font-size:10px; color:var(--color-muted); margin-top:2px;" id="ac-fonda-hint">(Preferred — eGFR --)</div>
+                                    <div id="ac-fonda-ci-msg" style="display:none; font-size:10px; color:var(--clin-danger); margin-top:2px; font-weight:bold;"></div>
+                                    <div id="ac-fonda-override-msg" style="display:none; font-size:10px; color:var(--clin-urgent); margin-top:2px;"></div>
                                 </div>
                             </label>
                         </div>
-                        <div style="border-top: 1px solid #eee; padding-top: 6px;">
+                        <div style="border-top: 1px solid var(--color-paper-2); padding-top: 6px;">
                             <label id="ac-label-enox" class="ac-radio-label" style="margin: 0;">
                                 <input type="radio" id="ac-radio-enox" name="anticoag-choice" value="enox" style="margin-top:2px;">
                                 <div>
-                                    <strong id="ac-enox-text" style="color:#c0392b;">Enoxaparin -- mg SC</strong>
+                                    <strong id="ac-enox-text" style="color:var(--clin-danger);">Enoxaparin -- mg SC</strong>
                                     <span id="ac-badge-enox" class="ac-badge" style="display:none;"></span>
-                                    <div style="font-size:10px; color:#666; margin-top:2px;" id="ac-enox-hint">
+                                    <div style="font-size:10px; color:var(--color-muted); margin-top:2px;" id="ac-enox-hint">
                                         (1 mg/kg q12h ทุกอายุ — GFR &lt; 30 → 1 mg/kg once daily)
                                     </div>
                                     <div id="enox-frequency-container" style="display: none; margin-top: 6px; padding-left: 4px; gap: 12px;">
@@ -740,18 +740,18 @@
                                             <input type="radio" name="enox-freq" value="q24h"> OD (once daily)
                                         </label>
                                     </div>
-                                    <div id="ac-enox-ci-msg" style="display:none; font-size:10px; color:#c0392b; margin-top:2px; font-weight:bold;"></div>
-                                    <div id="ac-enox-override-msg" style="display:none; font-size:10px; color:#e67e22; margin-top:2px;"></div>
+                                    <div id="ac-enox-ci-msg" style="display:none; font-size:10px; color:var(--clin-danger); margin-top:2px; font-weight:bold;"></div>
+                                    <div id="ac-enox-override-msg" style="display:none; font-size:10px; color:var(--clin-urgent); margin-top:2px;"></div>
                                 </div>
                             </label>
                         </div>
-                        <div style="border-top: 1px solid #eee; padding-top: 6px;">
+                        <div style="border-top: 1px solid var(--color-paper-2); padding-top: 6px;">
                             <label id="ac-label-hep" class="ac-radio-label" style="margin: 0;">
                                 <input type="radio" id="ac-radio-hep" name="anticoag-choice" value="hep" style="margin-top:2px;">
                                 <div>
-                                    <strong style="color:#c0392b;">Heparin IV drip</strong>
+                                    <strong style="color:var(--clin-danger);">Heparin IV drip</strong>
                                     <span id="ac-badge-hep" class="ac-badge" style="display:none;"></span>
-                                    <div style="font-size:10px; color:#666; margin-top:2px;" id="ac-hep-hint">(eGFR &lt;15 mL/min)</div>
+                                    <div style="font-size:10px; color:var(--color-muted); margin-top:2px;" id="ac-hep-hint">(eGFR &lt;15 mL/min)</div>
                                 </div>
                             </label>
                         </div>
@@ -759,7 +759,7 @@
                 </div>
                 
                 <div>
-                    <div style="font-size: 11px; font-weight: bold; color: #7f8c8d; margin-bottom: 6px;">Calculated Recommendation: <span id="screen-anticoag" style="color: #333;">--</span></div>
+                    <div style="font-size: 11px; font-weight: bold; color: var(--color-muted); margin-bottom: 6px;">Calculated Recommendation: <span id="screen-anticoag" style="color: var(--color-ink-2);">--</span></div>
                 </div>
             </div>
 
@@ -805,12 +805,12 @@
                     <div class="divider"></div>
                     <strong>hs-Troponin I:</strong><br>
                     <span id="p-troponin-values">(ไม่ได้กรอก)</span><br>
-                    <span id="p-rphch-note" style="font-size:9.5px;color:#666;"></span>
+                    <span id="p-rphch-note" style="font-size:9.5px;color:var(--color-muted);"></span>
 
                     <div class="order-blank-space"></div>
 
                     <div class="print-signature-block">
-                        <small style="color:#777;font-size:9px;">
+                        <small style="color:var(--color-muted);font-size:9px;">
                             Version: 2.1.2<br>
                             2025 ACC/AHA ACS<br>
                             2023 ESC NSTEMI Guideline
@@ -967,9 +967,9 @@ document.addEventListener('DOMContentLoaded', () => {
         
         let fondaWarning = '&nbsp;<small>(Preferred)</small>';
         if (fondaOvr) {
-            fondaWarning = `&nbsp;<span style="color:#c0392b;font-weight:bold;font-size:9px;">ใช้นอกGuideline ไม่ควรให้เมื่อ eGFR &lt; ${FONDA_MIN_EGFR}</span>`;
+            fondaWarning = `&nbsp;<span style="color:var(--clin-danger);font-weight:bold;font-size:9px;">ใช้นอกGuideline ไม่ควรให้เมื่อ eGFR &lt; ${FONDA_MIN_EGFR}</span>`;
         } else if (fondaNA) {
-            fondaWarning = `&nbsp;<span style="color:#c0392b;font-size:9px;">GFR&lt;${FONDA_MIN_EGFR} — ห้ามให้</span>`;
+            fondaWarning = `&nbsp;<span style="color:var(--clin-danger);font-size:9px;">GFR&lt;${FONDA_MIN_EGFR} — ห้ามให้</span>`;
         }
         
         let html = `
@@ -977,7 +977,7 @@ document.addEventListener('DOMContentLoaded', () => {
             <strong>${chk('fonda')} Fondaparinux</strong>
             ${fondaWarning}<br>
             2.5 mg SC OD × 5 Days<br>
-            <span style="font-size:9px;color:#666;">(CI: eGFR &lt;${FONDA_MIN_EGFR} mL/min)<br>(— ถ้าทำ PCI ต้องเพิ่ม UFH bolus)</span>
+            <span style="font-size:9px;color:var(--color-muted);">(CI: eGFR &lt;${FONDA_MIN_EGFR} mL/min)<br>(— ถ้าทำ PCI ต้องเพิ่ม UFH bolus)</span>
         </div>`;
 
         // Enoxaparin
@@ -999,7 +999,7 @@ document.addEventListener('DOMContentLoaded', () => {
             
             let enoxWarning = '';
             if (enoxOvr) {
-                enoxWarning = `&nbsp;<span style="color:#c0392b;font-weight:bold;font-size:9px;">ใช้นอกGuideline ไม่ควรให้เมื่อ eGFR &lt; ${ENOX_MIN_EGFR}</span>`;
+                enoxWarning = `&nbsp;<span style="color:var(--clin-danger);font-weight:bold;font-size:9px;">ใช้นอกGuideline ไม่ควรให้เมื่อ eGFR &lt; ${ENOX_MIN_EGFR}</span>`;
             }
             
             html += `
@@ -1007,7 +1007,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 <strong>${chkEnox} Enoxaparin</strong>${enoxWarning}<br>
                 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<strong>${chk40} 0.4 ml</strong> &nbsp;<strong>${chk60} 0.6 ml</strong><br>
                 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;SC &nbsp;<strong>${chkQ12} q 12 hr</strong> &nbsp;<strong>${chkOD} OD</strong> × 5 Days<br>
-                <span style="font-size:9px;color:#666;">(${enox.mgPerKg} mg/kg = ${weight > 0 ? enoxDose + ' mg' : '............ mg'} — GFR &lt; ${ENOX_OD_EGFR} → 1 mg/kg once daily)<br>
+                <span style="font-size:9px;color:var(--color-muted);">(${enox.mgPerKg} mg/kg = ${weight > 0 ? enoxDose + ' mg' : '............ mg'} — GFR &lt; ${ENOX_OD_EGFR} → 1 mg/kg once daily)<br>
                 (CI: eGFR &lt;${ENOX_MIN_EGFR} mL/min)<br>
                 (0.4 ml = 40 mg, 0.6 ml = 60 mg)</span>
             </div>`;
@@ -1015,8 +1015,8 @@ document.addEventListener('DOMContentLoaded', () => {
             html += `
             <div class="ac-opt na">
                 <strong>☐ Enoxaparin</strong>
-                &nbsp;<span style="font-size:9px;color:#c0392b;">GFR&lt;${ENOX_MIN_EGFR} — ไม่แนะนำ</span><br>
-                <span style="font-size:9px;color:#666;">(CI: eGFR &lt;${ENOX_MIN_EGFR} mL/min)</span>
+                &nbsp;<span style="font-size:9px;color:var(--clin-danger);">GFR&lt;${ENOX_MIN_EGFR} — ไม่แนะนำ</span><br>
+                <span style="font-size:9px;color:var(--color-muted);">(CI: eGFR &lt;${ENOX_MIN_EGFR} mL/min)</span>
             </div>`;
         }
 
@@ -1099,14 +1099,14 @@ document.addEventListener('DOMContentLoaded', () => {
             const enoxFreq = document.querySelector('input[name="enox-freq"]:checked')?.value || 'q12h';
             const enox = enoxFor(weight, enoxFreq);
             const enoxDose = enox.dose;
-            $('ac-fonda-hint').innerHTML = `(Preferred — eGFR ${egfrLive.toFixed(0)})<br><span style="color:#c0392b;">(CI: eGFR &lt;${FONDA_MIN_EGFR} mL/min)<br>(— ถ้าทำ PCI ต้องเพิ่ม UFH bolus)</span>`;
+            $('ac-fonda-hint').innerHTML = `(Preferred — eGFR ${egfrLive.toFixed(0)})<br><span style="color:var(--clin-danger);">(CI: eGFR &lt;${FONDA_MIN_EGFR} mL/min)<br>(— ถ้าทำ PCI ต้องเพิ่ม UFH bolus)</span>`;
             $('ac-enox-text').textContent = `Enoxaparin ${enoxDose} mg SC`;
-            $('ac-enox-hint').innerHTML = `(${enox.mgPerKg} mg/kg = ${enoxDose} mg — GFR &lt; ${ENOX_OD_EGFR} → 1 mg/kg once daily)<br><span style="color:#c0392b;">(CI: eGFR &lt;${ENOX_MIN_EGFR} mL/min)</span><br>(0.4 ml = 40 mg, 0.6 ml = 60 mg)`;
+            $('ac-enox-hint').innerHTML = `(${enox.mgPerKg} mg/kg = ${enoxDose} mg — GFR &lt; ${ENOX_OD_EGFR} → 1 mg/kg once daily)<br><span style="color:var(--clin-danger);">(CI: eGFR &lt;${ENOX_MIN_EGFR} mL/min)</span><br>(0.4 ml = 40 mg, 0.6 ml = 60 mg)`;
             $('ac-hep-hint').textContent = `(eGFR <${ENOX_MIN_EGFR} mL/min)`;
         } else {
-            $('ac-fonda-hint').innerHTML = `(Preferred — eGFR --)<br><span style="color:#c0392b;">(CI: eGFR &lt;${FONDA_MIN_EGFR} mL/min)<br>(— ถ้าทำ PCI ต้องเพิ่ม UFH bolus)</span>`;
+            $('ac-fonda-hint').innerHTML = `(Preferred — eGFR --)<br><span style="color:var(--clin-danger);">(CI: eGFR &lt;${FONDA_MIN_EGFR} mL/min)<br>(— ถ้าทำ PCI ต้องเพิ่ม UFH bolus)</span>`;
             $('ac-enox-text').textContent = 'Enoxaparin -- mg SC';
-            $('ac-enox-hint').innerHTML = `(1 mg/kg q12h ทุกอายุ = -- mg — GFR &lt; ${ENOX_OD_EGFR} → 1 mg/kg once daily)<br><span style="color:#c0392b;">(CI: eGFR &lt;${ENOX_MIN_EGFR} mL/min)</span><br>(0.4 ml = 40 mg, 0.6 ml = 60 mg)`;
+            $('ac-enox-hint').innerHTML = `(1 mg/kg q12h ทุกอายุ = -- mg — GFR &lt; ${ENOX_OD_EGFR} → 1 mg/kg once daily)<br><span style="color:var(--clin-danger);">(CI: eGFR &lt;${ENOX_MIN_EGFR} mL/min)</span><br>(0.4 ml = 40 mg, 0.6 ml = 60 mg)`;
             $('ac-hep-hint').textContent = `(eGFR <${ENOX_MIN_EGFR} mL/min)`;
         }
 
@@ -1217,13 +1217,13 @@ document.addEventListener('DOMContentLoaded', () => {
         <div class="ac-opt">\
             <strong>☐ Fondaparinux</strong> &nbsp;<small>(Preferred)</small><br>\
             2.5 mg SC OD × 5 Days<br>\
-            <span style="font-size:9px;color:#666;">(CI: eGFR &lt;${FONDA_MIN_EGFR} mL/min)<br>(— ถ้าทำ PCI ต้องเพิ่ม UFH bolus)</span>\
+            <span style="font-size:9px;color:var(--color-muted);">(CI: eGFR &lt;${FONDA_MIN_EGFR} mL/min)<br>(— ถ้าทำ PCI ต้องเพิ่ม UFH bolus)</span>\
         </div>\
         <div class="ac-opt">\
             <strong>☐ Enoxaparin</strong><br>\
             &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<strong>☐ 0.4 ml</strong> &nbsp;<strong>☐ 0.6 ml</strong><br>\
             &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;SC &nbsp;<strong>☐ q 12 hr</strong> &nbsp;<strong>☐ OD</strong> × 5 Days<br>\
-            <span style="font-size:9px;color:#666;">(1 mg/kg q12h ทุกอายุ = ............ mg — GFR &lt; 30 → 1 mg/kg once daily)<br>\
+            <span style="font-size:9px;color:var(--color-muted);">(1 mg/kg q12h ทุกอายุ = ............ mg — GFR &lt; 30 → 1 mg/kg once daily)<br>\
             (CI: eGFR &lt;15 mL/min)<br>\
             (0.4 ml = 40 mg, 0.6 ml = 60 mg)</span>\
         </div>\
@@ -1393,7 +1393,7 @@ document.addEventListener('DOMContentLoaded', () => {
         $('p-hr').textContent     = hasGraceVars ? hr : '--';
         $('p-sbp').textContent    = hasGraceVars ? sbp : '--';
         $('p-cr').textContent     = hasGraceVars ? cr : '--';
-        $('p-asa').innerHTML      = asaAlrg ? '<strong style="color:red;">YES </strong>' : 'No';
+        $('p-asa').innerHTML      = asaAlrg ? '<strong style="color:var(--clin-danger);">YES </strong>' : 'No';
         $('p-killip').textContent = ({ '1': 'I', '2': 'II', '3': 'III', '4': 'IV' })[killip] || killip;
         $('p-grace').textContent  = graceScore !== null ? graceScore : '--';
 
@@ -1425,7 +1425,7 @@ document.addEventListener('DOMContentLoaded', () => {
         $('p-troponin-values').innerHTML = tropDisplay.join('<br>') || '(ไม่ได้กรอก)';
         $('p-rphch-note').textContent = fromRpc ? '(เจาะจาก รพช. แล้ว — ไม่ต้องเจาะซ้ำ)' : '';
         $('p-troponin-lab').innerHTML = fromRpc
-            ? '☐ hs-troponin I Hr.0 and 3<br><small style="color:#888;">(เจาะจาก รพช. แล้ว — ไม่ต้องซ้ำ)</small>'
+            ? '☐ hs-troponin I Hr.0 and 3<br><small style="color:var(--color-muted);">(เจาะจาก รพช. แล้ว — ไม่ต้องซ้ำ)</small>'
             : '☐ hs-troponin I Hr.0 and 3';
 
         // Compute shared DAPT P2Y12 selection once (used below and in updateDaptHints)
@@ -1433,8 +1433,8 @@ document.addEventListener('DOMContentLoaded', () => {
         const daptAsa = $('dapt-asa').checked;
 
         if (asaAlrg) {
-            $('p-asa-stat').innerHTML = '<strong style="color:red;">ห้ามให้ ASA (Allergy )</strong>';
-            $('p-asa-cont').innerHTML = '<strong style="color:red;">ห้ามให้ ASA (Allergy )</strong>';
+            $('p-asa-stat').innerHTML = '<strong style="color:var(--clin-danger);">ห้ามให้ ASA (Allergy )</strong>';
+            $('p-asa-cont').innerHTML = '<strong style="color:var(--clin-danger);">ห้ามให้ ASA (Allergy )</strong>';
         } else {
             $('p-asa-stat').innerHTML = (daptAsa ? '☑' : '☐') + ' ASA (300) 1 tab chew stat';
             $('p-asa-cont').innerHTML = (daptAsa ? '☑' : '☐') + ' ASA (81) 1×1 pc';
@@ -1451,7 +1451,7 @@ document.addEventListener('DOMContentLoaded', () => {
         // Prasugrel dose reduction: 5 mg if weight < 60 kg or age >= 75
         const prasaReduced = (weight > 0 && weight < 60) || (age >= 75);
         const prasaDose = prasaReduced ? 5 : 10;
-        const prasaDoseHint = prasaReduced ? ' <small style="color:#c0392b;">(ลด dose: น้ำหนัก &lt; 60kg หรือ อายุ &ge; 75)</small>' : '';
+        const prasaDoseHint = prasaReduced ? ' <small style="color:var(--clin-danger);">(ลด dose: น้ำหนัก &lt; 60kg หรือ อายุ &ge; 75)</small>' : '';
         $('p-prasa-cont').innerHTML = (p2y12Val === 'prasa60' ? '☑' : '☐') + ` Prasugrel (${prasaDose}) 1×1 pc` + prasaDoseHint;
     }
 
@@ -1510,13 +1510,13 @@ document.addEventListener('DOMContentLoaded', () => {
         if (daptHintBox) {
             let hintHtml = '';
             if (risk === 'very-high' || risk === 'high') {
-                hintHtml += `<div style="color: #c0392b; font-weight: bold; margin-bottom: 4px;">ผู้ป่วยมีความเสี่ยงสูง (Early Invasive &lt; 24 ชม.) แนะนำ Hold P2Y12 ไปโหลดในห้องสวนหัวใจ (Cath Lab)</div>`;
+                hintHtml += `<div style="color: var(--clin-danger); font-weight: bold; margin-bottom: 4px;">ผู้ป่วยมีความเสี่ยงสูง (Early Invasive &lt; 24 ชม.) แนะนำ Hold P2Y12 ไปโหลดในห้องสวนหัวใจ (Cath Lab)</div>`;
             } else {
-                hintHtml += `<div style="color: #27ae60; font-weight: bold; margin-bottom: 4px;">Upstream Treatment (คิว Cath &gt; 24 ชม. หรือรักษาทางยา) แนะนำโหลด Ticagrelor 180 mg หรือ Clopidogrel 300-600 mg</div>`;
+                hintHtml += `<div style="color: var(--clin-ok); font-weight: bold; margin-bottom: 4px;">Upstream Treatment (คิว Cath &gt; 24 ชม. หรือรักษาทางยา) แนะนำโหลด Ticagrelor 180 mg หรือ Clopidogrel 300-600 mg</div>`;
             }
 
             if (p2y12Val === 'prasa60') {
-                hintHtml += `<div style="color: red; font-weight: bold; margin-top: 4px; padding-top: 4px; border-top: 1px solid #f1c40f;">Prasugrel: ห้ามใช้เป็น Pre-treatment ใน ER และห้ามให้ในผู้ป่วยที่มีประวัติ Stroke/TIA (ให้เฉพาะใน Cath lab เท่านั้น)</div>`;
+                hintHtml += `<div style="color: var(--clin-danger); font-weight: bold; margin-top: 4px; padding-top: 4px; border-top: 1px solid var(--clin-warn-edge);">Prasugrel: ห้ามใช้เป็น Pre-treatment ใน ER และห้ามให้ในผู้ป่วยที่มีประวัติ Stroke/TIA (ให้เฉพาะใน Cath lab เท่านั้น)</div>`;
             }
 
             daptHintBox.innerHTML = hintHtml;

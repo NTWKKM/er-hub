@@ -1,8 +1,12 @@
 /* Hallmark · checked: 2026-11-29 · genre: modern-minimal (inferred) · scope: orders/ and tools/
- * floor: open (colour literals 48, spacing 24a, render contrast 40) · fixed: 30a, 10a, 67, 63, 33, 34, 26a · copy: verbatim
+ * floor: rt-PA V1/V2 keep literals pinned by tests (48, 24a); clinical colours on --clin-* tokens · fixed: 30a, 10a, 67, 63, 33, 34, 26a, 48, 24a, 40 · copy: verbatim
  * dismissed 30a · print checkbox glyphs, the rt-PA test-pinned labels and the printed order warnings stay as the A4 sheet prints them
  * dismissed 67 · acronyms and drug codes (NSTEMI, ABG / VBG, 2HRZE / 4HR, ER NOTE wordmark) are typed capitals, not a caps style
  * dismissed 47a · the NIHSS title-bar is the printed sheet heading, not drawn window chrome
+ * dismissed 56 · .dual-abx-table th sticks inside its own scrolling .table-responsive-wrap, never under the nav
+ * dismissed 63 · the printed version-attribution lines and Electrolyte bullet lists (•) are print and list markup, not meta strings
+ * dismissed 40 · NIHSS score cells are borderless inputs inside a ruled table; the cell rule is the field edge
+ * dismissed 73 · ABX table rows sit in their own scrolling wrap; the note card below never covers visible text
  * built: the project · redesign: polish · v2.0.0 */
 /* Shared Dose/navy tokens (same file as the portal); the vars below map the legacy names onto them. */
 @import url("./ui/tokens.css");
@@ -193,17 +197,17 @@
     --nav-rule: color-mix(in oklab, var(--color-accent-ink) 30%, transparent);
 
     /* Safety Tiers */
-    --safety-safe-bg: #f0fdf4;
-    --safety-safe-border: #86efac;
-    --safety-safe-text: #166534;
+    --safety-safe-bg: var(--clin-ok-bg);
+    --safety-safe-border: var(--clin-ok-edge);
+    --safety-safe-text: var(--clin-ok-deep);
 
-    --safety-warn-bg: #fffbeb;
-    --safety-warn-border: #fde68a;
-    --safety-warn-text: #92400e;
+    --safety-warn-bg: var(--clin-warn-bg);
+    --safety-warn-border: var(--clin-warn-edge);
+    --safety-warn-text: var(--clin-warn-deep);
 
-    --safety-danger-bg: #fef2f2;
-    --safety-danger-border: #fca5a5;
-    --safety-danger-text: #991b1b;
+    --safety-danger-bg: var(--clin-danger-bg);
+    --safety-danger-border: var(--clin-danger-edge);
+    --safety-danger-text: var(--clin-danger-deep);
 
     /* Typography & Fonts */
     --font-ui: var(--font-body);
@@ -301,7 +305,7 @@ h3 {
     width: 150px;
     font-weight: bold;
     text-align: right;
-    padding-right: 12px;
+    padding-right: var(--space-sm);
     font-size: 14px;
 }
 
@@ -351,7 +355,7 @@ input[type="checkbox"] {
 .gender-radio {
     display: inline-flex;
     align-items: center;
-    gap: 4px;
+    gap: var(--space-2xs);
     margin-right: 10px;
     cursor: pointer;
     font-size: 14px;
@@ -381,21 +385,21 @@ input[type="checkbox"] {
 .fib-choice-group {
     display: flex;
     gap: 10px;
-    margin-top: 8px;
+    margin-top: var(--space-xs);
 }
 
 .fib-card {
     flex: 1;
-    border: 2px solid #ddd;
+    border: 2px solid var(--color-paper-3);
     border-radius: 8px;
-    padding: 12px;
+    padding: var(--space-sm);
     cursor: pointer;
     transition: color 0.2s, background-color 0.2s, border-color 0.2s, box-shadow 0.2s, transform 0.2s, opacity 0.2s;
 }
 
 .theme-stroke .fib-card:hover {
-    border-color: #9eccff;
-    background: #f4f9ff;
+    border-color: var(--color-accent-edge);
+    background: var(--color-paper);
 }
 
 .theme-stroke .fib-card.selected {
@@ -404,8 +408,8 @@ input[type="checkbox"] {
 }
 
 .theme-cardiac .fib-card:hover {
-    border-color: #e0a59a;
-    background: #fff8f7;
+    border-color: var(--clin-danger-edge);
+    background: var(--color-paper);
 }
 
 .theme-cardiac .fib-card.selected {
@@ -414,7 +418,7 @@ input[type="checkbox"] {
 }
 
 .fib-card input {
-    margin-right: 8px;
+    margin-right: var(--space-xs);
 }
 
 .fib-card strong {
@@ -423,16 +427,16 @@ input[type="checkbox"] {
 
 .fib-card small {
     display: block;
-    color: #777;
+    color: var(--color-muted);
     margin-top: 3px;
     font-size: 11.5px;
 }
 
 .sk-warning-wrap {
     margin-top: 10px;
-    padding: 10px 12px;
-    background: #fff3cd;
-    border-left: 4px solid #e67e22;
+    padding: 10px var(--space-sm);
+    background: var(--clin-warn-bg);
+    border-left: 4px solid var(--clin-urgent-fill);
     border-radius: 4px;
     font-size: 13.5px;
 }
@@ -454,9 +458,9 @@ input[type="checkbox"] {
     flex-shrink: 0;
     display: flex;
     align-items: center;
-    gap: 12px;
+    gap: var(--space-sm);
     background: var(--nav-bg);
-    padding: 0 24px;
+    padding: 0 var(--space-lg);
     height: 56px;
     box-sizing: border-box;
     color: var(--nav-ink);
@@ -489,7 +493,7 @@ input[type="checkbox"] {
     color: var(--nav-ink);
     font-size: 14px;
     border-left: 1px solid var(--nav-rule);
-    padding-left: 16px;
+    padding-left: var(--space-md);
 }
 
 .nav-title-short {
@@ -504,14 +508,14 @@ input[type="checkbox"] {
     align-items: center;
     font-family: var(--font-mono, monospace);
     opacity: 0.85;
-    padding-right: 4px;
+    padding-right: var(--space-2xs);
 }
 
 /* ===== Buttons ===== */
 .btn {
     width: 100%;
     min-height: 48px;
-    padding: 12px 16px;
+    padding: var(--space-sm) var(--space-md);
     border: none;
     border-radius: var(--radius-input);
     color: var(--color-accent-ink);
@@ -542,27 +546,27 @@ input[type="checkbox"] {
 .hidden { display: none !important; }
 
 .field-error {
-    border-color: #c0392b !important;
-    box-shadow: 0 0 5px rgba(192, 57, 43, 0.4) !important;
+    border-color: var(--clin-danger) !important;
+    box-shadow: 0 0 5px color-mix(in oklch, var(--clin-danger) 40%, transparent) !important;
 }
 
 .inline-error-msg {
-    color: #c0392b;
+    color: var(--clin-danger);
     font-size: 13px;
     font-weight: bold;
-    padding: 4px 0 4px 162px;
-    margin-bottom: 8px;
+    padding: var(--space-2xs) 0 var(--space-2xs) 162px;
+    margin-bottom: var(--space-xs);
 }
 
 .clinical-warning {
-    background: #fff3cd;
-    border: 2px solid #e67e22;
+    background: var(--clin-warn-bg);
+    border: 2px solid var(--clin-urgent-fill);
     border-radius: 6px;
-    padding: 12px 16px;
+    padding: var(--space-sm) var(--space-md);
     margin: 10px 0;
     font-size: 14px;
     font-weight: bold;
-    color: #856404;
+    color: var(--clin-warn);
     line-height: 1.5;
 }
 
@@ -572,19 +576,19 @@ input[type="checkbox"] {
     bottom: 0;
     left: 0;
     right: 0;
-    background: #27ae60;
-    color: #fff;
-    padding: 12px 20px;
+    background: var(--clin-ok);
+    color: var(--color-on-fill);
+    padding: var(--space-sm) 20px;
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 12px;
+    gap: var(--space-sm);
     z-index: 1000;
-    box-shadow: 0 -2px 10px rgba(0,0,0,0.2);
+    box-shadow: 0 -2px 10px color-mix(in oklch, var(--color-ink) 20%, transparent);
 }
 
 .float-print-bar button {
-    padding: 8px 18px;
+    padding: var(--space-xs) 18px;
     border: none;
     border-radius: 5px;
     font-size: 14px;
@@ -594,13 +598,13 @@ input[type="checkbox"] {
 }
 
 .float-print-bar .btn-print-now {
-    background: #fff;
-    color: #27ae60;
+    background: var(--color-surface);
+    color: var(--clin-ok);
 }
 
 .float-print-bar .btn-view-order {
-    background: rgba(255,255,255,0.2);
-    color: #fff;
+    background: color-mix(in oklch, var(--color-surface) 20%, transparent);
+    color: var(--color-on-fill);
 }
 
 
@@ -612,7 +616,7 @@ input[type="checkbox"] {
 
 .summary-banner {
     border-radius: 8px;
-    padding: 16px;
+    padding: var(--space-md);
     margin: 20px 0;
     display: flex;
     flex-wrap: wrap;
@@ -648,15 +652,15 @@ input[type="checkbox"] {
 
 .dose-label {
     font-size: 12px;
-    color: #555;
+    color: var(--color-muted);
 }
 
 .note-pill {
-    background: #ecf0f1;
+    background: var(--color-paper-2);
     padding: 7px 14px;
     border-radius: 20px;
     font-size: 12.5px;
-    color: #444;
+    color: var(--color-ink-2);
 }
 
 .note-pill.warn {
@@ -699,7 +703,7 @@ input[type="checkbox"] {
 
 @media (max-width: 768px) {
     .top-nav {
-        padding: 0 16px;
+        padding: 0 var(--space-md);
     }
 }
 
@@ -707,7 +711,7 @@ input[type="checkbox"] {
 @media (max-width: 899px) {
     .inline-input-group {
         flex-direction: column;
-        gap: 4px;
+        gap: var(--space-2xs);
     }
     .inline-input-group label {
         width: auto;
@@ -726,7 +730,7 @@ input[type="checkbox"] {
         --page-pad: 8px;
     }
     .form-container {
-        padding: 12px;
+        padding: var(--space-sm);
         border-radius: 8px;
     }
     .header h1 {
@@ -743,8 +747,8 @@ input[type="checkbox"] {
         display: block;
         text-align: center;
         font-size: 11px;
-        color: #888;
-        padding: 4px 0;
+        color: var(--color-muted);
+        padding: var(--space-2xs) 0;
     }
 
     /* Flag checkboxes: stack vertically */
@@ -764,7 +768,7 @@ input[type="checkbox"] {
   left: 0;
   background: var(--color-accent-deep);
   color: var(--color-accent-ink);
-  padding: 8px 16px;
+  padding: var(--space-xs) var(--space-md);
   z-index: 200;
   font-family: var(--font-ui, 'Inter Tight', sans-serif);
   font-size: 14px;
@@ -822,14 +826,14 @@ dialog,
 
 dialog::backdrop,
 [popover]::backdrop {
-    background-color: rgba(26, 26, 26, 0.4);
+    background-color: color-mix(in oklch, var(--color-ink) 40%, transparent);
     backdrop-filter: blur(4px);
     transition: display 0.22s allow-discrete,
                 overlay 0.22s allow-discrete,
                 background-color 0.22s ease-out;
 
     @starting-style {
-        background-color: rgba(26, 26, 26, 0);
+        background-color: color-mix(in oklch, var(--color-ink) 0%, transparent);
     }
 }
 
@@ -847,7 +851,7 @@ dialog::backdrop,
     .result-box {
         flex-direction: column;
         align-items: stretch;
-        gap: 12px;
+        gap: var(--space-sm);
     }
     .result-box .rate-large {
         text-align: right;
@@ -930,3 +934,10 @@ details.reference-card[open]::details-content {
   margin-top: 6px;
 }
 
+
+/* Field edges hold 3:1 against the card (Hallmark 40). Error and invalid states keep their own colour; focus adds its ring on top. */
+input:not([type="checkbox"], [type="radio"], [type="range"], [type="hidden"], [type="color"], [type="button"], [type="submit"], [type="reset"], .field-error, [aria-invalid="true"]):not(:disabled),
+select:not(.field-error, [aria-invalid="true"]):not(:disabled),
+textarea:not(.field-error, [aria-invalid="true"]):not(:disabled) {
+    border-color: var(--color-muted) !important;
+}

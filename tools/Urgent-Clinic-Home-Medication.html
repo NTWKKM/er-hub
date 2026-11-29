@@ -11,7 +11,7 @@
 /* Nav bar overrides to match shared/base.css injected-nav pattern */
 .top-nav {
   justify-content: flex-start !important;
-  gap: 12px;
+  gap: var(--space-sm);
 }
 .top-nav .nav-home {
   font-weight: 700;
@@ -29,13 +29,14 @@
   .nav-title-short { display: inline; }
 }
 @media (max-width: 768px) {
-  .top-nav { padding: 0 16px; }
+  .top-nav { padding: 0 var(--space-md); }
 }
 
 /* Local CSS overrides to adapt the clinical table for ER Note dark screen style */
 .med-card {
   margin-bottom: 80px; /* Space for fixed bottom action bar */
-  padding: 16px;
+  overflow-x: auto; /* the dose table scrolls inside the card on phones; the body clips */
+  padding: var(--space-md);
 }
 .med-table {
   width: 100%;
@@ -52,7 +53,7 @@
 }
 .med-table th {
   background-color: var(--accent);
-  color: #fff;
+  color: var(--on-fill);
   font-weight: 700;
   text-align: center;
 }
@@ -64,7 +65,7 @@
   vertical-align: middle;
 }
 .med-table input[type="text"], .med-table input[type="number"] {
-  border: 1px solid var(--line);
+  border: 1px solid var(--muted);
   background-color: var(--bg);
   color: var(--text);
   border-radius: 4px;
@@ -93,7 +94,7 @@
 }
 .med-table .sub-table td {
   border: none;
-  padding: 4px;
+  padding: var(--space-2xs);
 }
 .med-table .sub-table tr:not(:last-child) td {
   border-bottom: 1px dashed var(--line);
@@ -103,19 +104,20 @@
 .meta-input-group {
   display: flex;
   flex-direction: column;
-  gap: 12px;
-  margin-bottom: 16px;
+  gap: var(--space-sm);
+  margin-bottom: var(--space-md);
 }
 .meta-row {
   display: flex;
-  gap: 16px;
+  gap: var(--space-md);
   flex-wrap: wrap;
 }
 .meta-field {
   flex: 1 1 200px;
+  min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: var(--space-2xs);
 }
 .meta-field label {
   font-size: 12px;
@@ -124,7 +126,9 @@
 }
 .meta-field input {
   padding: 6px 10px;
-  border: 1px solid var(--line);
+  border: 1px solid var(--muted);
+  min-width: 0;
+  width: 100%;
   background-color: var(--paper-2);
   color: var(--text);
   border-radius: 4px;
@@ -145,8 +149,8 @@
     margin: 6mm 8mm;
   }
   body {
-    background: #fff !important;
-    color: #000 !important;
+    background: var(--print-paper) !important;
+    color: var(--print-ink) !important;
     font-size: 10px !important;
     line-height: 1.15 !important;
   }
@@ -168,16 +172,16 @@
   .print-title {
     font-size: 13.5px !important;
     margin-bottom: 6px !important;
-    color: #000 !important;
+    color: var(--print-ink) !important;
     text-align: center !important;
     font-weight: bold !important;
   }
   
   .patient-strip {
     display: flex !important;
-    border: 1px solid #000 !important;
+    border: 1px solid var(--print-ink) !important;
     border-radius: 0 !important;
-    padding: 4px 6px !important;
+    padding: var(--space-2xs) 6px !important;
     margin-bottom: 6px !important;
     background: transparent !important;
     box-shadow: none !important;
@@ -185,9 +189,9 @@
   }
   .patient-strip input {
     border: none !important;
-    border-bottom: 1px dotted #000 !important;
+    border-bottom: 1px dotted var(--print-ink) !important;
     background: transparent !important;
-    color: #000 !important;
+    color: var(--print-ink) !important;
     font-size: 12px !important;
     font-weight: bold !important;
     width: 110px !important;
@@ -195,14 +199,14 @@
   }
   .strip-label {
     font-size: 11px !important;
-    color: #000 !important;
+    color: var(--print-ink) !important;
     font-weight: bold !important;
     margin-left: auto !important;
   }
 
   /* Compact metadata group */
   .meta-input-group {
-    gap: 4px !important;
+    gap: var(--space-2xs) !important;
     margin-bottom: 6px !important;
   }
   .meta-row {
@@ -214,34 +218,34 @@
   }
   .meta-field label {
     font-size: 10.5px !important;
-    color: #000 !important;
+    color: var(--print-ink) !important;
   }
   .meta-field input {
     font-size: 11px !important;
-    padding: 1px 2px !important;
+    padding: 1px var(--space-3xs) !important;
     height: 18px !important;
   }
   
   /* Compact table */
   .med-table {
-    border: 1px solid #000 !important;
-    background: #fff !important;
-    color: #000 !important;
+    border: 1px solid var(--print-ink) !important;
+    background: var(--print-paper) !important;
+    color: var(--print-ink) !important;
     font-size: 10px !important;
   }
   .med-table td, .med-table th {
-    border: 1px solid #000 !important;
-    color: #000 !important;
+    border: 1px solid var(--print-ink) !important;
+    color: var(--print-ink) !important;
     padding: 1.5px 3px !important;
   }
   .med-table th {
-    background-color: #000 !important;
-    color: #fff !important;
+    background-color: var(--print-ink) !important;
+    color: var(--on-fill) !important;
     font-size: 11px !important;
   }
   .med-table td.side-header {
-    background-color: #f0f0f0 !important;
-    color: #000 !important;
+    background-color: var(--paper) !important;
+    color: var(--print-ink) !important;
     font-size: 9.5px !important;
     padding: 1px !important;
   }
@@ -252,9 +256,9 @@
   /* Inputs inside table */
   .med-table input[type="text"], .med-table input[type="number"] {
     border: none !important;
-    border-bottom: 1px dotted #000 !important;
+    border-bottom: 1px dotted var(--print-ink) !important;
     background: transparent !important;
-    color: #000 !important;
+    color: var(--print-ink) !important;
     border-radius: 0 !important;
     padding: 0 1px !important;
     height: 16px !important;
@@ -267,29 +271,29 @@
 
   /* Sub-table styling in print */
   .med-table .sub-table thead tr.header-row {
-    background-color: #000 !important;
-    color: #fff !important;
+    background-color: var(--print-ink) !important;
+    color: var(--on-fill) !important;
   }
   .med-table .sub-table thead th {
-    background-color: #000 !important;
-    color: #fff !important;
+    background-color: var(--print-ink) !important;
+    color: var(--on-fill) !important;
     border: none !important;
-    border-bottom: 1px solid #000 !important;
+    border-bottom: 1px solid var(--print-ink) !important;
     font-size: 9.5px !important;
     padding: 1.5px !important;
   }
   .med-table .sub-table thead th:not(:last-child) {
-    border-right: 1px solid #000 !important;
+    border-right: 1px solid var(--print-ink) !important;
   }
   .med-table .sub-table td {
     border: none !important;
-    padding: 2px 3px !important;
+    padding: var(--space-3xs) 3px !important;
   }
   .med-table .sub-table td:not(:last-child) {
-    border-right: 1px solid #000 !important;
+    border-right: 1px solid var(--print-ink) !important;
   }
   .med-table .sub-table tr:not(:last-child) td {
-    border-bottom: 1px dashed #000 !important;
+    border-bottom: 1px dashed var(--print-ink) !important;
   }
   
   /* Checkboxes style for printing */
@@ -298,31 +302,31 @@
     -webkit-appearance: none;
     width: 10px;
     height: 10px;
-    border: 1px solid #000;
+    border: 1px solid var(--print-ink);
     display: inline-flex;
     align-items: center;
     justify-content: center;
     margin-right: 3px;
-    background: #fff;
+    background: var(--print-paper);
     vertical-align: middle;
   }
   input[type="checkbox"]:checked::before {
     content: "✓";
     font-size: 8px;
     font-weight: bold;
-    color: #000;
+    color: var(--print-ink);
   }
   
   /* Signature */
   .med-card div[style*="text-align: right; margin-top:"] {
-    margin-top: 8px !important;
+    margin-top: var(--space-xs) !important;
     font-size: 11px !important;
   }
   #home-med-doctor {
     width: 130px !important;
     font-size: 11px !important;
     border: none !important;
-    border-bottom: 1px dotted #000 !important;
+    border-bottom: 1px dotted var(--print-ink) !important;
     background: transparent !important;
   }
 }
@@ -370,8 +374,8 @@ document.addEventListener('DOMContentLoaded', function() {
       </div>
     </div>
     <div class="meta-row">
-      <div class="meta-field" style="flex: 2; flex-direction: row; align-items: center; gap: 20px;">
-        <span style="display: inline-flex; align-items: center; gap: 12px;">
+      <div class="meta-field" style="flex: 2; flex-direction: row; flex-wrap: wrap; align-items: center; gap: 20px;">
+        <span style="display: inline-flex; flex-wrap: wrap; align-items: center; gap: 12px;">
           <label><input type="checkbox" id="home-med-allergy-none"> ไม่แพ้ยา</label>
           <label><input type="checkbox" id="home-med-allergy-yes"> แพ้ยา</label>
           <input aria-label="Drug allergy details" type="text" id="home-med-allergy-detail" placeholder="ระบุชื่อยาที่แพ้..." style="width: 220px;">
@@ -629,7 +633,7 @@ document.addEventListener('DOMContentLoaded', function() {
         <td colspan="2" class="no-padding-print" style="padding: 0;">
           <table class="sub-table" style="width: 100%;">
             <thead>
-              <tr class="header-row" style="background-color: var(--accent); color: #fff; font-size: 11.5px;">
+              <tr class="header-row" style="background-color: var(--accent); color: var(--on-fill); font-size: 11.5px;">
                 <th style="width: 25%; border-right: 1px solid var(--line); padding: 3px;">dT</th>
                 <th style="width: 40%; border-right: 1px solid var(--line); padding: 3px;">RIG</th>
                 <th style="width: 35%; padding: 3px;">Rabies vaccine</th>
@@ -720,13 +724,13 @@ document.addEventListener('DOMContentLoaded', function() {
 </div>
 
 <!-- Clinical Evidence & Guidelines Drawer -->
-<div class="reference-card no-print" style="max-width:850px; margin:16px auto 0 auto; padding:14px 18px; background:#f8f7f4; border:1px solid #d8d4c8; border-radius:8px; font-size:12.5px; color:#4a4a4a;">
+<div class="reference-card no-print" style="max-width:850px; margin:16px auto 0 auto; padding:14px 18px; background:var(--paper); border:1px solid var(--line); border-radius:8px; font-size:12.5px; color:var(--muted);">
     <details>
-        <summary style="font-weight:700; cursor:pointer; color:#1a1a1a; display:flex; align-items:center; justify-content:space-between;">
+        <summary style="font-weight:700; cursor:pointer; color:var(--ink); display:flex; align-items:center; justify-content:space-between;">
             <span>ข้อมูลอ้างอิงและแนวทางเวชปฏิบัติ (Rabies &amp; Tetanus PEP Guidelines)</span>
-            <span style="font-size:11px; color:#737373;">WHO 2024 / Thai DDC CPG / Queen Saovabha</span>
+            <span style="font-size:11px; color:var(--muted);">WHO 2024 / Thai DDC CPG / Queen Saovabha</span>
         </summary>
-        <div style="margin-top:10px; padding-top:8px; border-top:1px dashed #d8d4c8; line-height:1.6;">
+        <div style="margin-top:10px; padding-top:8px; border-top:1px dashed var(--line); line-height:1.6;">
             <ul style="margin:0; padding-left:18px;">
                 <li><strong>Rabies Exposure Categorization:</strong> Category I (intact skin touch/lick: no PEP), Category II (minor scratches without bleeding: vaccine alone), Category III (transdermal bites, scratches with blood, mucous membrane lick, bat exposure: Vaccine + RIG).</li>
                 <li><strong>Rabies Immunoglobulin (RIG):</strong> ERIG max 40 IU/kg or HRIG max 20 IU/kg infiltrated thoroughly around wound margins. Remaining volume injected IM in distant site (e.g. deltoid or thigh, never same limb as vaccine).</li>

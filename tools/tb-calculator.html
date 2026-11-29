@@ -12,16 +12,16 @@
         :root {
             --brand-navy: var(--color-accent);
             --brand-navy-dark: var(--color-accent-deep);
-            --surface-bg: #f8fafc;
-            --card-border: #e2e8f0;
-            --text-main: #0f172a;
-            --text-muted: #64748b;
-            --alert-amber-bg: #fffbe6;
-            --alert-amber-border: #d97706;
-            --alert-amber-text: #92400e;
-            --alert-red-bg: #fef2f2;
-            --alert-red-border: #dc2626;
-            --alert-red-text: #991b1b;
+            --surface-bg: var(--color-paper);
+            --card-border: var(--color-paper-3);
+            --text-main: var(--color-ink);
+            --text-muted: var(--color-muted);
+            --alert-amber-bg: var(--clin-warn-bg);
+            --alert-amber-border: var(--clin-warn-edge);
+            --alert-amber-text: var(--clin-warn-deep);
+            --alert-red-bg: var(--clin-danger-bg);
+            --alert-red-border: var(--clin-danger-edge);
+            --alert-red-text: var(--clin-danger-deep);
         }
 
         body.theme-neutral {
@@ -33,30 +33,30 @@
         .container {
             max-width: 1100px;
             margin: 0 auto;
-            background: #ffffff;
+            background: var(--color-surface);
             border: 1px solid var(--rule);
-            box-shadow: 0 4px 16px rgba(0,0,0,0.04);
+            box-shadow: 0 4px 16px color-mix(in oklch, var(--color-ink) 4%, transparent);
             border-radius: 8px;
             overflow: visible;
         }
 
         .meta-badge {
-            background: #e2e8f0;
-            color: #334155;
+            background: var(--color-paper-3);
+            color: var(--color-ink-2);
             font-size: 12px;
             font-weight: 600;
-            padding: 4px 10px;
+            padding: var(--space-2xs) 10px;
             border-radius: 6px;
             letter-spacing: 0.03em;
         }
 
         .meta-badge.primary {
-            background: #dbeafe;
-            color: #1e40af;
+            background: var(--color-paper-3);
+            color: var(--color-focus);
         }
 
         .form-container {
-            padding: 24px 30px 10px 30px;
+            padding: var(--space-lg) 30px 10px 30px;
         }
 
         /* Card Section Layout - Minimal Column Style */
@@ -75,13 +75,13 @@
         }
 
         .section-card-title {
-            font-family: 'Inter Tight', 'Sarabun', sans-serif;
+            font-family: var(--font-display);
             font-size: 0.95rem;
             font-weight: 700;
             color: var(--brand-navy);
-            margin-bottom: 16px;
-            padding-bottom: 8px;
-            border-bottom: 2px solid #f1f5f9;
+            margin-bottom: var(--space-md);
+            padding-bottom: var(--space-xs);
+            border-bottom: 2px solid var(--color-paper);
             display: flex;
             align-items: center;
             justify-content: space-between;
@@ -99,22 +99,22 @@
             display: block;
             font-size: 13.5px;
             font-weight: 600;
-            color: #334155;
+            color: var(--color-ink-2);
             margin-bottom: 6px;
         }
 
         /* Ergonomic Weight Control */
         .weight-control-box {
-            background: #f8fafc;
-            border: 1px solid #e2e8f0;
+            background: var(--color-paper);
+            border: 1px solid var(--color-paper-3);
             border-radius: 8px;
-            padding: 12px 14px;
+            padding: var(--space-sm) 14px;
         }
 
         .weight-input-row {
             display: flex;
             align-items: center;
-            gap: 8px;
+            gap: var(--space-xs);
         }
 
         .weight-num-input {
@@ -123,30 +123,30 @@
             font-weight: 700 !important;
             color: var(--brand-navy) !important;
             text-align: center;
-            border: 2px solid #cbd5e1 !important;
+            border: 2px solid var(--color-rule) !important;
             border-radius: 6px !important;
-            padding: 6px 8px !important;
-            background: #ffffff !important;
+            padding: 6px var(--space-xs) !important;
+            background: var(--color-surface) !important;
         }
 
         .weight-num-input:focus {
             border-color: var(--brand-navy) !important;
-            box-shadow: 0 0 0 3px rgba(30, 60, 114, 0.15) !important;
+            box-shadow: 0 0 0 3px color-mix(in oklch, var(--color-accent) 15%, transparent) !important;
         }
 
         .unit-label {
             font-weight: 700;
-            color: #475569;
+            color: var(--color-muted);
             font-size: 14px;
         }
 
         .stepper-btn {
-            background: #ffffff;
-            border: 1px solid #cbd5e1;
-            color: #1e293b;
+            background: var(--color-surface);
+            border: 1px solid var(--color-rule);
+            color: var(--color-ink-2);
             font-weight: 700;
             font-size: 14px;
-            padding: 6px 12px;
+            padding: 6px var(--space-sm);
             border-radius: 6px;
             cursor: pointer;
             transition: color 0.15s ease, background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease, opacity 0.15s ease;
@@ -154,12 +154,12 @@
         }
 
         .stepper-btn:hover {
-            background: #f1f5f9;
-            border-color: #94a3b8;
+            background: var(--color-paper);
+            border-color: var(--color-rule);
         }
 
         .stepper-btn:active {
-            background: #e2e8f0;
+            background: var(--color-paper-3);
         }
 
         .weight-slider {
@@ -178,12 +178,12 @@
         }
 
         .preset-pill {
-            background: #ffffff;
-            border: 1px solid #cbd5e1;
-            color: #334155;
+            background: var(--color-surface);
+            border: 1px solid var(--color-rule);
+            color: var(--color-ink-2);
             font-size: 12px;
             font-weight: 600;
-            padding: 3px 8px;
+            padding: 3px var(--space-xs);
             border-radius: 4px;
             cursor: pointer;
             transition: color 0.15s ease, background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease, opacity 0.15s ease;
@@ -192,23 +192,23 @@
         .preset-pill:hover {
             border-color: var(--brand-navy);
             color: var(--brand-navy);
-            background: #f0fdf4;
+            background: var(--clin-ok-bg);
         }
 
         .form-select {
             width: 100%;
-            padding: 9px 12px;
+            padding: 9px var(--space-sm);
             border-radius: 6px;
-            border: 1px solid #cbd5e1;
+            border: 1px solid var(--color-rule);
             font-size: 14px;
-            color: #0f172a;
-            background-color: #ffffff;
+            color: var(--color-ink);
+            background-color: var(--color-surface);
             transition: border-color 0.15s, box-shadow 0.15s;
         }
 
         .form-select:focus {
             border-color: var(--brand-navy);
-            box-shadow: 0 0 0 3px rgba(30, 60, 114, 0.15);
+            box-shadow: 0 0 0 3px color-mix(in oklch, var(--color-accent) 15%, transparent);
             outline: none;
         }
 
@@ -231,16 +231,16 @@
         }
 
         .clinical-warning-card strong {
-            color: #78350f;
+            color: var(--clin-urgent-deep);
             font-weight: 700;
         }
 
         .result-box {
             background: transparent;
             border: none;
-            border-top: 1px solid #e2e8f0;
+            border-top: 1px solid var(--color-paper-3);
             border-radius: 0;
-            padding: 24px 0 0 0;
+            padding: var(--space-lg) 0 0 0;
             margin-top: 20px;
             display: none;
             box-shadow: none;
@@ -255,14 +255,14 @@
             align-items: center;
             justify-content: space-between;
             padding-bottom: 10px;
-            border-bottom: 2px solid #f1f5f9;
+            border-bottom: 2px solid var(--color-paper);
             margin-bottom: 18px;
             flex-wrap: wrap;
-            gap: 8px;
+            gap: var(--space-xs);
         }
 
         .result-header-title {
-            font-family: 'Inter Tight', 'Sarabun', sans-serif;
+            font-family: var(--font-display);
             font-size: 1.15rem;
             font-weight: 700;
             color: var(--brand-navy);
@@ -273,47 +273,47 @@
         .fdc-card-grid {
             display: grid;
             grid-template-columns: 1fr 1fr;
-            gap: 16px;
-            margin-bottom: 24px;
+            gap: var(--space-md);
+            margin-bottom: var(--space-lg);
         }
 
         .fdc-card {
-            background: linear-gradient(180deg, #f8fafc 0%, #f1f5f9 100%);
-            border: 1px solid #cbd5e1;
+            background: linear-gradient(180deg, var(--color-paper) 0%, var(--color-paper) 100%);
+            border: 1px solid var(--color-rule);
             border-radius: 8px;
-            padding: 16px;
+            padding: var(--space-md);
             position: relative;
         }
 
         .fdc-card.primary-choice {
-            background: linear-gradient(180deg, #f0f9ff 0%, #e0f2fe 100%);
-            border-color: #7dd3fc;
+            background: linear-gradient(180deg, var(--color-paper-2) 0%, var(--color-paper-2) 100%);
+            border-color: var(--color-accent-edge);
         }
 
         .fdc-phase-tag {
             font-size: 11px;
             font-weight: 700;
-            color: #475569;
-            margin-bottom: 4px;
+            color: var(--color-muted);
+            margin-bottom: var(--space-2xs);
         }
 
         .fdc-title {
             font-size: 15px;
             font-weight: 700;
             color: var(--brand-navy);
-            margin-bottom: 8px;
+            margin-bottom: var(--space-xs);
         }
 
         .fdc-subtitle {
             font-size: 12px;
-            color: #64748b;
+            color: var(--color-muted);
             font-weight: normal;
         }
 
         .fdc-dose-display {
             font-size: 1.2rem;
             font-weight: 700;
-            color: #0369a1;
+            color: var(--color-accent-mid);
             margin-top: 6px;
         }
 
@@ -331,18 +331,18 @@
         }
 
         .clinical-table th {
-            background: #f8fafc;
-            color: #475569;
+            background: var(--color-paper);
+            color: var(--color-muted);
             font-weight: 700;
             padding: 10px 14px;
-            border-bottom: 2px solid #e2e8f0;
+            border-bottom: 2px solid var(--color-paper-3);
             font-size: 13px;
             letter-spacing: 0.03em;
         }
 
         .clinical-table td {
-            padding: 12px 14px;
-            border-bottom: 1px solid #e2e8f0;
+            padding: var(--space-sm) 14px;
+            border-bottom: 1px solid var(--color-paper-3);
             vertical-align: top;
         }
 
@@ -352,16 +352,16 @@
 
         .drug-name-col {
             font-weight: 700;
-            color: #0f172a;
+            color: var(--color-ink);
             font-size: 14.5px;
         }
 
         .drug-name-col small {
             display: block;
             font-weight: 400;
-            color: #64748b;
+            color: var(--color-muted);
             font-size: 12px;
-            margin-top: 2px;
+            margin-top: var(--space-3xs);
         }
 
         .dose-value {
@@ -373,37 +373,37 @@
         .dose-range-tag {
             display: inline-block;
             font-size: 12px;
-            color: #64748b;
+            color: var(--color-muted);
             font-weight: 400;
             margin-left: 6px;
         }
 
         .dose-warn-badge {
             display: inline-block;
-            background: #fef3c7;
-            color: #92400e;
+            background: var(--clin-warn-bg);
+            color: var(--clin-urgent);
             font-size: 0.78rem;
             font-weight: 600;
-            padding: 2px 8px;
+            padding: var(--space-3xs) var(--space-xs);
             border-radius: 4px;
             margin-left: 6px;
-            border: 1px solid #fde68a;
+            border: 1px solid var(--clin-warn-tint);
             vertical-align: middle;
         }
 
         .tablet-suggestion {
             display: block;
-            margin-top: 4px;
+            margin-top: var(--space-2xs);
             font-size: 13px;
-            color: #c2410c;
+            color: var(--clin-urgent);
             font-weight: 600;
         }
 
         /* EMR Note Styling - Minimal Borderless Section */
         .emr-section {
             margin-top: 28px;
-            padding-top: 24px;
-            border-top: 1px solid #e2e8f0;
+            padding-top: var(--space-lg);
+            border-top: 1px solid var(--color-paper-3);
             background: transparent;
             border-radius: 0;
         }
@@ -412,11 +412,11 @@
             display: flex;
             align-items: center;
             justify-content: space-between;
-            margin-bottom: 12px;
+            margin-bottom: var(--space-sm);
         }
 
         .emr-title {
-            font-family: 'Inter Tight', 'Sarabun', sans-serif;
+            font-family: var(--font-display);
             font-size: 0.95rem;
             font-weight: 700;
             color: var(--brand-navy);
@@ -424,14 +424,14 @@
         }
 
         .note-preview {
-            background: #f8fafc;
-            border: 1px solid #e2e8f0;
+            background: var(--color-paper);
+            border: 1px solid var(--color-paper-3);
             border-radius: 8px;
-            padding: 14px 16px;
-            font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
+            padding: 14px var(--space-md);
+            font-family: var(--font-outlier);
             font-size: 13px;
             line-height: 1.5;
-            color: #1e293b;
+            color: var(--color-ink-2);
             white-space: pre-wrap;
             width: 100%;
             box-sizing: border-box;
@@ -439,7 +439,7 @@
 
         .btn-copy {
             background: var(--brand-navy);
-            color: #ffffff;
+            color: var(--color-on-fill);
             border: none;
             padding: 9px 18px;
             border-radius: 6px;
@@ -460,13 +460,13 @@
             position: fixed;
             bottom: 24px;
             right: 24px;
-            background: #0f172a;
-            color: #ffffff;
-            padding: 12px 20px;
+            background: var(--color-ink);
+            color: var(--color-on-fill);
+            padding: var(--space-sm) 20px;
             border-radius: 8px;
             font-size: 13.5px;
             font-weight: 600;
-            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
+            box-shadow: 0 4px 14px color-mix(in oklch, var(--color-ink) 25%, transparent);
             display: none;
             z-index: 1000;
             animation: fadeIn 0.2s ease-in-out;
@@ -482,7 +482,7 @@
                 grid-template-columns: 1fr;
             }
             .form-container, .results-wrapper {
-                padding: 16px 20px;
+                padding: var(--space-md) 20px;
             }
         }
     </style>
@@ -590,7 +590,7 @@
                     </div>
                 </div>
 
-                <h3 style="font-size: 0.95rem; font-weight: 700; color: #334155; margin: 20px 0 10px 0; text-transform: uppercase; letter-spacing: 0.03em;">คำนวณขนาดยาเดี่ยว (Single Drug Breakdown)</h3>
+                <h3 style="font-size: 0.95rem; font-weight: 700; color: var(--color-ink-2); margin: 20px 0 10px 0; text-transform: uppercase; letter-spacing: 0.03em;">คำนวณขนาดยาเดี่ยว (Single Drug Breakdown)</h3>
                 <div class="clinical-table-wrapper">
                     <table class="clinical-table">
                         <thead>
@@ -663,9 +663,9 @@
                                     <span class="dose-range-tag" id="child-h-range"></span>
                                 </td>
                             </tr>
-                            <tr style="background: #fdf2f8;">
-                                <td class="drug-name-col" style="padding-left: 20px; color: #be185d;">↳ ยาน้ำ INH Syrup<small>10 mg/mL</small></td>
-                                <td class="dose-value" id="child-h-syrup-val" style="color: #be185d;"></td>
+                            <tr style="background: var(--clin-neuro-bg);">
+                                <td class="drug-name-col" style="padding-left: 20px; color: var(--clin-danger);">↳ ยาน้ำ INH Syrup<small>10 mg/mL</small></td>
+                                <td class="dose-value" id="child-h-syrup-val" style="color: var(--clin-danger);"></td>
                             </tr>
                             <tr>
                                 <td class="drug-name-col">Rifampicin (R)<small>15 (10-20) mg/kg/day &bull; Max 600 mg</small></td>
@@ -694,7 +694,7 @@
                     </table>
                 </div>
 
-                <h3 style="font-size: 0.95rem; font-weight: 700; color: #334155; margin: 24px 0 10px 0; text-transform: uppercase; letter-spacing: 0.03em;">ยารวมเม็ดละลายน้ำ (Child Dispersible FDCs)</h3>
+                <h3 style="font-size: 0.95rem; font-weight: 700; color: var(--color-ink-2); margin: 24px 0 10px 0; text-transform: uppercase; letter-spacing: 0.03em;">ยารวมเม็ดละลายน้ำ (Child Dispersible FDCs)</h3>
                 <div class="fdc-card-grid">
                     <div class="fdc-card">
                         <div class="fdc-phase-tag">3-FDC Child (RHZ 75/50/150)</div>
@@ -756,7 +756,7 @@
                     <span class="meta-badge primary">6-Month Regimen</span>
                 </div>
                 <div id="inline-warn-bpal"></div>
-                <div style="background:#fef3c7;color:#78350f;padding:10px 12px;border-radius:6px;margin-bottom:12px;font-size:0.9em;line-height:1.4;">
+                <div style="background:var(--clin-warn-bg);color:var(--clin-urgent-deep);padding:10px 12px;border-radius:6px;margin-bottom:12px;font-size:0.9em;line-height:1.4;">
                    การใช้สูตร BPaL / BPaLM (6 เดือน) ควรใช้ภายใต้การดูแลของผู้เชี่ยวชาญวัณโรค และมีการตรวจคลื่นไฟฟ้าหัวใจ (ECG) เป็นระยะ
                 </div>
                 <div class="clinical-table-wrapper">
@@ -806,26 +806,26 @@
                     <span class="meta-badge primary">CPG 2022 ตาราง 6.4-6.6</span>
                 </div>
                 <div id="inline-warn-mdr-longer"></div>
-                <div style="background:#fef3c7;color:#78350f;padding:10px 12px;border-radius:6px;margin-bottom:12px;font-size:0.9em;line-height:1.4;">
+                <div style="background:var(--clin-warn-bg);color:var(--clin-urgent-deep);padding:10px 12px;border-radius:6px;margin-bottom:12px;font-size:0.9em;line-height:1.4;">
                    การเลือกยาต้องอิงผลทดสอบความไวต่อยา (DST) และดุลยพินิจผู้เชี่ยวชาญวัณโรคดื้อยา เครื่องมือนี้ช่วยคำนวณขนาดยาเท่านั้น ไม่ใช่ตัวช่วยตัดสินใจเลือกสูตรยา
                 </div>
-                <div id="mdr-rule-status" style="padding:8px 12px;font-weight:600;margin-bottom:12px;border-radius:6px;background:#f3f4f6;color:#1f2937;"></div>
+                <div id="mdr-rule-status" style="padding:8px 12px;font-weight:600;margin-bottom:12px;border-radius:6px;background:var(--color-paper-2);color:var(--color-ink-2);"></div>
                 
                 <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(220px, 1fr));gap:12px;margin-bottom:16px;">
-                    <div class="drug-group-section" style="background:#f9fafb;padding:10px;border-radius:6px;border:1px solid #e5e7eb;">
-                        <h3 style="font-size:0.95em;margin:0 0 8px 0;color:#111827;border-bottom:1px solid #e5e7eb;padding-bottom:4px;">Group A (เลือกให้ครบ 3 ถ้าเป็นไปได้)</h3>
+                    <div class="drug-group-section" style="background:var(--color-paper);padding:10px;border-radius:6px;border:1px solid var(--color-paper-3);">
+                        <h3 style="font-size:0.95em;margin:0 0 8px 0;color:var(--color-ink);border-bottom:1px solid var(--color-paper-3);padding-bottom:4px;">Group A (เลือกให้ครบ 3 ถ้าเป็นไปได้)</h3>
                         <label style="display:block;margin-bottom:6px;cursor:pointer;"><input type="checkbox" class="mdr-drug" value="lfx"> Levofloxacin</label>
                         <label style="display:block;margin-bottom:6px;cursor:pointer;"><input type="checkbox" class="mdr-drug" value="mfx"> Moxifloxacin</label>
                         <label style="display:block;margin-bottom:6px;cursor:pointer;"><input type="checkbox" class="mdr-drug" value="bdq"> Bedaquiline</label>
                         <label style="display:block;margin-bottom:6px;cursor:pointer;"><input type="checkbox" class="mdr-drug" value="lzd"> Linezolid</label>
                     </div>
-                    <div class="drug-group-section" style="background:#f9fafb;padding:10px;border-radius:6px;border:1px solid #e5e7eb;">
-                        <h3 style="font-size:0.95em;margin:0 0 8px 0;color:#111827;border-bottom:1px solid #e5e7eb;padding-bottom:4px;">Group B</h3>
+                    <div class="drug-group-section" style="background:var(--color-paper);padding:10px;border-radius:6px;border:1px solid var(--color-paper-3);">
+                        <h3 style="font-size:0.95em;margin:0 0 8px 0;color:var(--color-ink);border-bottom:1px solid var(--color-paper-3);padding-bottom:4px;">Group B</h3>
                         <label style="display:block;margin-bottom:6px;cursor:pointer;"><input type="checkbox" class="mdr-drug" value="cfz"> Clofazimine</label>
                         <label style="display:block;margin-bottom:6px;cursor:pointer;"><input type="checkbox" class="mdr-drug" value="cs"> Cycloserine/Terizidone</label>
                     </div>
-                    <div class="drug-group-section" style="background:#f9fafb;padding:10px;border-radius:6px;border:1px solid #e5e7eb;">
-                        <h3 style="font-size:0.95em;margin:0 0 8px 0;color:#111827;border-bottom:1px solid #e5e7eb;padding-bottom:4px;">Group C</h3>
+                    <div class="drug-group-section" style="background:var(--color-paper);padding:10px;border-radius:6px;border:1px solid var(--color-paper-3);">
+                        <h3 style="font-size:0.95em;margin:0 0 8px 0;color:var(--color-ink);border-bottom:1px solid var(--color-paper-3);padding-bottom:4px;">Group C</h3>
                         <label style="display:block;margin-bottom:6px;cursor:pointer;"><input type="checkbox" class="mdr-drug" value="e"> Ethambutol</label>
                         <label style="display:block;margin-bottom:6px;cursor:pointer;"><input type="checkbox" class="mdr-drug" value="dlm"> Delamanid</label>
                         <label style="display:block;margin-bottom:6px;cursor:pointer;"><input type="checkbox" class="mdr-drug" value="z"> Pyrazinamide</label>
@@ -846,7 +846,7 @@
                     <span class="meta-badge primary">CPG 2022 หัวข้อ 5.3</span>
                 </div>
                 <div id="inline-warn-hmono"></div>
-                <div style="background:#fef3c7;color:#78350f;padding:10px 12px;border-radius:6px;margin-bottom:12px;font-size:0.9em;line-height:1.4;">
+                <div style="background:var(--clin-warn-bg);color:var(--clin-urgent-deep);padding:10px 12px;border-radius:6px;margin-bottom:12px;font-size:0.9em;line-height:1.4;">
                    สำหรับผู้ป่วยวัณโรคที่ดื้อยา Isoniazid ชนิด mono-resistance (สัมผัสยา H หรือตรวจพบ mutation katG/inhA) ให้ใช้สูตร 6(H)RZELfx นาน 6 เดือน (ไม่แนะนำให้ใช้ FDC ที่มี H ขนาดปกติ)
                 </div>
                 <div class="clinical-table-wrapper">
@@ -901,13 +901,13 @@
             </div>
 
             <!-- Clinical Evidence & Guidelines Drawer -->
-            <div class="reference-card no-print" style="margin-top:20px; padding:14px 18px; background:#f8fafc; border:1px solid #cbd5e1; border-radius:8px; font-size:12.5px; color:#334155;">
+            <div class="reference-card no-print" style="margin-top:20px; padding:14px 18px; background:var(--color-paper); border:1px solid var(--color-rule); border-radius:8px; font-size:12.5px; color:var(--color-ink-2);">
                 <details>
-                    <summary style="font-weight:700; cursor:pointer; color:#0f172a; display:flex; align-items:center; justify-content:space-between;">
+                    <summary style="font-weight:700; cursor:pointer; color:var(--color-ink); display:flex; align-items:center; justify-content:space-between;">
                         <span>ข้อมูลอ้างอิงและแนวทางเวชปฏิบัติ (Thailand TB CPG 2018/2022 &amp; WHO 2025/2026)</span>
-                        <span style="font-size:11px; color:#64748b;">Thailand CPG 2565 / WHO TB Consolidated Module 4</span>
+                        <span style="font-size:11px; color:var(--color-muted);">Thailand CPG 2565 / WHO TB Consolidated Module 4</span>
                     </summary>
-                    <div style="margin-top:10px; padding-top:8px; border-top:1px dashed #cbd5e1; line-height:1.6;">
+                    <div style="margin-top:10px; padding-top:8px; border-top:1px dashed var(--color-rule); line-height:1.6;">
                         <ul style="margin:0; padding-left:18px;">
                             <li><strong>Thailand CPG for Tuberculosis 2565 (2022) &amp; 2561 (2018):</strong> สำนักวัณโรค กรมควบคุมโรค กระทรวงสาธารณสุข — First-line 4-FDC weight bands (30-39 kg: 2 tabs, 40-54 kg: 3 tabs, 55-70 kg: 4 tabs, &gt;70 kg: 5 tabs). Pediatric dispersible FDC (RHZ 75/50/40 mg &amp; RH 75/50 mg).</li>
                             <li><strong>MDR/RR-TB Regimens:</strong> WHO 2025/2026 6-month all-oral BPaL (Bedaquiline + Pretomanid + Linezolid) / BPaLM (+ Moxifloxacin) for pulmonary MDR/RR-TB without prior exposure. Shorter Bedaquiline (9-11 months) and Longer Individualized Regimens per CPG 2022 Tables 6.3–6.6.</li>
@@ -1031,23 +1031,23 @@
             const ab = countA + countB;
 
             let status;
-            if (ab >= 4) status = `✅ A+B = ${ab} ตัว — ครบเกณฑ์ ไม่ต้องใช้ C`;
+            if (ab >= 4) status = `A+B = ${ab} ตัว — ครบเกณฑ์ ไม่ต้องใช้ C`;
             else if (ab === 3) status = countC >= 1
-                ? `✅ A+B=3 + C=${countC} — ครบเกณฑ์`
-                : `⚠️ A+B=3 ต้องเพิ่ม Group C อีก 1-2 ตัว`;
+                ? `A+B=3 + C=${countC} — ครบเกณฑ์`
+                : `A+B=3 ต้องเพิ่ม Group C อีก 1-2 ตัว`;
             else if (ab === 2) status = countC >= 3
-                ? `✅ A+B=2 + C=${countC} — ครบเกณฑ์`
-                : `⚠️ A+B=2 ต้องเพิ่ม Group C อย่างน้อย 3 ตัว (ตอนนี้มี ${countC})`;
-            else status = `⚠️ ต้องเลือกยาอย่างน้อย 4 ตัวรวมกัน (Group A ควรมาก่อน)`;
+                ? `A+B=2 + C=${countC} — ครบเกณฑ์`
+                : `A+B=2 ต้องเพิ่ม Group C อย่างน้อย 3 ตัว (ตอนนี้มี ${countC})`;
+            else status = `ต้องเลือกยาอย่างน้อย 4 ตัวรวมกัน (Group A ควรมาก่อน)`;
             
             const statusEl = document.getElementById('mdr-rule-status');
             if (statusEl) statusEl.innerText = status;
 
             const bandIdx = getDrBandIndex(weight);
             let html = (weight > 0 && weight < 30) || bandIdx === -1
-                ? "<p style='color:#b45309;margin:8px 0;'>น้ำหนัก &lt; 30 kg — ใช้ตารางเด็กแยกต่างหาก ปรึกษาผู้เชี่ยวชาญ</p>"
+                ? "<p style='color:var(--clin-urgent);margin:8px 0;'>น้ำหนัก &lt; 30 kg — ใช้ตารางเด็กแยกต่างหาก ปรึกษาผู้เชี่ยวชาญ</p>"
                 : (checked.length === 0
-                    ? "<p style='color:#6b7280;margin:8px 0;'>กรุณาเลือกยาด้านบนเพื่อแสดงขนาดยา</p>"
+                    ? "<p style='color:var(--color-muted);margin:8px 0;'>กรุณาเลือกยาด้านบนเพื่อแสดงขนาดยา</p>"
                     : "<div class='clinical-table-wrapper'><table class='clinical-table'><thead><tr><th>ยา</th><th>ขนาด</th></tr></thead><tbody>");
 
             if (weight >= 30 && bandIdx !== -1 && checked.length > 0) {
@@ -1069,9 +1069,9 @@
                     const renal = document.getElementById('tb-renal').value;
                     if (renal === 'ckd-severe') {
                         if (cb.value === 'z' || cb.value === 'e') {
-                            doseText += ' <span class="dose-warn-badge">⚠️ ปรับกิน 3 วัน/สัปดาห์ (เช่น จ-พ-ศ หรือหลังฟอกไต)</span>';
+                            doseText += ' <span class="dose-warn-badge">ปรับกิน 3 วัน/สัปดาห์ (เช่น จ-พ-ศ หรือหลังฟอกไต)</span>';
                         } else if (cb.value === 'am') {
-                            doseText += ' <span class="dose-warn-badge">⚠️ ปรับกิน 2-3 ครั้ง/สัปดาห์ (หลังฟอกไต)</span>';
+                            doseText += ' <span class="dose-warn-badge">ปรับกิน 2-3 ครั้ง/สัปดาห์ (หลังฟอกไต)</span>';
                         }
                     }
                     html += `<tr><td class="drug-name-col">${label}</td><td class="dose-value">${doseText}</td></tr>`;
@@ -1098,18 +1098,18 @@
                 const affected = drugKeysInRegimen.filter(k => RENAL_ADJUST_DRUGS.includes(k));
                 if (affected.length > 0) {
                     const names = affected.map(k => k.toUpperCase()).join('/');
-                    parts.push(`⚠️ ไตวายรุนแรง (CrCl &lt; 30 หรือฟอกไต): ${names} ในสูตรนี้ต้องปรับเป็น 3 วัน/สัปดาห์ (ขนาด mg/kg เท่าเดิม)`);
+                    parts.push(`ไตวายรุนแรง (CrCl &lt; 30 หรือฟอกไต): ${names} ในสูตรนี้ต้องปรับเป็น 3 วัน/สัปดาห์ (ขนาด mg/kg เท่าเดิม)`);
                 }
             }
             if (liver === 'abnormal') {
                 const affected = drugKeysInRegimen.filter(k => HEPATOTOXIC_DRUGS.includes(k));
                 if (affected.length > 0) {
                     const names = affected.map(k => k.toUpperCase()).join('/');
-                    parts.push(`⚠️ ตับอักเสบ: ${names} ในสูตรนี้มีผลต่อตับ — ติดตาม AST/ALT ใกล้ชิด พิจารณาสูตรทางเลือกถ้าจำเป็น`);
+                    parts.push(`ตับอักเสบ: ${names} ในสูตรนี้มีผลต่อตับ — ติดตาม AST/ALT ใกล้ชิด พิจารณาสูตรทางเลือกถ้าจำเป็น`);
                 }
             }
             if (parts.length === 0) return '';
-            return `<div class="inline-rx-warning" style="background:#fef3c7;color:#78350f;padding:8px 12px;border-radius:6px;margin-bottom:10px;font-size:0.85em;line-height:1.5;">${parts.join('<br>')}</div>`;
+            return `<div class="inline-rx-warning" style="background:var(--clin-warn-bg);color:var(--clin-urgent-deep);padding:8px 12px;border-radius:6px;margin-bottom:10px;font-size:0.85em;line-height:1.5;">${parts.join('<br>')}</div>`;
         }
 
         function calculateTBDoses() {
@@ -1148,21 +1148,21 @@
             // Handle Warnings (stacked, non-exclusive)
             let warnings = [];
             if (special === 'h-mono') {
-                warnings.push(`<strong>⚠️ H-monoresistance:</strong> แนะนำใช้สูตร 6(H)RZELfx (Levofloxacin ${lfxDose} mg/day)`);
+                warnings.push(`<strong>H-monoresistance:</strong> แนะนำใช้สูตร 6(H)RZELfx (Levofloxacin ${lfxDose} mg/day)`);
             }
             if (special === 'mdr-longer' && document.querySelector('.mdr-drug[value="am"]:checked') && renal === 'ckd-severe') {
-                warnings.push(`<strong>⚠️ Amikacin + ไตวายรุนแรง (CrCl &lt; 30):</strong> ยามีพิษต่อไตสูง ต้องปรับความถี่เป็น 2-3 ครั้ง/สัปดาห์ (หลังล้างไต) หรือพิจารณาหลีกเลี่ยง (อ้างอิงหลักการทั่วไป ควรปรึกษาเภสัชกร/ผู้เชี่ยวชาญก่อนใช้)`);
+                warnings.push(`<strong>Amikacin + ไตวายรุนแรง (CrCl &lt; 30):</strong> ยามีพิษต่อไตสูง ต้องปรับความถี่เป็น 2-3 ครั้ง/สัปดาห์ (หลังล้างไต) หรือพิจารณาหลีกเลี่ยง (อ้างอิงหลักการทั่วไป ควรปรึกษาเภสัชกร/ผู้เชี่ยวชาญก่อนใช้)`);
             }
             if (renal === 'ckd-severe') {
-                warnings.push(`<strong>⚠️ ไตวายรุนแรง (CrCl &lt; 30 หรือฟอกไต):</strong> ปรับลดยา Z และ E เป็น <strong>3 วัน/สัปดาห์</strong> (ขนาด mg/kg เท่าเดิม — ถ้าฟอกไตให้กินหลังฟอกไต, ถ้าไม่ได้ฟอกไตให้กินตามตารางปกติเช่น จ-พ-ศ) ส่วน H และ R ให้ขนาดเดิมทุกวัน`);
+                warnings.push(`<strong>ไตวายรุนแรง (CrCl &lt; 30 หรือฟอกไต):</strong> ปรับลดยา Z และ E เป็น <strong>3 วัน/สัปดาห์</strong> (ขนาด mg/kg เท่าเดิม — ถ้าฟอกไตให้กินหลังฟอกไต, ถ้าไม่ได้ฟอกไตให้กินตามตารางปกติเช่น จ-พ-ศ) ส่วน H และ R ให้ขนาดเดิมทุกวัน`);
             }
             if (liver === 'abnormal') {
-                warnings.push(`<strong>⚠️ ตับอักเสบ:</strong> หลีกเลี่ยงยาทำลายตับ (H, R, Z) หากเอนไซม์ตับสูงกว่า 3 เท่า ควรพิจารณาสูตรปราศจากยาทำลายตับ (เช่น SE Lfx)`);
+                warnings.push(`<strong>ตับอักเสบ:</strong> หลีกเลี่ยงยาทำลายตับ (H, R, Z) หากเอนไซม์ตับสูงกว่า 3 เท่า ควรพิจารณาสูตรปราศจากยาทำลายตับ (เช่น SE Lfx)`);
             }
 
             if (warnings.length > 0) {
                 warningBox.style.display = 'block';
-                warningBox.innerHTML = warnings.join('<div style="margin:8px 0;border-top:1px solid #fde68a;"></div>');
+                warningBox.innerHTML = warnings.join('<div style="margin:8px 0;border-top:1px solid var(--clin-warn-tint);"></div>');
             } else {
                 warningBox.style.display = 'none';
                 warningBox.innerHTML = '';
@@ -1191,7 +1191,7 @@
                 fdc2Tabs = "คำนวณยาเดี่ยวตามน้ำหนักตัว (≥ 70 kg)";
             }
             if (renal === 'ckd-severe' && weight >= 35) {
-                fdc4Tabs += "\n⚠️ ไตวายรุนแรง: ไม่แนะนำ FDC (ต้องใช้ยาเดี่ยวเพื่อปรับ Z/E เป็น 3 วัน/สัปดาห์)";
+                fdc4Tabs += "\nไตวายรุนแรง: ไม่แนะนำ FDC (ต้องใช้ยาเดี่ยวเพื่อปรับ Z/E เป็น 3 วัน/สัปดาห์)";
             }
 
             // Calculate Ranges for Adult (mg/kg)
@@ -1201,7 +1201,7 @@
             let eMinA = Math.min(1200, Math.round(weight * 15)), eMaxA = Math.min(1200, Math.round(weight * 20));
 
             // Populate Adult & Child Dose Warn Badges
-            const shortWarnText = '⚠️ ปรับกิน 3 วัน/สัปดาห์ (เช่น จ-พ-ศ หรือหลังฟอกไต)';
+            const shortWarnText = 'ปรับกิน 3 วัน/สัปดาห์ (เช่น จ-พ-ศ หรือหลังฟอกไต)';
             const adultZWarn = document.getElementById('adult-z-warn');
             const adultEWarn = document.getElementById('adult-e-warn');
             const childZWarn = document.getElementById('child-z-warn');
@@ -1333,7 +1333,7 @@
                 const bandIdx = getDrBandIndex(weight);
                 if (weight < 30 || bandIdx === -1) {
                     document.getElementById('mdr-shorter-output').innerHTML =
-                        "<p style='color:#b45309;margin:8px 0;'>น้ำหนัก &lt; 30 kg — ปรึกษาผู้เชี่ยวชาญ</p>";
+                        "<p style='color:var(--clin-urgent);margin:8px 0;'>น้ำหนัก &lt; 30 kg — ปรึกษาผู้เชี่ยวชาญ</p>";
                 } else {
                     let rows = "";
                     const labels = {
@@ -1351,13 +1351,13 @@
                         const label = labels[key] || key;
                         let val = d.fixed || `${d.bands[bandIdx]} ${d.unit}`;
                         if ((key === 'z' || key === 'e') && renal === 'ckd-severe') {
-                            val = `${d.bands[bandIdx]} mg (3 วัน/สัปดาห์) <span class="dose-warn-badge">⚠️ ปรับกิน 3 วัน/สัปดาห์ (เช่น จ-พ-ศ หรือหลังฟอกไต)</span>`;
+                            val = `${d.bands[bandIdx]} mg (3 วัน/สัปดาห์) <span class="dose-warn-badge">ปรับกิน 3 วัน/สัปดาห์ (เช่น จ-พ-ศ หรือหลังฟอกไต)</span>`;
                         }
                         rows += `<tr><td class="drug-name-col">${label}</td><td class="dose-value">${val}</td></tr>`;
                     });
                     document.getElementById('mdr-shorter-output').innerHTML =
                         `<div class="clinical-table-wrapper"><table class="clinical-table"><thead><tr><th>ยา</th><th>ขนาด</th></tr></thead><tbody>${rows}</tbody></table></div>
-                         <div style="background:#fef3c7;color:#78350f;padding:8px 12px;margin-top:8px;border-radius:6px;font-size:0.9em;">⚠️ ใช้เฉพาะผู้ป่วยที่เข้าเกณฑ์ shorter all-oral Bdq regimen แล้วเท่านั้น (CPG 2022 แผนภูมิ 6.1) — ยืนยันเกณฑ์กับผู้เชี่ยวชาญก่อนใช้</div>`;
+                         <div style="background:var(--clin-warn-bg);color:var(--clin-urgent-deep);padding:8px 12px;margin-top:8px;border-radius:6px;font-size:0.9em;">ใช้เฉพาะผู้ป่วยที่เข้าเกณฑ์ shorter all-oral Bdq regimen แล้วเท่านั้น (CPG 2022 แผนภูมิ 6.1) — ยืนยันเกณฑ์กับผู้เชี่ยวชาญก่อนใช้</div>`;
                 }
             } else if (special === 'mdr-longer') {
                 document.getElementById('result-mdr-longer').classList.add('active');

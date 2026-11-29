@@ -10,7 +10,7 @@
   <link rel="stylesheet" href="../shared/base.css">
   <style>
     :root {
-      --rule-dark: #2b2b2b;
+      --rule-dark: var(--color-ink-2);
       --header-bg: #3d5a80;
     }
 
@@ -22,25 +22,25 @@
       font-family: var(--font-ui), "Sarabun", sans-serif;
       background: var(--paper);
       margin: 0;
-      padding: 20px 16px 60px;
+      padding: 20px var(--space-md) 60px;
       color: var(--ink);
     }
 
     .sheet {
       max-width: 960px;
       margin: 0 auto;
-      background: #fff;
+      background: var(--color-surface);
       border: 1px solid var(--rule);
       border-radius: 8px;
-      box-shadow: 0 4px 16px rgba(0,0,0,0.06);
+      box-shadow: 0 4px 16px color-mix(in oklch, var(--color-ink) 6%, transparent);
       overflow: hidden;
     }
 
     .title-bar {
       border-bottom: 2px solid var(--rule-dark);
-      padding: 16px 20px;
+      padding: var(--space-md) 20px;
       text-align: center;
-      background: #faf9f6;
+      background: var(--color-paper);
     }
 
     .title-bar h1 {
@@ -52,7 +52,7 @@
     }
 
     .title-bar p {
-      margin: 4px 0 0;
+      margin: var(--space-2xs) 0 0;
       font-size: 13.5px;
       color: var(--graphite);
     }
@@ -74,7 +74,7 @@
     }
 
     thead th {
-      background: #f4f2eb;
+      background: var(--color-paper-2);
       font-weight: 700;
       text-align: center;
       font-size: 12px;
@@ -100,39 +100,39 @@
     }
 
     .score-list div {
-      margin: 2px 0;
+      margin: var(--space-3xs) 0;
       font-size: 12px;
       line-height: 1.3;
-      color: #333;
+      color: var(--color-ink-2);
     }
 
     select.cell, input.cell {
       width: 100%;
       border: 1px solid var(--rule);
       border-radius: 4px;
-      background: #faf8f5;
+      background: var(--color-paper);
       font-size: 13.5px;
       font-weight: 600;
       font-family: inherit;
       color: var(--ink);
       text-align: center;
       text-align-last: center;
-      padding: 5px 2px;
+      padding: 5px var(--space-3xs);
       cursor: pointer;
       box-sizing: border-box;
       transition: color 150ms ease, background-color 150ms ease, border-color 150ms ease, box-shadow 150ms ease, transform 150ms ease, opacity 150ms ease;
     }
 
     select.cell:hover, input.cell:hover {
-      border-color: #cbd5e1;
-      background: #fff;
+      border-color: var(--color-rule);
+      background: var(--color-surface);
     }
 
     select.cell:focus, input.cell:focus {
       outline: none;
       border-color: var(--cardiac-primary);
-      background: #fff5f5;
-      box-shadow: 0 0 0 2px rgba(192, 57, 43, 0.15);
+      background: var(--clin-danger-bg);
+      box-shadow: 0 0 0 2px color-mix(in oklch, var(--clin-danger) 15%, transparent);
     }
 
     tr.total td {
@@ -140,7 +140,7 @@
       text-align: center;
       font-size: 15px;
       padding: 10px;
-      background: #faf8f5;
+      background: var(--color-paper);
       border-top: 2px solid var(--rule-dark);
     }
 
@@ -155,12 +155,12 @@
     .sig-row th {
       font-weight: 700;
       font-size: 12px;
-      background: #faf8f5;
+      background: var(--color-paper);
     }
 
     .sig-row td {
       height: 32px;
-      background: #fff;
+      background: var(--color-surface);
     }
 
     .footer-note {
@@ -169,12 +169,12 @@
       text-align: center;
       color: var(--graphite);
       border-top: 1px solid var(--rule);
-      background: #faf9f6;
+      background: var(--color-paper);
     }
 
     .toolbar {
       max-width: 960px;
-      margin: 0 auto 12px;
+      margin: 0 auto var(--space-sm);
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -188,19 +188,19 @@
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      padding: 6px 12px;
-      background: #fff;
+      padding: 6px var(--space-sm);
+      background: var(--color-surface);
       border: 1px solid var(--rule);
       border-radius: 6px;
     }
 
     .toolbar-left a:hover {
-      background: #f4f2eb;
+      background: var(--color-paper-2);
     }
 
     .toolbar-right {
       display: flex;
-      gap: 8px;
+      gap: var(--space-xs);
     }
 
     .toolbar button {
@@ -210,7 +210,7 @@
       padding: 6px 14px;
       border: 1px solid var(--rule);
       border-radius: 6px;
-      background: #fff;
+      background: var(--color-surface);
       color: var(--ink);
       cursor: pointer;
       transition: color 150ms ease, background-color 150ms ease, border-color 150ms ease, box-shadow 150ms ease, transform 150ms ease, opacity 150ms ease;
@@ -219,7 +219,7 @@
     .toolbar button.btn-primary {
       background: var(--header-bg);
       border-color: var(--header-bg);
-      color: #fff;
+      color: var(--color-on-fill);
     }
 
     .toolbar button:hover {
@@ -236,8 +236,8 @@
       html, body {
         margin: 0 !important;
         padding: 0 !important;
-        background: #fff !important;
-        color: #000 !important;
+        background: var(--color-print-paper) !important;
+        color: var(--color-print-ink) !important;
         font-size: 9pt;
       }
 
@@ -252,8 +252,8 @@
       }
 
       .title-bar {
-        border-bottom: 1.5px solid #000 !important;
-        padding: 4px 6px !important;
+        border-bottom: 1.5px solid var(--color-print-ink) !important;
+        padding: var(--space-2xs) 6px !important;
         background: none !important;
       }
 
@@ -261,8 +261,8 @@
       .title-bar p { font-size: 8.5pt !important; margin-top: 1px !important; }
 
       table { font-size: 8.5pt !important; }
-      th, td { border: 0.75px solid #000 !important; padding: 2px 4px !important; }
-      thead th { font-size: 8pt !important; background: #f0f0f0 !important; -webkit-print-color-adjust: exact !important; }
+      th, td { border: 0.75px solid var(--color-print-ink) !important; padding: var(--space-3xs) var(--space-2xs) !important; }
+      thead th { font-size: 8pt !important; background: var(--color-paper-2) !important; -webkit-print-color-adjust: exact !important; }
       .score-list div { font-size: 8pt !important; margin: 0 !important; line-height: 1.15 !important; }
       select.cell {
         appearance: none;
@@ -276,9 +276,11 @@
         text-align-last: center !important;
       }
       input.cell { font-size: 8.5pt !important; background: transparent !important; border: none !important; text-align: center !important; }
-      tr.total td { font-size: 9.5pt !important; padding: 3px !important; border-top: 1.5px solid #000 !important; }
-      .footer-note { font-size: 7.5pt !important; padding: 2px 4px !important; border-top: 0.75px solid #000 !important; }
+      tr.total td { font-size: 9.5pt !important; padding: 3px !important; border-top: 1.5px solid var(--color-print-ink) !important; }
+      .footer-note { font-size: 7.5pt !important; padding: var(--space-3xs) var(--space-2xs) !important; border-top: 0.75px solid var(--color-print-ink) !important; }
     }
+    /* phones: the five-column sheet scrolls inside itself; the body clips (Hallmark 34) */
+    @media screen and (max-width: 40rem) { .sheet { overflow-x: auto; max-width: 100%; min-width: 0; } }
   </style>
 </head>
 
@@ -951,13 +953,13 @@
     <div class="footer-note">แบบประเมิน NIHSS V2 สำหรับใช้งานทางคลินิก — ศูนย์โรคหลอดเลือดสมอง โรงพยาบาลมหาราชนครราชสีมา (AHA/ASA 2026 Stroke Guidelines)</div>
 
     <!-- Clinical Evidence & Guidelines Drawer -->
-    <div class="reference-card no-print" style="margin-top:16px; padding:12px 16px; background:#f8f7f4; border:1px solid #d8d4c8; border-radius:8px; font-size:12px; color:#4a4a4a;">
+    <div class="reference-card no-print" style="margin-top:16px; padding:12px 16px; background:var(--color-paper); border:1px solid var(--color-rule); border-radius:8px; font-size:12px; color:var(--color-muted);">
         <details>
-            <summary style="font-weight:700; cursor:pointer; color:#1a1a1a; display:flex; align-items:center; justify-content:space-between;">
+            <summary style="font-weight:700; cursor:pointer; color:var(--color-ink); display:flex; align-items:center; justify-content:space-between;">
                 <span>ข้อมูลอ้างอิงและเกณฑ์ประเมิน (AHA/ASA 2026 NIHSS Stroke Severity)</span>
-                <span style="font-size:11px; color:#737373;">Stroke 2026 / 15-domain scale</span>
+                <span style="font-size:11px; color:var(--color-muted);">Stroke 2026 / 15-domain scale</span>
             </summary>
-            <div style="margin-top:8px; padding-top:8px; border-top:1px dashed #d8d4c8; line-height:1.5;">
+            <div style="margin-top:8px; padding-top:8px; border-top:1px dashed var(--color-rule); line-height:1.5;">
                 <ul style="margin:0; padding-left:18px;">
                     <li><strong>NIHSS Severity Stratification:</strong> 0 = No stroke, 1–4 = Minor stroke, 5–15 = Moderate stroke, 16–20 = Moderate-to-severe stroke, 21–42 = Severe stroke.</li>
                     <li><strong>Serial Assessment Protocol:</strong> Score prior to thrombolysis, at 2 hours post-infusion, 24 hours post-infusion, and on discharge. An increase of &ge;4 points indicates acute neurological deterioration requiring urgent repeat CT Brain.</li>

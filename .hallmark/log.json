@@ -4,6 +4,21 @@
   "depth": "polish",
   "scope": "app",
   "shape": "app screen",
+  "theme": "Dose + clinical semantic tokens",
+  "sections": [
+   "orders",
+   "tools"
+  ],
+  "signature": "kept",
+  "waived": [],
+  "prompt": "clinical tokens, contrast, JS emoji, phone fit for orders and tools",
+  "date": "2026-11-29"
+ },
+ {
+  "mode": "redesign",
+  "depth": "polish",
+  "scope": "app",
+  "shape": "app screen",
   "theme": "Dose (shared/ui tokens)",
   "sections": [
    "orders",

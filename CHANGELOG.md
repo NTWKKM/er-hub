@@ -1,5 +1,19 @@
 # Changelog
 
+## [3.10.0] — 2026-11-29
+
+### Clinical Semantic Tokens, Contrast and Phone Fit for Orders and Tools
+
+- **Clinical colour tokens:** `shared/ui/tokens.css` gains `--clin-danger`, `--clin-urgent`, `--clin-warn`, `--clin-ok` and `--clin-neuro`, each in seven steps from background to dark, plus surface, on-fill and print ink/paper tokens. About 1300 colour literals in order and tool styles now use them; red, amber and green keep their clinical meaning. Page-level tokens (`--accent-red`, `--brand-green`, `--safety-*` and kin) point at the same families. ER NOTE carries its own copy (Asset Isolation Rule) and names the wound illustration colours `--anat-*`.
+- **Spacing and fonts:** 559 padding, margin and gap values use `--space-*`; remaining font literals use `--font-body`, `--font-display`, `--font-outlier`, or NIHSS's `--font-sheet`.
+- **Contrast:** white text no longer sits on light fills (Resus Pause and Deliver Shock, ABX green buttons and tier badges, Heparin titration button, Anaphylaxis refractory link, antivenom badges); field edges reach 3:1 on every order and tool page; ER NOTE Clear button, score lines, field edges, input focus and nav focus fixed.
+- **Emoji in script-built text** removed from screen toasts, guidance, badges and the Resus timeline (94); the ER NOTE drafts button is an SVG with a label. Print-area fields, TB EMR note text and test-pinned strings keep theirs.
+- **Phone fit at 375px:** NIHSS sheets and the Home Medication dose table scroll inside themselves; ER NOTE field rows stack; the Home Medication allergy row wraps.
+- **Heparin:** the bleeding-risk checklist shows all items (was an inner scroll box that hid the last contraindications).
+- **Search:** Score Hub and ABX search text no longer runs under the magnifier.
+- **Kept:** rt-PA V1/V2 page colours and ABX `--surface-card` literals pinned by tests; printed A4 output.
+- **Tests:** 703 pass. SW cache `er-hub-v130`.
+
 ## [3.9.0] — 2026-11-29
 
 ### Orders and Tools: Fewer Machine-Made Tells (Hallmark polish)

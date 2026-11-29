@@ -10,10 +10,10 @@
     <link rel="stylesheet" href="../shared/base.css">
     <style>
         :root {
-            --rule-dark: #b8b4a8;
+            --rule-dark: var(--color-muted);
             --signal-orange: var(--color-accent);
-            --surface-card: #ffffff;
-            --surface-sub: #f8f7f4;
+            --surface-card: var(--color-surface);
+            --surface-sub: var(--color-paper);
         }
 
         body {
@@ -25,13 +25,13 @@
         .container {
             background: var(--surface-card);
             border: 1px solid var(--rule);
-            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.04);
+            box-shadow: 0 4px 16px color-mix(in oklch, var(--color-ink) 4%, transparent);
             border-radius: 8px;
         }
 
         .score-hub-header {
             margin-bottom: 20px;
-            padding-bottom: 12px;
+            padding-bottom: var(--space-sm);
             border-bottom: 2px solid var(--rule);
         }
         .score-hub-header h2 {
@@ -42,7 +42,7 @@
             letter-spacing: -0.01em;
         }
         .score-hub-header p {
-            margin: 4px 0 0;
+            margin: var(--space-2xs) 0 0;
             color: var(--graphite);
             font-size: 0.9em;
         }
@@ -59,6 +59,7 @@
         .search-icon {
             position: absolute;
             left: 14px;
+            display: flex;
             font-size: 15px;
             color: var(--graphite);
             pointer-events: none;
@@ -70,15 +71,15 @@
             font-family: var(--font-ui), 'Sarabun', sans-serif;
             border: 1.5px solid var(--rule);
             border-radius: 8px;
-            background: #ffffff;
+            background: var(--color-surface);
             color: var(--ink);
-            box-shadow: 0 1px 3px rgba(0,0,0,0.03);
+            box-shadow: 0 1px 3px color-mix(in oklch, var(--color-ink) 3%, transparent);
             outline: none;
             transition: color 180ms ease, background-color 180ms ease, border-color 180ms ease, box-shadow 180ms ease, transform 180ms ease, opacity 180ms ease;
         }
         #score-search:focus {
             border-color: var(--signal-orange);
-            box-shadow: 0 0 0 3px rgba(200, 59, 14, 0.15);
+            box-shadow: 0 0 0 3px color-mix(in oklch, var(--clin-danger) 15%, transparent);
         }
         #score-search-clear {
             position: absolute;
@@ -88,7 +89,7 @@
             font-size: 15px;
             color: var(--graphite);
             cursor: pointer;
-            padding: 4px 6px;
+            padding: var(--space-2xs) 6px;
             border-radius: 4px;
         }
         #score-search-clear:hover {
@@ -100,10 +101,10 @@
             top: calc(100% + 4px);
             left: 0;
             right: 0;
-            background: #ffffff;
+            background: var(--color-surface);
             border: 1.5px solid var(--rule);
             border-radius: 8px;
-            box-shadow: 0 6px 16px rgba(0,0,0,0.08);
+            box-shadow: 0 6px 16px color-mix(in oklch, var(--color-ink) 8%, transparent);
             z-index: 100;
             max-height: 280px;
             overflow-y: auto;
@@ -111,7 +112,7 @@
         }
         .search-result-item {
             padding: 10px 14px;
-            border-bottom: 1px solid var(--rule-light, #f0ede5);
+            border-bottom: 1px solid var(--rule-light, var(--color-paper-2));
             cursor: pointer;
             transition: background 120ms ease;
         }
@@ -119,7 +120,7 @@
             border-bottom: none;
         }
         .search-result-item:hover, .search-result-item.highlighted {
-            background: #fdf5e6;
+            background: var(--clin-warn-bg);
         }
         .search-result-title {
             font-weight: 700;
@@ -129,7 +130,7 @@
         .search-result-desc {
             font-size: 12px;
             color: var(--graphite);
-            margin-top: 2px;
+            margin-top: var(--space-3xs);
         }
 
         /* Navigation Tabs (Mobile Horizontally Scrollable & Desktop Clean Pills) */
@@ -140,7 +141,7 @@
             -webkit-overflow-scrolling: touch;
             scrollbar-width: none;
             gap: 6px;
-            margin-bottom: 24px;
+            margin-bottom: var(--space-lg);
             border-bottom: 2px solid var(--rule);
             padding-bottom: 6px;
         }
@@ -154,7 +155,7 @@
             border: 1px solid var(--rule);
             border-bottom: none;
             border-radius: 6px 6px 0 0;
-            padding: 10px 16px;
+            padding: 10px var(--space-md);
             font-family: var(--font-ui), 'Sarabun', sans-serif;
             font-size: 13.5px;
             font-weight: 600;
@@ -166,19 +167,19 @@
             gap: 6px;
         }
         .tab-btn:hover {
-            background: #ded9cd;
+            background: var(--color-rule);
             color: var(--ink);
         }
         .tab-btn.active {
             background: var(--signal-orange);
-            color: #ffffff;
+            color: var(--color-on-fill);
             border-color: var(--signal-orange);
-            box-shadow: 0 2px 6px rgba(216, 67, 21, 0.25);
+            box-shadow: 0 2px 6px color-mix(in oklch, var(--clin-danger-fill) 25%, transparent);
         }
 
         @media (max-width: 600px) {
             .tab-btn {
-                padding: 8px 12px;
+                padding: var(--space-xs) var(--space-sm);
                 font-size: 12.5px;
             }
         }
@@ -196,20 +197,20 @@
 
         /* Calculator Card Layout */
         .calc-card {
-            background: #ffffff;
+            background: var(--color-surface);
             border: 1px solid var(--rule);
             border-radius: 8px;
             padding: 20px;
             margin-bottom: 20px;
-            box-shadow: 0 2px 6px rgba(0,0,0,0.03);
+            box-shadow: 0 2px 6px color-mix(in oklch, var(--color-ink) 3%, transparent);
         }
         .calc-card-title {
             font-size: 1.1em;
             font-weight: 700;
             color: var(--ink);
             margin-top: 0;
-            margin-bottom: 16px;
-            padding-bottom: 8px;
+            margin-bottom: var(--space-md);
+            padding-bottom: var(--space-xs);
             border-bottom: 1.5px solid var(--rule);
             display: flex;
             align-items: center;
@@ -218,7 +219,7 @@
         .item-grid {
             display: grid;
             grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-            gap: 16px;
+            gap: var(--space-md);
         }
         .input-group {
             display: flex;
@@ -233,20 +234,20 @@
         .input-group select,
         .input-group input[type="number"],
         .input-group input[type="text"] {
-            padding: 8px 12px;
+            padding: var(--space-xs) var(--space-sm);
             border: 1px solid var(--rule);
             border-radius: 6px;
             font-size: 14px;
             font-family: inherit;
-            background: #ffffff;
+            background: var(--color-surface);
             color: var(--ink);
         }
         .input-group select:focus,
         .input-group input:focus {
             outline: none;
             border-color: var(--cardiac-primary);
-            background: #ffffff;
-            box-shadow: 0 0 0 3px rgba(192, 57, 43, 0.15);
+            background: var(--color-surface);
+            box-shadow: 0 0 0 3px color-mix(in oklch, var(--clin-danger) 15%, transparent);
         }
         .choice-btn:focus-visible,
         .tab-btn:focus-visible,
@@ -260,17 +261,17 @@
             display: flex;
             flex-wrap: wrap;
             gap: 6px;
-            margin-top: 4px;
+            margin-top: var(--space-2xs);
         }
         .choice-group.vertical {
             flex-direction: column;
         }
         .choice-btn {
             flex: 1 1 auto;
-            padding: 8px 12px;
+            padding: var(--space-xs) var(--space-sm);
             border: 1px solid var(--rule);
             border-radius: 6px;
-            background: #fdfdfc;
+            background: var(--color-surface);
             color: var(--ink);
             font-size: 13.5px;
             font-family: inherit;
@@ -285,34 +286,34 @@
             justify-content: flex-start;
         }
         .choice-btn:hover {
-            background: #f5f3ee;
-            border-color: #b0aba0;
+            background: var(--color-paper-2);
+            border-color: var(--color-rule);
         }
         .choice-btn.selected {
             background: var(--signal-orange);
-            color: #ffffff;
+            color: var(--color-on-fill);
             border-color: var(--signal-orange);
             font-weight: 600;
-            box-shadow: 0 2px 4px rgba(216, 67, 21, 0.2);
+            box-shadow: 0 2px 4px color-mix(in oklch, var(--clin-danger-fill) 20%, transparent);
         }
 
         /* Result Display Box */
         .result-banner {
-            background: #fff8f5;
+            background: var(--color-paper);
             border: 2px solid var(--signal-orange);
             border-radius: 8px;
-            padding: 18px 24px;
+            padding: 18px var(--space-lg);
             margin-top: 20px;
             display: flex;
             flex-direction: column;
-            gap: 12px;
+            gap: var(--space-sm);
         }
         .result-header-row {
             display: flex;
             align-items: center;
             justify-content: space-between;
             flex-wrap: wrap;
-            gap: 12px;
+            gap: var(--space-sm);
         }
         .score-val-large {
             font-size: 2.2em;
@@ -329,17 +330,17 @@
             letter-spacing: 0.03em;
             display: inline-block;
         }
-        .risk-low { background: #e8f8f0; color: #166534; border: 1px solid #86efac; }
-        .risk-mod { background: #fef9c3; color: #854d0e; border: 1.5px solid #fde047; }
-        .risk-high { background: #fed7aa; color: #9a3412; border: 2px solid #fdba74; }
-        .risk-vhigh { background: #fee2e2; color: #991b1b; border: 2px solid #fca5a5; }
+        .risk-low { background: var(--clin-ok-bg); color: var(--clin-ok-deep); border: 1px solid var(--clin-ok-edge); }
+        .risk-mod { background: var(--clin-warn-bg); color: var(--clin-urgent); border: 1.5px solid var(--clin-warn-tint); }
+        .risk-high { background: var(--clin-warn-tint); color: var(--clin-danger-deep); border: 2px solid var(--clin-warn-edge); }
+        .risk-vhigh { background: var(--clin-danger-tint); color: var(--clin-danger-deep); border: 2px solid var(--clin-danger-edge); }
 
         .clinical-guidance-box {
-            background: #ffffff;
+            background: var(--color-surface);
             border-left: 4px solid var(--signal-orange);
             border: 1px solid var(--rule);
             border-left-width: 4px;
-            padding: 12px 16px;
+            padding: var(--space-sm) var(--space-md);
             border-radius: 0 6px 6px 0;
             font-size: 13.5px;
             line-height: 1.5;
@@ -355,16 +356,16 @@
         .check-item {
             display: flex;
             align-items: flex-start;
-            gap: 8px;
-            padding: 8px 12px;
+            gap: var(--space-xs);
+            padding: var(--space-xs) var(--space-sm);
             border-radius: 6px;
-            background: #ffffff;
+            background: var(--color-surface);
             border: 1px solid var(--rule);
             cursor: pointer;
             transition: background 120ms ease;
         }
         .check-item:hover {
-            background: #f8f7f4;
+            background: var(--color-paper);
         }
         .check-item input[type="checkbox"] {
             margin-top: 3px;
@@ -382,14 +383,14 @@
         /* Sub-navigation inside Sepsis tab */
         .sub-nav {
             display: flex;
-            gap: 8px;
-            margin-bottom: 16px;
+            gap: var(--space-xs);
+            margin-bottom: var(--space-md);
         }
         .sub-btn {
             background: var(--paper);
             border: 1px solid var(--rule);
             color: var(--graphite);
-            padding: 6px 12px;
+            padding: 6px var(--space-sm);
             border-radius: 6px;
             font-size: 12.5px;
             font-weight: 600;
@@ -397,32 +398,32 @@
             transition: color 120ms ease, background-color 120ms ease, border-color 120ms ease, box-shadow 120ms ease, transform 120ms ease, opacity 120ms ease;
         }
         .sub-btn:hover {
-            background: #ded9cd;
+            background: var(--color-rule);
             color: var(--ink);
         }
         .sub-btn.active {
             background: var(--signal-orange);
-            color: #ffffff;
+            color: var(--color-on-fill);
             border-color: var(--signal-orange);
         }
 
         @media print {
             body {
-                background-color: #ffffff !important;
-                color: #000000 !important;
+                background-color: var(--color-print-paper) !important;
+                color: var(--color-print-ink) !important;
             }
             .calc-card, .result-banner, .clinical-guidance-box {
-                background: #ffffff !important;
-                color: #000000 !important;
-                border-color: #666666 !important;
+                background: var(--color-print-paper) !important;
+                color: var(--color-print-ink) !important;
+                border-color: var(--color-muted) !important;
                 box-shadow: none !important;
             }
             .tab-btn.active, .sub-btn.active, .choice-btn.selected {
-                background: #e0e0e0 !important;
-                color: #000000 !important;
+                background: var(--color-paper-3) !important;
+                color: var(--color-print-ink) !important;
             }
             .risk-badge {
-                border-color: #000000 !important;
+                border-color: var(--color-print-ink) !important;
             }
         }
     </style>
@@ -1221,13 +1222,13 @@
         </div>
 
         <!-- Clinical Evidence & Guidelines Drawer -->
-        <div class="reference-card no-print" style="margin-top:24px; padding:14px 18px; background:#f8f7f4; border:1px solid #d8d4c8; border-radius:8px; font-size:12.5px; color:#4a4a4a;">
+        <div class="reference-card no-print" style="margin-top:24px; padding:14px 18px; background:var(--color-paper); border:1px solid var(--color-rule); border-radius:8px; font-size:12.5px; color:var(--color-muted);">
             <details>
-                <summary style="font-weight:700; cursor:pointer; color:#1a1a1a; display:flex; align-items:center; justify-content:space-between;">
+                <summary style="font-weight:700; cursor:pointer; color:var(--color-ink); display:flex; align-items:center; justify-content:space-between;">
                     <span>ข้อมูลอ้างอิงและแนวทางเวชปฏิบัติ (Clinical Scoring Evidence &amp; SSC 2026)</span>
-                    <span style="font-size:11px; color:#737373;">SSC 2026 / CIWA-Ar / HEART / Wells &amp; PERC / ABCD2</span>
+                    <span style="font-size:11px; color:var(--color-muted);">SSC 2026 / CIWA-Ar / HEART / Wells &amp; PERC / ABCD2</span>
                 </summary>
-                <div style="margin-top:10px; padding-top:8px; border-top:1px dashed #d8d4c8; line-height:1.6;">
+                <div style="margin-top:10px; padding-top:8px; border-top:1px dashed var(--color-rule); line-height:1.6;">
                     <ul style="margin:0; padding-left:18px;">
                         <li><strong>Surviving Sepsis Campaign (SSC 2026):</strong> NEWS2/SIRS recommended for hospital screening; qSOFA is formally deprecated as single screen. Norepinephrine first-line vasopressor targeting MAP &ge; 65 mmHg (60-65 mmHg in age &ge; 65y). 1-hour resuscitation bundle with dynamic fluid responsiveness assessment.</li>
                         <li><strong>CIWA-Ar (Clinical Institute Withdrawal Assessment for Alcohol):</strong> Validated 10-item scale for symptom-triggered benzodiazepine therapy (Mild &le;9, Moderate 10-18, Severe &ge;19).</li>
@@ -1353,7 +1354,7 @@
             });
 
             if (matches.length === 0) {
-                dropdown.innerHTML = '<div style="padding: 12px; color: #888; font-size: 13px; text-align: center;">ไม่พบคะแนนที่ตรงกับคำค้นหา</div>';
+                dropdown.innerHTML = '<div style="padding: 12px; color: var(--color-muted); font-size: 13px; text-align: center;">ไม่พบคะแนนที่ตรงกับคำค้นหา</div>';
                 dropdown.style.display = 'block';
                 return;
             }
@@ -1475,7 +1476,7 @@
 
         const badgeBox = document.getElementById('sepsis-status-badge');
         if (sirsScore >= 2) {
-            badgeBox.innerHTML = '<span class="risk-badge risk-high">⚠️ SIRS POSITIVE (≥ 2)</span>';
+            badgeBox.innerHTML = '<span class="risk-badge risk-high">SIRS POSITIVE (≥ 2)</span>';
         } else {
             badgeBox.innerHTML = '<span class="risk-badge risk-low">SIRS Negative (< 2)</span>';
         }

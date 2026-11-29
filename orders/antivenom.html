@@ -16,22 +16,22 @@
         .patient-field {
             display: flex;
             flex-direction: column;
-            gap: 4px;
+            gap: var(--space-2xs);
             flex: 1 1 0;
             min-width: 0;
         }
         .patient-field label {
             font-size: 12px;
             font-weight: 600;
-            color: #555;
+            color: var(--color-muted);
             white-space: nowrap;
         }
         .patient-field input[type="text"],
         .patient-field input[type="number"],
         .patient-field select {
             width: 100%;
-            padding: 6px 8px;
-            border: 1px solid #ccc;
+            padding: 6px var(--space-xs);
+            border: 1px solid var(--color-rule);
             border-radius: 4px;
             font-size: 14px;
             box-sizing: border-box;
@@ -42,37 +42,37 @@
 
         /* ══ Snake Category Selection Cards ══ */
         .snake-category-box {
-            border: 2px solid #ddd;
+            border: 2px solid var(--color-paper-3);
             border-radius: 8px;
             padding: 15px;
-            margin-bottom: 12px;
+            margin-bottom: var(--space-sm);
             cursor: pointer;
             transition: color 0.2s, background-color 0.2s, border-color 0.2s, box-shadow 0.2s, transform 0.2s, opacity 0.2s;
         }
         .snake-category-box.selected {
             border-color: var(--cardiac-primary);
-            background: #fff5f5;
+            background: var(--clin-danger-bg);
         }
         .indication-block {
-            background: #fff;
+            background: var(--color-surface);
             padding: 10px;
             border-radius: 6px;
-            margin-top: 8px;
-            border: 1px solid #ddd;
+            margin-top: var(--space-xs);
+            border: 1px solid var(--color-paper-3);
         }
 
         /* ══ Summary banner — dose display ══ */
         .dose-summary {
-            background: #fff5f5;
+            background: var(--clin-danger-bg);
             border: 2px solid var(--cardiac-primary);
             border-radius: 8px;
-            padding: 16px;
+            padding: var(--space-md);
             margin: 20px auto;
             display: flex;
             flex-wrap: wrap;
             justify-content: center;
             align-items: center;
-            gap: 24px;
+            gap: var(--space-lg);
         }
         .dose-summary > div {
             flex: 0 1 auto;
@@ -81,12 +81,12 @@
             display: inline-flex;
             align-items: center;
             gap: 10px;
-            background: #ffeaa7;
+            background: var(--clin-warn-tint);
             padding: 10px 18px;
             border-radius: 8px;
         }
         .dose-num { font-size: 2.2em; font-weight: bold; color: var(--cardiac-primary); font-variant-numeric: tabular-nums; }
-        .dose-label { font-size: 13px; color: #555; }
+        .dose-label { font-size: 13px; color: var(--color-muted); }
 
         .risk-badge {
             display: inline-block;
@@ -96,19 +96,19 @@
             font-size: 1em;
             margin-top: 0;
         }
-        .badge-hemato { background: #c0392b; color: #fff; }
-        .badge-neuro  { background: #8e44ad; color: #fff; }
+        .badge-hemato { background: var(--clin-danger); color: var(--color-on-fill); }
+        .badge-neuro  { background: var(--clin-neuro); color: var(--color-on-fill); }
 
         /* ══ Allergy alert pill ══ */
         .note-pill.warn {
-            background: #ffeaa7;
-            color: #c0392b;
+            background: var(--clin-warn-tint);
+            color: var(--clin-danger);
             font-weight: bold;
         }
 
         /* ══ Allergy panel ══ */
         .allergy-panel {
-            background: #f8f9fa;
+            background: var(--color-paper);
             padding: 10px;
             border-radius: 6px;
             margin-top: 10px;
@@ -135,7 +135,7 @@
 
         /* ══ Tetanus select ══ */
         .tetanus-panel {
-            background: #f8f9fa;
+            background: var(--color-paper);
             padding: 10px;
             border-radius: 6px;
             margin-top: 14px;
@@ -147,21 +147,21 @@
         /* ══ Dose breakdown table ══ */
         .dose-breakdown {
             font-size: 12px;
-            background: #fff;
+            background: var(--color-surface);
             border: 1px solid var(--rule);
             border-radius: 4px;
-            padding: 8px 12px;
+            padding: var(--space-xs) var(--space-sm);
             min-width: 210px;
         }
         .dose-breakdown table { border-collapse: collapse; width: 100%; }
-        .dose-breakdown td { padding: 2px 4px; }
+        .dose-breakdown td { padding: var(--space-3xs) var(--space-2xs); }
 
         /* ===== 2-row input layout ===== */
         .patient-section { margin-bottom: 20px; }
         .patient-fields {
             display: flex;
             flex-wrap: wrap;
-            gap: 6px 24px;
+            gap: 6px var(--space-lg);
             align-items: flex-start;
         }
         .patient-fields .inline-input-group { flex: 1 1 300px; margin-bottom: 11px; }
@@ -169,9 +169,9 @@
         /* ══ Indication hint box ══ */
         .ind-hint-box {
             margin-top: 6px;
-            padding: 8px;
-            background: #fffdf0;
-            border: 1px solid #f1c40f;
+            padding: var(--space-xs);
+            background: var(--clin-warn-bg);
+            border: 1px solid var(--clin-warn-edge);
             border-radius: 4px;
             font-size: 11px;
             display: none;
@@ -181,17 +181,17 @@
         .antivenom-options-box {
             display: flex;
             flex-direction: column;
-            gap: 4px;
+            gap: var(--space-2xs);
         }
         .antivenom-opt {
-            border: 1px solid #ccc;
+            border: 1px solid var(--color-rule);
             border-radius: 3px;
-            padding: 4px 8px;
+            padding: var(--space-2xs) var(--space-xs);
             font-size: 10.5px;
         }
         .antivenom-opt.chosen {
-            border: 2px solid #c0392b;
-            background: #fff8f8;
+            border: 2px solid var(--clin-danger);
+            background: var(--color-paper);
         }
 
         /* Remove bullets from all order lists — screen + print */
@@ -209,10 +209,10 @@
         .order-grid-5col {
             display: grid;
             grid-template-columns: 1.7fr 0.65fr 3.5fr 0.65fr 3.5fr;
-            border: 1px solid #000;
+            border: 1px solid var(--color-print-ink);
             min-width: 900px;
-            background: #fff;
-            color: #000;
+            background: var(--color-surface);
+            color: var(--color-print-ink);
         }
 
         @media (max-width: 900px) {
@@ -223,7 +223,7 @@
             .patient-fields {
                 display: grid;
                 grid-template-columns: 1fr 1fr;
-                gap: 8px 12px;
+                gap: var(--space-xs) var(--space-sm);
                 align-items: start;
             }
             .patient-field input {
@@ -268,20 +268,20 @@
                 overflow-wrap: break-word;
             }
             .order-list li {
-                margin-bottom: 4px;
+                margin-bottom: var(--space-2xs);
             }
             .antivenom-opt {
                 font-size: 8pt;
                 padding: 3px 6px;
             }
             .antivenom-opt.chosen {
-                border: 2px solid #000 !important;
-                background: #f4f4f4 !important;
+                border: 2px solid var(--color-print-ink) !important;
+                background: var(--color-paper-2) !important;
                 -webkit-print-color-adjust: exact !important;
                 print-color-adjust: exact !important;
             }
             .antivenom-opt:not(.chosen) {
-                color: #888 !important;
+                color: var(--color-muted) !important;
             }
             .order-blank-space {
                 flex-grow: 1;
@@ -306,7 +306,7 @@
             <!-- ROW 1 : Patient Info -->
             <div class="patient-section">
                 <h3>1. ข้อมูลผู้ป่วย
-                    <label style="float:right; font-size:12px; font-weight:normal; color:#555; cursor:pointer; vertical-align:middle;">
+                    <label style="float:right; font-size:12px; font-weight:normal; color:var(--color-muted); cursor:pointer; vertical-align:middle;">
                         <input type="checkbox" id="use-current-time" checked>
                         บันทึกเวลาปัจจุบัน (Use Current Time)
                     </label>
@@ -377,7 +377,7 @@
                            กลุ่มพิษต่อระบบโลหิต (Hematotoxin)
                         </label>
                         <div class="indication-block" id="block-hemato-ind">
-                            <strong style="font-size:12px; color:#555; display:block; margin-bottom:4px;">เลือกชนิดงู:</strong>
+                            <strong style="font-size:12px; color:var(--color-muted); display:block; margin-bottom:4px;">เลือกชนิดงู:</strong>
                             <select aria-label="เลือกชนิดงู — hematotoxin" id="hemato-snake-select" style="width:100%; margin-bottom:8px;">
                                 <option value="green_pit_viper">งูเขียวหางไหม้</option>
                                 <option value="malayan_pit_viper">งูกะปะ (MVP)</option>
@@ -394,7 +394,7 @@
                            กลุ่มพิษต่อระบบประสาท (Neurotoxin)
                         </label>
                         <div class="indication-block" id="block-neuro-ind" style="display:none;">
-                            <strong style="font-size:12px; color:#555; display:block; margin-bottom:4px;">เลือกชนิดงู:</strong>
+                            <strong style="font-size:12px; color:var(--color-muted); display:block; margin-bottom:4px;">เลือกชนิดงู:</strong>
                             <select aria-label="เลือกชนิดงู — neurotoxin" id="neuro-snake-select" style="width:100%; margin-bottom:8px;">
                                 <option value="cobra">งูเห่า (Cobra)</option>
                                 <option value="king_cobra">งูจงอาง (King Cobra)</option>
@@ -412,7 +412,7 @@
 
                     <!-- Hemato indications -->
                     <div id="ind-hemato-block">
-                        <strong style="font-size:12px; color:#c0392b; display:block; margin-bottom:4px;">เกณฑ์ข้อบ่งใช้ (เลือกอย่างน้อย 1 ข้อ):</strong>
+                        <strong style="font-size:12px; color:var(--clin-danger); display:block; margin-bottom:4px;">เกณฑ์ข้อบ่งใช้ (เลือกอย่างน้อย 1 ข้อ):</strong>
                         <label class="flag-label"><input type="checkbox" class="ind-hemato"> Systemic bleeding (มีเลือดออกผิดปกติ)</label>
                         <label class="flag-label"><input type="checkbox" class="ind-hemato"> INR &gt; 1.2</label>
                         <label class="flag-label"><input type="checkbox" class="ind-hemato"> Platelet &lt; 50,000 /mm³</label>
@@ -422,7 +422,7 @@
 
                     <!-- Neuro indications -->
                     <div id="ind-neuro-block" style="display:none;">
-                        <strong style="font-size:12px; color:#c0392b; display:block; margin-bottom:4px;">เกณฑ์ข้อบ่งใช้ (เลือกอย่างน้อย 1 ข้อ):</strong>
+                        <strong style="font-size:12px; color:var(--clin-danger); display:block; margin-bottom:4px;">เกณฑ์ข้อบ่งใช้ (เลือกอย่างน้อย 1 ข้อ):</strong>
                         <label class="flag-label"><input type="checkbox" class="ind-neuro"> Weakness (กล้ามเนื้ออ่อนแรง)</label>
                         <label class="flag-label"><input type="checkbox" class="ind-neuro"> Respiratory failure (เริ่มล้มเหลวในการหายใจ)</label>
                         <label class="flag-label"><input type="checkbox" class="ind-neuro"> Ptosis / Dysphagia / Dysphonia (หนังตาตก/กลืนลำบาก/พูดจาอ้อแอ้)</label>
@@ -447,13 +447,13 @@
             </button>
 
             <!-- Clinical Evidence & Guidelines Drawer -->
-            <div class="reference-card" style="margin-top:16px; padding:12px 16px; background:#f8f7f4; border:1px solid #d8d4c8; border-radius:8px; font-size:12.5px; color:#4a4a4a;">
+            <div class="reference-card" style="margin-top:16px; padding:12px 16px; background:var(--color-paper); border:1px solid var(--color-rule); border-radius:8px; font-size:12.5px; color:var(--color-muted);">
                 <details>
-                    <summary style="font-weight:700; cursor:pointer; color:#1a1a1a; display:flex; align-items:center; justify-content:space-between;">
+                    <summary style="font-weight:700; cursor:pointer; color:var(--color-ink); display:flex; align-items:center; justify-content:space-between;">
                         <span>ข้อมูลอ้างอิงและแนวทางเวชปฏิบัติ (Clinical Guidelines &amp; Evidence)</span>
-                        <span style="font-size:11px; color:#737373;">QSMI / Thai Red Cross Society / WHO SEARO 2024</span>
+                        <span style="font-size:11px; color:var(--color-muted);">QSMI / Thai Red Cross Society / WHO SEARO 2024</span>
                     </summary>
-                    <div style="margin-top:10px; padding-top:8px; border-top:1px dashed #d8d4c8; line-height:1.6;">
+                    <div style="margin-top:10px; padding-top:8px; border-top:1px dashed var(--color-rule); line-height:1.6;">
                         <ul style="margin:0; padding-left:18px;">
                             <li><strong>Queen Saovabha Memorial Institute (QSMI) / Thai Red Cross:</strong> Guidelines for Management of Snakebite Patients in Thailand (2024 revision).</li>
                             <li><strong>Hematotoxin Indications:</strong> Active systemic bleeding, VCT &gt; 20 min or 20WBCT uncoagulated, Platelet &lt; 50,000/mm³, or INR &gt; 1.2. Initial dose: 3-5 vials in NSS 100 mL IV drip in 30-60 min. Repeat 20WBCT q6h.</li>
@@ -487,7 +487,7 @@
             <div id="screen-allergy-alert" class="note-pill warn" style="display:none;">คนไข้มีประวัติแพ้เซรุ่มจากม้า!</div>
             <!-- Col 4: Breakdown -->
             <div class="dose-breakdown">
-                <strong style="font-size:11px;color:#555;">Order Summary</strong>
+                <strong style="font-size:11px;color:var(--color-muted);">Order Summary</strong>
                 <table style="margin-top:4px;">
                     <tbody id="dose-breakdown-body">
                         <tr id="db-row-snake" style="display:none;">
@@ -496,7 +496,7 @@
                         </tr>
                         <tr id="db-row-vials" style="display:none;">
                             <td>จำนวน vial</td>
-                            <td id="db-val-vials" style="font-weight:bold;color:#c0392b;">--</td>
+                            <td id="db-val-vials" style="font-weight:bold;color:var(--clin-danger);">--</td>
                         </tr>
                         <tr id="db-row-drip" style="display:none;">
                             <td>IV drip</td>
@@ -507,7 +507,7 @@
                             <td id="db-val-indcount">--</td>
                         </tr>
                         <tr id="db-row-placeholder">
-                            <td colspan="2" style="color:#bbb; text-align:center;">เลือกงูและ indications เพื่อดูข้อมูล</td>
+                            <td colspan="2" style="color:var(--color-muted); text-align:center;">เลือกงูและ indications เพื่อดูข้อมูล</td>
                         </tr>
                     </tbody>
                 </table>
@@ -668,9 +668,9 @@ document.addEventListener('DOMContentLoaded', () => {
     };
 
     const TETANUS_TEXT = {
-        complete_5y:   'ครบ 3 เข็ม ภายใน 5 ปี<br><span style="font-size:8pt;color:#444;">(ไม่ต้องฉีดเพิ่ม)</span>',
-        complete_gt5y: 'ครบ 3 เข็ม &gt; 5 ปี<br><span style="font-size:8pt;color:#444;">(พิจารณาฉีด Td 1 เข็ม)</span>',
-        incomplete:    'ไม่ได้รับ / ไม่ครบ 3 เข็ม<br><span style="font-size:8pt;color:#444;">(พิจารณา Td + Tetagam)</span>',
+        complete_5y:   'ครบ 3 เข็ม ภายใน 5 ปี<br><span style="font-size:8pt;color:var(--color-ink-2);">(ไม่ต้องฉีดเพิ่ม)</span>',
+        complete_gt5y: 'ครบ 3 เข็ม &gt; 5 ปี<br><span style="font-size:8pt;color:var(--color-ink-2);">(พิจารณาฉีด Td 1 เข็ม)</span>',
+        incomplete:    'ไม่ได้รับ / ไม่ครบ 3 เข็ม<br><span style="font-size:8pt;color:var(--color-ink-2);">(พิจารณา Td + Tetagam)</span>',
     };
 
     const TETANUS_ORDER = {
@@ -797,10 +797,10 @@ document.addEventListener('DOMContentLoaded', () => {
             label.textContent = '--';
             badge.className = 'risk-badge';
         } else if (snakeData.venom === 'hematotoxin') {
-            label.textContent = '🩸 HEMATOTOXIN';
+            label.textContent = 'HEMATOTOXIN';
             badge.className = 'risk-badge badge-hemato';
         } else {
-            label.textContent = '⚡ NEUROTOXIN';
+            label.textContent = 'NEUROTOXIN';
             badge.className = 'risk-badge badge-neuro';
         }
 
@@ -828,7 +828,7 @@ document.addEventListener('DOMContentLoaded', () => {
         // Indication hint
         const hintBox = $('ind-hint-box');
         if (indicationCount === 0 && snakeData) {
-            hintBox.innerHTML = '<div style="color:#e67e22; font-weight:bold;">⚠️ กรุณาเลือกข้อบ่งใช้ (Indication) อย่างน้อย 1 ข้อ ก่อนสั่งใช้เซรุ่มต้านพิษงู</div>';
+            hintBox.innerHTML = '<div style="color:var(--clin-urgent); font-weight:bold;">กรุณาเลือกข้อบ่งใช้ (Indication) อย่างน้อย 1 ข้อ ก่อนสั่งใช้เซรุ่มต้านพิษงู</div>';
             hintBox.style.display = 'block';
         } else {
             hintBox.style.display = 'none';
@@ -849,10 +849,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
         // Allergies
         $('p-horse-allergy').innerHTML = horseAllergy
-            ? `<strong style="color:red;">YES ⚠️ ${allergyDetail ? '(' + escapeHtml(allergyDetail) + ')' : ''}</strong>`
+            ? `<strong style="color:var(--clin-danger);">YES ⚠️ ${allergyDetail ? '(' + escapeHtml(allergyDetail) + ')' : ''}</strong>`
             : 'No';
         $('p-penicillin-allergy').innerHTML = penicillinAllergy
-            ? '<strong style="color:red;">YES ⚠️</strong>'
+            ? '<strong style="color:var(--clin-danger);">YES ⚠️</strong>'
             : 'No';
 
         // Snake identification
@@ -866,7 +866,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const inds = getCheckedIndications();
             $('p-indications').innerHTML = inds.length
                 ? '<strong>Indications:</strong><br>' + inds.map(i => '• ' + i).join('<br>')
-                : '<small style="color:#999;">(ยังไม่ได้เลือก indication)</small>';
+                : '<small style="color:var(--color-muted);">(ยังไม่ได้เลือก indication)</small>';
 
             // Antivenom options — show ALL, checkmark the selected one
             const selectedKey = getSelectedSnakeKey();
@@ -911,11 +911,11 @@ document.addEventListener('DOMContentLoaded', () => {
 
         // Antibiotic selection (penicillin allergy → Cipro+Clinda)
         if (penicillinAllergy) {
-            $('p-augmentin').innerHTML = '☐ Augmentin 1.2 g IV q 8 hr OR Augmentin (1g) 1x2 po pc <small style="color:#999;">— ไม่ได้เลือก (Penicillin allergy)</small>';
+            $('p-augmentin').innerHTML = '☐ Augmentin 1.2 g IV q 8 hr OR Augmentin (1g) 1x2 po pc <small style="color:var(--color-muted);">— ไม่ได้เลือก (Penicillin allergy)</small>';
             $('p-cipro-clinda').innerHTML = '☑ <strong>Penicillin allergy alternative: Ciprofloxacin (500) 1x2 po pc + Clindamycin (300) 1x3 po pc</strong>';
         } else {
             $('p-augmentin').innerHTML = '☑ <strong>Augmentin 1.2 g IV q 8 hr OR Augmentin (1g) 1x2 po pc</strong>';
-            $('p-cipro-clinda').innerHTML = '☐ Penicillin allergy alternative: Ciprofloxacin (500) 1x2 po pc + Clindamycin (300) 1x3 po pc <small style="color:#999;">— ไม่ได้เลือก</small>';
+            $('p-cipro-clinda').innerHTML = '☐ Penicillin allergy alternative: Ciprofloxacin (500) 1x2 po pc + Clindamycin (300) 1x3 po pc <small style="color:var(--color-muted);">— ไม่ได้เลือก</small>';
         }
 
     }
@@ -969,7 +969,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         const indicationCount = getIndicationCount();
         if (indicationCount === 0) {
-            ED_VALIDATE.warn('⚠️ กรุณาเลือกข้อบ่งใช้ (Indication) อย่างน้อย 1 ข้อ ก่อนคำนวณและสั่งใช้เซรุ่มต้านพิษงู');
+            ED_VALIDATE.warn('กรุณาเลือกข้อบ่งใช้ (Indication) อย่างน้อย 1 ข้อ ก่อนคำนวณและสั่งใช้เซรุ่มต้านพิษงู');
             return;
         }
         window.print();

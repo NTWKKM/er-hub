@@ -73,12 +73,12 @@
                             <input type="checkbox" id="prior-sk">
                            ผู้ป่วยเคยได้รับ Streptokinase มาก่อน ภายใน 6 เดือนที่ผ่านมา?
                         </label>
-                        <small style="color:#856404;">
+                        <small style="color:var(--clin-warn);">
                             ถ้าใช่ → ห้ามให้ SK ซ้ำ ระบบจะบล็อกการสร้างคำสั่ง กรุณาเลือก TNK แทน
                         </small>
                     </div>
 
-                    <div style="margin-top:16px;padding:10px;background:#f8f9fa;border-radius:6px;font-size:12.5px;color:#555;">
+                    <div style="margin-top:16px;padding:10px;background:var(--color-paper);border-radius:6px;font-size:12.5px;color:var(--color-muted);">
                         <strong>ตาราง TNK (อ้างอิง):</strong>
                         <table class="tnk-table" id="form-tnk-preview">
                             <tr><th>น้ำหนัก (kg)</th><th>TNK (mg)</th><th>TNK (ml)</th></tr>
@@ -88,7 +88,7 @@
                             <tr><td>80–89</td><td>45</td><td>9</td></tr>
                             <tr><td>≥90</td><td>50</td><td>10</td></tr>
                         </table>
-                        <small style="color:#999;">* อายุ ≥75 ปี ลดขนาดยา 50% จากตารางนี้</small>
+                        <small style="color:var(--color-muted);">* อายุ ≥75 ปี ลดขนาดยา 50% จากตารางนี้</small>
                     </div>
                 </div>
 
@@ -112,13 +112,13 @@
             </button>
 
             <!-- Clinical Evidence & Guidelines Drawer -->
-            <div class="reference-card" style="margin-top:16px; padding:12px 16px; background:#f8f7f4; border:1px solid #d8d4c8; border-radius:8px; font-size:12.5px; color:#4a4a4a;">
+            <div class="reference-card" style="margin-top:16px; padding:12px 16px; background:var(--color-paper); border:1px solid var(--color-rule); border-radius:8px; font-size:12.5px; color:var(--color-muted);">
                 <details>
-                    <summary style="font-weight:700; cursor:pointer; color:#1a1a1a; display:flex; align-items:center; justify-content:space-between;">
+                    <summary style="font-weight:700; cursor:pointer; color:var(--color-ink); display:flex; align-items:center; justify-content:space-between;">
                         <span>ข้อมูลอ้างอิงและแนวทางเวชปฏิบัติ (Clinical Guidelines &amp; Evidence)</span>
-                        <span style="font-size:11px; color:#737373;">2023 ESC STEMI / STREAM &amp; STREAM-2 / Thai ACS CPG</span>
+                        <span style="font-size:11px; color:var(--color-muted);">2023 ESC STEMI / STREAM &amp; STREAM-2 / Thai ACS CPG</span>
                     </summary>
-                    <div style="margin-top:10px; padding-top:8px; border-top:1px dashed #d8d4c8; line-height:1.6;">
+                    <div style="margin-top:10px; padding-top:8px; border-top:1px dashed var(--color-rule); line-height:1.6;">
                         <ul style="margin:0; padding-left:18px;">
                             <li><strong>STREAM &amp; STREAM-2 Trials:</strong> In STEMI patients age &ge;75 years, a mandatory 50% dose reduction of Tenecteplase prevents intracranial hemorrhage while preserving reperfusion efficacy (N Engl J Med. 2013;368:1379-1387; Circulation. 2023;147:564-573).</li>
                             <li><strong>2023 ESC STEMI Guidelines:</strong> Tenecteplase is weight-adjusted IV single bolus over 5-10 seconds. Streptokinase 1.5 million units in NSS/D5W 100 mL IV drip in 60 min. Do NOT repeat SK if given within past 6 months due to neutralizing antibodies.</li>
@@ -167,7 +167,7 @@
                     <div class="divider"></div>
                     <strong>ขนาดยา Tenecteplase (อ้างอิง):</strong>
                     <table class="tnk-table" id="p-tnk-table"></table>
-                    <small style="color:#888;">* ปรับช่วงน้ำหนักจาก &lt;60/61-69 (เอกสารต้นฉบับ) เป็น &lt;60/60-69 ตาม TNK nomogram มาตรฐาน เพื่อปิดช่องว่างที่ 60kg</small>
+                    <small style="color:var(--color-muted);">* ปรับช่วงน้ำหนักจาก &lt;60/61-69 (เอกสารต้นฉบับ) เป็น &lt;60/60-69 ตาม TNK nomogram มาตรฐาน เพื่อปิดช่องว่างที่ 60kg</small>
 
                     <div class="divider"></div>
                     ลงชื่อแพทย์ผู้สั่งใช้ยา: <span class="dotted-line"></span><br>
@@ -207,7 +207,7 @@
 
                 <!-- Col 5: Continuation -->
                 <div class="grid-cell">
-                    <small style="color:#888;">
+                    <small style="color:var(--color-muted);">
                         แบบฟอร์มต้นฉบับไม่ได้ระบุ continuation order สำหรับ STEMI โดยตรง
                         (ผู้ป่วยมักย้ายไปดูแลต่อที่ CCU/cath lab) — เว้นไว้ให้แพทย์เจ้าของไข้สั่งเพิ่มเติม
                     </small>
@@ -216,7 +216,7 @@
                     ลงชื่อแพทย์ (ward): <span class="dotted-line"></span><br>
                     เลขว.: <span class="dotted-line" style="min-width:45px;"></span>
                     <br><br>
-                    <small style="color:#777;font-size:9px;">
+                    <small style="color:var(--color-muted);font-size:9px;">
                         Guideline: Thai ACS 2020 (rev. ธ.ค. 2565) | บัญชียาหลักแห่งชาติ 2565<br>
                         Generated: <span id="p-generated">--</span>
                     </small>
@@ -276,7 +276,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         // HARD STOP: SK repeat within 6 months (absolute contraindication)
         if (fib === 'sk' && priorSK) {
-            ED_VALIDATE.warn('⚠️ ห้ามให้ Streptokinase ซ้ำภายในเวลา 6 เดือน — ผู้ป่วยรายนี้เคยได้รับ SK มาก่อน กรุณาเปลี่ยนไปเลือก Tenecteplase (TNK) แทน'); return;
+            ED_VALIDATE.warn('ห้ามให้ Streptokinase ซ้ำภายในเวลา 6 เดือน — ผู้ป่วยรายนี้เคยได้รับ SK มาก่อน กรุณาเปลี่ยนไปเลือก Tenecteplase (TNK) แทน'); return;
         }
 
         const tnk = STEMI_ENGINE.calcTNK(weight, age);
@@ -302,30 +302,30 @@ document.addEventListener('DOMContentLoaded', () => {
         $('screen-elderly-note').style.display = tnk.elderly ? 'inline-block' : 'none';
         
         $('p-age').textContent    = age;
-        $('p-asa').innerHTML      = asaAlrg ? '<strong style="color:red;">YES ⚠️</strong>' : 'No';
+        $('p-asa').innerHTML      = asaAlrg ? '<strong style="color:var(--clin-danger);">YES ⚠️</strong>' : 'No';
         $('p-tnk-table').innerHTML = buildTNKTableHTML(tnk.bracketIdx);
 
         $('p-asa-stat').innerHTML = asaAlrg
-            ? '<strong style="color:red;">⚠️ ASA ALLERGY — ห้ามให้ ASA</strong>'
+            ? '<strong style="color:var(--clin-danger);">⚠️ ASA ALLERGY — ห้ามให้ ASA</strong>'
             : '☑ ASA 300 mg 1 เม็ด เคี้ยวและกลืน stat';
 
         $('p-clopi-stat').innerHTML =
             `☑ Clopidogrel (75mg) <strong>${clopiTabs} เม็ด</strong> stat
-             <small style="color:#888;">(${age <= 75 ? 'อายุ ≤75 ปี' : 'อายุ >75 ปี — ลด loading dose'})</small>`;
+             <small style="color:var(--color-muted);">(${age <= 75 ? 'อายุ ≤75 ปี' : 'อายุ >75 ปี — ลด loading dose'})</small>`;
 
         // Fibrinolytic order boxes
         $('p-fib-tnk-box').className = 'fib-order-box' + (fib === 'tnk' ? ' chosen' : '');
         $('p-fib-tnk-box').innerHTML = fib === 'tnk'
             ? `☑ <strong>Tenecteplase (TNK) ${tnk.mg} mg (${tnk.ml} ml)</strong> IV bolus in 10 second
-               ${tnk.elderly ? '<br><small style="color:#c0392b;">⚠️ อายุ ≥75 ปี — ลดขนาดยา 50% แล้ว</small>' : ''}`
-            : '☐ Tenecteplase (TNK) — <small style="color:#999;">ไม่ได้เลือก</small>';
+               ${tnk.elderly ? '<br><small style="color:var(--clin-danger);">⚠️ อายุ ≥75 ปี — ลดขนาดยา 50% แล้ว</small>' : ''}`
+            : '☐ Tenecteplase (TNK) — <small style="color:var(--color-muted);">ไม่ได้เลือก</small>';
 
         $('p-fib-sk-box').className = 'fib-order-box' + (fib === 'sk' ? ' chosen' : '');
         $('p-fib-sk-box').innerHTML = fib === 'sk'
             ? `☑ <strong>Streptokinase 1.5 MU (1 ขวด) dilute in NSS 100 ml IV drip in 60 min</strong><br>
                ☑ 0.9% NSS 20 cc IV flush หลัง Streptokinase หมด<br>
-               <small style="color:#c0392b;">⚠️ ห้ามบริหารยาซ้ำภายในเวลา 6 เดือน</small>`
-            : '☐ Streptokinase (SK) — <small style="color:#999;">ไม่ได้เลือก</small>';
+               <small style="color:var(--clin-danger);">⚠️ ห้ามบริหารยาซ้ำภายในเวลา 6 เดือน</small>`
+            : '☐ Streptokinase (SK) — <small style="color:var(--color-muted);">ไม่ได้เลือก</small>';
 
         ED_PRINT_BOOTSTRAP.showResults();
     });

@@ -45,7 +45,7 @@ Order pages and tools now share the portal's tokens. `shared/base.css` begins wi
 - **Controls:** inputs take a `--color-muted` edge and a navy focus ring; `.btn` uses `--radius-input` (10px); `.container` uses `--radius-card` (14px) and `--shadow-card`.
 - **Page literals:** `#007BFF`, `#0056b3`, `#1e3c72`, `#2a5298`, the nav gradient and the rt-PA green `#24963e`/`#1e7e34` are replaced with tokens in `orders/*.html`, `tools/*.html` and `shared/rtpa-order.css`. Pages that redefined `--paper`, `--ink`, `--graphite`, `--rule` or `--font-ui` locally (Electrolyte, Score Hub, Resus Timer, NIHSS V2, ABX) now inherit the shared values; Electrolyte and Score Hub use navy for their accent role.
 - **Tool screens (`tools/screen/tokens.css`, MgSO4 and Burn):** paper, ink, rule, accent, focus, fonts, radii and card shadow match the portal; the OB and Burn accents are navy. Burn depth grades (`--color-deg1..3`) and warn, error and success tiers are unchanged.
-- **Kept on purpose:** red, amber and green that carry clinical meaning (contraindications, `.clinical-warning`, field errors, risk badges, drip safety tiers, burn depth), the printed A4 output, and ER NOTE's own stylesheet (Asset Isolation Rule); only its nav is navy, as a literal in `er-note.css`. `tools/nihss.html` is a standalone print sheet with no nav.
+- **Kept on purpose:** red, amber and green that carry clinical meaning (contraindications, `.clinical-warning`, field errors, risk badges, drip safety tiers, burn depth), the printed A4 output, and ER NOTE's own stylesheet (Asset Isolation Rule); only its nav is navy, through its own `--nav-bg` token in `er-note.css`. `tools/nihss.html` is a standalone print sheet with no nav.
 
 ### Machine-Made Tells Removed (2026-11-29, Hallmark polish)
 
@@ -57,7 +57,29 @@ Check stamp on line 1 of `shared/base.css`. Rules for orders and tools from here
 - **No middle-dot meta strings on screen**; commas or line breaks. The printed `version-attribution` lines keep theirs.
 - **Overflow:** `html` and `body` take `overflow-x: clip`; anything wider than the phone scrolls inside its own container (`.results-container` below 1000px).
 - **Focus on the navy nav:** `.top-nav a:focus-visible` and `button:focus-visible` draw in `--nav-ink`.
-- **Open:** 268 distinct colour literals (1259 uses) in page `<style>` blocks, raw spacing where `--space-*` exists, and render-tier contrast failures (ABX tier badges, Resus pause and ROSC buttons, Antivenom placeholder text, field edges under 3:1). Clinical red, amber and green should become named semantic tokens before they are moved.
+- **No emoji in script-built screen text either** (toasts, guidance, badges, Resus timeline). Kept: print-area fields (`p-*`), TB EMR `rxNote` text, the ABX engine's unused `icon` data. The ER NOTE drafts button is an SVG with `aria-label="Drafts"`.
+
+### Clinical Semantic Tokens (2026-11-29)
+
+Every colour in orders and tools goes through a token. `shared/ui/tokens.css` adds a second `:root` block:
+
+| Family | Meaning | Steps |
+| --- | --- | --- |
+| `--clin-danger` | contraindication, stop, critical | `-bg` 97, `-tint` 93, `-edge` 85, `-fill` 62, base 52, `-deep` 42, `-dark` 32 (OKLCH lightness) |
+| `--clin-urgent` | time-critical, burn, signal orange | same steps, hue 45 |
+| `--clin-warn` | caution, check, amber | same steps, hue 65 to 90 |
+| `--clin-ok` | safe, recommended | same steps, hue 150 |
+| `--clin-neuro` | neurotoxin, neurology | same steps, hue 303 |
+
+Plus `--color-surface` (card white, faintly tinted), `--color-on-fill` (text on a filled control), `--color-accent-mid`, `--color-accent-edge`, `--color-print-ink` (`#000`) and `--color-print-paper` (`#fff`) for the printed A4 sheet, and `--clin-highlight`.
+
+- **Rules:** text on a light ground uses a family's base or `-deep`; white text sits on base or darker, never on `-fill`. Pale tinted backgrounds keep their hue (`-bg`); warm greys (Braun paper, rules) map to the neutral paper and rule tokens. Pure black is print ink.
+- **Page tokens:** local `:root` names (`--accent-red`, `--brand-green`, `--signal-amber`, `--alert-red-text`, `--safety-*`) now point at the `--clin-*` family their name says (amber is warn, orange is urgent); `--rule-dark` is `--color-muted`.
+- **Field edges:** every text field, select and textarea on a `base.css` page draws its edge in `--color-muted` (3:1), except error and invalid states.
+- **ER NOTE** keeps its own copies of these tokens in `er-note.css` (Asset Isolation Rule), plus `--anat-*` for the wound illustration's skin layers. Home Medication uses them through `er-note.css`. NIHSS (print sheet) links `shared/ui/tokens.css` and keeps its cream and `--font-sheet`.
+- **Spacing:** padding, margin and gap values equal to a `--space-*` step use the token.
+- **Kept as literals, pinned by tests:** rt-PA V1 and V2 page styles (`#ECECEE`, `#FEF08A`, `#C9C6B8` and the rest) and ABX `--surface-card: #ffffff`.
+- **Heparin:** the bleeding-risk checklist shows every item (no inner scroll box hiding contraindications).
 
 ## 1. Design Tokens
 
@@ -266,7 +288,7 @@ The ER NOTE tool (`tools/er-note/`) is a separate clinical-note worksheet family
 
 ### ER NOTE Layout
 
-- **Top Nav:** Sticky solid navy bar (`oklch(36% 0.1 262)`, 56px, logo 32px; written as a literal in `er-note.css` because ER NOTE does not load shared tokens) with MNRH logo + `ER NOTE` title + `← Home` back link, warm-white `#F0EDE5` text. Also used by `tools/Urgent-Clinic-Home-Medication.html`, which loads `er-note.css`.
+- **Top Nav:** Sticky solid navy bar (`oklch(36% 0.1 262)`, 56px, logo 32px; held in its own `--nav-bg` token because ER NOTE does not load shared tokens) with MNRH logo + `ER NOTE` title + `← Home` back link, warm-white `#F0EDE5` text. Also used by `tools/Urgent-Clinic-Home-Medication.html`, which loads `er-note.css`.
 - **Tab Bar:** Full-width row below nav showing the 7 templates in fixed clinical order: General ER Note → Sepsis → Trauma → Mammalian Bite → Chest Pain → Abdominal Pain → Eye Injury. Active tab gets bottom border in accent colour.
 - **Main Content:** Vertical stack of `.card` sections, each with a numbered `.section-title` (`.num` circle badge) and one or more `.field-row`s.
 - **Inline Rows:** Groups of related numeric inputs (vitals, scores) are laid out with `.inline-row` that wraps on narrow screens.
