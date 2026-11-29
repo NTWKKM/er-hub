@@ -47,7 +47,7 @@
             padding: 15px;
             margin-bottom: 12px;
             cursor: pointer;
-            transition: all 0.2s;
+            transition: color 0.2s, background-color 0.2s, border-color 0.2s, box-shadow 0.2s, transform 0.2s, opacity 0.2s;
         }
         .snake-category-box.selected {
             border-color: var(--cardiac-primary);
@@ -348,7 +348,7 @@
                     <strong class="allergy-panel-title">ประวัติแพ้เซรุ่มจากม้า:</strong>
                     <div class="allergy-radio-row">
                         <label><input type="radio" name="horse-allergy" value="no" checked> ไม่มีประวัติแพ้</label>
-                        <label><input type="radio" name="horse-allergy" value="yes"> มีประวัติแพ้ ⚠️</label>
+                        <label><input type="radio" name="horse-allergy" value="yes"> มีประวัติแพ้</label>
                     </div>
                     <input aria-label="ระบุอาการแพ้" type="text" id="horse-allergy-detail" class="allergy-detail-input" placeholder="ระบุอาการแพ้" style="display:none;">
                 </div>
@@ -358,7 +358,7 @@
                     <strong class="allergy-panel-title">ประวัติแพ้ยา Penicillin:</strong>
                     <div class="allergy-radio-row">
                         <label><input type="radio" name="penicillin-allergy" value="no" checked> ไม่มีประวัติแพ้</label>
-                        <label><input type="radio" name="penicillin-allergy" value="yes"> มีประวัติแพ้ ⚠️</label>
+                        <label><input type="radio" name="penicillin-allergy" value="yes"> มีประวัติแพ้</label>
                     </div>
                 </div>
             </div><!-- end .patient-section -->
@@ -374,7 +374,7 @@
                     <div class="snake-category-box selected" id="box-hemato">
                         <label style="font-weight:bold; font-size:14.5px; cursor:pointer;">
                             <input type="radio" name="snake-type" value="hematotoxin" checked>
-                            🩸 กลุ่มพิษต่อระบบโลหิต (Hematotoxin)
+                           กลุ่มพิษต่อระบบโลหิต (Hematotoxin)
                         </label>
                         <div class="indication-block" id="block-hemato-ind">
                             <strong style="font-size:12px; color:#555; display:block; margin-bottom:4px;">เลือกชนิดงู:</strong>
@@ -391,7 +391,7 @@
                     <div class="snake-category-box" id="box-neuro">
                         <label style="font-weight:bold; font-size:14.5px; cursor:pointer;">
                             <input type="radio" name="snake-type" value="neurotoxin">
-                            ⚡ กลุ่มพิษต่อระบบประสาท (Neurotoxin)
+                           กลุ่มพิษต่อระบบประสาท (Neurotoxin)
                         </label>
                         <div class="indication-block" id="block-neuro-ind" style="display:none;">
                             <strong style="font-size:12px; color:#555; display:block; margin-bottom:4px;">เลือกชนิดงู:</strong>
@@ -434,23 +434,23 @@
             </div><!-- end .input-layout -->
 
             <button type="button" id="create-order-btn" class="btn btn-calculate">
-                🖨️ สร้างใบสั่งยา
+               สร้างใบสั่งยา
             </button>
             <button type="button" id="print-blank-btn" class="btn btn-print">
-                🖨️ ใบสั่งยาเปล่า (Blank Order)
+               ใบสั่งยาเปล่า (Blank Order)
             </button>
             <button type="button" id="download-pdf-btn" class="btn btn-print">
-                📄 ดาวน์โหลด PDF ดั้งเดิม
+               ดาวน์โหลด PDF ดั้งเดิม
             </button>
             <button type="button" id="clear-btn" class="btn btn-clear">
-                🗑️ ล้างข้อมูล (Clear)
+               ล้างข้อมูล (Clear)
             </button>
 
             <!-- Clinical Evidence & Guidelines Drawer -->
             <div class="reference-card" style="margin-top:16px; padding:12px 16px; background:#f8f7f4; border:1px solid #d8d4c8; border-radius:8px; font-size:12.5px; color:#4a4a4a;">
                 <details>
                     <summary style="font-weight:700; cursor:pointer; color:#1a1a1a; display:flex; align-items:center; justify-content:space-between;">
-                        <span>📚 ข้อมูลอ้างอิงและแนวทางเวชปฏิบัติ (Clinical Guidelines &amp; Evidence)</span>
+                        <span>ข้อมูลอ้างอิงและแนวทางเวชปฏิบัติ (Clinical Guidelines &amp; Evidence)</span>
                         <span style="font-size:11px; color:#737373;">QSMI / Thai Red Cross Society / WHO SEARO 2024</span>
                     </summary>
                     <div style="margin-top:10px; padding-top:8px; border-top:1px dashed #d8d4c8; line-height:1.6;">
@@ -484,7 +484,7 @@
                 </div>
             </div>
             <!-- Col 3: Allergy Alert -->
-            <div id="screen-allergy-alert" class="note-pill warn" style="display:none;">⚠️ คนไข้มีประวัติแพ้เซรุ่มจากม้า!</div>
+            <div id="screen-allergy-alert" class="note-pill warn" style="display:none;">คนไข้มีประวัติแพ้เซรุ่มจากม้า!</div>
             <!-- Col 4: Breakdown -->
             <div class="dose-breakdown">
                 <strong style="font-size:11px;color:#555;">Order Summary</strong>

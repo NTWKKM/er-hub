@@ -1,3 +1,9 @@
+/* Hallmark · checked: 2026-11-29 · genre: modern-minimal (inferred) · scope: orders/ and tools/
+ * floor: open (colour literals 48, spacing 24a, render contrast 40) · fixed: 30a, 10a, 67, 63, 33, 34, 26a · copy: verbatim
+ * dismissed 30a · print checkbox glyphs, the rt-PA test-pinned labels and the printed order warnings stay as the A4 sheet prints them
+ * dismissed 67 · acronyms and drug codes (NSTEMI, ABG / VBG, 2HRZE / 4HR, ER NOTE wordmark) are typed capitals, not a caps style
+ * dismissed 47a · the NIHSS title-bar is the printed sheet heading, not drawn window chrome
+ * built: the project · redesign: polish · v2.0.0 */
 /* Shared Dose/navy tokens (same file as the portal); the vars below map the legacy names onto them. */
 @import url("./ui/tokens.css");
 
@@ -211,12 +217,14 @@
 
 /* ===== Base Styles ===== */
 html {
+    overflow-x: clip;
     scroll-padding-top: 72px;
     scroll-padding-bottom: 80px;
     scroll-behavior: smooth;
 }
 
 body {
+    overflow-x: clip;
     font-family: var(--font-ui);
     background-color: var(--bg-screen);
     color: var(--text-primary);
@@ -382,7 +390,7 @@ input[type="checkbox"] {
     border-radius: 8px;
     padding: 12px;
     cursor: pointer;
-    transition: all 0.2s;
+    transition: color 0.2s, background-color 0.2s, border-color 0.2s, box-shadow 0.2s, transform 0.2s, opacity 0.2s;
 }
 
 .theme-stroke .fib-card:hover {
@@ -452,6 +460,13 @@ input[type="checkbox"] {
     height: 56px;
     box-sizing: border-box;
     color: var(--nav-ink);
+}
+
+/* the global ring is navy; on the navy bar it draws in the bar ink */
+.top-nav a:focus-visible,
+.top-nav button:focus-visible {
+    outline: 2px solid var(--nav-ink);
+    outline-offset: 2px;
 }
 
 .nav-logo {
@@ -651,6 +666,13 @@ input[type="checkbox"] {
 }
 
 /* ===== Responsive Styles ===== */
+/* body clips horizontal overflow (Hallmark 34), so the 900px order grid scrolls inside its own container */
+@media screen and (max-width: 1000px) {
+    .results-container {
+        overflow-x: auto;
+    }
+}
+
 @media (max-width: 900px) {
     body {
         --page-pad: 10px;

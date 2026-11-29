@@ -114,7 +114,7 @@
             font-size: 0.82rem;
             min-height: 40px;
             box-sizing: border-box;
-            transition: all 150ms ease;
+            transition: color 150ms ease, background-color 150ms ease, border-color 150ms ease, box-shadow 150ms ease, transform 150ms ease, opacity 150ms ease;
         }
         .btn-back:hover {
             background: var(--surface-hover);
@@ -234,7 +234,7 @@
             font-size: 0.8rem;
             font-weight: 700;
             cursor: pointer;
-            transition: all 120ms ease;
+            transition: color 120ms ease, background-color 120ms ease, border-color 120ms ease, box-shadow 120ms ease, transform 120ms ease, opacity 120ms ease;
             touch-action: manipulation;
         }
         .btn-toggle-module:hover {
@@ -346,7 +346,7 @@
             font-weight: 800;
             font-size: 18px;
             color: var(--text-main);
-            transition: all 120ms ease;
+            transition: color 120ms ease, background-color 120ms ease, border-color 120ms ease, box-shadow 120ms ease, transform 120ms ease, opacity 120ms ease;
             touch-action: manipulation;
             box-shadow: 0 1px 2px rgba(0, 0, 0, 0.02);
         }
@@ -380,7 +380,7 @@
             padding: 6px 10px;
             border-radius: 4px;
             cursor: pointer;
-            transition: all 140ms ease;
+            transition: color 140ms ease, background-color 140ms ease, border-color 140ms ease, box-shadow 140ms ease, transform 140ms ease, opacity 140ms ease;
             min-height: 40px;
             display: inline-flex;
             align-items: center;
@@ -430,7 +430,7 @@
             display: flex;
             flex-direction: column;
             justify-content: space-between;
-            transition: all 180ms ease;
+            transition: color 180ms ease, background-color 180ms ease, border-color 180ms ease, box-shadow 180ms ease, transform 180ms ease, opacity 180ms ease;
             box-sizing: border-box;
         }
         .clearance-card.card-egfr {
@@ -466,7 +466,6 @@
             display: inline-block;
             font-size: 0.72rem;
             font-weight: 800;
-            text-transform: uppercase;
             padding: 3px 8px;
             border-radius: 10px;
             margin-top: 6px;
@@ -603,7 +602,7 @@
             font-family: inherit;
             box-sizing: border-box;
             outline: none;
-            transition: all 120ms ease;
+            transition: color 120ms ease, background-color 120ms ease, border-color 120ms ease, box-shadow 120ms ease, transform 120ms ease, opacity 120ms ease;
         }
         .search-input:focus {
             border-color: var(--brand-green);
@@ -640,7 +639,7 @@
             display: inline-flex;
             align-items: center;
             gap: 4px;
-            transition: all 120ms ease;
+            transition: color 120ms ease, background-color 120ms ease, border-color 120ms ease, box-shadow 120ms ease, transform 120ms ease, opacity 120ms ease;
             touch-action: manipulation;
             user-select: none;
             white-space: nowrap;
@@ -780,7 +779,7 @@
             display: inline-flex;
             align-items: center;
             gap: 4px;
-            transition: all 120ms ease;
+            transition: color 120ms ease, background-color 120ms ease, border-color 120ms ease, box-shadow 120ms ease, transform 120ms ease, opacity 120ms ease;
             touch-action: manipulation;
             border: 1px solid var(--card-border);
             background: var(--surface-card);
@@ -863,7 +862,6 @@
             font-size: 0.74rem;
             font-weight: 700;
             color: var(--text-muted);
-            text-transform: uppercase;
         }
         .dose-hud-value {
             font-size: 1.5rem;
@@ -988,7 +986,7 @@
             display: inline-flex;
             align-items: center;
             gap: 6px;
-            transition: all 140ms ease;
+            transition: color 140ms ease, background-color 140ms ease, border-color 140ms ease, box-shadow 140ms ease, transform 140ms ease, opacity 140ms ease;
             touch-action: manipulation;
         }
         .btn-action-copy:hover {
@@ -1134,7 +1132,7 @@
                 <div>
                     <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
                         <h1>Antimicrobial Renal Dosing</h1>
-                        <span class="badge-class" style="background: #fef3c7; color: #b45309; border-color: #f59e0b; font-weight: 800; font-size: 0.75rem; padding: 3px 8px; border-radius: 4px;">PROTOTYPE</span>
+                        <span class="badge-class" style="background: #fef3c7; color: #b45309; border-color: #f59e0b; font-weight: 800; font-size: 0.75rem; padding: 3px 8px; border-radius: 4px;">Prototype</span>
                     </div>
                     <p class="page-header-subtitle">Stanford Antimicrobial Safety Protocol (2026) · Dual CrCl &amp; eGFR Clearance Table</p>
                 </div>
@@ -1154,15 +1152,15 @@
                 <!-- Live Summary Bar (Always Visible, Click to Toggle) -->
                 <div class="renal-summary-bar" onclick="toggleRenalModule()" role="button" tabindex="0" aria-expanded="false" aria-controls="renal-module-body" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleRenalModule();}">
                     <div class="renal-summary-left">
-                        <span class="renal-summary-title">🩺 รายละเอียดค่าไต &amp; ข้อมูลผู้ป่วย</span>
+                        <span class="renal-summary-title">รายละเอียดค่าไต &amp; ข้อมูลผู้ป่วย</span>
                         <span id="summary-pt-info" class="summary-meta-pill">ชาย 65 ปี · 70.0 kg · 170 cm · SCr 1.2 mg/dL</span>
                         <span class="summary-badge-crcl">CrCl: <strong id="summary-crcl-val">--</strong> mL/min</span>
                         <span class="summary-badge-egfr">eGFR: <strong id="summary-egfr-val">--</strong> mL/min/1.73m²</span>
-                        <span id="summary-disc-badge" class="summary-badge-disc" style="display: none;">⚠️ ค่าไตต่างระดับ</span>
+                        <span id="summary-disc-badge" class="summary-badge-disc" style="display: none;">ค่าไตต่างระดับ</span>
                     </div>
                     <div class="renal-summary-right">
                         <button type="button" class="btn-toggle-module" id="btn-toggle-renal" onclick="event.stopPropagation(); toggleRenalModule()" aria-expanded="false" aria-controls="renal-module-body">
-                            <span id="renal-toggle-text">⚙️ ปรับข้อมูลผู้ป่วย</span>
+                            <span id="renal-toggle-text">ปรับข้อมูลผู้ป่วย</span>
                             <span id="renal-toggle-icon" class="toggle-arrow">▼</span>
                         </button>
                     </div>
@@ -1287,7 +1285,7 @@
                         <!-- Weight Strategy & Anthropometrics -->
                         <div class="weight-rational-card">
                             <div class="weight-rational-title">
-                                <span>⚖️ Weight Strategy:</span>
+                                <span>Weight Strategy:</span>
                                 <span id="out-weight-type" style="color: var(--brand-green); font-weight: 800;">TBW</span>
                                 <span>(<span id="out-weight-used">--</span> kg used)</span>
                             </div>
@@ -1307,7 +1305,7 @@
                     <!-- Discordance Alert Banner -->
                     <div id="discordance-banner" class="discordance-banner" role="alert">
                         <div class="discordance-title">
-                            <span id="discordance-icon">⚠️</span>
+                            <span id="discordance-icon"></span>
                             <span id="discordance-heading">Clearance Tier Discordance Detected</span>
                         </div>
                         <div class="discordance-body" id="discordance-text">
@@ -1330,17 +1328,17 @@
             <main class="panel panel-drug-module" id="module-drugs" aria-label="Antimicrobial Dosing Protocols">
                 <div class="toolbar-container">
                     <h2 style="margin: 0; font-size: 1.15rem; font-weight: 800; color: var(--text-main); display: flex; align-items: center; gap: 8px;">
-                        <span>💊 ตารางแนวทางการปรับขนาดยาต้านจุลชีพตามการทำงานของไต</span>
+                        <span>ตารางแนวทางการปรับขนาดยาต้านจุลชีพตามการทำงานของไต</span>
                         <span id="active-indication-badge" class="badge-class" style="font-size: 0.76rem;">All Antimicrobials</span>
                     </h2>
 
                     <!-- View Mode Switcher -->
                     <div class="drop-factor-btn-group" role="group" aria-label="View Mode">
                         <button type="button" class="drop-factor-btn active" id="btn-view-table" onclick="setViewMode('table')">
-                            📊 ตารางยาเทียบ CrCl &amp; eGFR
+                           ตารางยาเทียบ CrCl &amp; eGFR
                         </button>
                         <button type="button" class="drop-factor-btn" id="btn-view-cards" onclick="setViewMode('cards')">
-                            🗂️ การ์ดยาละเอียด
+                           การ์ดยาละเอียด
                         </button>
                     </div>
                 </div>
@@ -1348,12 +1346,12 @@
                 <!-- Search and Discordant Filter Row -->
                 <div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 10px;">
                     <div class="search-box-wrap">
-                        <span class="search-icon">🔍</span>
+                        <span class="search-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M15.5 15.5 21 21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span>
                         <input aria-label="Search drug name" type="text" id="drug-search-input" class="search-input" placeholder="ค้นหาชื่อยา (เช่น Meropenem, Cefepime, Colistin, Pip/Tazo)..." oninput="handleSearch(this.value)">
                     </div>
 
                     <button type="button" id="btn-filter-discordant" class="drop-factor-btn" onclick="toggleDiscordantFilter()" style="border: 1px solid var(--card-border); background: var(--surface-hover); min-height: 38px; padding: 0 12px; font-size: 0.78rem;">
-                        ⚠️ เฉพาะยาที่ขนาดยาต่างกัน (<span id="discordant-count">0</span>)
+                       เฉพาะยาที่ขนาดยาต่างกัน (<span id="discordant-count">0</span>)
                     </button>
                     <span id="table-count-badge" class="badge-class" style="min-height: 38px; display: inline-flex; align-items: center; font-weight: 700; font-size: 0.78rem;">29 รายการ</span>
                 </div>
@@ -1362,28 +1360,28 @@
                 <div>
                     <div class="filter-chip-container" role="toolbar" aria-label="Disease Protocol Filter Chips">
                         <button type="button" class="filter-chip active" id="chip-all" onclick="selectIndicationFilter('all')">
-                            🌐 All Antimicrobials
+                           All Antimicrobials
                         </button>
                         <button type="button" class="filter-chip" id="chip-meningitis" onclick="selectIndicationFilter('meningitis_ca')">
-                            🧠 Meningitis
+                           Meningitis
                         </button>
                         <button type="button" class="filter-chip" id="chip-cap" onclick="selectIndicationFilter('cap')">
-                            🫁 CAP
+                           CAP
                         </button>
                         <button type="button" class="filter-chip" id="chip-hap_vap" onclick="selectIndicationFilter('hap_vap')">
-                            🫁 HAP / VAP
+                           HAP / VAP
                         </button>
                         <button type="button" class="filter-chip" id="chip-uti_pyelo" onclick="selectIndicationFilter('uti_pyelo')">
-                            💧 Complicated UTI / Pyelo
+                           Complicated UTI / Pyelo
                         </button>
                         <button type="button" class="filter-chip" id="chip-intra_abdominal" onclick="selectIndicationFilter('intra_abdominal')">
-                            🫃 Intra-abdominal
+                           Intra-abdominal
                         </button>
                         <button type="button" class="filter-chip" id="chip-skin_soft_tissue" onclick="selectIndicationFilter('skin_soft_tissue')">
-                            🩹 Skin &amp; Soft Tissue
+                           Skin &amp; Soft Tissue
                         </button>
                         <button type="button" class="filter-chip" id="chip-sepsis_unknown" onclick="selectIndicationFilter('sepsis_unknown')">
-                            ⚡ Sepsis / Septic Shock
+                           Sepsis / Septic Shock
                         </button>
                     </div>
                 </div>
@@ -1423,13 +1421,13 @@
                 <section class="rx-preview-card" aria-label="Prescription Note Generator">
                     <div class="rx-preview-header">
                         <div class="rx-preview-title">
-                            <span>📋 Clinical Prescription Note</span>
+                            <span>Clinical Prescription Note</span>
                             <span style="font-size: 0.72rem; font-weight: 700; color: #16a34a; background: #dcfce7; padding: 2px 8px; border-radius: 10px;">
-                                🔒 ZERO-PHI COMPLIANT
+                               ZERO-PHI COMPLIANT
                             </span>
                         </div>
                         <button type="button" class="btn-action-copy" onclick="copyPrescriptionNote()" aria-label="Copy Rx Note to Clipboard">
-                            📋 Copy Clinical Note
+                           Copy Clinical Note
                         </button>
                     </div>
                     <div id="rx-note-text" class="rx-text-area" role="textbox" aria-readonly="true">
@@ -1775,8 +1773,8 @@ Please calculate parameters and select an antimicrobial to view clinical prescri
 
             if (sumPt) {
                 const sexText = patientState.sex === 'M' ? 'ชาย' : 'หญิง';
-                const rrtText = patientState.rrt === 'hd' ? ' · HD' : (patientState.rrt === 'crrt' ? ' · CRRT' : '');
-                sumPt.textContent = `${sexText} ${age} ปี · ${weight} kg · ${height} cm · SCr ${scr} mg/dL${rrtText}`;
+                const rrtText = patientState.rrt === 'hd' ? ', HD' : (patientState.rrt === 'crrt' ? ', CRRT' : '');
+                sumPt.textContent = `${sexText} ${age} ปี, ${weight} kg, ${height} cm, SCr ${scr} mg/dL${rrtText}`;
             }
 
             if (sumCrcl) {

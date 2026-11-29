@@ -47,6 +47,18 @@ Order pages and tools now share the portal's tokens. `shared/base.css` begins wi
 - **Tool screens (`tools/screen/tokens.css`, MgSO4 and Burn):** paper, ink, rule, accent, focus, fonts, radii and card shadow match the portal; the OB and Burn accents are navy. Burn depth grades (`--color-deg1..3`) and warn, error and success tiers are unchanged.
 - **Kept on purpose:** red, amber and green that carry clinical meaning (contraindications, `.clinical-warning`, field errors, risk badges, drip safety tiers, burn depth), the printed A4 output, and ER NOTE's own stylesheet (Asset Isolation Rule); only its nav is navy, as a literal in `er-note.css`. `tools/nihss.html` is a standalone print sheet with no nav.
 
+### Machine-Made Tells Removed (2026-11-29, Hallmark polish)
+
+Check stamp on line 1 of `shared/base.css`. Rules for orders and tools from here on:
+
+- **No emoji as icons on screen.** Buttons, tabs, `<summary>`, labels and warning boxes carry words; colour and the box carry the warning. Use an inline SVG with `aria-hidden="true"` where an icon earns its place (the search magnifier, same path as the portal's). Exceptions: ☐ / ☑ in printed orders, warnings inside the printed A4 grid, plain-text EMR and clipboard notes, and strings pinned by tests (rt-PA `⚠ Max dose capped`, `🖨️ Blank Order`, `🖨️ Blank NIHSS`).
+- **No `transition: all`.** List the properties; animate `transform` and `opacity`, never `width` (the Resus cycle bar uses `scaleX`).
+- **No small tracked-caps labels.** Labels, badges and table heads are sentence case, untracked. Acronyms and drug codes stay as typed.
+- **No middle-dot meta strings on screen**; commas or line breaks. The printed `version-attribution` lines keep theirs.
+- **Overflow:** `html` and `body` take `overflow-x: clip`; anything wider than the phone scrolls inside its own container (`.results-container` below 1000px).
+- **Focus on the navy nav:** `.top-nav a:focus-visible` and `button:focus-visible` draw in `--nav-ink`.
+- **Open:** 268 distinct colour literals (1259 uses) in page `<style>` blocks, raw spacing where `--space-*` exists, and render-tier contrast failures (ABX tier badges, Resus pause and ROSC buttons, Antivenom placeholder text, field edges under 3:1). Clinical red, amber and green should become named semantic tokens before they are moved.
+
 ## 1. Design Tokens
 
 ### Color Palette

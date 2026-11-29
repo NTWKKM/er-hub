@@ -1,5 +1,18 @@
 # Changelog
 
+## [3.9.0] — 2026-11-29
+
+### Orders and Tools: Fewer Machine-Made Tells (Hallmark polish)
+
+- **Emoji icons removed from screen UI** (214 across 25 pages): buttons, tabs, summaries, labels and warnings now read as words. The search fields in Score Hub and Antimicrobial Renal Dosing use the portal's SVG magnifier, and the Resus Timer sound toggle reads `Sound on` / `Muted`. Kept: print checkbox glyphs (☐ ☑), warnings inside the printed A4 orders, the rt-PA `⚠ Max dose capped` badge and `🖨️ Blank Order` / `Blank NIHSS` labels (pinned by tests), and plain-text EMR and clipboard notes.
+- **Motion:** every `transition: all` (42) lists its properties; the Resus Timer cycle bar animates `transform: scaleX` instead of `width`.
+- **Labels:** small uppercase, letter-spaced labels and badges in Antivenom V2, ABX, Electrolyte, Resus Timer, Score Hub, TB and ER NOTE are sentence case and untracked; Electrolyte part headers read `Part A: Hyponatremia management`; the ABX badge reads `Prototype`.
+- **Separators:** the ABX patient summary and two ER NOTE section titles use commas instead of middle-dot strings.
+- **Access:** Mammalian Bite wound illustrations are `aria-hidden`; nav links show a warm-white focus ring on the navy bar (was 1.85:1); the Electrolyte sex toggle shows keyboard focus.
+- **Overflow:** `html` and `body` clip horizontal overflow (`shared/base.css`, `er-note.css`, NIHSS); the order grid scrolls inside `.results-container` below 1000px; Electrolyte hides its nav badge and subtitle under 40rem; the Resus header tools wrap.
+- **Not done:** colour literals (1259), raw spacing and render-tier contrast findings remain; see DESIGN.md.
+- **Tests:** 703 pass. SW cache `er-hub-v129`.
+
 ## [3.8.0] — 2026-11-29
 
 ### One Navy Design System for Orders and Tools

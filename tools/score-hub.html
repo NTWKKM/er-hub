@@ -74,7 +74,7 @@
             color: var(--ink);
             box-shadow: 0 1px 3px rgba(0,0,0,0.03);
             outline: none;
-            transition: all 180ms ease;
+            transition: color 180ms ease, background-color 180ms ease, border-color 180ms ease, box-shadow 180ms ease, transform 180ms ease, opacity 180ms ease;
         }
         #score-search:focus {
             border-color: var(--signal-orange);
@@ -160,7 +160,7 @@
             font-weight: 600;
             color: var(--graphite);
             cursor: pointer;
-            transition: all 150ms ease;
+            transition: color 150ms ease, background-color 150ms ease, border-color 150ms ease, box-shadow 150ms ease, transform 150ms ease, opacity 150ms ease;
             display: flex;
             align-items: center;
             gap: 6px;
@@ -276,7 +276,7 @@
             font-family: inherit;
             cursor: pointer;
             text-align: center;
-            transition: all 120ms ease;
+            transition: color 120ms ease, background-color 120ms ease, border-color 120ms ease, box-shadow 120ms ease, transform 120ms ease, opacity 120ms ease;
             user-select: none;
             line-height: 1.35;
         }
@@ -327,7 +327,6 @@
             font-weight: 700;
             font-size: 13px;
             letter-spacing: 0.03em;
-            text-transform: uppercase;
             display: inline-block;
         }
         .risk-low { background: #e8f8f0; color: #166534; border: 1px solid #86efac; }
@@ -395,7 +394,7 @@
             font-size: 12.5px;
             font-weight: 600;
             cursor: pointer;
-            transition: all 120ms ease;
+            transition: color 120ms ease, background-color 120ms ease, border-color 120ms ease, box-shadow 120ms ease, transform 120ms ease, opacity 120ms ease;
         }
         .sub-btn:hover {
             background: #ded9cd;
@@ -440,7 +439,7 @@
         <!-- Instant Score Search Bar -->
         <div class="search-container" role="search">
             <div class="search-input-wrap">
-                <span class="search-icon" aria-hidden="true">🔍</span>
+                <span class="search-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M15.5 15.5 21 21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span>
                 <input type="text" id="score-search" placeholder="ค้นหาคะแนนประเมิน (เช่น AWS, Sepsis, NEWS2, MEWS, SIRS, ABCD2, HEART, GRACE, PE, Wells, Geneva, PERC, Abx)..."
                     aria-label="ค้นหาคะแนนประเมินทางการแพทย์" autocomplete="off">
                 <button type="button" id="score-search-clear" style="display: none;" aria-label="Clear search">✕</button>
@@ -450,12 +449,12 @@
 
         <!-- Navigation Tabs -->
         <div class="tab-bar" role="tablist">
-            <button class="tab-btn active" onclick="switchTab('aws')" id="tab-btn-aws" role="tab" aria-selected="true">🍷 AWS Score (CIWA-Ar)</button>
-            <button class="tab-btn" onclick="switchTab('sepsis')" id="tab-btn-sepsis" role="tab">🦠 Sepsis Screening</button>
-            <button class="tab-btn" onclick="switchTab('abcd2')" id="tab-btn-abcd2" role="tab">🧠 ABCD2 Score (TIA)</button>
-            <button class="tab-btn" onclick="switchTab('heart')" id="tab-btn-heart" role="tab">🫀 HEART Score</button>
-            <button class="tab-btn" onclick="switchTab('grace')" id="tab-btn-grace" role="tab">🫀 GRACE Score</button>
-            <button class="tab-btn" onclick="switchTab('pe')" id="tab-btn-pe" role="tab">🫁 PE Risk & Probability</button>
+            <button class="tab-btn active" onclick="switchTab('aws')" id="tab-btn-aws" role="tab" aria-selected="true">AWS Score (CIWA-Ar)</button>
+            <button class="tab-btn" onclick="switchTab('sepsis')" id="tab-btn-sepsis" role="tab">Sepsis Screening</button>
+            <button class="tab-btn" onclick="switchTab('abcd2')" id="tab-btn-abcd2" role="tab">ABCD2 Score (TIA)</button>
+            <button class="tab-btn" onclick="switchTab('heart')" id="tab-btn-heart" role="tab">HEART Score</button>
+            <button class="tab-btn" onclick="switchTab('grace')" id="tab-btn-grace" role="tab">GRACE Score</button>
+            <button class="tab-btn" onclick="switchTab('pe')" id="tab-btn-pe" role="tab">PE Risk & Probability</button>
         </div>
 
         <!-- TAB 1: AWS / CIWA-Ar Score -->
@@ -594,7 +593,7 @@
                 <button class="sub-btn active" id="sub-btn-news2" onclick="switchSepsisSub('news2')">NEWS2 Score (SSC 2026 Primary Screen)</button>
                 <button class="sub-btn" id="sub-btn-mews" onclick="switchSepsisSub('mews')">MEWS Score</button>
                 <button class="sub-btn" id="sub-btn-sirs" onclick="switchSepsisSub('sirs')">SIRS Criteria</button>
-                <button class="sub-btn" id="sub-btn-abx" onclick="switchSepsisSub('abx')">💊 Initial Antibiotics by Source</button>
+                <button class="sub-btn" id="sub-btn-abx" onclick="switchSepsisSub('abx')">Initial Antibiotics by Source</button>
             </div>
 
             <!-- Sub panel: SIRS Criteria -->
@@ -1225,7 +1224,7 @@
         <div class="reference-card no-print" style="margin-top:24px; padding:14px 18px; background:#f8f7f4; border:1px solid #d8d4c8; border-radius:8px; font-size:12.5px; color:#4a4a4a;">
             <details>
                 <summary style="font-weight:700; cursor:pointer; color:#1a1a1a; display:flex; align-items:center; justify-content:space-between;">
-                    <span>📚 ข้อมูลอ้างอิงและแนวทางเวชปฏิบัติ (Clinical Scoring Evidence &amp; SSC 2026)</span>
+                    <span>ข้อมูลอ้างอิงและแนวทางเวชปฏิบัติ (Clinical Scoring Evidence &amp; SSC 2026)</span>
                     <span style="font-size:11px; color:#737373;">SSC 2026 / CIWA-Ar / HEART / Wells &amp; PERC / ABCD2</span>
                 </summary>
                 <div style="margin-top:10px; padding-top:8px; border-top:1px dashed #d8d4c8; line-height:1.6;">

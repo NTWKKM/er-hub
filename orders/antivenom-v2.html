@@ -108,7 +108,7 @@
             padding: 14px;
             margin-bottom: 12px;
             cursor: pointer;
-            transition: all 180ms ease;
+            transition: color 180ms ease, background-color 180ms ease, border-color 180ms ease, box-shadow 180ms ease, transform 180ms ease, opacity 180ms ease;
             background: #fff;
         }
 
@@ -160,7 +160,6 @@
             font-size: 12px;
             font-weight: 600;
             color: #555;
-            text-transform: uppercase;
         }
 
         .risk-badge {
@@ -299,7 +298,7 @@
                         <strong class="sub-card-title">ประวัติแพ้เซรุ่มจากม้า:</strong>
                         <div style="display:flex; gap:12px; font-size:13px;">
                             <label><input type="radio" name="horse-allergy" value="no" checked> ไม่มีประวัติ</label>
-                            <label><input type="radio" name="horse-allergy" value="yes"> มีประวัติแพ้ ⚠️</label>
+                            <label><input type="radio" name="horse-allergy" value="yes"> มีประวัติแพ้</label>
                         </div>
                         <input aria-label="ระบุอาการแพ้" type="text" id="horse-allergy-detail" placeholder="ระบุอาการแพ้" style="display:none; width:100%; margin-top:6px; font-size:12.5px;">
                     </div>
@@ -308,7 +307,7 @@
                         <strong class="sub-card-title">ประวัติแพ้ยา Penicillin:</strong>
                         <div style="display:flex; gap:12px; font-size:13px;">
                             <label><input type="radio" name="penicillin-allergy" value="no" checked> ไม่มีประวัติ</label>
-                            <label><input type="radio" name="penicillin-allergy" value="yes"> มีประวัติแพ้ ⚠️</label>
+                            <label><input type="radio" name="penicillin-allergy" value="yes"> มีประวัติแพ้</label>
                         </div>
                     </div>
                 </div>
@@ -324,7 +323,7 @@
                     <div class="snake-category-box selected" id="box-hemato">
                         <label style="font-weight:bold; font-size:14.5px; cursor:pointer; display:flex; align-items:center; gap:6px;">
                             <input type="radio" name="snake-type" value="hematotoxin" checked>
-                            🩸 กลุ่มพิษต่อระบบโลหิต (Hematotoxin)
+                           กลุ่มพิษต่อระบบโลหิต (Hematotoxin)
                         </label>
                         <div class="indication-block" id="block-hemato-ind">
                             <strong style="font-size:12px; color:var(--graphite); display:block; margin-bottom:4px;">เลือกชนิดงู:</strong>
@@ -341,7 +340,7 @@
                     <div class="snake-category-box" id="box-neuro">
                         <label style="font-weight:bold; font-size:14.5px; cursor:pointer; display:flex; align-items:center; gap:6px;">
                             <input type="radio" name="snake-type" value="neurotoxin">
-                            ⚡ กลุ่มพิษต่อระบบประสาท (Neurotoxin)
+                           กลุ่มพิษต่อระบบประสาท (Neurotoxin)
                         </label>
                         <div class="indication-block" id="block-neuro-ind" style="display:none;">
                             <strong style="font-size:12px; color:var(--graphite); display:block; margin-bottom:4px;">เลือกชนิดงู:</strong>
@@ -385,17 +384,17 @@
 
             <!-- Action Buttons -->
             <div style="display:flex; flex-wrap:wrap; gap:10px; margin-top:14px;">
-                <button type="button" id="create-order-btn" class="btn btn-calculate" style="flex:1 1 200px; margin:0;">🖨️ สร้างใบสั่งยา</button>
-                <button type="button" id="print-blank-btn" class="btn btn-print" style="flex:1 1 200px; margin:0;">🖨️ ใบสั่งยาเปล่า (Blank Order)</button>
-                <button type="button" id="download-pdf-btn" class="btn btn-print" style="flex:1 1 180px; margin:0;">📄 PDF ดั้งเดิม</button>
-                <button type="button" id="clear-btn" class="btn btn-clear" style="flex:1 1 140px; margin:0;">🗑️ ล้างข้อมูล (Clear)</button>
+                <button type="button" id="create-order-btn" class="btn btn-calculate" style="flex:1 1 200px; margin:0;">สร้างใบสั่งยา</button>
+                <button type="button" id="print-blank-btn" class="btn btn-print" style="flex:1 1 200px; margin:0;">ใบสั่งยาเปล่า (Blank Order)</button>
+                <button type="button" id="download-pdf-btn" class="btn btn-print" style="flex:1 1 180px; margin:0;">PDF ดั้งเดิม</button>
+                <button type="button" id="clear-btn" class="btn btn-clear" style="flex:1 1 140px; margin:0;">ล้างข้อมูล (Clear)</button>
             </div>
 
             <!-- Clinical Evidence & Guidelines Drawer -->
             <div class="reference-card" style="margin-top:16px; padding:12px 16px; background:#f8f7f4; border:1px solid #d8d4c8; border-radius:8px; font-size:12.5px; color:#4a4a4a;">
                 <details>
                     <summary style="font-weight:700; cursor:pointer; color:#1a1a1a; display:flex; align-items:center; justify-content:space-between;">
-                        <span>📚 ข้อมูลอ้างอิงและแนวทางเวชปฏิบัติ (Clinical Guidelines &amp; Evidence)</span>
+                        <span>ข้อมูลอ้างอิงและแนวทางเวชปฏิบัติ (Clinical Guidelines &amp; Evidence)</span>
                         <span style="font-size:11px; color:#737373;">QSMI / Thai Red Cross Society / WHO SEARO 2024</span>
                     </summary>
                     <div style="margin-top:10px; padding-top:8px; border-top:1px dashed #d8d4c8; line-height:1.6;">
@@ -425,7 +424,7 @@
                     <span id="screen-venom-label">--</span>
                 </div>
             </div>
-            <div id="screen-allergy-alert" class="note-pill warn" style="display:none;">⚠️ มีประวัติแพ้เซรุ่มจากม้า!</div>
+            <div id="screen-allergy-alert" class="note-pill warn" style="display:none;">มีประวัติแพ้เซรุ่มจากม้า!</div>
             <div class="dose-breakdown">
                 <strong style="font-size:11px;color:#555;">Order Summary</strong>
                 <table style="margin-top:4px;">
