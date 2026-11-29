@@ -6,7 +6,7 @@
 
 - **Home Medication print:** the dose-table scroll (`.med-card { overflow-x: auto }`) is screen-only; printed sheets paginate the full checklist again, immunization rows and physician signature included.
 - **STEMI:** the repeat-SK hard stop retracts an earlier SK order, as the PE page already did, so raw Ctrl+P cannot print it.
-- **rt-PA V1/V2:** a confirmed < 35 kg or > 150 kg weight reprints without a second prompt until HN, weight or regimen changes; the error border stays red while the invalid field has focus.
+- **rt-PA V1/V2:** a confirmed < 35 kg or > 150 kg weight reprints without a second prompt until HN, weight or regimen changes; the error border is red on an invalid weight or HN, focused or not (V2's own field rule had hidden it in every state).
 - **Action bar:** the ready Print order button shows a distinct focus ring.
 - **Portal:** Recently used refreshes after a version choice or a new item.
 - **Checked, no change needed:** action-bar stale print (sedation, PE, STEMI via the bar, NSTEMI proxy, `requestSubmit` without click handlers), rt-PA print with Live Preview collapsed, 15 kg / 9.99 kg bounds, `"0.6"` regimen key, Blank Order clearing and cancel.

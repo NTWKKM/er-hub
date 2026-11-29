@@ -29,7 +29,8 @@
 }
 
 .inline-input-group input[aria-invalid="true"],
-.theme-stroke .inline-input-group input[aria-invalid="true"]:focus {
+.theme-stroke .inline-input-group input[aria-invalid="true"],
+.theme-stroke .patient-fields-grid .input-item.inline-input-group input[aria-invalid="true"] { /* outranks the pages' field and :focus borders */
     border-color: var(--clin-danger);
     background-color: var(--clin-danger-bg);
 }
