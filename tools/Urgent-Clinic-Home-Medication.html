@@ -35,9 +35,10 @@
 /* Local CSS overrides to adapt the clinical table for ER Note dark screen style */
 .med-card {
   margin-bottom: 80px; /* Space for fixed bottom action bar */
-  overflow-x: auto; /* the dose table scrolls inside the card on phones; the body clips */
   padding: var(--space-md);
 }
+/* Screen only: a scroll box does not paginate, so print keeps visible overflow. */
+@media screen { .med-card { overflow-x: auto; } }
 .med-table {
   width: 100%;
   border-collapse: collapse;

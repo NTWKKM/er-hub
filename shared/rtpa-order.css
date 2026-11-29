@@ -28,7 +28,8 @@
     width: 100%;
 }
 
-.inline-input-group input[aria-invalid="true"] {
+.inline-input-group input[aria-invalid="true"],
+.theme-stroke .inline-input-group input[aria-invalid="true"]:focus {
     border-color: var(--clin-danger);
     background-color: var(--clin-danger-bg);
 }

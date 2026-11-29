@@ -209,7 +209,7 @@ const ED_RTPA_ORDER = {
             }
             setFieldValidity(weightInput, weightError, false);
 
-            if (needsWeightConfirm(dose)) {
+            if (needsWeightConfirm(dose) && authorizedUnusualPrintKey !== printAuthKey(hn, dose)) {
                 const msg = dose.isLowAdultWeight
                     ? `น้ำหนัก ${dose.formatted.weight} kg ต่ำกว่าเกณฑ์ปกติสำหรับผู้ป่วยผู้ใหญ่ (< 35 kg)\nยืนยันว่าข้อมูลถูกต้องหรือไม่?`
                     : `น้ำหนัก ${dose.formatted.weight} kg สูงกว่า 150 kg (โปรดตรวจสอบว่าหน่วยเป็น kg ไม่ใช่ lbs)\nยืนยันว่าข้อมูลถูกต้องหรือไม่?`;

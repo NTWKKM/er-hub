@@ -1,5 +1,18 @@
 # Changelog
 
+## [3.10.1] — 2026-11-30
+
+### CodeRabbit Review Fixes (base `main`, 17 findings)
+
+- **Home Medication print:** the dose-table scroll (`.med-card { overflow-x: auto }`) is screen-only; printed sheets paginate the full checklist again, immunization rows and physician signature included.
+- **STEMI:** the repeat-SK hard stop retracts an earlier SK order, as the PE page already did, so raw Ctrl+P cannot print it.
+- **rt-PA V1/V2:** a confirmed < 35 kg or > 150 kg weight reprints without a second prompt until HN, weight or regimen changes; the error border stays red while the invalid field has focus.
+- **Action bar:** the ready Print order button shows a distinct focus ring.
+- **Portal:** Recently used refreshes after a version choice or a new item.
+- **Checked, no change needed:** action-bar stale print (sedation, PE, STEMI via the bar, NSTEMI proxy, `requestSubmit` without click handlers), rt-PA print with Live Preview collapsed, 15 kg / 9.99 kg bounds, `"0.6"` regimen key, Blank Order clearing and cancel.
+- **Open for the protocol owner:** systolic exactly 185 mmHg reads `≥ 185` (Page 1), `> 185` (Page 2) and `< 185` (Page 4); TNK Page 4 still says "before rt-PA infusion".
+- **Tests:** 705 pass (2 new). SW cache `er-hub-v131`.
+
 ## [3.10.0] — 2026-11-29
 
 ### Clinical Semantic Tokens, Contrast and Phone Fit for Orders and Tools

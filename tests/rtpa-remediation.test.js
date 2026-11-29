@@ -324,6 +324,39 @@ describe('rt-PA v1 & v2 Remediation Verification', () => {
         }
     });
 
+    test('Safety: a confirmed unusual weight reprints without a second prompt until HN, weight or regimen changes', () => {
+        for (const pagePath of ['orders/rtpa.html', 'orders/rtpa-v2.html']) {
+            const win = loadHtmlDom(pagePath);
+            const doc = win.document;
+            let printed = 0;
+            const prompts = [];
+            win.print = () => { printed += 1; };
+            win.confirm = (msg) => { prompts.push(msg); return true; };
+
+            doc.getElementById('hn').value = '5550002';
+            doc.getElementById('hn').dispatchEvent(new win.Event('input'));
+            doc.getElementById('weight').value = '15';
+            doc.getElementById('weight').dispatchEvent(new win.Event('input'));
+
+            doc.getElementById('form-print-btn').click();
+            assert.equal(prompts.length, 1, `${pagePath}: 15 kg asks once`);
+            assert.equal(printed, 1, `${pagePath}: confirmed 15 kg prints`);
+            doc.getElementById('form-print-btn').click();
+            assert.equal(prompts.length, 1, `${pagePath}: same HN + weight + regimen reprints without asking again`);
+            assert.equal(printed, 2);
+
+            doc.getElementById('hn').value = '5550003';
+            doc.getElementById('hn').dispatchEvent(new win.Event('input'));
+            doc.getElementById('form-print-btn').click();
+            assert.equal(prompts.length, 2, `${pagePath}: a new HN needs fresh confirmation`);
+
+            doc.getElementById('weight').value = '9.99';
+            doc.getElementById('weight').dispatchEvent(new win.Event('input'));
+            doc.getElementById('form-print-btn').click();
+            assert.equal(printed, 3, `${pagePath}: 9.99 kg never prints a patient order`);
+        }
+    });
+
     test('Print CSS: incomplete / unauthorized orders print only the guard warning, Pages 2–4 live inside results-container', () => {
         const css = fs.readFileSync(path.resolve(__dirname, '..', 'shared/rtpa-order.css'), 'utf8');
         assert.match(css, /\.results-container\.is-order-incomplete #print-area,\s*\.results-container\.is-order-incomplete \.stroke-page/);

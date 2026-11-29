@@ -45,6 +45,7 @@
 .oab-primary:hover { background: var(--color-accent-deep); }
 .oab-primary:disabled, .oab-primary[aria-disabled="true"] { cursor: not-allowed; background: var(--color-paper-3); color: var(--color-muted); box-shadow: none; transform: none; }
 .is-ready .oab-primary { outline: 2px solid var(--color-accent); outline-offset: 2px; }
+.is-ready .oab-primary:focus-visible { outline: 3px solid var(--color-focus); outline-offset: 3px; }
 
 @media (max-width: 40rem) {
   body.has-action-bar { padding-bottom: calc(156px + env(safe-area-inset-bottom, 0px)); }
