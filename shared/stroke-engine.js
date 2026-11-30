@@ -131,7 +131,8 @@ const STROKE_ENGINE = {
     /**
      * Calculates Tenecteplase (TNK) dosing for Acute Ischemic Stroke per AHA/ASA 2026 Guidelines.
      * Table 7 weight bands (0.25 mg/kg, max 25 mg, 5 mg/mL). Below 50 kg the 1-kg band footnote applies:
-     * 15 mg for every patient < 60 kg would exceed 0.4 mg/kg below 37.5 kg.
+     * 15 mg for every patient < 60 kg would exceed 0.4 mg/kg below 37.5 kg. The footnote limits 1-kg bands to
+     * accurate weights; using them for estimated weights too is a local safety rule (ADR-40).
      *
      * @param {number|string} rawWeight - Patient weight in kg (10–250)
      * @returns {Object|null} TNK dosing parameters or null if invalid inputs

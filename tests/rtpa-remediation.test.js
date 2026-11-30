@@ -62,10 +62,10 @@ describe('rt-PA v1 & v2 Remediation Verification', () => {
 
             // Check correct replacements
             assert.ok(content.includes('110 mmHg'), `${name} must contain 110 mmHg`);
-            assert.ok(content.includes('bacterial endocarditis'), `${name} must contain bacterial endocarditis`);
-            assert.ok(content.includes('intracranial or intraspinal surgery'), `${name} must contain intracranial or intraspinal surgery`);
+            assert.ok(content.includes('infective (bacterial) endocarditis'), `${name} must contain infective (bacterial) endocarditis`);
+            assert.ok(content.includes('Intracranial or intraspinal surgery'), `${name} must contain Intracranial or intraspinal surgery`);
             assert.ok(content.includes('direct factor Xa inhibitor'), `${name} must contain direct factor Xa inhibitor`);
-            assert.ok(content.includes('Lumbar puncture or arterial puncture'), `${name} must contain Lumbar puncture or arterial puncture`);
+            assert.ok(content.includes('Arterial puncture at a non-compressible site'), `${name} must contain Arterial puncture at a non-compressible site`);
             assert.ok(content.includes('Maharat Nakhon Ratchasima Hospital'), `${name} must have standardized hospital name`);
         }
     });
@@ -1008,10 +1008,32 @@ describe('rt-PA packet: BP boundary and TNK Page 4 wording', () => {
         for (const pagePath of ['orders/rtpa.html', 'orders/rtpa-v2.html']) {
             const html = fs.readFileSync(path.resolve(__dirname, '..', pagePath), 'utf8');
             assert.ok(!/SBP\s*(?:>|&gt;)\s*185/.test(html), `${pagePath}: no strict "> 185" exclusion`);
-            assert.match(html, /SBP ≥ 185 or DBP ≥ 110 mmHg despite adequate treatment/, `${pagePath}: Page 2 exclusion uses ≥`);
+            assert.match(html, /SBP &lt; 185 and DBP &lt; 110 mmHg before IVT/, `${pagePath}: Page 2 requires the target before IVT`);
+            assert.doesNotMatch(html, /despite adequate treatment/, `${pagePath}: BP is an inclusion target, not a Table 8 exclusion`);
             assert.match(html, /SBP ≥ 185 or DBP ≥ 110 mmHg notify/, `${pagePath}: Page 1 escalation uses ≥`);
             assert.match(html, /SBP &lt;185, DBP &lt; 110 mmHg/, `${pagePath}: Page 4 check uses <`);
         }
+    });
+
+    test('Page 2 follows AHA/ASA 2026 Table 8 and is identical on V1 and V2', () => {
+        const sections = ['orders/rtpa.html', 'orders/rtpa-v2.html'].map((pagePath) => {
+            const page = loadHtmlDom(pagePath).document.getElementById('stroke-page-1');
+            const lists = [...page.querySelectorAll('ul.stroke-checklist')].map((ul) => [...ul.children].map((li) => li.textContent.replace(/^YN/, '')));
+            return { lists, titles: [...page.querySelectorAll('.stroke-section-title')].map((t) => t.textContent), text: page.textContent };
+        });
+        assert.deepEqual(sections[0].lists, sections[1].lists);
+        assert.deepEqual(sections[0].titles, sections[1].titles);
+        const has = (list, re) => list.some((x) => re.test(x));
+        const [inclusion, absolute, relative] = sections[0].lists;
+        assert.deepEqual(sections[0].lists.map((l) => l.length), [7, 10, 19]);
+        assert.ok(has(inclusion, /SBP < 185 and DBP < 110/));
+        for (const re of [/extensive clear hypodensity/, /acute intracranial hemorrhage/, /brain injury < 14 days/, /surgery < 14 days/, /spinal cord injury within 3 months/, /Intra-axial/, /endocarditis/, /INR > 1\.7, aPTT > 40 s or PT > 15 s/, /aortic arch dissection/, /ARIA/]) assert.ok(has(absolute, re), `absolute: ${re}`);
+        for (const re of [/DOAC/, /previous intracranial hemorrhage/, /surgery within 10 days/, /trauma within 14 days/, /GI\/GU tract bleeding within 21 days/, /brain injury, 14 days to 3 months/, /surgery, 14 days to 3 months/]) {
+            assert.ok(has(relative, re), `relative: ${re}`);
+            assert.ok(!has(absolute, re), `not absolute: ${re}`);
+        }
+        assert.doesNotMatch(sections[0].text, /Aged >80|NIHSS> 25|both diabetes and prior|3-4\.5 hr/, 'the 3 to 4.5 h extra list is gone');
+        assert.doesNotMatch(sections[0].text, /Active internal bleeding|LMWH|subarachnoid/i, 'no items outside AHA/ASA 2026');
     });
 
     test('V2 Page 4 abnormal-lab line: stop rt-PA for alteplase, notify for TNK, live and blank', () => {

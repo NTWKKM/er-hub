@@ -200,6 +200,16 @@ describe('rt-PA Stroke Dosing Engine', () => {
         assert.equal(tnk120.isCapped, true);
     });
 
+    test('TNK stays under 0.4 mg/kg at every weight, and never above 0.25 mg/kg below 50 kg', () => {
+        for (let cents = 1000; cents <= 25000; cents += 1) {
+            const mg = STROKE_ENGINE.calcTnkStrokeDose(cents / 100).totalDose;
+            assert.ok(mg * 1000 < cents * 4, `${cents / 100} kg stays under 0.4 mg/kg`);
+            if (cents < 5000) assert.ok(mg * 400 <= cents, `${cents / 100} kg stays at or under 0.25 mg/kg`);
+        }
+        assert.equal(STROKE_ENGINE.calcTnkStrokeDose(37.51).totalDose, 9.25);
+        assert.equal(STROKE_ENGINE.calcTnkStrokeDose(38).totalDose, 9.5);
+    });
+
     test('Strict weight parse rejects hexadecimal and other non-decimal strings', () => {
         for (const bad of ['0x20', '0b11', '0o17', 'Infinity', '1e2', '+50', '-50', '50kg', '1_0', '.', '']) {
             assert.ok(Number.isNaN(STROKE_ENGINE.strictParseNumber(bad)), bad);
