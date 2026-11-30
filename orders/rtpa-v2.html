@@ -959,7 +959,7 @@
                         <li><span class="yn-pair" aria-hidden="true"><span class="chk-sq"></span>Y<span class="yn-gap"></span><span class="chk-sq"></span>N</span>Clinical CT brain, suspicion of subarachnoid hemorrhage</li>
                         <li><span class="yn-pair" aria-hidden="true"><span class="chk-sq"></span>Y<span class="yn-gap"></span><span class="chk-sq"></span>N</span>History of previous intracranial hemorrhage</li>
                         <li><span class="yn-pair" aria-hidden="true"><span class="chk-sq"></span>Y<span class="yn-gap"></span><span class="chk-sq"></span>N</span>Intracranial neoplasm</li>
-                        <li><span class="yn-pair" aria-hidden="true"><span class="chk-sq"></span>Y<span class="yn-gap"></span><span class="chk-sq"></span>N</span>SBP > 185 or DBP > 110 mmHg despite adequate treatment</li>
+                        <li><span class="yn-pair" aria-hidden="true"><span class="chk-sq"></span>Y<span class="yn-gap"></span><span class="chk-sq"></span>N</span>SBP ≥ 185 or DBP ≥ 110 mmHg despite adequate treatment</li>
                         <li><span class="yn-pair" aria-hidden="true"><span class="chk-sq"></span>Y<span class="yn-gap"></span><span class="chk-sq"></span>N</span>Active internal bleeding; GI/GU tract bleeding, within previous 3 weeks</li>
                         <li><span class="yn-pair" aria-hidden="true"><span class="chk-sq"></span>Y<span class="yn-gap"></span><span class="chk-sq"></span>N</span>Acute bleeding diathesis, including but not limited to</li>
                         <li><span class="yn-pair" aria-hidden="true"><span class="chk-sq"></span>Y<span class="yn-gap"></span><span class="chk-sq"></span>N</span>Platelet count &lt; 100,000 /mm3</li>
@@ -1204,7 +1204,7 @@
                     </tr>
                     <tr>
                         <td colspan="2">
-                            <strong>Immediate physical examination before rt-PA infusion</strong>
+                            <strong>Immediate physical examination before <span id="p4-exam-drug">rt-PA infusion</span></strong>
                             <br><span class="chk-sq" aria-hidden="true"></span> No rapid spontaneous improvement &nbsp;&nbsp;&nbsp;&nbsp; <span class="chk-sq" aria-hidden="true"></span> SBP &lt;185, DBP &lt; 110 mmHg
                             <br><span class="chk-sq" aria-hidden="true"></span> Consent form is signed
                             <br>ก่อนให้ยา NIHSS <span class="dotted-line" style="min-width:45px;"></span> BP <span class="dotted-line" style="min-width:65px;"></span> DOOR TO NEEDLE TIME <span class="dotted-line" style="min-width:45px;"></span> นาที
@@ -1308,6 +1308,9 @@
 
             // Page 1 medication block; values come from the engine, never from raw input text.
             function renderDrugBlock(isTnk, dose, blank = false) {
+                // Page 4 exam line follows the regimen: TNK is a single bolus with no infusion.
+                const examDrug = document.getElementById('p4-exam-drug');
+                if (examDrug) examDrug.textContent = isTnk ? 'TNK bolus' : 'rt-PA infusion';
                 const strong = document.createElement('strong');
                 drugDetails.textContent = '';
                 if (isTnk) {

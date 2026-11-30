@@ -10,8 +10,9 @@
 - **Action bar:** the ready Print order button shows a distinct focus ring.
 - **Portal:** Recently used refreshes after a version choice or a new item.
 - **Checked, no change needed:** action-bar stale print (sedation, PE, STEMI via the bar, NSTEMI proxy, `requestSubmit` without click handlers), rt-PA print with Live Preview collapsed, 15 kg / 9.99 kg bounds, `"0.6"` regimen key, Blank Order clearing and cancel.
-- **Open for the protocol owner:** systolic exactly 185 mmHg reads `≥ 185` (Page 1), `> 185` (Page 2) and `< 185` (Page 4); TNK Page 4 still says "before rt-PA infusion".
-- **Tests:** 705 pass (2 new). SW cache `er-hub-v131`.
+- **rt-PA BP boundary:** the Page 2 exclusion reads `SBP ≥ 185 or DBP ≥ 110 mmHg despite adequate treatment` (was `>`), matching Page 1 (`≥ 185`, notify) and Page 4 (`< 185/110`). The AHA/ASA 2026 pre-thrombolysis goal is `< 185/110`, so 185 mmHg exactly is not eligible until lowered.
+- **rt-PA V2 TNK Page 4:** the exam line reads "before TNK bolus" when TNK is selected, on live and blank sheets; alteplase keeps "before rt-PA infusion".
+- **Tests:** 707 pass (4 new). SW cache `er-hub-v131`.
 
 ## [3.10.0] — 2026-11-29
 

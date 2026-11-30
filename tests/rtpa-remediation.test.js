@@ -965,3 +965,33 @@ describe('rt-PA v1 & v2 Remediation Verification', () => {
     });
 });
 
+
+describe('rt-PA packet: BP boundary and TNK Page 4 wording', () => {
+    test('SBP 185 / DBP 110 read the same on Pages 1, 2 and 4 (target < 185/110, so 185 is not eligible)', () => {
+        for (const pagePath of ['orders/rtpa.html', 'orders/rtpa-v2.html']) {
+            const html = fs.readFileSync(path.resolve(__dirname, '..', pagePath), 'utf8');
+            assert.ok(!/SBP\s*(?:>|&gt;)\s*185/.test(html), `${pagePath}: no strict "> 185" exclusion`);
+            assert.match(html, /SBP ≥ 185 or DBP ≥ 110 mmHg despite adequate treatment/, `${pagePath}: Page 2 exclusion uses ≥`);
+            assert.match(html, /SBP ≥ 185 or DBP ≥ 110 mmHg notify/, `${pagePath}: Page 1 escalation uses ≥`);
+            assert.match(html, /SBP &lt;185, DBP &lt; 110 mmHg/, `${pagePath}: Page 4 check uses <`);
+        }
+    });
+
+    test('V2 Page 4 exam line names the TNK bolus when TNK is selected, including the blank TNK sheet', () => {
+        const win = loadHtmlDom('orders/rtpa-v2.html');
+        const doc = win.document;
+        win.print = () => {};
+        const exam = doc.getElementById('p4-exam-drug');
+        assert.equal(exam.textContent, 'rt-PA infusion');
+        const tnk = doc.querySelector('input[name="dose-radio"][value="tnk"]');
+        tnk.checked = true;
+        tnk.dispatchEvent(new win.Event('change', { bubbles: true }));
+        assert.equal(exam.textContent, 'TNK bolus');
+        doc.getElementById('print-blank-btn').click();
+        assert.equal(exam.textContent, 'TNK bolus', 'blank TNK sheet keeps the bolus wording');
+        const std = doc.querySelector('input[name="dose-radio"][value="0.9"]');
+        std.checked = true;
+        std.dispatchEvent(new win.Event('change', { bubbles: true }));
+        assert.equal(exam.textContent, 'rt-PA infusion');
+    });
+});
