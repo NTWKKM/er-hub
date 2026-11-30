@@ -472,6 +472,44 @@ describe('Printed order wording', () => {
         assert.equal(win.document.getElementById('p-killip').parentElement.textContent, 'Killip: Class ......');
     });
 
+    test('NSTEMI V1 and V2 tick only what the physician chose, and tick the same items', () => {
+        const DEFAULTS = ['p-regular-diet', 'p-record-vs', 'p-omeprazole', 'p-atorva', 'p-senokot', 'p-ativan', 'p-isdn-cont'];
+        const ticks = (page, { blank = false, dapt = false } = {}) => {
+            const win = loadHtmlDom(page);
+            const doc = win.document;
+            win.print = () => {};
+            win.alert = () => {};
+            const marks = () => Object.fromEntries([...doc.querySelectorAll('#print-area [id]')]
+                .filter((el) => /^\s*[☑☐]/.test(el.textContent)).map((el) => [el.id, el.textContent.trim()[0]]));
+            const fill = () => {
+                for (const [id, v] of Object.entries({ hn: 'TEST', weight: '60', age: '65', creatinine: '1.2', 'troponin-h0': '100', hr: '90', sbp: '120' })) fire(win, id, v);
+                pick(win, 'sex', 'male'); pick(win, 'asa-allergy', 'no'); pick(win, 'killip', '1');
+                if (dapt) {
+                    const asa = doc.getElementById('dapt-asa');
+                    if (!asa.checked) asa.click();
+                    pick(win, 'dapt-p2y12', 'clopi300');
+                }
+                doc.getElementById('create-order-btn').click();
+                return marks();
+            };
+            if (blank) { doc.getElementById('print-blank-btn').click(); return marks(); }
+            const first = fill();
+            doc.getElementById('clear-btn').click();
+            assert.deepEqual(fill(), first, `${page}: same marks for the next patient after Clear`);
+            return first;
+        };
+        for (const opts of [{}, { dapt: true }, { blank: true }]) {
+            const v1 = ticks('orders/nstemi.html', opts);
+            const v2 = ticks('orders/nstemi-v2.html', opts);
+            DEFAULTS.forEach((id) => {
+                assert.equal(v1[id], '☐', `V1 ${id}`);
+                assert.equal(v2[id], '☐', `V2 ${id}`);
+            });
+            assert.deepEqual(v2, v1, JSON.stringify(opts));
+            if (opts.dapt) assert.equal(v1['p-clopi300-stat'], '☑');
+        }
+    });
+
     test('Heparin names the ceiling only when it applies', () => {
         const order = (indication, weight) => {
             const win = loadHtmlDom('orders/heparin.html');

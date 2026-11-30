@@ -1,5 +1,9 @@
 # Changelog
 
+## [3.10.7] — 2026-11-30
+
+- **NSTEMI V2:** diet, V/S, omeprazole, atorvastatin, Senokot, Ativan and ISDN print unticked on live and blank sheets, as on V1; V2 had ticked all seven for every patient. A test compares every tick on V1 and V2. Tests: 727 pass. SW cache `er-hub-v137`.
+
 ## [3.10.6] — 2026-11-30
 
 - **Heparin 50 units/mL (dose safety):** the order prints `5,000 units + NSS 100 mL`. It printed `10,000 units` with the 50 units/mL rate, so a bag mixed as written delivered twice the ordered units/hr. The default 100 units/mL was correct.
