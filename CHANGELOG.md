@@ -1,5 +1,9 @@
 # Changelog
 
+## [3.10.5] — 2026-11-30
+
+- **Version numbers:** the cache number lives only in `service-worker.js`; the hard-coded copies in `index.html` and `ARCHITECTURE.md` are gone (the portal badge is empty until the first read). Tests check that `package.json`, the newest changelog entry and the cache number agree. Tests: 722 pass. SW cache `er-hub-v135`.
+
 ## [3.10.4] — 2026-11-30
 
 - **Portal V1/V2 colour:** the card of a dual-version item takes the selected version's colour, V1 blue and V2 orchid, hover and press states included. Tests: 720 pass. SW cache `er-hub-v134`.

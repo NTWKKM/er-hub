@@ -119,7 +119,7 @@ GitHub Pages at **NTWKKM/er-hub**. Push to `main` → live. No build step; GitHu
 - **ER NOTE is standalone** — uses local `er-note.css`/`er-note.js`, not `shared/` modules.
 - **Braun cream theme** for orders/portal; dark glassmorphism for ER NOTE.
 - **Print output is plain text** — black-on-white A4, no screen-only UI.
-- **`CACHE_VERSION` bump** — bump `CACHE_VERSION`/`CACHE_DATE` in `service-worker.js` on every shipped change; the nav version badge reads it at runtime.
+- **`CACHE_VERSION` bump** — bump `CACHE_VERSION`/`CACHE_DATE` in `service-worker.js` on every shipped change; the nav version badge reads it at runtime. Set `package.json` and the newest `CHANGELOG.md` entry to match; a test checks them.
 - **Labelled controls** — every form control needs an accessible name (`<label for>`, wrapping `<label>`, or `aria-label`); enforced by `a11y-label-guard.test.js`.
 - **Every input reaches the order** — order-page controls must be read by script; enforced by `input-read-guard.test.js`.
 - **No `alert()`** — use `ED_VALIDATE` non-blocking validation.
@@ -133,4 +133,4 @@ pnpm install
 pnpm test
 ```
 
-Runs 720 tests via Node's built-in `node:test` (DOM tests use `jsdom`). Covers `calc-engine.js` (drip rate), `anticoag-engine.js` (heparin dosing + titration), `stroke-engine.js` (rt-PA dosing), `stemi-engine.js` (TNK dosing), `ob-engine.js` (MgSO4 dosing & toxicity evaluation), `burn-engine.js` (TBSA & fluid formulas), `electrolyte-engine.js` (Adrogué-Madias, FWD, potassium & acid-base math), `clinical-engine.js` (eGFR + GRACE score + Killip lookup + riskLevel boundaries), `drug-data.js` (17-drug catalog validation + absoluteMaxPerHour), `components.js` (date/time formatting), `form-validate.js`, `print-bootstrap.js`, `blank-print-engine.js`, and structural regression guards (dead-css, id-integrity, order-safety, PWA assets, score-hub, TB calculator, NIHSS V2, portal register, order action bar, input-read, accessible-label, and ER NOTE draft-retention guards). Tests are dev-only — they never ship to the browser.
+Runs 722 tests via Node's built-in `node:test` (DOM tests use `jsdom`). Covers `calc-engine.js` (drip rate), `anticoag-engine.js` (heparin dosing + titration), `stroke-engine.js` (rt-PA dosing), `stemi-engine.js` (TNK dosing), `ob-engine.js` (MgSO4 dosing & toxicity evaluation), `burn-engine.js` (TBSA & fluid formulas), `electrolyte-engine.js` (Adrogué-Madias, FWD, potassium & acid-base math), `clinical-engine.js` (eGFR + GRACE score + Killip lookup + riskLevel boundaries), `drug-data.js` (17-drug catalog validation + absoluteMaxPerHour), `components.js` (date/time formatting), `form-validate.js`, `print-bootstrap.js`, `blank-print-engine.js`, and structural regression guards (dead-css, id-integrity, order-safety, PWA assets, score-hub, TB calculator, NIHSS V2, portal register, order action bar, input-read, accessible-label, and ER NOTE draft-retention guards). Tests are dev-only — they never ship to the browser.

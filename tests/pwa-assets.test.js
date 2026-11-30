@@ -259,3 +259,19 @@ describe('Service worker fetch fallbacks', () => {
         assert.match(sw, /new URL\(self\.registration\.scope\)\.pathname/);
     });
 });
+
+describe('Version numbers', () => {
+    const read = (file) => fs.readFileSync(path.join(ROOT_DIR, file), 'utf8');
+    const cacheVersion = read('service-worker.js').match(/const CACHE_VERSION = '(er-hub-v\d+)';/)[1];
+
+    test('the newest CHANGELOG entry matches package.json and names the current SW cache', () => {
+        const entry = read('CHANGELOG.md').split(/^## /m)[1];
+        assert.equal(entry.match(/^\[([^\]]+)\]/)[1], JSON.parse(read('package.json')).version);
+        assert.equal((entry.match(/SW cache `([^`]+)`/) || [])[1], cacheVersion);
+    });
+
+    test('index.html and ARCHITECTURE.md hold no copy of the cache number', () => {
+        assert.match(read('index.html'), /id="nav-ver-text"><\/span>/);
+        assert.doesNotMatch(read('ARCHITECTURE.md'), /er-hub-v\d+/);
+    });
+});

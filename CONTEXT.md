@@ -85,7 +85,7 @@ Domain model and ubiquitous language for the ER Standing Order Hub — MNRH Emer
 | Investigation module | `ErNote.renderInvestigation()` | `tools/er-note/er-note.js` |
 | Treatment module | `ErNote.renderTreatment()` | `tools/er-note/er-note.js` |
 | Home medication draft | `er-hub-home-med-draft` (localStorage key; `{ savedAt, fields }`, 24 h retention) | `tools/Urgent-Clinic-Home-Medication.html` |
-| Cached SW version & release date | `er-hub-cached-version` (localStorage key) | `shared/components.js`, `index.html` |
+| Cached SW version & release date | `er-hub-cached-version` (localStorage key) | `shared/components.js`, `index.html`, `tools/electrolyte-hub.html` |
 
 ## Clinical Decision Boundaries
 
@@ -318,7 +318,7 @@ Similarly, standalone tools in `tools/` (like `nihss.html` and `Urgent-Clinic-Ho
   2. **Keep V1 and V2 pages**, guarded by `tests/input-read-guard.test.js`, which fails when any order-page control is never read by script.
   3. **Accessible names** for all controls (`<label for>` where a sibling label existed, otherwise a descriptive `aria-label`), enforced by `tests/a11y-label-guard.test.js`.
   4. **pnpm + CI**: `pnpm-lock.yaml` with a standalone `pnpm-workspace.yaml`; GitHub Actions runs tests and `pnpm audit --audit-level high`; `jsdom` updated to 30.1.3 (resolves `undici` 8.13.1, `source-map-js` 1.2.4).
-  5. **Single version line**: `package.json` version now tracks `CHANGELOG.md` (3.2.0); `CACHE_VERSION` remains the deploy/cache counter (`er-hub-v119`).
+  5. **Single version line**: `package.json` version now tracks `CHANGELOG.md` (3.2.0); `CACHE_VERSION` remains the deploy/cache counter (`er-hub-v119`). Amended 2026-11-30 (v3.10.5, by request): `service-worker.js` holds the only live copy of the cache number; `pwa-assets.test.js` checks that `package.json`, the newest `CHANGELOG.md` entry and `CACHE_VERSION` agree. Numbers in ADRs are history and are not updated.
 - **Consequences**: Clinicians lose drafts idle for over a day; a new order-page control must be wired to the print path (or allowlisted with a reason) and labelled before tests pass.
 
 ## ADR-39: Hallmark Redesign of MgSO4 and Burn Screens, MNRH 2569 Severe Preeclampsia Order
@@ -351,7 +351,7 @@ Similarly, standalone tools in `tools/` (like `nihss.html` and `Urgent-Clinic-Ho
 - **Decision**:
   1. Full Hallmark redesign of `index.html` on the Dose theme (deal 3/3) through a new `shared/ui/` system; Braun stays for order pages and tools until they are redesigned. Fonts stay self-hosted (Inter Tight, Sarabun, JetBrains Mono).
   2. Every row visible at rest, grouped by urgency (Time-critical first). Prototype becomes a tag on the row. Supersedes the collapsible Prototype section.
-  3. V1 and V2 are two direct links; the last choice per item is remembered and becomes the row link. Supersedes ADR-28 (3D flip cards). Tilt removed. Amended 2026-11-30 (v3.10.3, by request): V1 and V2 are toggle buttons that only select; the row opens the selected version.
+  3. V1 and V2 are two direct links; the last choice per item is remembered and becomes the row link. Supersedes ADR-28 (3D flip cards). Tilt removed. Amended 2026-11-30 (v3.10.3, by request): V1 and V2 are toggle buttons that only select; the row opens the selected version. v3.10.4, by request: the row takes the selected version's colour (V1 blue, V2 orchid).
   4. Type-to-filter search behind a top-bar magnifier, opened by the button or any keystroke, matching English names and Thai and English keywords; Enter opens the first match. An unlabelled recent row of up to four items.
   6. Follow-up the same day, by request: navy replaces the theme's green accent, the page heading and search hints are removed, and all UI text is English (`lang="en"`).
   7. Prototype work is set apart again, by request: an always-open Prototype section at the foot of the portal, below the active groups (not collapsed, so it stays one click away).
