@@ -51,7 +51,7 @@ Order pages and tools now share the portal's tokens. `shared/base.css` begins wi
 
 Check stamp on line 1 of `shared/base.css`. Rules for orders and tools from here on:
 
-- **No emoji as icons on screen.** Buttons, tabs, `<summary>`, labels and warning boxes carry words; colour and the box carry the warning. Use an inline SVG with `aria-hidden="true"` where an icon earns its place (the search magnifier, same path as the portal's). Exceptions: ☐ / ☑ in printed orders, warnings inside the printed A4 grid, plain-text EMR and clipboard notes, and strings pinned by tests (rt-PA `⚠ Max dose capped`, `🖨️ Blank Order`, `🖨️ Blank NIHSS`).
+- **No emoji as icons on screen.** Buttons, tabs, `<summary>`, labels and warning boxes carry words; colour and the box carry the warning. Use an inline SVG with `aria-hidden="true"` where an icon earns its place (the search magnifier, same path as the portal's). Exceptions: ☐ / ☑ in printed orders, warnings inside the printed A4 grid, plain-text EMR and clipboard notes, and the rt-PA `⚠ Max dose capped` badge, pinned by tests.
 - **No `transition: all`.** List the properties; animate `transform` and `opacity`, never `width` (the Resus cycle bar uses `scaleX`).
 - **No small tracked-caps labels.** Labels, badges and table heads are sentence case, untracked. Acronyms and drug codes stay as typed.
 - **No middle-dot meta strings on screen**; commas or line breaks. The printed `version-attribution` lines keep theirs.
@@ -78,8 +78,8 @@ Plus `--color-surface` (card white, faintly tinted), `--color-on-fill` (text on 
 - **Field edges:** every text field, select and textarea on a `base.css` page draws its edge in `--color-muted` (3:1), except error and invalid states.
 - **ER NOTE** keeps its own copies of these tokens in `er-note.css` (Asset Isolation Rule), plus `--anat-*` for the wound illustration's skin layers. Home Medication uses them through `er-note.css`. NIHSS (print sheet) links `shared/ui/tokens.css` and keeps its cream and `--font-sheet`.
 - **Spacing:** padding, margin and gap values equal to a `--space-*` step use the token.
-- **rt-PA V1 and V2 (2026-11-30 polish):** page colours use `--clin-*` and page-level `--rtpa-*` tokens (`--rtpa-dose-edge #C9C6B8`, `--rtpa-dose-ink #55524B`, and on V1 `--rtpa-total-bg #FEF08A`, `--rtpa-push #0066CC`, `--rtpa-drip #1C8930`), declared in each page's `:root` with the exact test-pinned values. `shared/rtpa-order.css` carries the Hallmark stamp.
-- **Kept as literals, pinned by tests:** the rt-PA body canvas `#ECECEE`, the white `.container` and `#print-area` with their `#D8D8DC` borders, the V2 dose-line declarations (`background-color: #FEF08A;`, `color: #0066CC;`, `color: #1C8930;`), the `🖨️ Blank Order` / `Blank NIHSS` labels, and ABX `--surface-card: #ffffff`.
+- **rt-PA V1 and V2 (2026-11-30 polish):** every page colour is a token: `--clin-*`, `--color-surface` for the card and on-screen order sheet, and page-level `--rtpa-*` in each page's `:root` (`--rtpa-canvas #ECECEE`, `--rtpa-card-edge #D8D8DC`, `--rtpa-dose-edge #C9C6B8`, `--rtpa-dose-ink #55524B`, `--rtpa-total-bg #FEF08A`, `--rtpa-push #0066CC`, `--rtpa-drip #1C8930`). Tests assert the token names and their values. The blank-form buttons read `Blank Order` and `Blank NIHSS` (no printer emoji). Below 420px the V1 dose buttons put the cap on its own line (`.dose-name` over `.dose-max`). `shared/rtpa-order.css` carries the Hallmark stamp.
+- **Kept as a literal, pinned by tests:** ABX `--surface-card: #ffffff`.
 - **Heparin:** the bleeding-risk checklist shows every item (no inner scroll box hiding contraindications).
 
 ## 1. Design Tokens

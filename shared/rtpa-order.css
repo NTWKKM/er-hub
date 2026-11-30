@@ -1,10 +1,9 @@
 /* Hallmark · checked: 2026-11-30 · genre: modern-minimal (inferred) · scope: orders/rtpa.html, orders/rtpa-v2.html and this shared sheet
- * floor: page colours on --clin-* and --rtpa-* tokens; the body canvas, white card, #print-area paper and V2 dose-line colours stay literal because tests/rtpa-remediation.test.js pins those declarations (48, 7a) · fixed: 48, 24b, 26b, 39a, F3 · copy: verbatim
- * dismissed 30a · the Blank Order and Blank NIHSS printer labels are pinned by tests/rtpa-remediation.test.js
+ * floor: page colours on --clin-*, --rtpa-* and --color-surface tokens; tests assert the token names and their values · fixed: 48, 7a, 30a, 49a, 24b, 26b, 39a, F3 · copy: verbatim
  * waive 7b · print ink and paper are black on white so the A4 standing order photocopies and faxes cleanly
  * dismissed F2 · "..." is the empty-field placeholder on the printed order, not prose
  * dismissed 41 · .regimen-card.active sets its text colour on .title and .desc inside it
- * dismissed 49, 49a · V1 dose labels keep the full clinical text and wrap to two lines inside a full-width button below 360px; nowrap would overflow at 320px
+ * dismissed 49 · V1 dose labels set the cap on its own line below 420px (.dose-max), so they never break mid-label
  * dismissed F4 · the page's legacy buttons are hidden on screen by the shared order action bar; it is the one primary
  * built: the project · redesign: polish · v2.0.0 */
 /**

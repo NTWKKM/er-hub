@@ -403,19 +403,21 @@ describe('rt-PA v1 & v2 Remediation Verification', () => {
         }
     });
 
-    test('Design Theme: Modern Apple / iPadOS Slate Canvas (#ECECEE) and Elevated White card container (#FFFFFF)', () => {
+    test('Design Theme: Slate Canvas (--rtpa-canvas #ECECEE) and elevated surface card container', () => {
         for (const [name, content] of [['v1', rtpaV1Html], ['v2', rtpaV2Html]]) {
-            assert.ok(/body\s*\{[^}]*background-color:\s*#ececee/i.test(content), `${name} body must have #ECECEE background`);
-            assert.ok(/\.container\s*\{[^}]*background-color:\s*#ffffff/i.test(content), `${name} .container must have #FFFFFF background`);
+            assert.ok(/:root\s*\{[^}]*--rtpa-canvas:\s*#ececee/i.test(content), `${name} :root must define --rtpa-canvas as #ECECEE`);
+            assert.ok(/:root\s*\{[^}]*--rtpa-card-edge:\s*#d8d8dc/i.test(content), `${name} :root must define --rtpa-card-edge as #D8D8DC`);
+            assert.ok(/body\s*\{[^}]*background-color:\s*var\(--rtpa-canvas\)/i.test(content), `${name} body must use the --rtpa-canvas background`);
+            assert.ok(/\.container\s*\{[^}]*background-color:\s*var\(--color-surface\)/i.test(content), `${name} .container must use the --color-surface card`);
             assert.ok(/\.container\s*\{[^}]*border-radius:\s*12px/i.test(content), `${name} .container must have 12px squircle radius`);
-            assert.ok(/\.container\s*\{[^}]*border:\s*1px solid #d8d8dc/i.test(content), `${name} .container must have #D8D8DC subtle border`);
+            assert.ok(/\.container\s*\{[^}]*border:\s*1px solid var\(--rtpa-card-edge\)/i.test(content), `${name} .container must have the --rtpa-card-edge border`);
         }
     });
 
     test('Realistic Order Sheet: elevated white paper styling on screen', () => {
         for (const [name, content] of [['v1', rtpaV1Html], ['v2', rtpaV2Html]]) {
-            assert.ok(/#print-area\s*\{[^}]*background:\s*#ffffff/i.test(content), `${name} #print-area must be white (#ffffff) on screen`);
-            assert.ok(/#print-area\s*\{[^}]*border:\s*1px solid #d8d8dc/i.test(content), `${name} #print-area must have #D8D8DC border on screen`);
+            assert.ok(/#print-area\s*\{[^}]*background:\s*var\(--color-surface\)/i.test(content), `${name} #print-area must be the --color-surface paper on screen`);
+            assert.ok(/#print-area\s*\{[^}]*border:\s*1px solid var\(--rtpa-card-edge\)/i.test(content), `${name} #print-area must have the --rtpa-card-edge border on screen`);
             assert.ok(/#print-area\s*\{[^}]*box-shadow:/i.test(content), `${name} #print-area must have elevated shadow on screen`);
         }
     });
@@ -872,9 +874,12 @@ describe('rt-PA v1 & v2 Remediation Verification', () => {
 
         // Verify unified live-dose-line styling with Soft Yellow badge (#FEF08A), Push (#0066CC), Drip (#1C8930)
         assert.ok(v2Content.includes('.live-dose-line'), 'v2 must include .live-dose-line single-line bar');
-        assert.ok(v2Content.includes('background-color: #FEF08A;'), 'v2 must style total dose with Soft Yellow #FEF08A badge');
-        assert.ok(v2Content.includes('color: #0066CC;'), 'v2 must style push dose with clinical blue #0066CC');
-        assert.ok(v2Content.includes('color: #1C8930;'), 'v2 must style drip dose with clinical green #1C8930');
+        assert.match(v2Content, /--rtpa-total-bg:\s*#FEF08A;/, 'v2 must define the Soft Yellow #FEF08A total badge token');
+        assert.match(v2Content, /--rtpa-push:\s*#0066CC;/, 'v2 must define the clinical blue #0066CC push token');
+        assert.match(v2Content, /--rtpa-drip:\s*#1C8930;/, 'v2 must define the clinical green #1C8930 drip token');
+        assert.ok(v2Content.includes('background-color: var(--rtpa-total-bg);'), 'v2 must style total dose with the --rtpa-total-bg badge');
+        assert.ok(v2Content.includes('color: var(--rtpa-push);'), 'v2 must style push dose with --rtpa-push');
+        assert.ok(v2Content.includes('color: var(--rtpa-drip);'), 'v2 must style drip dose with --rtpa-drip');
         assert.ok(v2Content.includes('opacity: 0.35;'), 'v2 must include disabled opacity for TNK drip');
         assert.ok(v2Content.includes('filter: grayscale(1);'), 'v2 must include disabled grayscale filter for TNK drip');
 
@@ -927,11 +932,11 @@ describe('rt-PA v1 & v2 Remediation Verification', () => {
 
             const blankBtn = doc.getElementById('print-blank-btn');
             assert.ok(blankBtn, `${name} must contain #print-blank-btn`);
-            assert.equal(blankBtn.textContent.trim(), '🖨️ Blank Order', `${name} blank order button text must be localized`);
+            assert.equal(blankBtn.textContent.trim(), 'Blank Order', `${name} blank order button text must be localized (words, no emoji)`);
 
             const nihssBtn = doc.getElementById('print-nihss-blank-btn');
             assert.ok(nihssBtn, `${name} must contain #print-nihss-blank-btn`);
-            assert.equal(nihssBtn.textContent.trim(), '🖨️ Blank NIHSS', `${name} blank nihss button text must be localized`);
+            assert.equal(nihssBtn.textContent.trim(), 'Blank NIHSS', `${name} blank nihss button text must be localized (words, no emoji)`);
 
             const weightLabel = doc.querySelector('label[for="weight"]');
             assert.ok(weightLabel, `${name} must contain label[for="weight"]`);

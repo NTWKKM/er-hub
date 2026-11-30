@@ -1,6 +1,6 @@
 /* Hallmark · checked: 2026-11-29 · genre: modern-minimal (inferred) · scope: orders/ and tools/
- * floor: rt-PA V1/V2 keep literals pinned by tests (48, 24a); clinical colours on --clin-* tokens · fixed: 30a, 10a, 67, 63, 33, 34, 26a, 48, 24a, 40 · copy: verbatim
- * dismissed 30a · print checkbox glyphs, the rt-PA test-pinned labels and the printed order warnings stay as the A4 sheet prints them
+ * floor: rt-PA V1/V2 colours are tokens too (see shared/rtpa-order.css); clinical colours on --clin-* tokens · fixed: 30a, 10a, 67, 63, 33, 34, 26a, 48, 24a, 40 · copy: verbatim
+ * dismissed 30a · print checkbox glyphs, the rt-PA max-dose badge and the printed order warnings stay as the A4 sheet prints them
  * dismissed 67 · acronyms and drug codes (NSTEMI, ABG / VBG, 2HRZE / 4HR, ER NOTE wordmark) are typed capitals, not a caps style
  * dismissed 47a · the NIHSS title-bar is the printed sheet heading, not drawn window chrome
  * dismissed 56 · .dual-abx-table th sticks inside its own scrolling .table-responsive-wrap, never under the nav

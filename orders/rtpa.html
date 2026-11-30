@@ -16,7 +16,9 @@
 
     <style>
         :root {
-            /* rt-PA worksheet tones (test-pinned values, kept exact) */
+            /* rt-PA worksheet tones: slate canvas, card edge and the dose-line accents */
+            --rtpa-canvas: #ECECEE;
+            --rtpa-card-edge: #D8D8DC;
             --rtpa-dose-edge: #C9C6B8;
             --rtpa-dose-ink: #55524B;
             --rtpa-total-bg: #FEF08A;
@@ -25,20 +27,20 @@
         }
         /* ══ Design Theme & Palette (Modern Apple / iPadOS Slate: Neutral Cool Gray Canvas & Elevated White Card) ══ */
         body {
-            background-color: #ECECEE;
+            background-color: var(--rtpa-canvas);
         }
 
         .container {
-            background-color: #FFFFFF;
+            background-color: var(--color-surface);
             border-radius: 12px;
-            border: 1px solid #D8D8DC;
+            border: 1px solid var(--rtpa-card-edge);
             box-shadow: 0 4px 20px color-mix(in oklch, var(--color-ink) 7%, transparent), 0 1px 3px color-mix(in oklch, var(--color-ink) 4%, transparent);
         }
 
         /* Realistic Order Sheet with elevated white paper styling on screen */
         #print-area {
-            background: #ffffff;
-            border: 1px solid #D8D8DC;
+            background: var(--color-surface);
+            border: 1px solid var(--rtpa-card-edge);
             border-radius: 8px;
             box-shadow: 0 10px 30px color-mix(in oklch, var(--color-ink) 8%, transparent), 0 2px 8px color-mix(in oklch, var(--color-ink) 4%, transparent);
             padding: var(--space-lg);
@@ -254,6 +256,17 @@
             border-radius: 6px;
             font-size: 15px;
             box-sizing: border-box;
+        }
+
+        /* Flex drops the space between the two label spans; the margin puts it back. */
+        .dose-button .dose-max { margin-left: 0.3em; }
+
+        /* Narrow phones: the dose cap gets its own line instead of breaking mid-label. */
+        @media (max-width: 420px) {
+            .dose-button { flex-direction: column; align-items: flex-start; justify-content: center; gap: var(--space-3xs); text-align: left; }
+            .dose-button .dose-name,
+            .dose-button .dose-max { display: block; }
+            .dose-button .dose-max { margin-left: 0; font-weight: 600; font-size: 0.92em; }
         }
 
         /* base.css stacks the label over the field below 900px; the field takes the full row. */
@@ -551,10 +564,10 @@
                     <div class="input-column form-section-dose">
                         <div class="button-dose-group" role="radiogroup" aria-label="ขนาดยา rt-PA (Dosage Regimen)">
                             <button type="button" class="dose-button active" data-dose="0.9" role="radio" aria-checked="true" tabindex="0">
-                                Standard Dose: 0.9 mg/kg (Max 90 mg)
+                                <span class="dose-name">Standard Dose: 0.9 mg/kg</span> <span class="dose-max">(Max 90 mg)</span>
                             </button>
                             <button type="button" class="dose-button" data-dose="0.6" role="radio" aria-checked="false" tabindex="-1">
-                                Alternative Dose: 0.6 mg/kg (Max 60 mg)
+                                <span class="dose-name">Alternative Dose: 0.6 mg/kg</span> <span class="dose-max">(Max 60 mg)</span>
                             </button>
                             <input type="hidden" id="selected-dose-value" name="dose" value="0.9">
                         </div>
@@ -605,8 +618,8 @@
                     <button type="button" id="clear-btn" class="btn btn-clear btn-clear-red" aria-description="Clear all form inputs and reset calculations">Clear Form</button>
                 </div>
                 <div class="blank-btn-row">
-                    <button type="button" id="print-blank-btn" class="btn btn-blank-order">🖨️ Blank Order</button>
-                    <button type="button" id="print-nihss-blank-btn" class="btn btn-blank-nihss">🖨️ Blank NIHSS</button>
+                    <button type="button" id="print-blank-btn" class="btn btn-blank-order">Blank Order</button>
+                    <button type="button" id="print-nihss-blank-btn" class="btn btn-blank-nihss">Blank NIHSS</button>
                 </div>
 
                 <!-- Post-thrombolysis rescue tips (screen only; not part of the printed order) -->

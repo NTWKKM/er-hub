@@ -16,26 +16,31 @@
 
     <style>
         :root {
-            /* rt-PA worksheet tones (test-pinned values, kept exact) */
+            /* rt-PA worksheet tones: slate canvas, card edge and the dose-line accents */
+            --rtpa-canvas: #ECECEE;
+            --rtpa-card-edge: #D8D8DC;
+            --rtpa-total-bg: #FEF08A;
+            --rtpa-push: #0066CC;
+            --rtpa-drip: #1C8930;
             --rtpa-dose-edge: #C9C6B8;
             --rtpa-dose-ink: #55524B;
         }
         /* ══ Design Theme & Palette (Modern Apple / iPadOS Slate: Neutral Cool Gray Canvas & Elevated White Card) ══ */
         body {
-            background-color: #ECECEE;
+            background-color: var(--rtpa-canvas);
         }
 
         .container {
-            background-color: #FFFFFF;
+            background-color: var(--color-surface);
             border-radius: 12px;
-            border: 1px solid #D8D8DC;
+            border: 1px solid var(--rtpa-card-edge);
             box-shadow: 0 4px 20px color-mix(in oklch, var(--color-ink) 7%, transparent), 0 1px 3px color-mix(in oklch, var(--color-ink) 4%, transparent);
         }
 
         /* Realistic Order Sheet with elevated white paper styling on screen */
         #print-area {
-            background: #ffffff;
-            border: 1px solid #D8D8DC;
+            background: var(--color-surface);
+            border: 1px solid var(--rtpa-card-edge);
             border-radius: 8px;
             box-shadow: 0 10px 30px color-mix(in oklch, var(--color-ink) 8%, transparent), 0 2px 8px color-mix(in oklch, var(--color-ink) 4%, transparent);
             padding: var(--space-lg);
@@ -371,7 +376,7 @@
         .live-dose-val.total,
         .hud-value-total {
             color: var(--color-ink);
-            background-color: #FEF08A;
+            background-color: var(--rtpa-total-bg);
             border: 1px solid var(--clin-warn-tint);
             padding: 1px 6px;
             border-radius: 4px;
@@ -379,12 +384,12 @@
 
         .live-dose-val.push,
         .hud-value-push {
-            color: #0066CC;
+            color: var(--rtpa-push);
         }
 
         .live-dose-val.drip,
         .hud-value-drip {
-            color: #1C8930;
+            color: var(--rtpa-drip);
         }
 
         .live-dose-val.animate-fade,
@@ -720,8 +725,8 @@
                     <button type="button" id="clear-btn" class="btn btn-clear btn-clear-red" aria-description="Clear all form inputs and reset calculations">Clear Form</button>
                 </div>
                 <div class="blank-btn-row">
-                    <button type="button" id="print-blank-btn" class="btn btn-print btn-blank-order" aria-description="Print blank order form for manual handwriting">🖨️ Blank Order</button>
-                    <button type="button" id="print-nihss-blank-btn" class="btn btn-print btn-blank-nihss" aria-description="Print blank NIHSS assessment form">🖨️ Blank NIHSS</button>
+                    <button type="button" id="print-blank-btn" class="btn btn-print btn-blank-order" aria-description="Print blank order form for manual handwriting">Blank Order</button>
+                    <button type="button" id="print-nihss-blank-btn" class="btn btn-print btn-blank-nihss" aria-description="Print blank NIHSS assessment form">Blank NIHSS</button>
                 </div>
 
                 <!-- Post-thrombolysis rescue tips (screen only; not part of the printed order) -->
