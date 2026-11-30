@@ -134,6 +134,15 @@ describe('Portal register (index.html)', () => {
         assert.deepEqual(JSON.parse(win.localStorage.getItem('er-hub-recent')), ['tb', 'rtpa'], 'order unchanged');
     });
 
+    test('the card colour follows the selected version and differs between V1 and V2', () => {
+        const css = fs.readFileSync(path.join(__dirname, '..', 'shared', 'ui', 'portal.css'), 'utf8');
+        ['bg', 'hover', 'on'].forEach(step => {
+            const value = v => css.match(new RegExp(`--ver${v}-${step}: ([^;]+);`))[1];
+            assert.notEqual(value(1), value(2), `${step} differs`);
+        });
+        [1, 2].forEach(v => assert.ok(css.includes(`.row:has(.ver-btn[data-ver="v${v}"][aria-pressed="true"]) { --row-bg: var(--ver${v}-bg);`)));
+    });
+
     test('a corrupt stored version is ignored and V1 stays the default', () => {
         const doc = loadIndexDom({ storage: { 'er-hub-ver-rtpa': 'v9' } }).document;
         assert.equal(doc.querySelector('.row[data-key="rtpa"] .row-link').getAttribute('href'), 'orders/rtpa.html');

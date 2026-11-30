@@ -1,5 +1,9 @@
 # Changelog
 
+## [3.10.4] — 2026-11-30
+
+- **Portal V1/V2 colour:** the card of a dual-version item takes the selected version's colour, V1 blue and V2 orchid, hover and press states included. Tests: 720 pass. SW cache `er-hub-v134`.
+
 ## [3.10.3] — 2026-11-30
 
 - **rt-PA V2 Page 1 for TNK:** post-admission heading, 24 h CT, NIHSS, antithrombotic hold and pharmacist monitoring name `TNK` when TNK is selected; BP recording reads `หลังให้ TNK`, and the allergy line drops `เพื่อพิจารณา stop rt-PA` (a bolus has no infusion to stop). Live and blank sheets; alteplase wording, thresholds and doses are unchanged.
