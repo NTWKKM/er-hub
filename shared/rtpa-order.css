@@ -1,0 +1,486 @@
+/* Hallmark · checked: 2026-11-30 · genre: modern-minimal (inferred) · scope: orders/rtpa.html, orders/rtpa-v2.html and this shared sheet
+ * floor: page colours on --clin-*, --rtpa-* and --color-surface tokens; tests assert the token names and their values · fixed: 48, 7a, 30a, 49a, 24b, 26b, 39a, F3 · copy: verbatim
+ * waive 7b · print ink and paper are black on white so the A4 standing order photocopies and faxes cleanly
+ * dismissed F2 · "..." is the empty-field placeholder on the printed order, not prose
+ * dismissed 41 · .regimen-card.active sets its text colour on .title and .desc inside it
+ * dismissed 49 · V1 dose labels set the cap on its own line below 420px (.dose-max), so they never break mid-label
+ * dismissed F4 · the page's legacy buttons are hidden on screen by the shared order action bar; it is the one primary
+ * built: the project · redesign: polish · v2.0.0 */
+/**
+ * shared/rtpa-order.css
+ * Live standing-order chrome and MNRH print fidelity shared by orders/rtpa.html and orders/rtpa-v2.html.
+ * Paired with shared/rtpa-order-app.js (ADR-41). Ported from the rTPAMNRH standalone order.
+ */
+
+.visually-hidden {
+    position: absolute !important;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+}
+
+/* ── Inline field validation ── */
+.field-control-stack {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+}
+
+.field-control-stack input {
+    width: 100%;
+}
+
+.inline-input-group input[aria-invalid="true"],
+.theme-stroke .inline-input-group input[aria-invalid="true"],
+.theme-stroke .patient-fields-grid .input-item.inline-input-group input[aria-invalid="true"] { /* outranks the pages' field and :focus borders */
+    border-color: var(--clin-danger);
+    background-color: var(--clin-danger-bg);
+}
+
+.error-msg {
+    display: none;
+    color: var(--clin-danger);
+    font-size: 13px;
+    font-weight: 700;
+    margin-top: var(--space-2xs);
+    line-height: 1.35;
+}
+
+.inline-input-group input[aria-invalid="true"] + .error-msg {
+    display: block;
+}
+
+/* ── Print Order + Clear Form row ── */
+.action-button-row {
+    display: flex;
+    gap: var(--space-xs);
+    align-items: stretch;
+    margin-bottom: var(--space-xs);
+}
+
+.action-button-row .btn {
+    margin: 0 !important;
+}
+
+.action-button-row .btn-calculate {
+    flex: 3;
+    gap: var(--space-xs);
+}
+
+.action-button-row .btn-clear-red {
+    flex: 1;
+    min-width: 120px;
+    width: auto;
+    height: auto;
+    margin-bottom: 0 !important;
+}
+
+.btn-icon {
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
+}
+
+.btn-calculate:disabled,
+.sticky-print-bar .btn-print-order:disabled {
+    background-color: var(--color-muted) !important;
+    opacity: 0.55;
+    cursor: not-allowed;
+    box-shadow: none !important;
+}
+
+@media (max-width: 380px) {
+    .action-button-row {
+        flex-direction: column;
+    }
+    .action-button-row .btn-clear-red {
+        min-width: 0;
+    }
+}
+
+/* ── Collapsible Live Preview ── */
+.results-container {
+    padding-top: var(--space-xs);
+}
+
+.preview-toggle-row {
+    margin-bottom: var(--space-sm);
+}
+
+.preview-toggle-btn {
+    width: 100%;
+    min-height: 44px;
+    padding: var(--space-xs) var(--space-sm);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-xs);
+    border: 1px solid var(--color-rule);
+    border-radius: 8px;
+    background-color: var(--color-paper-2);
+    color: var(--color-ink-2);
+    font: inherit;
+    font-size: 15px;
+    font-weight: 700;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+}
+
+.preview-toggle-btn:hover {
+    background-color: var(--color-paper-3);
+    border-color: var(--color-muted);
+}
+
+.preview-toggle-btn:active {
+    transform: translateY(1px);
+}
+
+.preview-toggle-btn:focus-visible {
+    outline: 2px solid var(--stroke-primary);
+    outline-offset: 2px;
+}
+
+.preview-chevron {
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
+    transition: transform 0.15s ease;
+}
+
+.preview-toggle-btn[aria-expanded="true"] .preview-chevron {
+    transform: rotate(180deg);
+}
+
+.preview-toggle-btn[aria-expanded="true"] .preview-toggle-label-show,
+.preview-toggle-btn[aria-expanded="false"] .preview-toggle-label-hide {
+    display: none;
+}
+
+@media screen {
+    .results-container.is-preview-collapsed #print-area,
+    .results-container.is-preview-collapsed .sticky-print-bar {
+        display: none;
+    }
+    .results-container.is-preview-collapsed .preview-toggle-row {
+        margin-bottom: 0;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .preview-chevron,
+    .preview-toggle-btn {
+        transition: none !important;
+    }
+}
+
+/* ── Sticky bottom Print Order bar (visible while the preview is open) ── */
+.sticky-print-bar {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 1000;
+    background-color: color-mix(in oklch, var(--color-surface) 96%, transparent);
+    border-top: 1px solid var(--color-rule);
+    box-shadow: 0 -4px 16px color-mix(in oklch, var(--color-ink) 8%, transparent);
+    padding: var(--space-xs) max(var(--space-md), env(safe-area-inset-right, 0px)) max(var(--space-xs), env(safe-area-inset-bottom, 0px)) max(var(--space-md), env(safe-area-inset-left, 0px));
+}
+
+.sticky-print-inner {
+    max-width: 900px;
+    margin: 0 auto;
+}
+
+.sticky-print-bar .btn-print-order {
+    margin: 0;
+    gap: var(--space-xs);
+    background-color: var(--stroke-primary);
+    border-radius: 8px;
+}
+
+.sticky-print-bar .btn-print-order:hover:not(:disabled) {
+    background-color: var(--color-accent-mid);
+}
+
+body.theme-stroke {
+    padding-bottom: calc(80px + env(safe-area-inset-bottom, 0px));
+}
+
+/* ── Print guard warnings (print only) ── */
+#print-incomplete-warning,
+#print-unconfirmed-warning {
+    display: none;
+    border: 2px solid var(--color-print-ink);
+    padding: var(--space-md);
+    margin: 12mm auto;
+    max-width: 170mm;
+    text-align: center;
+    font-size: 13pt;
+    line-height: 1.6;
+    color: var(--color-print-ink);
+}
+
+/* ── Deterministic CSS print checkboxes (no OS ballot-glyph fallback) ── */
+.chk-sq,
+.chk-circle {
+    display: inline-block;
+    width: 8.5pt;
+    height: 8.5pt;
+    border: 1px solid var(--color-print-ink);
+    vertical-align: -1px;
+    margin-right: var(--space-2xs);
+    box-sizing: border-box;
+}
+
+.chk-circle {
+    border-radius: 50%;
+}
+
+.yn-pair {
+    display: inline-flex;
+    align-items: center;
+    margin-right: var(--space-2xs);
+    font-weight: 400;
+    white-space: nowrap;
+}
+
+.yn-pair .chk-sq {
+    margin-right: 1px;
+}
+
+.yn-pair .yn-gap {
+    margin-right: var(--space-2xs);
+}
+
+/* ── Pages 2–4 (MNRH form fidelity) ── */
+.stroke-page {
+    display: none;
+}
+
+.stroke-page * {
+    font-family: var(--font-body);
+}
+
+.checklist-frame {
+    border: 1px solid var(--color-print-ink);
+    padding: 2.25pt 3pt;
+}
+
+.checklist-frame-top {
+    border-bottom: 1px solid var(--color-print-ink);
+    padding-bottom: 2.25pt;
+    margin-bottom: 2.25pt;
+    font-size: 9pt;
+}
+
+.stroke-checklist {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    font-size: 8.8pt;
+    line-height: 1.24;
+}
+
+.stroke-checklist li {
+    margin-bottom: 0;
+}
+
+.stroke-section-title {
+    font-weight: 700;
+    border-top: 1px solid var(--color-print-ink);
+    margin: 2.25pt -3pt 1.5pt -3pt;
+    padding: 1.5pt 3pt 0 3pt;
+    font-size: 9.5pt;
+}
+
+.stroke-page-header {
+    position: relative;
+    text-align: center;
+    margin-bottom: 4.5pt;
+    min-height: 40px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+.stroke-page-logo-slot {
+    position: absolute;
+    left: 0;
+    top: 0;
+}
+
+.stroke-page-logo-slot .stroke-print-logo {
+    height: 38px;
+    width: auto;
+}
+
+.stroke-page-header h2 {
+    margin: 0;
+    font-size: 12pt;
+    text-wrap: balance;
+    color: var(--color-print-ink);
+    border: none;
+}
+
+.stroke-page-header p {
+    margin: 1px 0;
+    font-size: 10pt;
+}
+
+.consent-text {
+    font-size: 10pt;
+    line-height: 1.6;
+    text-indent: 40px;
+}
+
+.consent-text p {
+    margin: var(--space-2xs) 0;
+}
+
+.sig-grid {
+    width: 100%;
+    font-size: 9pt;
+    margin-top: 7.5pt;
+}
+
+.sig-grid td {
+    padding: var(--space-3xs) 0;
+    width: 50%;
+    vertical-align: top;
+}
+
+.stroke-sticker {
+    border: 1px solid var(--color-print-ink);
+    padding: 3.75pt 4.5pt;
+    width: 165px;
+    min-height: 40px;
+    text-align: center;
+    font-size: 8pt;
+    box-sizing: border-box;
+}
+
+.stroke-footnote {
+    font-size: 7.5pt;
+    line-height: 1.3;
+    margin-top: var(--space-xs);
+    clear: both;
+}
+
+.p3-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 9.2pt;
+    table-layout: fixed;
+}
+
+.p3-table td {
+    border: 1px solid var(--color-print-ink);
+    padding: 1.875pt 4.5pt;
+    vertical-align: top;
+    word-wrap: break-word;
+}
+
+.p3-table .sub-col { width: 58px; text-align: center; vertical-align: middle; }
+.p3-table .time-col { width: 62px; text-align: center; }
+.p3-table .sig-col { width: 72px; text-align: center; }
+
+@media print {
+    .preview-toggle-row,
+    .sticky-print-bar,
+    .action-button-row {
+        display: none !important;
+    }
+
+    body.theme-stroke {
+        padding-bottom: 0 !important;
+    }
+
+    /* Print safety guard: block incomplete or unconfirmed unusual-weight raw Ctrl+P / Cmd+P */
+    .results-container.is-order-incomplete #print-area,
+    .results-container.is-order-incomplete .stroke-page,
+    .results-container.is-print-unauthorized #print-area,
+    .results-container.is-print-unauthorized .stroke-page {
+        display: none !important;
+    }
+
+    .results-container.is-order-incomplete #print-incomplete-warning,
+    .results-container.is-print-unauthorized:not(.is-order-incomplete) #print-unconfirmed-warning {
+        display: block !important;
+    }
+
+    .results-container:not(.is-order-incomplete):not(.is-print-unauthorized) .stroke-page {
+        display: block !important;
+    }
+
+    .chk-sq { margin-right: 1.5pt; }
+    .chk-circle { margin-right: 2.25pt; }
+    .yn-pair { margin-right: 3.75pt; }
+
+    .stroke-page {
+        break-before: page;
+        page-break-before: always;
+        width: 195mm;
+        max-width: 195mm;
+        margin: 0 auto;
+        padding: 3mm 0;
+        box-sizing: border-box;
+        border: none !important;
+        box-shadow: none !important;
+        background: transparent !important;
+        overflow: visible;
+    }
+
+    .stroke-sticker {
+        border: 1px solid var(--color-print-ink) !important;
+    }
+
+    /* Page 2 (Inclusion/Exclusion) fills one A4 page like the MNRH form */
+    #stroke-page-1 .stroke-page-header { margin-bottom: 4pt; min-height: 58px; }
+    #stroke-page-1 .stroke-page-logo-slot { top: 50%; transform: translateY(-50%); }
+    #stroke-page-1 .stroke-page-logo-slot .stroke-print-logo { height: 66px; max-width: none; }
+    #stroke-page-1 .stroke-page-header h2 { font-size: 13pt; }
+    #stroke-page-1 .checklist-frame { padding: 3pt 5pt; }
+    #stroke-page-1 .checklist-frame-top { font-size: 9.4pt; padding-bottom: 3pt; margin-bottom: 3pt; }
+    #stroke-page-1 .stroke-checklist { font-size: 8.95pt; line-height: 1.28; }
+    #stroke-page-1 .stroke-section-title { font-size: 9.7pt; margin: 3pt -5pt 2pt -5pt; padding: 2pt 5pt 0 5pt; }
+    #stroke-page-1 .yn-pair { margin-right: 2.25pt; }
+    #stroke-page-1 .yn-pair .yn-gap { margin-right: 1.5pt; }
+    #stroke-page-1 .chk-sq { width: 8pt; height: 8pt; }
+    #stroke-page-1 > p { font-size: 9.4pt !important; margin: 3.5pt 0 2pt 0 !important; }
+    #stroke-page-1 .stroke-sticker { width: 175px; min-height: 46px; padding: 5pt; font-size: 8.6pt; }
+
+    /* Page 3 (Consent) */
+    #stroke-page-2 .stroke-page-header { margin-bottom: 5pt; min-height: 70px; }
+    #stroke-page-2 .stroke-page-logo-slot { top: 50%; transform: translateY(-50%); }
+    #stroke-page-2 .stroke-page-logo-slot .stroke-print-logo { height: 78px; max-width: none; }
+    #stroke-page-2 .stroke-page-header p { font-size: 11.8pt !important; margin: 1.5pt 0; }
+    #stroke-page-2 > p { font-size: 9.8pt !important; margin: 3.5pt 0 !important; }
+    #stroke-page-2 .consent-text { font-size: 10.6pt; line-height: 1.64; }
+    #stroke-page-2 .consent-text p { margin: 3.5pt 0; }
+    #stroke-page-2 .sig-grid { font-size: 9.8pt; margin-top: 9pt !important; }
+    #stroke-page-2 .sig-grid td { padding: 2.8pt 0; }
+    #stroke-page-2 .stroke-footnote { font-size: 8pt; line-height: 1.36; margin-top: 7pt; }
+    #stroke-page-2 .stroke-sticker { width: 175px; min-height: 46px; padding: 5pt; font-size: 8.6pt; }
+
+    /* Page 4 (Timeline) */
+    #stroke-page-3 .stroke-page-header { margin-bottom: 5pt; min-height: 70px; }
+    #stroke-page-3 .stroke-page-logo-slot { top: 50%; transform: translateY(-50%); }
+    #stroke-page-3 .stroke-page-logo-slot .stroke-print-logo { height: 78px; max-width: none; }
+    #stroke-page-3 .stroke-page-header h2 { font-size: 13.5pt; }
+    #stroke-page-3 .stroke-page-header p { font-size: 11pt; margin: 1.5pt 0; }
+    #stroke-page-3 .p3-table { font-size: 9.8pt; line-height: 1.38; }
+    #stroke-page-3 .p3-table td { padding: 4.3pt 5.5pt; }
+    #stroke-page-3 .p3-table .time-col,
+    #stroke-page-3 .p3-table .sig-col { white-space: nowrap; }
+    #stroke-page-3 > p { font-size: 9.8pt !important; margin: 3.5pt 0 !important; line-height: 1.48; }
+    #stroke-page-3 .chk-sq,
+    #stroke-page-3 .chk-circle { width: 8.8pt; height: 8.8pt; }
+    #stroke-page-3 .stroke-sticker { width: 175px; min-height: 48px; padding: 5pt; font-size: 8.8pt; }
+}

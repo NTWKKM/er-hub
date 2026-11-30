@@ -1,0 +1,61 @@
+/* Hallmark · shape: app screen · genre: modern-minimal · theme: Dose, accent recoloured navy by request · redesign: full
+ * nav: kept (order pages) · signature: one Print order button in the same place on every standing order · states: rest, disabled with reason, held for a warning, printing · dose: white, accent navy (hue 262)
+ * axes: light/grotesk-sans/cool · posture: committed · contrast: pass · v2.0.0 */
+/* Hallmark · answered F16 · ::selection and scrollbars belong to the order page, which keeps its own system · the bar is one strip on a page it does not own */
+/* Hallmark · pre-emit critique: P4 H4 E3 S4 R4 V4 · weakest: E, a plain bar on purpose; the page's forms keep their own system until they are redesigned */
+@import url("./tokens.css");
+
+/* Screen-only: the page's original action buttons are driven by the bar and hidden here */
+@media screen {
+  .oab-source { display: none !important; }
+  body.has-action-bar { padding-bottom: calc(88px + env(safe-area-inset-bottom, 0px)); }
+}
+
+.order-action-bar {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: var(--z-toast);
+  background: color-mix(in oklab, var(--color-paper) 96%, transparent);
+  border-top: var(--rule-hair) solid var(--color-rule);
+  box-shadow: 0 -8px 24px -16px color-mix(in oklab, var(--color-ink) 30%, transparent);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  font-family: var(--font-body); color: var(--color-ink);
+}
+.oab-inner {
+  max-width: 1100px; margin-inline: auto; padding: var(--space-sm) var(--space-lg);
+  display: flex; align-items: center; gap: var(--space-xs);
+}
+.oab-status { flex: 1; min-width: 0; margin: 0; font-size: var(--text-sm); color: var(--color-ink-2); }
+.is-ready .oab-status { color: var(--color-ink); font-weight: 700; }
+
+.oab-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--space-xs);
+  min-height: 44px; padding: 0 var(--space-md); border-radius: var(--radius-input);
+  font: 700 var(--text-sm) / 1 var(--font-body); white-space: nowrap; cursor: pointer;
+  transition: background-color var(--dur-micro) var(--ease-out), transform var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+}
+.oab-btn:active { transform: translateY(1px); }
+.oab-btn:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+
+.oab-clear { border: 0; background: transparent; color: var(--color-ink-2); text-decoration: underline; text-underline-offset: 0.2em; }
+.oab-clear:hover { color: var(--color-ink); background: var(--color-paper-3); }
+
+.oab-secondary { border: var(--rule-hair) solid var(--color-muted); background: var(--color-surface, var(--glint)); color: var(--color-ink); }
+.oab-secondary:hover { background: var(--color-paper-2); border-color: var(--color-ink-2); }
+
+.oab-primary { min-width: 160px; border: 0; background: var(--color-accent); color: var(--color-accent-ink); font-size: var(--text-md); box-shadow: 0 2px 0 var(--color-accent-deep); }
+.oab-primary:hover { background: var(--color-accent-deep); }
+.oab-primary:disabled, .oab-primary[aria-disabled="true"] { cursor: not-allowed; background: var(--color-paper-3); color: var(--color-muted); box-shadow: none; transform: none; }
+.is-ready .oab-primary { outline: 2px solid var(--color-accent); outline-offset: 2px; }
+.is-ready .oab-primary:focus-visible { outline: 3px solid var(--color-focus); outline-offset: 3px; }
+
+@media (max-width: 40rem) {
+  body.has-action-bar { padding-bottom: calc(156px + env(safe-area-inset-bottom, 0px)); }
+  .oab-inner { flex-wrap: wrap; padding: var(--space-xs) var(--space-md); }
+  .oab-status { order: -1; flex-basis: 100%; }
+  .oab-status:empty { display: none; }
+  .oab-primary { flex: 1 1 100%; order: 10; }
+  .oab-secondary { flex: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) { .oab-btn { transition: none; } .oab-btn:active { transform: none; } }
+
+@media print { .order-action-bar { display: none !important; } }

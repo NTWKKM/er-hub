@@ -11,58 +11,50 @@
     <style>
         :root {
             /* Braun Paper Palette & Tokens matching index.html & DESIGN.md */
-            --paper: #ebe7df;
-            --ink: #1a1a1a;
-            --graphite: #4a4a4a;
-            --muted: #737373;
-            --rule: #d8d4c8;
-            --rule-light: #e8e5dc;
-            --rule-dark: #b8b4a8;
-            --signal-orange: #d84315;
-            --braun-white: #F0EDE5;
+            --rule-dark: var(--color-muted);
+            --signal-orange: var(--clin-urgent);
 
             /* Surface Cards */
-            --surface-card: #ffffff;
-            --surface-sub: #f8f7f4;
-            --surface-hover: #f1ede4;
-            --surface-inset: #ede9e0;
+            --surface-card: var(--color-surface);
+            --surface-sub: var(--color-paper);
+            --surface-hover: var(--color-paper-2);
+            --surface-inset: var(--color-paper-3);
 
             /* Clinical Emergency Action Accents */
-            --accent-red: #c0392b;
-            --accent-red-bright: #dc2626;
-            --accent-red-bg: #fff5f5;
-            --accent-red-border: #fca5a5;
-            --accent-red-hover: #b91c1c;
+            --accent-red: var(--clin-danger);
+            --accent-red-bright: var(--clin-danger-fill);
+            --accent-red-bg: var(--clin-danger-bg);
+            --accent-red-border: var(--clin-danger-edge);
+            --accent-red-hover: var(--clin-danger-deep);
 
-            --accent-green: #15803d;
-            --accent-green-bright: #16a34a;
-            --accent-green-bg: #f0fdf4;
-            --accent-green-border: #86efac;
-            --accent-green-hover: #166534;
+            --accent-green: var(--clin-ok);
+            --accent-green-bright: var(--clin-ok-fill);
+            --accent-green-bg: var(--clin-ok-bg);
+            --accent-green-border: var(--clin-ok-edge);
+            --accent-green-hover: var(--clin-ok-deep);
 
-            --accent-blue: #1d4ed8;
-            --accent-blue-bright: #2563eb;
-            --accent-blue-bg: #eff6ff;
-            --accent-blue-border: #93c5fd;
-            --accent-blue-hover: #1e40af;
+            --accent-blue: var(--color-accent);
+            --accent-blue-bright: var(--color-accent-mid);
+            --accent-blue-bg: var(--color-paper-2);
+            --accent-blue-border: var(--color-accent-edge);
+            --accent-blue-hover: var(--color-accent-deep);
 
-            --accent-amber: #b45309;
-            --accent-amber-bright: #d97706;
-            --accent-amber-bg: #fffbeb;
-            --accent-amber-border: #fde68a;
-            --accent-amber-hover: #92400e;
+            --accent-amber: var(--clin-warn);
+            --accent-amber-bright: var(--clin-warn-fill);
+            --accent-amber-bg: var(--clin-warn-bg);
+            --accent-amber-border: var(--clin-warn-edge);
+            --accent-amber-hover: var(--clin-warn-deep);
 
-            --accent-purple: #6b21a8;
-            --accent-purple-bright: #7c3aed;
-            --accent-purple-bg: #faf5ff;
-            --accent-purple-border: #d8b4fe;
+            --accent-purple: var(--clin-neuro);
+            --accent-purple-bright: var(--clin-neuro-fill);
+            --accent-purple-bg: var(--clin-neuro-bg);
+            --accent-purple-border: var(--clin-neuro-edge);
 
-            --accent-cyan: #0e7490;
-            --accent-cyan-bright: #0891b2;
-            --accent-cyan-bg: #ecfeff;
-            --accent-cyan-border: #a5f3fc;
+            --accent-cyan: var(--color-accent);
+            --accent-cyan-bright: var(--color-accent-mid);
+            --accent-cyan-bg: var(--color-paper-2);
+            --accent-cyan-border: var(--color-paper-3);
 
-            --font-ui: "Inter Tight", "Neue Haas Grotesk", "Sarabun", sans-serif;
             --page-pad: 0px;
         }
 
@@ -85,7 +77,7 @@
             width: 100%;
             max-width: 1120px;
             margin: 0 auto;
-            padding: 16px 24px 48px;
+            padding: var(--space-md) var(--space-lg) 48px;
             box-sizing: border-box;
             position: relative;
             background: transparent;
@@ -95,16 +87,16 @@
 
         /* Sticky Top Nav overrides to match index.html Braun aesthetic */
         .top-nav {
-            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%) !important;
+            background: var(--color-accent) !important;
             border-bottom: none !important;
             box-shadow: none !important;
             height: 64px;
             box-sizing: border-box;
-            padding: 0 24px !important;
+            padding: 0 var(--space-lg) !important;
             display: flex !important;
             align-items: center !important;
             justify-content: space-between !important;
-            margin-bottom: 16px !important;
+            margin-bottom: var(--space-md) !important;
             width: 100% !important;
             margin-left: 0 !important;
             margin-right: 0 !important;
@@ -116,11 +108,11 @@
             display: flex;
             justify-content: space-between;
             align-items: center;
-            padding: 4px 0 14px;
+            padding: var(--space-2xs) 0 14px;
             border-bottom: 2px solid var(--ink);
             flex-wrap: wrap;
-            gap: 12px;
-            margin-bottom: 16px;
+            gap: var(--space-sm);
+            margin-bottom: var(--space-md);
         }
 
         .resus-title-block {
@@ -130,14 +122,12 @@
         }
 
         .resus-badge {
-            background: var(--signal-orange);
+            background: var(--clin-urgent-deep);
             color: var(--braun-white);
             font-size: 11px;
             font-weight: 800;
-            letter-spacing: 0.08em;
-            padding: 4px 8px;
+            padding: var(--space-2xs) var(--space-xs);
             border-radius: 4px;
-            text-transform: uppercase;
             font-family: var(--font-ui);
         }
 
@@ -148,32 +138,35 @@
             color: var(--ink);
             display: flex;
             align-items: center;
-            gap: 8px;
+            gap: var(--space-xs);
             font-family: var(--font-ui);
             letter-spacing: -0.01em;
         }
 
         .header-tools {
             display: flex;
+            flex-wrap: wrap;
+            justify-content: flex-end;
+            min-width: 0;
             align-items: center;
-            gap: 8px;
+            gap: var(--space-xs);
         }
 
         .tool-btn {
             background: var(--surface-card);
             border: 1px solid var(--rule);
             color: var(--ink);
-            padding: 8px 14px;
+            padding: var(--space-xs) 14px;
             border-radius: 6px;
             font-size: 13px;
             font-weight: 600;
             cursor: pointer;
             display: inline-flex;
             align-items: center;
-            gap: 8px;
+            gap: var(--space-xs);
             font-family: var(--font-ui);
-            transition: all 0.15s ease;
-            box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+            transition: color 0.15s ease, background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease, opacity 0.15s ease;
+            box-shadow: 0 1px 3px color-mix(in oklch, var(--color-ink) 4%, transparent);
         }
         .tool-btn:hover {
             background: var(--surface-hover);
@@ -183,8 +176,8 @@
             transform: translateY(1px);
         }
         .tool-btn.active {
-            background: #1e3c72;
-            border-color: #1e3c72;
+            background: var(--color-accent);
+            border-color: var(--color-accent);
             color: var(--braun-white);
         }
 
@@ -193,7 +186,7 @@
             width: 10px;
             height: 10px;
             border-radius: 50%;
-            background: #94a3b8;
+            background: var(--color-rule);
             display: inline-block;
             transition: transform 0.05s ease, background-color 0.05s ease;
         }
@@ -208,9 +201,9 @@
             background: var(--surface-card);
             border: 1px solid var(--rule);
             border-radius: 12px;
-            padding: 20px 24px;
+            padding: 20px var(--space-lg);
             margin: 0 0 18px 0;
-            box-shadow: 0 4px 16px rgba(0,0,0,0.05);
+            box-shadow: 0 4px 16px color-mix(in oklch, var(--color-ink) 5%, transparent);
             position: relative;
             overflow: hidden;
         }
@@ -220,8 +213,8 @@
         }
 
         @keyframes alertStrobe {
-            from { border-color: var(--rule); box-shadow: 0 4px 16px rgba(0,0,0,0.05); }
-            to { border-color: var(--accent-red-bright); box-shadow: 0 0 24px rgba(220, 38, 38, 0.35); background: #fff5f5; }
+            from { border-color: var(--rule); box-shadow: 0 4px 16px color-mix(in oklch, var(--color-ink) 5%, transparent); }
+            to { border-color: var(--accent-red-bright); box-shadow: 0 0 24px color-mix(in oklch, var(--clin-danger-fill) 35%, transparent); background: var(--clin-danger-bg); }
         }
 
         .timer-hero-grid {
@@ -242,11 +235,9 @@
         }
         .timer-label {
             font-size: 12px;
-            text-transform: uppercase;
-            letter-spacing: 0.08em;
             color: var(--graphite);
             font-weight: 700;
-            margin-bottom: 4px;
+            margin-bottom: var(--space-2xs);
             font-family: var(--font-ui);
         }
         .digital-clock {
@@ -278,8 +269,6 @@
             font-size: 13px;
             font-weight: 800;
             color: var(--accent-amber);
-            text-transform: uppercase;
-            letter-spacing: 0.05em;
             font-family: var(--font-ui);
         }
         .cycle-clock {
@@ -293,32 +282,34 @@
         .cycle-progress-bar-wrap {
             width: 100%;
             height: 8px;
-            background: #e2ded4;
+            background: var(--color-paper-3);
             border-radius: 4px;
             overflow: hidden;
-            margin-top: 8px;
+            margin-top: var(--space-xs);
         }
         .cycle-progress-bar {
             height: 100%;
-            width: 0%;
-            background: linear-gradient(90deg, #16a34a, #d97706, #dc2626);
-            transition: width 0.2s linear;
+            width: 100%;
+            transform: scaleX(0);
+            transform-origin: left center;
+            background: linear-gradient(90deg, var(--clin-ok-fill), var(--clin-urgent-fill), var(--clin-danger-fill));
+            transition: transform 0.2s linear;
         }
 
         /* Cycle Alert Banner */
         .cycle-alert-banner {
             background: var(--accent-red-bright);
-            color: #ffffff;
-            padding: 12px 18px;
+            color: var(--color-on-fill);
+            padding: var(--space-sm) 18px;
             border-radius: 8px;
-            margin-top: 16px;
+            margin-top: var(--space-md);
             font-weight: 700;
             font-size: 14.5px;
             display: none;
             align-items: center;
             justify-content: space-between;
-            gap: 12px;
-            box-shadow: 0 4px 14px rgba(220, 38, 38, 0.3);
+            gap: var(--space-sm);
+            box-shadow: 0 4px 14px color-mix(in oklch, var(--clin-danger-fill) 30%, transparent);
             animation: pulseAlert 1s infinite alternate;
         }
         @keyframes pulseAlert {
@@ -329,7 +320,7 @@
         /* Primary Controls Deck */
         .main-controls {
             display: flex;
-            gap: 12px;
+            gap: var(--space-sm);
             margin-top: 18px;
             flex-wrap: wrap;
         }
@@ -344,11 +335,9 @@
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            gap: 8px;
-            transition: all 0.15s ease;
-            text-transform: uppercase;
-            letter-spacing: 0.04em;
-            box-shadow: 0 2px 6px rgba(0,0,0,0.06);
+            gap: var(--space-xs);
+            transition: color 0.15s ease, background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease, opacity 0.15s ease;
+            box-shadow: 0 2px 6px color-mix(in oklch, var(--color-ink) 6%, transparent);
         }
         .btn-ctrl:active:not(:disabled) {
             transform: translateY(1px);
@@ -359,32 +348,32 @@
             box-shadow: none;
         }
         .btn-start-code {
-            background: #15803d;
-            color: #ffffff;
+            background: var(--clin-ok);
+            color: var(--color-on-fill);
             flex: 2;
             min-width: 170px;
         }
         .btn-start-code:hover:not(:disabled) {
-            background: #166534;
+            background: var(--clin-ok-deep);
         }
         .btn-pause-code {
-            background: #d97706;
-            color: #ffffff;
+            background: var(--clin-urgent-deep);
+            color: var(--color-on-fill);
             flex: 1;
             min-width: 120px;
         }
         .btn-pause-code:hover:not(:disabled) {
-            background: #b45309;
+            background: var(--clin-urgent);
         }
         .btn-rosc-code {
-            background: linear-gradient(135deg, #059669 0%, #0d9488 100%);
-            color: #ffffff;
+            background: linear-gradient(135deg, var(--clin-ok-fill) 0%, var(--color-accent-mid) 100%);
+            color: var(--color-on-fill);
             flex: 2;
             min-width: 170px;
-            box-shadow: 0 4px 14px rgba(13, 148, 136, 0.25);
+            box-shadow: 0 4px 14px color-mix(in oklch, var(--color-accent-mid) 25%, transparent);
         }
         .btn-rosc-code:hover:not(:disabled) {
-            background: linear-gradient(135deg, #047857 0%, #0f766e 100%);
+            background: linear-gradient(135deg, var(--clin-ok) 0%, var(--color-accent-mid) 100%);
         }
         .btn-reset-code {
             background: var(--surface-sub);
@@ -404,14 +393,14 @@
             background: var(--surface-sub);
             border: 1px solid var(--rule);
             border-left: 4px solid var(--accent-blue-bright);
-            padding: 12px 16px;
+            padding: var(--space-sm) var(--space-md);
             border-radius: 6px;
-            margin-top: 16px;
+            margin-top: var(--space-md);
             font-size: 13.5px;
             display: flex;
             align-items: center;
             justify-content: space-between;
-            gap: 12px;
+            gap: var(--space-sm);
             flex-wrap: wrap;
             color: var(--ink);
         }
@@ -429,18 +418,16 @@
             background: var(--surface-card);
             border: 1px solid var(--rule);
             border-radius: 10px;
-            padding: 16px 18px;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+            padding: var(--space-md) 18px;
+            box-shadow: 0 2px 8px color-mix(in oklch, var(--color-ink) 4%, transparent);
         }
 
         .card-panel-title {
             font-size: 13px;
             font-weight: 700;
             color: var(--graphite);
-            text-transform: uppercase;
-            letter-spacing: 0.06em;
             margin-bottom: 14px;
-            padding-bottom: 8px;
+            padding-bottom: var(--space-xs);
             border-bottom: 1px solid var(--rule);
             display: flex;
             justify-content: space-between;
@@ -459,39 +446,39 @@
             font-family: var(--font-ui);
             font-weight: 700;
             font-size: 13.5px;
-            padding: 12px 10px;
+            padding: var(--space-sm) 10px;
             border-radius: 8px;
             border: 2px solid transparent;
             cursor: pointer;
-            transition: all 0.15s ease;
+            transition: color 0.15s ease, background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease, opacity 0.15s ease;
             text-align: center;
         }
         .btn-rhythm:disabled { opacity: 0.35; cursor: not-allowed; }
         .btn-rhythm-shockable {
-            background: #fff5f5;
-            color: #b91c1c;
-            border-color: #fca5a5;
+            background: var(--clin-danger-bg);
+            color: var(--clin-danger);
+            border-color: var(--clin-danger-edge);
         }
         .btn-rhythm-shockable:hover:not(:disabled) {
-            background: #fef2f2;
+            background: var(--clin-danger-bg);
             border-color: var(--accent-red-bright);
-            color: #991b1b;
+            color: var(--clin-danger-deep);
         }
         .btn-rhythm-nonshockable {
-            background: #eff6ff;
-            color: #1e40af;
-            border-color: #bfdbfe;
+            background: var(--color-paper-2);
+            color: var(--color-focus);
+            border-color: var(--color-accent-soft);
         }
         .btn-rhythm-nonshockable:hover:not(:disabled) {
-            background: #dbeafe;
+            background: var(--color-paper-3);
             border-color: var(--accent-blue-bright);
-            color: #1e3a8a;
+            color: var(--color-accent);
         }
 
         .shock-dock {
             display: flex;
-            gap: 8px;
-            margin-bottom: 8px;
+            gap: var(--space-xs);
+            margin-bottom: var(--space-xs);
         }
         .shock-energy-select {
             flex: 1;
@@ -506,24 +493,24 @@
         }
         .btn-shock-fire {
             flex: 2;
-            background: var(--accent-red-bright);
-            color: #ffffff;
+            background: var(--clin-danger);
+            color: var(--color-on-fill);
             border: none;
             border-radius: 6px;
             font-weight: 800;
             font-size: 14.5px;
             padding: 10px 14px;
             cursor: pointer;
-            transition: all 0.15s ease;
+            transition: color 0.15s ease, background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease, opacity 0.15s ease;
             display: inline-flex;
             align-items: center;
             justify-content: center;
             gap: 6px;
-            box-shadow: 0 4px 12px rgba(220, 38, 38, 0.25);
+            box-shadow: 0 4px 12px color-mix(in oklch, var(--clin-danger-fill) 25%, transparent);
             font-family: var(--font-ui);
         }
         .btn-shock-fire:hover:not(:disabled) {
-            background: #b91c1c;
+            background: var(--clin-danger-deep);
         }
         .btn-shock-fire:disabled {
             opacity: 0.35;
@@ -532,10 +519,10 @@
         }
 
         .persisting-vf-alert {
-            background: #fff5f5;
+            background: var(--clin-danger-bg);
             border: 1px dashed var(--accent-red-bright);
-            color: #991b1b;
-            padding: 9px 12px;
+            color: var(--clin-danger-deep);
+            padding: 9px var(--space-sm);
             border-radius: 6px;
             font-size: 12.5px;
             margin-top: 10px;
@@ -545,11 +532,11 @@
 
         /* Medication Buttons & Dynamic Badges */
         .med-action-block {
-            margin-bottom: 12px;
+            margin-bottom: var(--space-sm);
         }
         .med-row {
             display: flex;
-            gap: 8px;
+            gap: var(--space-xs);
             align-items: center;
         }
         .btn-med {
@@ -561,47 +548,47 @@
             border-radius: 6px;
             border: 1px solid transparent;
             cursor: pointer;
-            transition: all 0.15s ease;
+            transition: color 0.15s ease, background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease, opacity 0.15s ease;
             display: inline-flex;
             align-items: center;
             justify-content: space-between;
-            box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+            box-shadow: 0 1px 3px color-mix(in oklch, var(--color-ink) 4%, transparent);
         }
         .btn-med:disabled { opacity: 0.35; cursor: not-allowed; box-shadow: none; }
         .btn-med-epi {
-            background: #faf5ff;
-            color: #6b21a8;
-            border-color: #d8b4fe;
+            background: var(--clin-neuro-bg);
+            color: var(--clin-neuro-deep);
+            border-color: var(--clin-neuro-edge);
         }
         .btn-med-epi:hover:not(:disabled) {
-            background: #f3e8ff;
-            border-color: #c084fc;
+            background: var(--clin-neuro-tint);
+            border-color: var(--clin-neuro-fill);
         }
         .btn-med-amio {
-            background: #ecfeff;
-            color: #0e7490;
-            border-color: #a5f3fc;
+            background: var(--color-paper-2);
+            color: var(--color-accent-mid);
+            border-color: var(--color-paper-3);
         }
         .btn-med-amio:hover:not(:disabled) {
-            background: #cffafe;
-            border-color: #67e8f9;
+            background: var(--color-paper-2);
+            border-color: var(--color-accent-soft);
         }
         .btn-med-lido {
-            background: #eff6ff;
-            color: #1d4ed8;
-            border-color: #bfdbfe;
+            background: var(--color-paper-2);
+            color: var(--color-accent-mid);
+            border-color: var(--color-accent-soft);
             font-size: 12.5px;
         }
         .btn-med-lido:hover:not(:disabled) {
-            background: #dbeafe;
-            border-color: #93c5fd;
+            background: var(--color-paper-3);
+            border-color: var(--color-accent-edge);
         }
 
         /* Dynamic Epinephrine Timer Indicator */
         .epi-timer-pill {
             background: var(--surface-card);
             border: 1px solid var(--rule);
-            padding: 4px 10px;
+            padding: var(--space-2xs) 10px;
             border-radius: 20px;
             font-size: 12px;
             font-weight: 700;
@@ -612,9 +599,9 @@
             font-family: var(--font-ui);
             font-variant-numeric: tabular-nums;
         }
-        .epi-timer-pill.green { background: #f0fdf4; border-color: #86efac; color: #166534; }
-        .epi-timer-pill.amber { background: #fffbeb; border-color: #fde68a; color: #92400e; animation: pulseAmber 1s infinite alternate; }
-        .epi-timer-pill.red { background: #fef2f2; border-color: #fca5a5; color: #991b1b; animation: pulseRed 0.6s infinite alternate; }
+        .epi-timer-pill.green { background: var(--clin-ok-bg); border-color: var(--clin-ok-edge); color: var(--clin-ok-deep); }
+        .epi-timer-pill.amber { background: var(--clin-warn-bg); border-color: var(--clin-warn-tint); color: var(--clin-urgent); animation: pulseAmber 1s infinite alternate; }
+        .epi-timer-pill.red { background: var(--clin-danger-bg); border-color: var(--clin-danger-edge); color: var(--clin-danger-deep); animation: pulseRed 0.6s infinite alternate; }
 
         @keyframes pulseAmber { from { opacity: 0.85; } to { opacity: 1; } }
         @keyframes pulseRed { from { opacity: 0.85; } to { opacity: 1; transform: scale(1.02); } }
@@ -623,7 +610,7 @@
         .special-meds-grid {
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
-            gap: 8px;
+            gap: var(--space-xs);
             margin-top: 10px;
         }
         .btn-quick-med {
@@ -632,14 +619,14 @@
             color: var(--ink);
             font-size: 12px;
             font-weight: 600;
-            padding: 9px 8px;
+            padding: 9px var(--space-xs);
             border-radius: 6px;
             cursor: pointer;
             text-align: left;
             display: flex;
             flex-direction: column;
             justify-content: space-between;
-            transition: all 0.15s ease;
+            transition: color 0.15s ease, background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease, opacity 0.15s ease;
             font-family: var(--font-ui);
         }
         .btn-quick-med:hover:not(:disabled) {
@@ -656,7 +643,7 @@
             border-radius: 8px;
             margin-top: 18px;
             overflow: hidden;
-            box-shadow: 0 2px 6px rgba(0,0,0,0.03);
+            box-shadow: 0 2px 6px color-mix(in oklch, var(--color-ink) 3%, transparent);
             transition: border-color 150ms ease;
         }
         .collapsible-drawer:hover {
@@ -710,7 +697,7 @@
             background: var(--surface-sub);
             border: 1px solid var(--rule);
             border-radius: 8px;
-            padding: 14px 16px;
+            padding: 14px var(--space-md);
         }
         .drug-guide-card h4 {
             margin: 0 0 6px 0;
@@ -728,11 +715,11 @@
             line-height: 1.45;
         }
         .drug-guide-card .indication-tag {
-            background: #e0f2fe;
-            color: #0369a1;
+            background: var(--color-paper-2);
+            color: var(--color-accent-mid);
             font-size: 11px;
             font-weight: 700;
-            padding: 3px 8px;
+            padding: 3px var(--space-xs);
             border-radius: 4px;
             display: inline-block;
             margin-bottom: 6px;
@@ -782,10 +769,10 @@
             gap: 14px;
         }
         .rosc-item {
-            background: #f0fdf4;
-            border: 1px solid #bbf7d0;
+            background: var(--clin-ok-bg);
+            border: 1px solid var(--clin-ok-tint);
             border-left: 4px solid var(--accent-green);
-            padding: 12px 14px;
+            padding: var(--space-sm) 14px;
             border-radius: 6px;
             font-size: 13px;
             color: var(--ink);
@@ -800,7 +787,7 @@
             border-radius: 10px;
             padding: 18px;
             margin-top: 18px;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+            box-shadow: 0 2px 8px color-mix(in oklch, var(--color-ink) 4%, transparent);
         }
         .custom-note-bar {
             display: flex;
@@ -820,11 +807,11 @@
         .custom-note-input:focus {
             outline: 2px solid var(--ink);
             outline-offset: -1px;
-            background: #ffffff;
+            background: var(--color-surface);
         }
         .btn-note-add {
-            background: #1e3c72;
-            border: 1px solid #1e3c72;
+            background: var(--color-accent);
+            border: 1px solid var(--color-accent);
             color: var(--braun-white);
             padding: 9px 18px;
             border-radius: 6px;
@@ -832,9 +819,9 @@
             font-size: 13.5px;
             cursor: pointer;
             font-family: var(--font-ui);
-            transition: all 0.15s ease;
+            transition: color 0.15s ease, background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease, opacity 0.15s ease;
         }
-        .btn-note-add:hover { background: #2a5298; }
+        .btn-note-add:hover { background: var(--color-accent-deep); }
 
         .timeline-scroll {
             max-height: 360px;
@@ -847,7 +834,7 @@
         .timeline-row {
             display: flex;
             align-items: baseline;
-            gap: 12px;
+            gap: var(--space-sm);
             padding: 7px 0;
             border-bottom: 1px solid var(--rule-light);
             font-size: 13.5px;
@@ -872,21 +859,21 @@
             flex-shrink: 0;
         }
         .event-text { flex-grow: 1; }
-        .event-text.ev-start { color: #15803d; font-weight: 700; }
-        .event-text.ev-rhythm { color: #1d4ed8; font-weight: 600; }
-        .event-text.ev-shock { color: #b91c1c; font-weight: 700; }
-        .event-text.ev-epi { color: #6b21a8; font-weight: 700; }
-        .event-text.ev-amio { color: #0e7490; font-weight: 600; }
-        .event-text.ev-rosc { color: #15803d; font-weight: 800; font-size: 14.5px; }
-        .event-text.ev-med { color: #b45309; }
+        .event-text.ev-start { color: var(--clin-ok); font-weight: 700; }
+        .event-text.ev-rhythm { color: var(--color-accent-mid); font-weight: 600; }
+        .event-text.ev-shock { color: var(--clin-danger); font-weight: 700; }
+        .event-text.ev-epi { color: var(--clin-neuro-deep); font-weight: 700; }
+        .event-text.ev-amio { color: var(--color-accent-mid); font-weight: 600; }
+        .event-text.ev-rosc { color: var(--clin-ok); font-weight: 800; font-size: 14.5px; }
+        .event-text.ev-med { color: var(--clin-urgent); }
 
         /* Summary Stats & Export */
         .summary-ribbon {
             display: flex;
-            gap: 16px;
+            gap: var(--space-md);
             background: var(--surface-sub);
             border: 1px solid var(--rule);
-            padding: 12px 18px;
+            padding: var(--space-sm) 18px;
             border-radius: 8px;
             margin-top: 14px;
             flex-wrap: wrap;
@@ -901,13 +888,13 @@
         .stat-item strong {
             color: var(--ink);
             font-size: 15px;
-            margin-left: 4px;
+            margin-left: var(--space-2xs);
             font-variant-numeric: tabular-nums;
         }
 
         .export-actions {
             display: flex;
-            gap: 8px;
+            gap: var(--space-xs);
         }
         .btn-export {
             background: var(--surface-card);
@@ -922,8 +909,8 @@
             align-items: center;
             gap: 6px;
             font-family: var(--font-ui);
-            transition: all 0.15s ease;
-            box-shadow: 0 1px 3px rgba(0,0,0,0.03);
+            transition: color 0.15s ease, background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease, opacity 0.15s ease;
+            box-shadow: 0 1px 3px color-mix(in oklch, var(--color-ink) 3%, transparent);
         }
         .btn-export:hover {
             background: var(--surface-hover);
@@ -933,7 +920,7 @@
         /* Print Specific Styles */
         @media print {
             @page { size: A4 portrait; margin: 15mm; }
-            body { background: #fff !important; color: #000 !important; }
+            body { background: var(--color-print-paper) !important; color: var(--color-print-ink) !important; }
             .no-print, nav, .top-nav, .resus-header, .resus-dashboard, .main-controls, .action-columns, .collapsible-drawer, .custom-note-bar, .export-actions {
                 display: none !important;
             }
@@ -949,21 +936,21 @@
             }
             .timeline-scroll {
                 max-height: none !important;
-                border: 1px solid #ccc !important;
-                background: #fff !important;
+                border: 1px solid var(--color-rule) !important;
+                background: var(--color-print-paper) !important;
                 overflow: visible !important;
             }
             .timeline-row {
-                border-bottom: 1px solid #ddd !important;
-                color: #000 !important;
+                border-bottom: 1px solid var(--color-paper-3) !important;
+                color: var(--color-print-ink) !important;
             }
             .time-badge, .time-real, .event-text {
-                color: #000 !important;
+                color: var(--color-print-ink) !important;
             }
             .print-only-header {
                 display: block !important;
                 text-align: center;
-                margin-bottom: 16px;
+                margin-bottom: var(--space-md);
             }
         }
         .print-only-header { display: none; }
@@ -990,7 +977,7 @@
                     <span>Metronome 110 bpm</span>
                 </button>
                 <button class="tool-btn" id="btn-mute" onclick="toggleMute()" title="Audio Alerts">
-                    <span id="mute-icon">🔊</span>
+                    <span id="mute-icon">Sound on</span>
                 </button>
             </div>
         </header>
@@ -1015,21 +1002,21 @@
 
             <!-- 2-Minute Alert Strobe Banner -->
             <div class="cycle-alert-banner" id="cycle-alert-banner">
-                <span>🚨 2-MINUTE CYCLE COMPLETE: 1) Pause CPR &lt;10s 2) Check Rhythm/Pulse 3) Switch Compressor 4) Check ETCO2</span>
-                <button class="tool-btn" style="background:#fff; color:#000;" onclick="dismissCycleAlert()">Acknowledge</button>
+                <span>2-MINUTE CYCLE COMPLETE: 1) Pause CPR &lt;10s 2) Check Rhythm/Pulse 3) Switch Compressor 4) Check ETCO2</span>
+                <button class="tool-btn" style="background:var(--color-surface); color:var(--color-print-ink);" onclick="dismissCycleAlert()">Acknowledge</button>
             </div>
 
             <!-- Main Control Buttons -->
             <div class="main-controls">
-                <button class="btn-ctrl btn-start-code" id="btn-start" onclick="startCode()">▶ Start Resuscitation</button>
-                <button class="btn-ctrl btn-pause-code" id="btn-pause" onclick="pauseCode()" disabled>⏸ Pause</button>
-                <button class="btn-ctrl btn-rosc-code" id="btn-rosc" onclick="achieveROSC()" disabled>⭐ ROSC Achieved</button>
+                <button class="btn-ctrl btn-start-code" id="btn-start" onclick="startCode()">Start Resuscitation</button>
+                <button class="btn-ctrl btn-pause-code" id="btn-pause" onclick="pauseCode()" disabled>Pause</button>
+                <button class="btn-ctrl btn-rosc-code" id="btn-rosc" onclick="achieveROSC()" disabled>ROSC Achieved</button>
                 <button class="btn-ctrl btn-reset-code" id="btn-reset" onclick="confirmReset()">↺ Reset</button>
             </div>
 
             <!-- Adaptive Clinical Guidance -->
             <div class="guidance-bar" id="guidance-bar">
-                <div id="guidance-text">💡 <strong>ACLS 2026:</strong> Push hard (5–6 cm), push fast (100–120/min), complete chest recoil, minimize interruptions (CCF &gt; 80%).</div>
+                <div id="guidance-text"><strong>ACLS 2026:</strong> Push hard (5–6 cm), push fast (100–120/min), complete chest recoil, minimize interruptions (CCF &gt; 80%).</div>
                 <div class="epi-timer-pill" id="epi-pill" style="display:none;">
                     <span>Epi Interval:</span>
                     <span id="epi-pill-time">--:--</span>
@@ -1048,10 +1035,10 @@
                 
                 <div class="rhythm-toggle-group">
                     <button class="btn-rhythm btn-rhythm-shockable" id="btn-rhythm-shockable" onclick="recordRhythm('Shockable (VF / Pulseless VT)', true)" disabled>
-                        ⚡ Shockable<br><small style="font-weight:normal;">VF / Pulseless VT</small>
+                       Shockable<br><small style="font-weight:normal;">VF / Pulseless VT</small>
                     </button>
                     <button class="btn-rhythm btn-rhythm-nonshockable" id="btn-rhythm-nonshockable" onclick="recordRhythm('Non-Shockable (PEA / Asystole)', false)" disabled>
-                        🔵 Non-Shockable<br><small style="font-weight:normal;">PEA / Asystole</small>
+                       Non-Shockable<br><small style="font-weight:normal;">PEA / Asystole</small>
                     </button>
                 </div>
 
@@ -1066,12 +1053,12 @@
                         <option value="DSED 200J+200J">DSED (Double Sequential)</option>
                     </select>
                     <button class="btn-shock-fire" id="btn-shock" onclick="deliverShock()" disabled>
-                        ⚡ Deliver Shock
+                       Deliver Shock
                     </button>
                 </div>
 
                 <div class="persisting-vf-alert" id="persisting-vf-alert">
-                    ⚠️ <strong>Persisting/Refractory VF (≥3 shocks):</strong> ตรวจสอบตำแหน่ง Pad และพิจารณา <strong>Vector Change (AP Placement)</strong> หรือ <strong>DSED</strong> พร้อมให้ Antiarrhythmic.
+                   <strong>Persisting/Refractory VF (≥3 shocks):</strong> ตรวจสอบตำแหน่ง Pad และพิจารณา <strong>Vector Change (AP Placement)</strong> หรือ <strong>DSED</strong> พร้อมให้ Antiarrhythmic.
                 </div>
             </div>
 
@@ -1085,7 +1072,7 @@
                 <!-- Epinephrine -->
                 <div class="med-action-block">
                     <button class="btn-med btn-med-epi" id="btn-med-epi" onclick="giveEpi()" disabled>
-                        <span>💉 Epinephrine 1 mg IV/IO</span>
+                        <span>Epinephrine 1 mg IV/IO</span>
                         <span id="badge-epi-count">Dose #1</span>
                     </button>
                     <div style="display:flex; justify-content:space-between; align-items:center; margin-top:4px;">
@@ -1098,7 +1085,7 @@
                 <div class="med-action-block">
                     <div class="med-row">
                         <button class="btn-med btn-med-amio" id="btn-med-amio" onclick="giveAmio()" disabled>
-                            <span>💊 Amiodarone <span id="amio-dose-label">300 mg</span></span>
+                            <span>Amiodarone <span id="amio-dose-label">300 mg</span></span>
                             <span id="badge-amio-count">Dose #1</span>
                         </button>
                         <button class="btn-med btn-med-lido" id="btn-med-lido" onclick="giveLidocaine()" disabled title="Lidocaine 1-1.5 mg/kg (Dose 1) or 0.5-0.75 mg/kg (Dose 2)">
@@ -1112,7 +1099,7 @@
                 <div style="margin-top:10px; border-top:1px solid var(--rule); padding-top:8px;">
                     <div style="font-size:12px; font-weight:700; color:var(--graphite); margin-bottom:6px; display:flex; justify-content:space-between; font-family:var(--font-ui);">
                         <span>Special Resuscitation Drugs</span>
-                        <a href="#drug-guide-drawer" onclick="openDrawer('drug-guide-drawer')" style="color:var(--accent-cyan); font-weight:600; text-decoration:none;">ดูข้อบ่งชี้ ℹ️</a>
+                        <a href="#drug-guide-drawer" onclick="openDrawer('drug-guide-drawer')" style="color:var(--accent-cyan); font-weight:600; text-decoration:none;">ดูข้อบ่งชี้</a>
                     </div>
                     <div class="special-meds-grid">
                         <button class="btn-quick-med" onclick="giveQuickMed('Calcium Gluconate 10% 10-20 mL', 'Hyperkalemia / CCB toxicity')" disabled>
@@ -1147,13 +1134,13 @@
         <!-- Collapsible Drawer 1: Clinical Indications Guide for Resus Meds -->
         <div class="collapsible-drawer no-print" id="drug-guide-drawer">
             <div class="drawer-header" role="button" tabindex="0" aria-expanded="false" onclick="toggleDrawer('drug-guide-drawer')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleDrawer('drug-guide-drawer');}">
-                <span>📖 คำแนะนำการใช้ยาในภาวะฉุกเฉิน (Resuscitation Drug Indications Guide)</span>
+                <span>คำแนะนำการใช้ยาในภาวะฉุกเฉิน (Resuscitation Drug Indications Guide)</span>
                 <span class="drawer-toggle-icon" id="icon-drug-guide">▼</span>
             </div>
             <div class="drawer-body" id="body-drug-guide">
                 <div class="drug-guide-grid">
                     <div class="drug-guide-card">
-                        <h4>💉 Epinephrine (1:10,000 IV/IO)</h4>
+                        <h4>Epinephrine (1:10,000 IV/IO)</h4>
                         <span class="indication-tag">Cardiac Arrest ทุก Rhythm</span>
                         <p><strong>ขนาด:</strong> 1 mg IV/IO ทุก 3–5 นาที ตามด้วย NSS flush 20 mL.</p>
                         <p><strong>ข้อบ่งชี้ & จังหวะการให้:</strong></p>
@@ -1162,7 +1149,7 @@
                     </div>
 
                     <div class="drug-guide-card">
-                        <h4>💊 Amiodarone / Lidocaine</h4>
+                        <h4>Amiodarone / Lidocaine</h4>
                         <span class="indication-tag">Refractory VF / Pulseless VT</span>
                         <p><strong>ขนาด Amiodarone:</strong> Dose 1: 300 mg bolus, Dose 2: 150 mg bolus.</p>
                         <p><strong>ขนาด Lidocaine:</strong> Dose 1: 1–1.5 mg/kg, Dose 2: 0.5–0.75 mg/kg (Max รวม 3 mg/kg).</p>
@@ -1170,7 +1157,7 @@
                     </div>
 
                     <div class="drug-guide-card">
-                        <h4>🧪 Calcium Gluconate / Chloride 10%</h4>
+                        <h4>Calcium Gluconate / Chloride 10%</h4>
                         <span class="indication-tag">Hyperkalemia / CCB Overdose / Hypocalcemia</span>
                         <p><strong>ขนาด:</strong> Calcium Gluconate 10% 10–30 mL (1–3 g) หรือ Calcium Chloride 10% 5–10 mL (500–1000 mg) IV/IO.</p>
                         <p><strong>ข้อบ่งชี้:</strong> 1) ผู้ป่วยฟอกไต/ESRD ที่สงสัย Hyperkalemia 2) สงสัยพิษ Calcium Channel Blocker 3) Severe Hypocalcemia หรือ Hypermagnesemia.</p>
@@ -1178,21 +1165,21 @@
                     </div>
 
                     <div class="drug-guide-card">
-                        <h4>🧂 Sodium Bicarbonate (7.5% / 8.4%)</h4>
+                        <h4>Sodium Bicarbonate (7.5% / 8.4%)</h4>
                         <span class="indication-tag">Acidosis / Hyperkalemia / TCA Overdose</span>
                         <p><strong>ขนาด:</strong> 1 mEq/kg (50 mL = 50 mEq) IV/IO push ช้าๆ.</p>
                         <p><strong>ข้อบ่งชี้:</strong> 1) Known Pre-existing Severe Metabolic Acidosis (เช่น DKA, Sepsis) 2) Severe Hyperkalemia 3) พิษจากยา TCA / Sodium channel blocker (QRS กว้าง).</p>
                     </div>
 
                     <div class="drug-guide-card">
-                        <h4>⚡ Magnesium Sulfate</h4>
+                        <h4>Magnesium Sulfate</h4>
                         <span class="indication-tag">Torsades de Pointes / Eclampsia</span>
                         <p><strong>ขนาด:</strong> 1–2 g IV/IO เจือจางใน D5W/NSS 10 mL push ใน 1–2 นาที.</p>
                         <p><strong>ข้อบ่งชี้:</strong> Polymorphic VT ร่วมกับ Prolonged QT interval (Torsades de Pointes) หรือภาวะชักจาก Eclampsia.</p>
                     </div>
 
                     <div class="drug-guide-card">
-                        <h4>💧 Push-Dose Epinephrine (10 mcg/mL)</h4>
+                        <h4>Push-Dose Epinephrine (10 mcg/mL)</h4>
                         <span class="indication-tag">Peri-arrest Severe Hypotension</span>
                         <p><strong>ขนาด:</strong> 0.5–2 mL (5–20 mcg) IV push ทุก 2–5 นาที.</p>
                         <p><strong>วิธีผสม:</strong> Epi 1:1,000 (1 mg/mL) 1 mL + NSS 99 mL = 10 mcg/mL.</p>
@@ -1200,14 +1187,14 @@
                     </div>
 
                     <div class="drug-guide-card">
-                        <h4>🥛 20% Lipid Emulsion (Intralipid)</h4>
+                        <h4>20% Lipid Emulsion (Intralipid)</h4>
                         <span class="indication-tag">LAST (Local Anesthetic Toxicity)</span>
                         <p><strong>ขนาด:</strong> Bolus 1.5 mL/kg ใน 2–3 นาที ตามด้วย Infusion 0.25 mL/kg/min.</p>
                         <p><strong>ข้อบ่งชี้:</strong> พิษจากยาชาเฉพาะที่ (Lidocaine, Bupivacaine) หรือยา Lipophilic รุนแรงที่ไม่ตอบสนองต่อการรักษามาตรฐาน.</p>
                     </div>
 
                     <div class="drug-guide-card">
-                        <h4>🎯 Naloxone</h4>
+                        <h4>Naloxone</h4>
                         <span class="indication-tag">Opioid Overdose / Respiratory Arrest</span>
                         <p><strong>ขนาด:</strong> 0.4–2 mg IV/IO/IM/IN ซ้ำได้ทุก 2–3 นาที.</p>
                         <p><strong>ข้อบ่งชี้:</strong> สงสัยภาวะหยุดหายใจจากพิษกลุ่ม Opioid (รูม่านตาหดเล็ก Pinpoint pupils, ประวัติใช้ยาแก้ปวด/สารเสพติด).</p>
@@ -1219,7 +1206,7 @@
         <!-- Collapsible Drawer 2: 5 H's & 5 T's Diagnostic Checklist -->
         <div class="collapsible-drawer no-print" id="ht-drawer">
             <div class="drawer-header" role="button" tabindex="0" aria-expanded="false" onclick="toggleDrawer('ht-drawer')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleDrawer('ht-drawer');}">
-                <span>🔍 Reversible Causes: 5 H's &amp; 5 T's Checklist (ACLS 2026)</span>
+                <span>Reversible Causes: 5 H's &amp; 5 T's Checklist (ACLS 2026)</span>
                 <span class="drawer-toggle-icon" id="icon-ht">▼</span>
             </div>
             <div class="drawer-body" id="body-ht">
@@ -1278,7 +1265,7 @@
         <!-- Collapsible Drawer 3: Post-ROSC Care Protocol (Part 11) -->
         <div class="collapsible-drawer no-print" id="rosc-drawer">
             <div class="drawer-header" role="button" tabindex="0" aria-expanded="false" onclick="toggleDrawer('rosc-drawer')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleDrawer('rosc-drawer');}">
-                <span>⭐ Post-Cardiac Arrest Care Protocol (ACLS Part 11 Guidelines)</span>
+                <span>Post-Cardiac Arrest Care Protocol (ACLS Part 11 Guidelines)</span>
                 <span class="drawer-toggle-icon" id="icon-rosc">▼</span>
             </div>
             <div class="drawer-body" id="body-rosc">
@@ -1318,10 +1305,10 @@
         <!-- Collapsible Drawer 4: Clinical Guidelines & Evidence -->
         <div class="collapsible-drawer no-print" id="evidence-drawer">
             <div class="drawer-header" role="button" tabindex="0" aria-expanded="false" onclick="toggleDrawer('evidence-drawer')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleDrawer('evidence-drawer');}">
-                <span>📚 ข้อมูลอ้างอิงและแนวทางเวชปฏิบัติ (AHA ACLS 2025/2026 Guidelines &amp; Evidence)</span>
+                <span>ข้อมูลอ้างอิงและแนวทางเวชปฏิบัติ (AHA ACLS 2025/2026 Guidelines &amp; Evidence)</span>
                 <span class="drawer-toggle-icon" id="icon-evidence">▼</span>
             </div>
-            <div class="drawer-body" id="body-evidence" style="line-height:1.6; font-size:13px; color:#4a4a4a;">
+            <div class="drawer-body" id="body-evidence" style="line-height:1.6; font-size:13px; color:var(--color-muted);">
                 <ul style="margin:0; padding-left:18px;">
                     <li><strong>2025 AHA Guidelines for CPR and ECC:</strong> Part 9: Adult Advanced Cardiovascular Life Support (Circulation. 2025;152:e1-e120) — High quality CPR (100-120 bpm, 5-6 cm depth, full recoil), Epinephrine 1 mg q3-5m (ASAP in non-shockable; after 2nd shock in VF/pVT). Amiodarone 300 mg / 150 mg or Lidocaine 1-1.5 mg/kg for refractory VF/pVT.</li>
                     <li><strong>Refractory VF &amp; DOSE-VF Trial:</strong> In refractory VF after 3 standard shocks, consider Vector Change (VC) or Double Sequential External Defibrillation (DSED) (N Engl J Med. 2022;387:1947-1956).</li>
@@ -1334,12 +1321,12 @@
         <div class="timeline-dock">
             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
                 <div style="font-weight:700; font-size:15px; text-transform:uppercase; color:var(--ink); font-family:var(--font-ui);">
-                    📋 Resuscitation Event Timeline
+                   Resuscitation Event Timeline
                 </div>
                 <div class="export-actions no-print">
                     <button class="btn-export" onclick="undoLastEvent()" title="Undo last action">↩ Undo</button>
-                    <button class="btn-export" onclick="copyEMRSummary()">📄 Copy EMR Note</button>
-                    <button class="btn-export" onclick="window.print()">🖨️ Print Sheet</button>
+                    <button class="btn-export" onclick="copyEMRSummary()">Copy EMR Note</button>
+                    <button class="btn-export" onclick="window.print()">Print Sheet</button>
                 </div>
             </div>
 
@@ -1387,11 +1374,11 @@
             const mode = document.getElementById('patient-mode').value;
             let note = '';
             if (mode === 'infant') {
-                note = '💡 <strong>Infant CPR Mode:</strong> Use 2-thumb-encircling hands technique for compressions. Depth: 1.5 inches (4 cm). Rate: 100-120/min. Ratio: 15:2 (2 rescuers). Provide 1 breath every 2-3 secs for respiratory arrest.';
+                note = '<strong>Infant CPR Mode:</strong> Use 2-thumb-encircling hands technique for compressions. Depth: 1.5 inches (4 cm). Rate: 100-120/min. Ratio: 15:2 (2 rescuers). Provide 1 breath every 2-3 secs for respiratory arrest.';
             } else if (mode === 'pediatric') {
-                note = '💡 <strong>Pediatric CPR Mode:</strong> Use 1 or 2 hands. Depth: 2 inches (5 cm). Rate: 100-120/min. Ratio: 15:2 (2 rescuers). Provide 1 breath every 2-3 secs for respiratory arrest.';
+                note = '<strong>Pediatric CPR Mode:</strong> Use 1 or 2 hands. Depth: 2 inches (5 cm). Rate: 100-120/min. Ratio: 15:2 (2 rescuers). Provide 1 breath every 2-3 secs for respiratory arrest.';
             } else {
-                note = '💡 <strong>Adult CPR Mode:</strong> Depth: at least 2 inches (5 cm). Rate: 100-120/min. Ratio: 30:2. Provide 1 breath every 6 secs for respiratory arrest. (2025/2026: Suspect Opioid OD? Give Naloxone early).';
+                note = '<strong>Adult CPR Mode:</strong> Depth: at least 2 inches (5 cm). Rate: 100-120/min. Ratio: 30:2. Provide 1 breath every 6 secs for respiratory arrest. (2025/2026: Suspect Opioid OD? Give Naloxone early).';
             }
             setGuidance(note);
         }
@@ -1464,7 +1451,7 @@
             document.getElementById('cycle-clock').textContent = cycleClockStr;
 
             const cyclePct = (cycleElapsedMs / CYCLE_DURATION_MS) * 100;
-            document.getElementById('cycle-bar').style.width = `${cyclePct}%`;
+            document.getElementById('cycle-bar').style.transform = `scaleX(${cyclePct / 100})`;
         }
 
         function startCode() {
@@ -1472,10 +1459,10 @@
             if (elapsedTime === 0) {
                 startTime = performance.now();
                 stats.outcome = 'In Progress';
-                logEvent('▶ Code Started / Resuscitation Initiated', 'ev-start');
+                logEvent('Code Started / Resuscitation Initiated', 'ev-start');
             } else {
                 startTime = performance.now() - elapsedTime;
-                logEvent('▶ Code Resumed', 'ev-start');
+                logEvent('Code Resumed', 'ev-start');
             }
             isRunning = true;
             isPaused = false;
@@ -1496,9 +1483,9 @@
             isPaused = true;
             clearInterval(timerInterval);
 
-            logEvent('⏸ Code Paused', 'ev-rhythm');
+            logEvent('Code Paused', 'ev-rhythm');
             document.getElementById('btn-start').disabled = false;
-            document.getElementById('btn-start').textContent = '▶ Resume Code';
+            document.getElementById('btn-start').textContent = 'Resume Code';
             document.getElementById('btn-pause').disabled = true;
             document.getElementById('stat-outcome').textContent = 'Paused';
             document.getElementById('stat-outcome').style.color = 'var(--accent-amber)';
@@ -1507,13 +1494,13 @@
         function achieveROSC() {
             pauseCode();
             stats.outcome = `ROSC Achieved at ${formatClock(elapsedTime)}`;
-            logEvent(`⭐ ROSC Achieved! (${formatClock(elapsedTime)})`, 'ev-rosc');
+            logEvent(`ROSC Achieved! (${formatClock(elapsedTime)})`, 'ev-rosc');
             document.getElementById('stat-outcome').textContent = 'ROSC Achieved';
             document.getElementById('stat-outcome').style.color = 'var(--accent-green)';
             
             // Open Post-ROSC care bundle drawer automatically
             openDrawer('rosc-drawer');
-            setGuidance('⭐ <strong>ROSC Achieved:</strong> เข้าสู่ Post-Cardiac Arrest Care Protocol: คุม SpO2 90–98%, MAP ≥ 65, 12-lead ECG, TTM 32–37.5°C ≥36h.');
+            setGuidance('<strong>ROSC Achieved:</strong> เข้าสู่ Post-Cardiac Arrest Care Protocol: คุม SpO2 90–98%, MAP ≥ 65, 12-lead ECG, TTM 32–37.5°C ≥36h.');
         }
 
         function confirmReset() {
@@ -1546,9 +1533,9 @@
             document.getElementById('total-clock').textContent = '00:00';
             document.getElementById('cycle-label').textContent = 'Cycle 1 (2:00 CPR)';
             document.getElementById('cycle-clock').textContent = '02:00';
-            document.getElementById('cycle-bar').style.width = '0%';
+            document.getElementById('cycle-bar').style.transform = 'scaleX(0)';
             document.getElementById('btn-start').disabled = false;
-            document.getElementById('btn-start').textContent = '▶ Start Resuscitation';
+            document.getElementById('btn-start').textContent = 'Start Resuscitation';
             document.getElementById('btn-pause').disabled = true;
             document.getElementById('btn-rosc').disabled = true;
             document.getElementById('badge-epi-count').textContent = 'Dose #1';
@@ -1563,7 +1550,7 @@
 
             updateStatsRibbon();
             enableActionButtons(false);
-            setGuidance('💡 <strong>ACLS 2026:</strong> Push hard (5–6 cm), push fast (100–120/min), complete chest recoil, minimize interruptions (CCF &gt; 80%).');
+            setGuidance('<strong>ACLS 2026:</strong> Push hard (5–6 cm), push fast (100–120/min), complete chest recoil, minimize interruptions (CCF &gt; 80%).');
         }
 
         // ══════════════════════════════════════════════════════════════
@@ -1582,7 +1569,7 @@
             banner.style.display = 'flex';
             document.getElementById('resus-dashboard').classList.add('cycle-alert-flash');
             playChime();
-            logEvent(`⚠️ 2-Minute CPR Mark Reached (Cycle ${lastCycleAlertIndex + 1}) — Rhythm Check & Switch Compressor`, 'ev-rhythm');
+            logEvent(`2-Minute CPR Mark Reached (Cycle ${lastCycleAlertIndex + 1}) — Rhythm Check & Switch Compressor`, 'ev-rhythm');
             if (navigator.setAppBadge) {
                 navigator.setAppBadge(lastCycleAlertIndex + 1).catch(() => {});
             }
@@ -1607,11 +1594,11 @@
             logEvent(`Rhythm Check: ${rhythmName}`, 'ev-rhythm');
 
             if (isShockable) {
-                setGuidance('⚡ <strong>Shockable Rhythm:</strong> ช็อกไฟฟ้าทันที (200J Biphasic) &rarr; ทำ CPR ต่อทันที 2 นาที. ให้ Epi หลัง Shock #2, ให้ Amiodarone 300mg หากดื้อต่อการช็อก.');
+                setGuidance('<strong>Shockable Rhythm:</strong> ช็อกไฟฟ้าทันที (200J Biphasic) &rarr; ทำ CPR ต่อทันที 2 นาที. ให้ Epi หลัง Shock #2, ให้ Amiodarone 300mg หากดื้อต่อการช็อก.');
                 document.getElementById('btn-shock').disabled = false;
                 document.getElementById('shock-energy-select').disabled = false;
             } else {
-                setGuidance('🔵 <strong>Non-Shockable Rhythm:</strong> ห้ามช็อกไฟฟ้า! รีบให้ <strong>Epinephrine 1 mg ทันที</strong>, ทำ CPR คุณภาพสูง 2 นาที และค้นหา 5 H\'s & 5 T\'s.');
+                setGuidance('<strong>Non-Shockable Rhythm:</strong> ห้ามช็อกไฟฟ้า! รีบให้ <strong>Epinephrine 1 mg ทันที</strong>, ทำ CPR คุณภาพสูง 2 นาที และค้นหา 5 H\'s & 5 T\'s.');
                 document.getElementById('btn-shock').disabled = true;
                 document.getElementById('shock-energy-select').disabled = true;
             }
@@ -1620,15 +1607,15 @@
         function deliverShock() {
             stats.shocks++;
             const energy = document.getElementById('shock-energy-select').value;
-            logEvent(`⚡ Shock #${stats.shocks} Delivered (${energy}) — Resume CPR Immediately!`, 'ev-shock');
+            logEvent(`Shock #${stats.shocks} Delivered (${energy}) — Resume CPR Immediately!`, 'ev-shock');
             updateStatsRibbon();
             playShockBeep();
 
             if (stats.shocks >= 3) {
                 document.getElementById('persisting-vf-alert').style.display = 'block';
-                setGuidance('⚠️ <strong>Persisting VF (≥3 shocks):</strong> พิจารณา <strong>Vector Change (AP Pads)</strong> หรือ <strong>DSED</strong> และให้ Amiodarone 300mg / Lidocaine 1-1.5 mg/kg.');
+                setGuidance('<strong>Persisting VF (≥3 shocks):</strong> พิจารณา <strong>Vector Change (AP Pads)</strong> หรือ <strong>DSED</strong> และให้ Amiodarone 300mg / Lidocaine 1-1.5 mg/kg.');
             } else {
-                setGuidance(`⚡ Shock #${stats.shocks} Delivered (${energy}). ทำ CPR ต่อเนื่อง 2 นาทีทันทีโดยไม่ต้องคลำชีพจร.`);
+                setGuidance(`Shock #${stats.shocks} Delivered (${energy}). ทำ CPR ต่อเนื่อง 2 นาทีทันทีโดยไม่ต้องคลำชีพจร.`);
             }
         }
 
@@ -1638,7 +1625,7 @@
         function giveEpi() {
             stats.epiDoses++;
             stats.lastEpiMs = elapsedTime;
-            logEvent(`💉 Epinephrine #${stats.epiDoses} (1 mg IV/IO) Given`, 'ev-epi');
+            logEvent(`Epinephrine #${stats.epiDoses} (1 mg IV/IO) Given`, 'ev-epi');
             
             document.getElementById('badge-epi-count').textContent = `Dose #${stats.epiDoses + 1}`;
             document.getElementById('epi-last-given').textContent = `ให้เมื่อ ${formatClock(elapsedTime)}`;
@@ -1673,7 +1660,7 @@
         function giveAmio() {
             stats.amioDoses++;
             let dose = stats.amioDoses === 1 ? '300 mg' : '150 mg';
-            logEvent(`💊 Amiodarone #${stats.amioDoses} (${dose} IV/IO) Given`, 'ev-amio');
+            logEvent(`Amiodarone #${stats.amioDoses} (${dose} IV/IO) Given`, 'ev-amio');
             
             if (stats.amioDoses === 1) {
                 document.getElementById('badge-amio-count').textContent = 'Dose #2';
@@ -1688,7 +1675,7 @@
         function giveLidocaine() {
             stats.lidoDoses++;
             let dose = stats.lidoDoses === 1 ? '1 - 1.5 mg/kg' : '0.5 - 0.75 mg/kg';
-            logEvent(`💊 Lidocaine #${stats.lidoDoses} (${dose} IV/IO) Given`, 'ev-amio');
+            logEvent(`Lidocaine #${stats.lidoDoses} (${dose} IV/IO) Given`, 'ev-amio');
             
             if (stats.lidoDoses === 1) {
                 document.getElementById('lido-dose-label').textContent = '0.5-0.75 mg/kg';
@@ -1700,12 +1687,12 @@
         }
 
         function giveQuickMed(drugName, indication) {
-            logEvent(`💉 ${drugName} Given (Indication: ${indication})`, 'ev-med');
+            logEvent(`${drugName} Given (Indication: ${indication})`, 'ev-med');
         }
 
         function logChecklist(causeName, isChecked) {
             if (isChecked) {
-                logEvent(`🔍 5H5T Checked: ${causeName} considered & addressed`, 'ev-med');
+                logEvent(`5H5T Checked: ${causeName} considered & addressed`, 'ev-med');
             }
         }
 
@@ -1784,7 +1771,7 @@
             const input = document.getElementById('custom-note-input');
             const val = input.value.trim();
             if (!val) return;
-            logEvent(`📝 Note: ${val}`, 'ev-med');
+            logEvent(`Note: ${val}`, 'ev-med');
             input.value = '';
         }
 
@@ -1843,14 +1830,14 @@
             const saved = localStorage.getItem('resusMute');
             if (saved === 'true') {
                 isMuted = true;
-                document.getElementById('mute-icon').textContent = '🔇';
+                document.getElementById('mute-icon').textContent = 'Muted';
             }
         }
 
         function toggleMute() {
             isMuted = !isMuted;
             localStorage.setItem('resusMute', isMuted);
-            document.getElementById('mute-icon').textContent = isMuted ? '🔇' : '🔊';
+            document.getElementById('mute-icon').textContent = isMuted ? 'Muted' : 'Sound on';
             if (!isMuted) playChime();
         }
 

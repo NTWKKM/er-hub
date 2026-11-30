@@ -62,10 +62,10 @@ describe('rt-PA v1 & v2 Remediation Verification', () => {
 
             // Check correct replacements
             assert.ok(content.includes('110 mmHg'), `${name} must contain 110 mmHg`);
-            assert.ok(content.includes('bacterial endocarditis'), `${name} must contain bacterial endocarditis`);
-            assert.ok(content.includes('intracranial or intraspinal surgery'), `${name} must contain intracranial or intraspinal surgery`);
+            assert.ok(content.includes('infective (bacterial) endocarditis'), `${name} must contain infective (bacterial) endocarditis`);
+            assert.ok(content.includes('Intracranial or intraspinal surgery'), `${name} must contain Intracranial or intraspinal surgery`);
             assert.ok(content.includes('direct factor Xa inhibitor'), `${name} must contain direct factor Xa inhibitor`);
-            assert.ok(content.includes('Lumbar puncture or arterial puncture'), `${name} must contain Lumbar puncture or arterial puncture`);
+            assert.ok(content.includes('Arterial puncture at a non-compressible site'), `${name} must contain Arterial puncture at a non-compressible site`);
             assert.ok(content.includes('Maharat Nakhon Ratchasima Hospital'), `${name} must have standardized hospital name`);
         }
     });
@@ -135,7 +135,8 @@ describe('rt-PA v1 & v2 Remediation Verification', () => {
         assert.equal(doc.getElementById('total-dose').textContent, '...');
         assert.equal(doc.getElementById('push-dose').textContent, '...');
         assert.equal(doc.getElementById('drip-dose').textContent, '...');
-        assert.ok(doc.getElementById('results-container').classList.contains('hidden'));
+        assert.ok(doc.getElementById('results-container').classList.contains('is-order-incomplete'),
+            'cleared order must lock printing via is-order-incomplete');
     });
 
     test('Stale PHI Reset: DOM purge on clear-btn in rtpa-v2.html (v2)', () => {
@@ -155,7 +156,8 @@ describe('rt-PA v1 & v2 Remediation Verification', () => {
 
         assert.equal(doc.getElementById('result-hn').textContent, '...');
         assert.equal(doc.getElementById('result-weight').textContent, '...');
-        assert.ok(doc.getElementById('results-container').classList.contains('hidden'));
+        assert.ok(doc.getElementById('results-container').classList.contains('is-order-incomplete'),
+            'cleared order must lock printing via is-order-incomplete');
     });
 
     test('Clinical Guidelines: Nicardipine continuation order specifies max 75 ml/hr (15 mg/hr)', () => {
@@ -229,64 +231,169 @@ describe('rt-PA v1 & v2 Remediation Verification', () => {
         }
     });
 
-    test('Safety: Stale calculation invalidation on input modification in v1 and v2', () => {
+    test('Safety: Page 1 re-syncs on every input change and locks printing while incomplete (ADR-41)', () => {
         for (const pagePath of ['orders/rtpa.html', 'orders/rtpa-v2.html']) {
             const win = loadHtmlDom(pagePath);
             const doc = win.document;
-            const form = doc.getElementById('rtpa-form');
             const rc = doc.getElementById('results-container');
+            const fire = (id, type = 'input') => doc.getElementById(id).dispatchEvent(new win.Event(type));
 
-            // 1. Initial Submit order
+            assert.ok(rc.classList.contains('is-order-incomplete'), `${pagePath}: empty form must start incomplete`);
+            assert.ok(doc.getElementById('form-print-btn').disabled, `${pagePath}: Print Order disabled while incomplete`);
+            assert.ok(doc.getElementById('print-btn').disabled, `${pagePath}: sticky Print Order disabled while incomplete`);
+
             doc.getElementById('hn').value = '1122334';
+            fire('hn');
             doc.getElementById('weight').value = '65';
-            form.dispatchEvent(new win.Event('submit', { cancelable: true }));
-            assert.ok(!rc.classList.contains('hidden'), `${pagePath}: results-container must be visible after submit`);
+            fire('weight');
+            assert.ok(!rc.classList.contains('is-order-incomplete'), `${pagePath}: HN + valid weight completes the order`);
+            assert.ok(!doc.getElementById('form-print-btn').disabled, `${pagePath}: Print Order enabled once complete`);
+            assert.equal(doc.getElementById('result-weight').textContent, '65.00');
+            assert.equal(doc.getElementById('total-dose').textContent, '58.50');
 
-            // 2. Modify weight input -> must immediately invalidate and hide results-container
+            // Weight change re-renders Page 1 immediately (no stale dose)
             doc.getElementById('weight').value = '70';
-            doc.getElementById('weight').dispatchEvent(new win.Event('input'));
-            assert.ok(rc.classList.contains('hidden'), `${pagePath}: results-container must be hidden when weight changes`);
+            fire('weight');
+            assert.equal(doc.getElementById('total-dose').textContent, '63.00', `${pagePath}: weight change must re-sync total dose`);
 
-            // Resubmit
-            form.dispatchEvent(new win.Event('submit', { cancelable: true }));
-            assert.ok(!rc.classList.contains('hidden'), `${pagePath}: results-container must be visible again`);
-
-            // 3. Modify HN input -> must immediately invalidate and hide results-container
+            // HN change re-renders Page 1 and Pages 2–4 stickers
             doc.getElementById('hn').value = '9999999';
-            doc.getElementById('hn').dispatchEvent(new win.Event('input'));
-            assert.ok(rc.classList.contains('hidden'), `${pagePath}: results-container must be hidden when HN changes`);
+            fire('hn');
+            assert.equal(doc.getElementById('result-hn').textContent, '9999999');
+            doc.querySelectorAll('.sync-patient-hn').forEach((node) => assert.equal(node.textContent, '9999999'));
 
-            // Resubmit
-            form.dispatchEvent(new win.Event('submit', { cancelable: true }));
-            assert.ok(!rc.classList.contains('hidden'), `${pagePath}: results-container must be visible again`);
+            // Use-current-time toggle switches Page 1 date cells to handwriting placeholders
+            const useTime = doc.getElementById('use-current-time');
+            useTime.checked = false;
+            useTime.dispatchEvent(new win.Event('change'));
+            assert.ok(doc.getElementById('order-date').textContent.includes('_____/_____/_________'), `${pagePath}: unchecked time must blank date`);
 
-            // 4. Modify #use-current-time checkbox -> must immediately invalidate and hide results-container
-            const useTimeCheckbox = doc.getElementById('use-current-time');
-            assert.ok(useTimeCheckbox, `${pagePath} must have #use-current-time checkbox`);
-            useTimeCheckbox.checked = !useTimeCheckbox.checked;
-            useTimeCheckbox.dispatchEvent(new win.Event('change'));
-            assert.ok(rc.classList.contains('hidden'), `${pagePath}: results-container must be hidden when #use-current-time changes`);
-
-            // Resubmit
-            form.dispatchEvent(new win.Event('submit', { cancelable: true }));
-            assert.ok(!rc.classList.contains('hidden'), `${pagePath}: results-container must be visible again`);
-
-            // 5. Modify dosing regimen -> must immediately invalidate and hide results-container
+            // Regimen switch re-renders the dose
             const doseBtn06 = doc.querySelector('.dose-button[data-dose="0.6"]');
             const doseRadio06 = doc.querySelector('input[name="dose-radio"][value="0.6"]');
             if (doseBtn06) {
                 doseBtn06.dispatchEvent(new win.Event('click'));
-            } else if (doseRadio06) {
+            } else {
                 doseRadio06.checked = true;
                 doseRadio06.dispatchEvent(new win.Event('change'));
-            } else {
-                assert.fail(`${pagePath} must have a dosing regimen selector for 0.6`);
             }
-            assert.ok(rc.classList.contains('hidden'), `${pagePath}: results-container must be hidden when dosing regimen changes`);
+            assert.equal(doc.getElementById('total-dose').textContent, '42.00', `${pagePath}: regimen switch must re-sync total dose`);
 
-            // Resubmit
-            form.dispatchEvent(new win.Event('submit', { cancelable: true }));
-            assert.ok(!rc.classList.contains('hidden'), `${pagePath}: results-container must be visible again after regimen resubmit`);
+            // Invalid weight locks the order again and purges dose values
+            doc.getElementById('weight').value = '300';
+            fire('weight');
+            assert.ok(rc.classList.contains('is-order-incomplete'), `${pagePath}: out-of-range weight must lock printing`);
+            assert.equal(doc.getElementById('total-dose').textContent, '...');
+        }
+    });
+
+    test('Safety: unusual weight (< 35 kg / > 150 kg) needs confirmation; raw Ctrl+P stays blocked until confirmed (ADR-41)', () => {
+        for (const pagePath of ['orders/rtpa.html', 'orders/rtpa-v2.html']) {
+            const win = loadHtmlDom(pagePath);
+            const doc = win.document;
+            const rc = doc.getElementById('results-container');
+            let printed = 0;
+            let confirmAnswer = false;
+            const prompts = [];
+            win.print = () => { printed += 1; };
+            win.confirm = (msg) => { prompts.push(msg); return confirmAnswer; };
+
+            doc.getElementById('hn').value = '5550001';
+            doc.getElementById('hn').dispatchEvent(new win.Event('input'));
+            doc.getElementById('weight').value = '160';
+            doc.getElementById('weight').dispatchEvent(new win.Event('input'));
+            assert.ok(rc.classList.contains('is-print-unauthorized'), `${pagePath}: > 150 kg must start unauthorized`);
+
+            doc.getElementById('form-print-btn').click();
+            assert.equal(printed, 0, `${pagePath}: declined confirmation must not print`);
+            assert.match(prompts[0], /lbs/, `${pagePath}: > 150 kg prompt must mention lbs-vs-kg`);
+            assert.ok(rc.classList.contains('is-print-unauthorized'));
+
+            confirmAnswer = true;
+            doc.getElementById('print-btn').click();
+            assert.equal(printed, 1, `${pagePath}: confirmed unusual weight prints`);
+            assert.ok(!rc.classList.contains('is-print-unauthorized'), `${pagePath}: confirmation authorizes this HN + weight + regimen`);
+
+            // Any edit revokes the authorization
+            doc.getElementById('weight').value = '30';
+            doc.getElementById('weight').dispatchEvent(new win.Event('input'));
+            assert.ok(rc.classList.contains('is-print-unauthorized'), `${pagePath}: < 35 kg must need fresh confirmation`);
+            doc.getElementById('form-print-btn').click();
+            assert.match(prompts[2], /< 35 kg/, `${pagePath}: < 35 kg prompt shown`);
+            assert.equal(printed, 2);
+        }
+    });
+
+    test('Safety: a confirmed unusual weight reprints without a second prompt until HN, weight or regimen changes', () => {
+        for (const pagePath of ['orders/rtpa.html', 'orders/rtpa-v2.html']) {
+            const win = loadHtmlDom(pagePath);
+            const doc = win.document;
+            let printed = 0;
+            const prompts = [];
+            win.print = () => { printed += 1; };
+            win.confirm = (msg) => { prompts.push(msg); return true; };
+
+            doc.getElementById('hn').value = '5550002';
+            doc.getElementById('hn').dispatchEvent(new win.Event('input'));
+            doc.getElementById('weight').value = '15';
+            doc.getElementById('weight').dispatchEvent(new win.Event('input'));
+
+            doc.getElementById('form-print-btn').click();
+            assert.equal(prompts.length, 1, `${pagePath}: 15 kg asks once`);
+            assert.equal(printed, 1, `${pagePath}: confirmed 15 kg prints`);
+            doc.getElementById('form-print-btn').click();
+            assert.equal(prompts.length, 1, `${pagePath}: same HN + weight + regimen reprints without asking again`);
+            assert.equal(printed, 2);
+
+            doc.getElementById('hn').value = '5550003';
+            doc.getElementById('hn').dispatchEvent(new win.Event('input'));
+            doc.getElementById('form-print-btn').click();
+            assert.equal(prompts.length, 2, `${pagePath}: a new HN needs fresh confirmation`);
+            assert.equal(printed, 3, `${pagePath}: confirmed new HN prints`);
+
+            doc.getElementById('weight').value = '9.99';
+            doc.getElementById('weight').dispatchEvent(new win.Event('input'));
+            doc.getElementById('form-print-btn').click();
+            assert.equal(printed, 3, `${pagePath}: 9.99 kg never prints a patient order`);
+        }
+    });
+
+    test('IME: a composing Enter keeps its default action and does not print', () => {
+        for (const pagePath of ['orders/rtpa.html', 'orders/rtpa-v2.html']) {
+            const win = loadHtmlDom(pagePath);
+            const doc = win.document;
+            let printed = 0;
+            win.print = () => { printed += 1; };
+            const hn = doc.getElementById('hn');
+            hn.value = '5550004';
+            doc.getElementById('weight').value = '70';
+            const composing = new win.KeyboardEvent('keydown', { key: 'Enter', isComposing: true, bubbles: true, cancelable: true });
+            hn.dispatchEvent(composing);
+            assert.equal(composing.defaultPrevented, false, `${pagePath}: composing Enter is not cancelled`);
+            assert.equal(printed, 0, `${pagePath}: composing Enter does not print`);
+            const plain = new win.KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true });
+            hn.dispatchEvent(plain);
+            assert.equal(plain.defaultPrevented, true, `${pagePath}: plain Enter is handled`);
+            assert.equal(printed, 1, `${pagePath}: plain Enter prints`);
+        }
+    });
+
+    test('Print CSS: incomplete / unauthorized orders print only the guard warning, Pages 2–4 live inside results-container', () => {
+        const css = fs.readFileSync(path.resolve(__dirname, '..', 'shared/rtpa-order.css'), 'utf8');
+        assert.match(css, /\.results-container\.is-order-incomplete #print-area,\s*\.results-container\.is-order-incomplete \.stroke-page/);
+        assert.match(css, /\.results-container\.is-print-unauthorized #print-area,\s*\.results-container\.is-print-unauthorized \.stroke-page\s*\{\s*display:\s*none !important/);
+        assert.match(css, /\.results-container\.is-order-incomplete #print-incomplete-warning/);
+        assert.match(css, /\.results-container\.is-print-unauthorized:not\(\.is-order-incomplete\) #print-unconfirmed-warning/);
+        for (const pagePath of ['orders/rtpa.html', 'orders/rtpa-v2.html']) {
+            const doc = loadHtmlDom(pagePath).document;
+            const rc = doc.getElementById('results-container');
+            ['stroke-page-1', 'stroke-page-2', 'stroke-page-3', 'print-incomplete-warning', 'print-unconfirmed-warning'].forEach((id) => {
+                assert.ok(rc.contains(doc.getElementById(id)), `${pagePath}: #${id} must sit inside #results-container`);
+            });
+            assert.equal(doc.querySelectorAll('.stroke-page-logo-slot img.stroke-print-logo').length, 3, `${pagePath}: logo cloned into Pages 2–4`);
+            assert.equal(doc.getElementById('preview-toggle-btn').getAttribute('aria-expanded'), 'false', `${pagePath}: preview starts collapsed`);
+            doc.getElementById('preview-toggle-btn').click();
+            assert.ok(!rc.classList.contains('is-preview-collapsed'), `${pagePath}: toggle expands preview`);
         }
     });
 
@@ -318,19 +425,21 @@ describe('rt-PA v1 & v2 Remediation Verification', () => {
         }
     });
 
-    test('Design Theme: Modern Apple / iPadOS Slate Canvas (#ECECEE) and Elevated White card container (#FFFFFF)', () => {
+    test('Design Theme: Slate Canvas (--rtpa-canvas #ECECEE) and elevated surface card container', () => {
         for (const [name, content] of [['v1', rtpaV1Html], ['v2', rtpaV2Html]]) {
-            assert.ok(/body\s*\{[^}]*background-color:\s*#ececee/i.test(content), `${name} body must have #ECECEE background`);
-            assert.ok(/\.container\s*\{[^}]*background-color:\s*#ffffff/i.test(content), `${name} .container must have #FFFFFF background`);
+            assert.ok(/:root\s*\{[^}]*--rtpa-canvas:\s*#ececee/i.test(content), `${name} :root must define --rtpa-canvas as #ECECEE`);
+            assert.ok(/:root\s*\{[^}]*--rtpa-card-edge:\s*#d8d8dc/i.test(content), `${name} :root must define --rtpa-card-edge as #D8D8DC`);
+            assert.ok(/body\s*\{[^}]*background-color:\s*var\(--rtpa-canvas\)/i.test(content), `${name} body must use the --rtpa-canvas background`);
+            assert.ok(/\.container\s*\{[^}]*background-color:\s*var\(--color-surface\)/i.test(content), `${name} .container must use the --color-surface card`);
             assert.ok(/\.container\s*\{[^}]*border-radius:\s*12px/i.test(content), `${name} .container must have 12px squircle radius`);
-            assert.ok(/\.container\s*\{[^}]*border:\s*1px solid #d8d8dc/i.test(content), `${name} .container must have #D8D8DC subtle border`);
+            assert.ok(/\.container\s*\{[^}]*border:\s*1px solid var\(--rtpa-card-edge\)/i.test(content), `${name} .container must have the --rtpa-card-edge border`);
         }
     });
 
     test('Realistic Order Sheet: elevated white paper styling on screen', () => {
         for (const [name, content] of [['v1', rtpaV1Html], ['v2', rtpaV2Html]]) {
-            assert.ok(/#print-area\s*\{[^}]*background:\s*#ffffff/i.test(content), `${name} #print-area must be white (#ffffff) on screen`);
-            assert.ok(/#print-area\s*\{[^}]*border:\s*1px solid #d8d8dc/i.test(content), `${name} #print-area must have #D8D8DC border on screen`);
+            assert.ok(/#print-area\s*\{[^}]*background:\s*var\(--color-surface\)/i.test(content), `${name} #print-area must be the --color-surface paper on screen`);
+            assert.ok(/#print-area\s*\{[^}]*border:\s*1px solid var\(--rtpa-card-edge\)/i.test(content), `${name} #print-area must have the --rtpa-card-edge border on screen`);
             assert.ok(/#print-area\s*\{[^}]*box-shadow:/i.test(content), `${name} #print-area must have elevated shadow on screen`);
         }
     });
@@ -344,22 +453,22 @@ describe('rt-PA v1 & v2 Remediation Verification', () => {
         }
     });
 
-    test('Dose & Action Button Ergonomics: Neutral warm gray, vibrant blue #007BFF, medical green #24963e', () => {
+    test('Dose & Action Button Ergonomics: neutral warm gray, shared navy accent tokens', () => {
         for (const [name, content] of [['v1', rtpaV1Html], ['v2', rtpaV2Html]]) {
             // Unselected dose controls
             assert.ok(/#c9c6b8/i.test(content), `${name} must style unselected dose controls with #C9C6B8`);
             assert.ok(/#55524b/i.test(content), `${name} must style unselected dose text with #55524B (7.79:1 AAA contrast)`);
 
             // Calculate & active dose controls
-            assert.ok(/\.btn-calculate\s*\{[^}]*background-color:\s*#007bff/i.test(content), `${name} .btn-calculate must be #007BFF`);
-            assert.ok(/(?:\.dose-button\.active|\.regimen-card\.active)\s*\{[^}]*background(?:-color)?:\s*#007bff/i.test(content),
-                `${name} active dose control must be #007BFF`);
+            assert.ok(/\.btn-calculate\s*\{[^}]*background-color:\s*var\(--stroke-primary\)/i.test(content), `${name} .btn-calculate must use the navy --stroke-primary token`);
+            assert.ok(/(?:\.dose-button\.active|\.regimen-card\.active)\s*\{[^}]*background(?:-color)?:\s*var\(--stroke-primary\)/i.test(content),
+                `${name} active dose control must use --stroke-primary`);
 
             // Print button controls
-            assert.ok(/(?:\.btn-blank-order|#print-blank-btn)\s*\{[^}]*background-color:\s*#24963e/i.test(content),
-                `${name} print button must be medical green #24963e`);
-            assert.ok(/(?:\.btn-blank-order:hover|#print-blank-btn:hover)\s*\{[^}]*background-color:\s*#1e7e34/i.test(content),
-                `${name} print button hover must be #1e7e34`);
+            assert.ok(/(?:\.btn-blank-order|#print-blank-btn)\s*\{[^}]*background-color:\s*var\(--color-accent\)/i.test(content),
+                `${name} blank-order button must use the navy accent`);
+            assert.ok(/(?:\.btn-blank-order:hover|#print-blank-btn:hover)\s*\{[^}]*background-color:\s*var\(--color-accent-deep\)/i.test(content),
+                `${name} blank-order hover must use the deep navy`);
 
             // Keyboard navigation
             assert.ok(/:focus-visible/i.test(content), `${name} must provide :focus-visible styling`);
@@ -428,10 +537,12 @@ describe('rt-PA v1 & v2 Remediation Verification', () => {
             assert.ok(match, `${name} must contain Blood test results followed by a grid container`);
             assert.match(match[1], /grid-template-columns:\s*195px\s+auto/i, `${name} must use 195px auto columns`);
             const gridContent = match[2];
-            assert.match(gridContent, /☐\s*BS\s*&lt;\s*50,\s*&gt;\s*400\s*mg\/dl/i, `${name} grid must contain BS check`);
-            assert.match(gridContent, /☐\s*Plt\s*&lt;\s*100,000/i, `${name} grid must contain Plt check`);
-            assert.match(gridContent, /☐\s*INR\s*&gt;\s*1\.7/i, `${name} grid must contain INR check`);
-            assert.match(gridContent, /☐\s*PTT\s*prolonged/i, `${name} grid must contain PTT check`);
+            const box = '<span class="chk-sq" aria-hidden="true"></span>';
+            assert.ok(!gridContent.includes('☐'), `${name} grid must use CSS .chk-sq, not ☐ glyphs`);
+            assert.match(gridContent, new RegExp(box + '\\s*BS\\s*&lt;\\s*50,\\s*(?:&gt;|>)\\s*400\\s*mg\\/dl', 'i'), `${name} grid must contain BS check`);
+            assert.match(gridContent, new RegExp(box + '\\s*Plt\\s*&lt;\\s*100,000', 'i'), `${name} grid must contain Plt check`);
+            assert.match(gridContent, new RegExp(box + '\\s*INR\\s*(?:&gt;|>)\\s*1\\.7', 'i'), `${name} grid must contain INR check`);
+            assert.match(gridContent, new RegExp(box + '\\s*PTT\\s*prolonged', 'i'), `${name} grid must contain PTT check`);
         }
     });
 
@@ -624,7 +735,7 @@ describe('rt-PA v1 & v2 Remediation Verification', () => {
         tnkRadio.dispatchEvent(new win.Event('change'));
         weightInput.value = '99';
         weightInput.dispatchEvent(new win.Event('input'));
-        assert.ok(!badge.classList.contains('visible'), 'Badge hidden for TNK when 99 * 0.25 = 24.75 < 25');
+        assert.ok(!badge.classList.contains('visible'), 'Badge hidden for TNK at 99 kg: 0.25 mg/kg is under 25 mg');
 
         weightInput.value = '100';
         weightInput.dispatchEvent(new win.Event('input'));
@@ -755,12 +866,12 @@ describe('rt-PA v1 & v2 Remediation Verification', () => {
         assert.equal(livePush.textContent, '9.0', 'Push dose capped at 9.0 mg');
         assert.equal(liveDrip.textContent, '81.00', 'Drip dose capped at 81.00 mg');
 
-        // 5. Out-of-range weights (< 20 kg or > 250 kg) reset live dose to "—"
-        weightInput.value = '10';
+        // 5. Out-of-range weights (< 10 kg or > 250 kg) reset live dose to "—"
+        weightInput.value = '9.99';
         weightInput.dispatchEvent(new win.Event('input'));
-        assert.equal(liveTotal.textContent, '—', 'Weight below 20 kg must reset Total to —');
-        assert.equal(livePush.textContent, '—', 'Weight below 20 kg must reset Push to —');
-        assert.equal(liveDrip.textContent, '—', 'Weight below 20 kg must reset Drip to —');
+        assert.equal(liveTotal.textContent, '—', 'Weight below 10 kg must reset Total to —');
+        assert.equal(livePush.textContent, '—', 'Weight below 10 kg must reset Push to —');
+        assert.equal(liveDrip.textContent, '—', 'Weight below 10 kg must reset Drip to —');
 
         weightInput.value = '300';
         weightInput.dispatchEvent(new win.Event('input'));
@@ -785,9 +896,12 @@ describe('rt-PA v1 & v2 Remediation Verification', () => {
 
         // Verify unified live-dose-line styling with Soft Yellow badge (#FEF08A), Push (#0066CC), Drip (#1C8930)
         assert.ok(v2Content.includes('.live-dose-line'), 'v2 must include .live-dose-line single-line bar');
-        assert.ok(v2Content.includes('background-color: #FEF08A;'), 'v2 must style total dose with Soft Yellow #FEF08A badge');
-        assert.ok(v2Content.includes('color: #0066CC;'), 'v2 must style push dose with clinical blue #0066CC');
-        assert.ok(v2Content.includes('color: #1C8930;'), 'v2 must style drip dose with clinical green #1C8930');
+        assert.match(v2Content, /--rtpa-total-bg:\s*#FEF08A;/, 'v2 must define the Soft Yellow #FEF08A total badge token');
+        assert.match(v2Content, /--rtpa-push:\s*#0066CC;/, 'v2 must define the clinical blue #0066CC push token');
+        assert.match(v2Content, /--rtpa-drip:\s*#1C8930;/, 'v2 must define the clinical green #1C8930 drip token');
+        assert.ok(v2Content.includes('background-color: var(--rtpa-total-bg);'), 'v2 must style total dose with the --rtpa-total-bg badge');
+        assert.ok(v2Content.includes('color: var(--rtpa-push);'), 'v2 must style push dose with --rtpa-push');
+        assert.ok(v2Content.includes('color: var(--rtpa-drip);'), 'v2 must style drip dose with --rtpa-drip');
         assert.ok(v2Content.includes('opacity: 0.35;'), 'v2 must include disabled opacity for TNK drip');
         assert.ok(v2Content.includes('filter: grayscale(1);'), 'v2 must include disabled grayscale filter for TNK drip');
 
@@ -829,7 +943,10 @@ describe('rt-PA v1 & v2 Remediation Verification', () => {
 
             const calcBtn = doc.querySelector('.btn-calculate');
             assert.ok(calcBtn, `${name} must contain .btn-calculate`);
-            assert.equal(calcBtn.textContent.trim(), 'Calculate & Generate Order [TH]', `${name} calculate button text must be localized`);
+            assert.equal(calcBtn.textContent.trim(), 'Print Order', `${name} primary action must be the 1-click Print Order button`);
+            assert.equal(calcBtn.id, 'form-print-btn', `${name} primary action must be #form-print-btn`);
+            assert.equal(calcBtn.getAttribute('type'), 'submit');
+            assert.ok(calcBtn.closest('.action-button-row').contains(doc.getElementById('clear-btn')), `${name} Print Order and Clear Form share one row`);
 
             const clearBtn = doc.getElementById('clear-btn');
             assert.ok(clearBtn, `${name} must contain #clear-btn`);
@@ -837,11 +954,11 @@ describe('rt-PA v1 & v2 Remediation Verification', () => {
 
             const blankBtn = doc.getElementById('print-blank-btn');
             assert.ok(blankBtn, `${name} must contain #print-blank-btn`);
-            assert.equal(blankBtn.textContent.trim(), '🖨️ Blank Order', `${name} blank order button text must be localized`);
+            assert.equal(blankBtn.textContent.trim(), 'Blank Order', `${name} blank order button text must be localized (words, no emoji)`);
 
             const nihssBtn = doc.getElementById('print-nihss-blank-btn');
             assert.ok(nihssBtn, `${name} must contain #print-nihss-blank-btn`);
-            assert.equal(nihssBtn.textContent.trim(), '🖨️ Blank NIHSS', `${name} blank nihss button text must be localized`);
+            assert.equal(nihssBtn.textContent.trim(), 'Blank NIHSS', `${name} blank nihss button text must be localized (words, no emoji)`);
 
             const weightLabel = doc.querySelector('label[for="weight"]');
             assert.ok(weightLabel, `${name} must contain label[for="weight"]`);
@@ -854,7 +971,7 @@ describe('rt-PA v1 & v2 Remediation Verification', () => {
 
         assert.equal(
             v2Doc.querySelector('.btn-calculate').getAttribute('aria-description'),
-            'Calculate dose based on weight and generate medical A4 standing order',
+            'Validate HN and weight, then print the 4-page A4 standing order',
             'v2 .btn-calculate aria-description must be localized'
         );
         assert.equal(
@@ -875,3 +992,86 @@ describe('rt-PA v1 & v2 Remediation Verification', () => {
     });
 });
 
+
+describe('rt-PA packet: BP boundary and TNK Page 4 wording', () => {
+    test('Post-lysis SBP 180 / DBP 105 trigger action (target < 180/105), in both notify and Nicardipine lines', () => {
+        for (const pagePath of ['orders/rtpa.html', 'orders/rtpa-v2.html']) {
+            const html = fs.readFileSync(path.join(__dirname, '..', pagePath), 'utf8');
+            assert.ok(!/SBP\s*(?:>|&gt;)=?\s*180/.test(html), `${pagePath}: no "> 180" or ">= 180" trigger`);
+            assert.ok(!/DBP\s*(?:>|&gt;)=?\s*105/.test(html), `${pagePath}: no "> 105" trigger`);
+            assert.match(html, /SBP ≥ 180 or DBP ≥ 105 mmHg notify/, `${pagePath}: notify line uses ≥`);
+            assert.match(html, /SBP ≥ 180 mmHg or DBP ≥ 105 mmHg ให้ Notify/, `${pagePath}: Nicardipine line uses ≥`);
+        }
+    });
+
+    test('SBP 185 / DBP 110 read the same on Pages 1, 2 and 4 (target < 185/110, so 185 is not eligible)', () => {
+        for (const pagePath of ['orders/rtpa.html', 'orders/rtpa-v2.html']) {
+            const html = fs.readFileSync(path.resolve(__dirname, '..', pagePath), 'utf8');
+            assert.ok(!/SBP\s*(?:>|&gt;)\s*185/.test(html), `${pagePath}: no strict "> 185" exclusion`);
+            assert.match(html, /SBP &lt; 185 and DBP &lt; 110 mmHg before IVT/, `${pagePath}: Page 2 requires the target before IVT`);
+            assert.doesNotMatch(html, /despite adequate treatment/, `${pagePath}: BP is an inclusion target, not a Table 8 exclusion`);
+            assert.match(html, /SBP ≥ 185 or DBP ≥ 110 mmHg notify/, `${pagePath}: Page 1 escalation uses ≥`);
+            assert.match(html, /SBP &lt;185, DBP &lt; 110 mmHg/, `${pagePath}: Page 4 check uses <`);
+        }
+    });
+
+    test('Page 2 follows AHA/ASA 2026 Table 8 and is identical on V1 and V2', () => {
+        const sections = ['orders/rtpa.html', 'orders/rtpa-v2.html'].map((pagePath) => {
+            const page = loadHtmlDom(pagePath).document.getElementById('stroke-page-1');
+            const lists = [...page.querySelectorAll('ul.stroke-checklist')].map((ul) => [...ul.children].map((li) => li.textContent.replace(/^YN/, '')));
+            return { lists, titles: [...page.querySelectorAll('.stroke-section-title')].map((t) => t.textContent), text: page.textContent };
+        });
+        assert.deepEqual(sections[0].lists, sections[1].lists);
+        assert.deepEqual(sections[0].titles, sections[1].titles);
+        const has = (list, re) => list.some((x) => re.test(x));
+        const [inclusion, absolute, relative] = sections[0].lists;
+        assert.deepEqual(sections[0].lists.map((l) => l.length), [7, 10, 19]);
+        assert.ok(has(inclusion, /SBP < 185 and DBP < 110/));
+        for (const re of [/extensive clear hypodensity/, /acute intracranial hemorrhage/, /brain injury < 14 days/, /surgery < 14 days/, /spinal cord injury within 3 months/, /Intra-axial/, /endocarditis/, /INR > 1\.7, aPTT > 40 s or PT > 15 s/, /aortic arch dissection/, /ARIA/]) assert.ok(has(absolute, re), `absolute: ${re}`);
+        for (const re of [/DOAC/, /previous intracranial hemorrhage/, /surgery within 10 days/, /trauma within 14 days/, /GI\/GU tract bleeding within 21 days/, /brain injury, 14 days to 3 months/, /surgery, 14 days to 3 months/]) {
+            assert.ok(has(relative, re), `relative: ${re}`);
+            assert.ok(!has(absolute, re), `not absolute: ${re}`);
+        }
+        assert.doesNotMatch(sections[0].text, /Aged >80|NIHSS> 25|both diabetes and prior|3-4\.5 hr/, 'the 3 to 4.5 h extra list is gone');
+        assert.doesNotMatch(sections[0].text, /Active internal bleeding|LMWH|subarachnoid/i, 'no items outside AHA/ASA 2026');
+    });
+
+    test('V2 Page 4 abnormal-lab line: stop rt-PA for alteplase, notify for TNK, live and blank', () => {
+        const win = loadHtmlDom('orders/rtpa-v2.html');
+        const doc = win.document;
+        win.print = () => {};
+        const lab = doc.getElementById('p4-lab-action');
+        assert.equal(lab.textContent, 'หยุด rt-PA ทันที');
+        const pick = (value) => {
+            const radio = doc.querySelector(`input[name="dose-radio"][value="${value}"]`);
+            radio.checked = true;
+            radio.dispatchEvent(new win.Event('change', { bubbles: true }));
+        };
+        pick('tnk');
+        assert.equal(lab.textContent.trim(), 'notify แพทย์ทันที');
+        doc.getElementById('print-blank-btn').click();
+        assert.equal(lab.textContent.trim(), 'notify แพทย์ทันที', 'blank TNK sheet has no infusion-stop wording');
+        pick('0.9');
+        assert.equal(lab.textContent, 'หยุด rt-PA ทันที', 'alteplase wording returns');
+        doc.getElementById('print-blank-btn').click();
+        assert.equal(lab.textContent, 'หยุด rt-PA ทันที', 'blank alteplase sheet keeps the stop wording');
+    });
+
+    test('V2 Page 4 exam line names the TNK bolus when TNK is selected, including the blank TNK sheet', () => {
+        const win = loadHtmlDom('orders/rtpa-v2.html');
+        const doc = win.document;
+        win.print = () => {};
+        const exam = doc.getElementById('p4-exam-drug');
+        assert.equal(exam.textContent, 'rt-PA infusion');
+        const tnk = doc.querySelector('input[name="dose-radio"][value="tnk"]');
+        tnk.checked = true;
+        tnk.dispatchEvent(new win.Event('change', { bubbles: true }));
+        assert.equal(exam.textContent, 'TNK bolus');
+        doc.getElementById('print-blank-btn').click();
+        assert.equal(exam.textContent, 'TNK bolus', 'blank TNK sheet keeps the bolus wording');
+        const std = doc.querySelector('input[name="dose-radio"][value="0.9"]');
+        std.checked = true;
+        std.dispatchEvent(new win.Event('change', { bubbles: true }));
+        assert.equal(exam.textContent, 'rt-PA infusion');
+    });
+});

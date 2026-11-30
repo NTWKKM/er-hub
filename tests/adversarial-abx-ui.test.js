@@ -305,7 +305,7 @@ describe('M2 Adversarial UI & PWA Challenge: tools/abx-renal-dosing.html', () =>
         assert.ok(html.includes('min-width: 48px;'), 'CSS specifies 48px min-width');
 
         // Check Clean White clinical tone tokens (User directive: No dark mode)
-        assert.ok(html.includes('--paper: #f8fafc;'), 'Uses clean slate-white paper background');
+        assert.ok(!/--paper:\s*#/.test(html), 'Paper comes from the shared navy token system, not a local literal');
         assert.ok(html.includes('--surface-card: #ffffff;'), 'Uses pure white card surface');
         assert.ok(html.includes('.theme-neutral'), 'Body uses .theme-neutral');
 

@@ -142,20 +142,31 @@ describe('rt-PA Stroke Dosing Engine', () => {
         assert.equal(STROKE_ENGINE.calcTnkStrokeDose(-Infinity), null);
         assert.equal(STROKE_ENGINE.calcTnkStrokeDose(NaN), null);
 
-        // 60 kg: 60 * 0.25 = 15 mg (3 mL of 5 mg/mL)
-        const tnk60 = STROKE_ENGINE.calcTnkStrokeDose(60);
-        assert.ok(tnk60);
-        assert.equal(tnk60.totalDose, 15);
-        assert.equal(tnk60.volumeMl, 3);
-        assert.equal(tnk60.maxCap, 25);
-        assert.equal(tnk60.isCapped, false);
+        // AHA/ASA 2026 Table 7 weight bands, both edges of each
+        for (const [kg, mg, ml] of [
+            [50, 15, 3], [59.99, 15, 3], [60, 17.5, 3.5], [62.5, 17.5, 3.5], [69.99, 17.5, 3.5], [70, 20, 4],
+            [79.99, 20, 4], [80, 22.5, 4.5], [89.99, 22.5, 4.5], [90, 25, 5], [99, 25, 5]
+        ]) {
+            const d = STROKE_ENGINE.calcTnkStrokeDose(kg);
+            assert.equal(d.totalDose, mg, `${kg} kg`);
+            assert.equal(d.volumeMl, ml, `${kg} kg`);
+            assert.equal(d.isCapped, false, `${kg} kg`);
+        }
 
-        // 80 kg: 80 * 0.25 = 20 mg (4 mL)
-        const tnk80 = STROKE_ENGINE.calcTnkStrokeDose(80);
-        assert.ok(tnk80);
-        assert.equal(tnk80.totalDose, 20);
-        assert.equal(tnk80.volumeMl, 4);
-        assert.equal(tnk80.isCapped, false);
+        // Below 50 kg: 1-kg band (completed kg x 0.25 mg), never above 0.25 mg/kg
+        for (const [kg, mg, ml, text] of [[45, 11.25, 2.25, '11.25'], [45.9, 11.25, 2.25, '11.25'], [35, 8.75, 1.75, '8.75'], [49.99, 12.25, 2.45, '12.25'], [40, 10, 2, '10.0']]) {
+            const d = STROKE_ENGINE.calcTnkStrokeDose(kg);
+            assert.equal(d.totalDose, mg, `${kg} kg`);
+            assert.equal(d.volumeMl, ml, `${kg} kg`);
+            assert.equal(d.formatted.totalDose, text);
+        }
+
+        // Printed dose and printed volume name the same amount at every weight
+        for (let cents = 1000; cents <= 25000; cents += 1) {
+            const d = STROKE_ENGINE.calcTnkStrokeDose(cents / 100);
+            assert.equal(Math.round(Number(d.formatted.volumeMl) * 500), Math.round(Number(d.formatted.totalDose) * 100), `${cents / 100} kg`);
+            if (cents < 5000) assert.ok(d.totalDose <= cents / 400 + 1e-9, `${cents / 100} kg stays at or under 0.25 mg/kg`);
+        }
 
         // 100 kg: 100 * 0.25 = 25.0 mg -> unclamped
         const tnk100 = STROKE_ENGINE.calcTnkStrokeDose(100);
@@ -163,7 +174,7 @@ describe('rt-PA Stroke Dosing Engine', () => {
         assert.equal(tnk100.totalDose, 25);
         assert.equal(tnk100.isCapped, false);
 
-        // 100.01 kg: 100.01 * 0.25 = 25.0025 -> 25.0 mg (rounded to 1 decimal, not reduced by cap)
+        // 100.01 kg: 0.25 mg/kg rounds to 25.0 mg, not reduced by cap
         const tnk100_01 = STROKE_ENGINE.calcTnkStrokeDose(100.01);
         assert.ok(tnk100_01);
         assert.equal(tnk100_01.totalDose, 25);
@@ -189,6 +200,49 @@ describe('rt-PA Stroke Dosing Engine', () => {
         assert.equal(tnk120.isCapped, true);
     });
 
+    test('TNK stays under 0.4 mg/kg at every weight, and never above 0.25 mg/kg below 50 kg', () => {
+        for (let cents = 1000; cents <= 25000; cents += 1) {
+            const mg = STROKE_ENGINE.calcTnkStrokeDose(cents / 100).totalDose;
+            assert.ok(mg * 1000 < cents * 4, `${cents / 100} kg stays under 0.4 mg/kg`);
+            if (cents < 5000) assert.ok(mg * 400 <= cents, `${cents / 100} kg stays at or under 0.25 mg/kg`);
+        }
+        assert.equal(STROKE_ENGINE.calcTnkStrokeDose(37.51).totalDose, 9.25);
+        assert.equal(STROKE_ENGINE.calcTnkStrokeDose(38).totalDose, 9.5);
+    });
+
+    test('TNK band follows the entered weight: entries finer than 0.01 kg never round up into a heavier band', () => {
+        for (const raw of ['49.994', '49.995', '49.999', '49.9999999999', 49.999]) {
+            const d = STROKE_ENGINE.calcTnkStrokeDose(raw);
+            assert.equal(d.totalDose, 12.25, `${raw} kg`);
+            assert.equal(d.volumeMl, 2.45, `${raw} kg`);
+            assert.equal(d.bandLabel, '1-kg band', `${raw} kg`);
+            assert.equal(d.formatted.weight, '49.99', `${raw} kg prints the weight its band was chosen from`);
+        }
+        for (const [raw, mg, text] of [
+            ['50', 15, '50.00'], ['50.001', 15, '50.00'], ['59.999', 15, '59.99'], ['69.999', 17.5, '69.99'],
+            ['79.999', 20, '79.99'], ['89.999', 22.5, '89.99'], ['39.999', 9.75, '39.99']
+        ]) {
+            const d = STROKE_ENGINE.calcTnkStrokeDose(raw);
+            assert.equal(d.totalDose, mg, `${raw} kg`);
+            assert.equal(d.formatted.weight, text, `${raw} kg`);
+        }
+        assert.equal(STROKE_ENGINE.calcTnkStrokeDose('34.999').isLowAdultWeight, true);
+        // An entry already at 0.01 kg keeps its exact value (no float loss from the cut)
+        for (let cents = 1000; cents <= 25000; cents += 1) {
+            const text = (cents / 100).toFixed(2);
+            assert.equal(STROKE_ENGINE.calcTnkStrokeDose(text).formatted.weight, text);
+        }
+    });
+
+    test('Strict weight parse rejects hexadecimal and other non-decimal strings', () => {
+        for (const bad of ['0x20', '0b11', '0o17', 'Infinity', '1e2', '+50', '-50', '50kg', '1_0', '.', '']) {
+            assert.ok(Number.isNaN(STROKE_ENGINE.strictParseNumber(bad)), bad);
+        }
+        assert.equal(STROKE_ENGINE.calcRtpaDose('0x20', '0.9'), null);
+        assert.equal(STROKE_ENGINE.strictParseNumber(' 35.55 '), 35.55);
+        assert.equal(STROKE_ENGINE.strictParseNumber('60.'), 60);
+    });
+
     test('rt-PA precision verification: Push Dose + Drip Dose === Total Dose across 10,000 physiological weights', () => {
         // Known edge cases where raw float previously caused 0.01 mg mismatch
         const edge2085 = STROKE_ENGINE.calcRtpaDose(20.85, 0.9);
@@ -212,5 +266,64 @@ describe('rt-PA Stroke Dosing Engine', () => {
                 assert.equal(sum, res.totalDose, `Mismatch at weight ${weight} kg with regimen ${regimen}`);
             }
         }
+    });
+    test('Integer-exact rounding matches a BigInt oracle at every 0.01 kg from 10 to 250 kg (ADR-41)', () => {
+        for (const [regimen, mgPerKgTenths, pushPct, maxDose, dripPct] of [[0.9, 9n, 10n, 90n, 90n], [0.6, 6n, 15n, 60n, 85n]]) {
+            for (let wc = 1000; wc <= 25000; wc++) {
+                const w = BigInt(wc);
+                // round-half-up(w * tenths / 10) in 0.01 mg
+                let total = (w * mgPerKgTenths * 2n + 10n) / 20n;
+                if (total > maxDose * 100n) total = maxDose * 100n;
+                const floorPush = (total * pushPct) / 1000n;
+                const diff = total - maxDose * dripPct;
+                const minPush = diff > 0n ? (diff + 9n) / 10n : -((-diff) / 10n);
+                const push = floorPush > minPush ? floorPush : minPush;
+                const drip = total - push * 10n;
+                const res = STROKE_ENGINE.calcRtpaDose(wc / 100, regimen);
+                assert.equal(res.formatted.totalDose, (Number(total) / 100).toFixed(2), `total @ ${wc / 100} kg ${regimen}`);
+                assert.equal(res.formatted.pushDose, (Number(push) / 10).toFixed(1), `push @ ${wc / 100} kg ${regimen}`);
+                assert.equal(res.formatted.dripDose, (Number(drip) / 100).toFixed(2), `drip @ ${wc / 100} kg ${regimen}`);
+                assert.ok(drip <= maxDose * dripPct, `drip must not exceed cap @ ${wc / 100} kg ${regimen}`);
+            }
+        }
+    });
+
+    test('Near-ceiling weights step push to 9.0 mg so drip never exceeds 81.00 / 51.00 mg', () => {
+        const std = STROKE_ENGINE.calcRtpaDose(99.95, 0.9);
+        assert.equal(std.totalDose, 89.96);
+        assert.equal(std.pushDose, 9.0);
+        assert.equal(std.dripDose, 80.96);
+        assert.equal(std.isCapped, false);
+        const low = STROKE_ENGINE.calcRtpaDose(99.9, 0.6);
+        assert.equal(low.totalDose, 59.94);
+        assert.equal(low.pushDose, 9.0);
+        assert.equal(low.dripDose, 50.94);
+        assert.equal(STROKE_ENGINE.calcRtpaDose(99.999, 0.9).isCapped, false, '99.999 kg rounds to 100.00 kg = 90.00 mg exactly, not reduced');
+        assert.equal(STROKE_ENGINE.calcRtpaDose(99.999, 0.9).totalDose, 90);
+        assert.equal(STROKE_ENGINE.calcRtpaDose(100.01, 0.9).isCapped, true, '100.01 kg (90.01 mg) is reduced to 90 mg');
+        assert.equal(STROKE_ENGINE.calcRtpaDose(35.55, 0.9).totalDose, 32.0, '35.55 kg x 0.9 = 31.995 must round to 32.00 mg');
+    });
+
+    test('Strict parsing, physiological bounds, and unusual adult weight flags', () => {
+        assert.equal(STROKE_ENGINE.calcRtpaDose('1e2', 0.9), null, 'scientific notation rejected');
+        assert.equal(STROKE_ENGINE.calcRtpaDose('70kg', 0.9), null, 'unit suffix rejected');
+        assert.equal(STROKE_ENGINE.calcRtpaDose('', 0.9), null);
+        assert.equal(STROKE_ENGINE.calcRtpaDose(9.99, 0.9), null, 'below 10 kg rejected');
+        assert.equal(STROKE_ENGINE.calcRtpaDose(250.01, 0.9), null, 'above 250 kg rejected');
+        assert.ok(STROKE_ENGINE.calcRtpaDose('10', '0.9'), 'string inputs accepted');
+        assert.equal(STROKE_ENGINE.calcRtpaDose(34.99, 0.9).isLowAdultWeight, true);
+        assert.equal(STROKE_ENGINE.calcRtpaDose(35, 0.9).isLowAdultWeight, false);
+        assert.equal(STROKE_ENGINE.calcRtpaDose(150, 0.9).isHighAdultWeight, false);
+        assert.equal(STROKE_ENGINE.calcRtpaDose(150.01, 0.9).isHighAdultWeight, true);
+        assert.equal(STROKE_ENGINE.calcTnkStrokeDose(9), null);
+        assert.equal(STROKE_ENGINE.calcTnkStrokeDose(160).isHighAdultWeight, true);
+        assert.equal(STROKE_ENGINE.calcRtpaDose(55.548, 0.9).formatted.weight, '55.55');
+    });
+
+    test('formatOrderDateTime renders Buddhist Era date and 24h time in Asia/Bangkok', () => {
+        const { dateStr, timeStr } = STROKE_ENGINE.formatOrderDateTime(true, new Date('2026-11-29T17:30:00Z'));
+        assert.equal(dateStr, '30/11/2569');
+        assert.equal(timeStr, '00:30 น.');
+        assert.deepEqual(STROKE_ENGINE.formatOrderDateTime(false), { dateStr: '_____/_____/_________', timeStr: '____:____ น.' });
     });
 });

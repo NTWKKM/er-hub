@@ -1,7 +1,7 @@
-/* Hallmark · shape: app screen · genre: modern-minimal · theme: brand (DESIGN.md Braun, locked) · redesign: full
- * paper: oklch(93% 0.012 85) · accent: oklch(52% 0.13 35) · display: Inter Tight · body: Inter Tight + Sarabun
+/* Hallmark · shape: app screen · genre: modern-minimal · theme: Dose, accent navy (aligned with the portal, shared/ui/tokens.css) · redesign: full
+ * paper: oklch(97.6% 0.008 85) · accent: oklch(36% 0.1 262) · display: Inter Tight · body: Sarabun
  * nav: kept (ED_COMPONENTS.injectNavBar) · signature: MgSO4 the standing-order sheet; Burn the TBSA + fluid-rate panel · states: full, alert, toxic, collapsed
- * axes: light/grotesk-sans/warm · posture: settled · contrast: pass · v2.0.0 */
+ * axes: light/grotesk-sans/cool · posture: settled · contrast: pass · v2.0.0 */
 /* Hallmark · pre-emit critique: P4 H4 E4 S4 R3 V4 · weakest: R, legacy reference content stays long, so it sits in closed disclosures below the orders */
 /* Hallmark · waive 72 · every measured box is a closed details body (details.disclosure, .burn-reference) · collapsed MgSO4 and burn reference text paints no edge until opened */
 /* Hallmark · dropped the old MgSO4 section headings, the collapse-toggle ids and the renal 2 g loading figure · the user asked to update the screen to the MNRH 2569 standing order and RTCOG OB 69-046 */

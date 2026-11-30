@@ -701,7 +701,8 @@
     // FAB
     var fab = document.createElement('button');
     fab.className = 'sidebar-fab';
-    fab.innerHTML = '☰';
+    fab.innerHTML = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+    fab.setAttribute('aria-label', 'Drafts');
     fab.title = 'Drafts';
     fab.addEventListener('click', togglePanel);
     document.body.appendChild(fab);

@@ -1,3 +1,16 @@
+/* Hallmark · checked: 2026-11-29 · genre: modern-minimal (inferred) · scope: orders/ and tools/
+ * floor: rt-PA V1/V2 colours are tokens too (see shared/rtpa-order.css); clinical colours on --clin-* tokens · fixed: 30a, 10a, 67, 63, 33, 34, 26a, 48, 24a, 40 · copy: verbatim
+ * dismissed 30a · print checkbox glyphs, the rt-PA max-dose badge and the printed order warnings stay as the A4 sheet prints them
+ * dismissed 67 · acronyms and drug codes (NSTEMI, ABG / VBG, 2HRZE / 4HR, ER NOTE wordmark) are typed capitals, not a caps style
+ * dismissed 47a · the NIHSS title-bar is the printed sheet heading, not drawn window chrome
+ * dismissed 56 · .dual-abx-table th sticks inside its own scrolling .table-responsive-wrap, never under the nav
+ * dismissed 63 · the printed version-attribution lines and Electrolyte bullet lists (•) are print and list markup, not meta strings
+ * dismissed 40 · NIHSS score cells are borderless inputs inside a ruled table; the cell rule is the field edge
+ * dismissed 73 · ABX table rows sit in their own scrolling wrap; the note card below never covers visible text
+ * built: the project · redesign: polish · v2.0.0 */
+/* Shared Dose/navy tokens (same file as the portal); the vars below map the legacy names onto them. */
+@import url("./ui/tokens.css");
+
 /* ===== Self-Hosted Fonts (Thai + Latin WOFF2 Subsets) ===== */
 /* Sarabun — Thai + Latin (400, 700) */
 @font-face {
@@ -145,54 +158,59 @@
 
 /* ===== Design System & Variables ===== */
 :root {
-    /* Braun Analogue Material Palette & Universal Tokens */
-    --paper: #ebe7df;
-    --ink: #1a1a1a;
-    --graphite: #4a4a4a;
-    --muted: #737373;
-    --rule: #d8d4c8;
-    --rule-light: #e8e5dc;
-    --rule-strong: #1a1a1a;
-    --signal-orange: #d84315;
-    --braun-white: #F0EDE5;
+    /* Legacy names mapped onto the portal's Dose/navy tokens (shared/ui/tokens.css) */
+    --paper: var(--color-paper);
+    --ink: var(--color-ink);
+    --graphite: var(--color-ink-2);
+    --muted: var(--color-muted);
+    --rule: var(--color-rule);
+    --rule-light: var(--color-paper-3);
+    --rule-strong: var(--color-ink);
+    --signal-orange: oklch(55% 0.17 40);
+    --braun-white: var(--color-accent-ink);
 
-    --bg-screen: var(--paper);
-    --bg-card: #ffffff;
-    --text-primary: #1a1a1a;
-    --border-neutral: #d8d4c8;
-    --highlight-yellow: #ffeaa7;
-    --highlight-red-bg: #fff5f5;
+    --bg-screen: var(--color-paper);
+    --bg-card: var(--glint);
+    --text-primary: var(--color-ink);
+    --border-neutral: var(--color-rule);
+    --highlight-yellow: oklch(94% 0.07 95);
+    --highlight-red-bg: oklch(97% 0.02 25);
 
-    /* Domain Theme Accents */
-    --stroke-primary: #007bff;
-    --stroke-hover: #0056b3;
-    --stroke-bg-highlight: #e6f0ff;
+    /* Domain accents: every theme now shares the navy accent */
+    --stroke-primary: var(--color-accent);
+    --stroke-hover: var(--color-accent-deep);
+    --stroke-bg-highlight: var(--color-paper-2);
 
-    --cardiac-primary: #c0392b;
-    --cardiac-hover: #a93226;
-    --cardiac-bg-highlight: #fff5f5;
+    --cardiac-primary: var(--color-accent);
+    --cardiac-hover: var(--color-accent-deep);
+    --cardiac-bg-highlight: var(--color-paper-2);
 
-    --success-primary: #28a745;
-    --success-hover: #218838;
+    --success-primary: var(--color-accent);
+    --success-hover: var(--color-accent-deep);
 
-    --neutral-primary: #7f8c8d;
-    --neutral-hover: #626c6d;
+    --neutral-primary: var(--color-muted);
+    --neutral-hover: var(--color-ink-2);
+
+    /* Nav bar */
+    --nav-bg: var(--color-accent);
+    --nav-ink: var(--color-accent-ink);
+    --nav-rule: color-mix(in oklab, var(--color-accent-ink) 30%, transparent);
 
     /* Safety Tiers */
-    --safety-safe-bg: #f0fdf4;
-    --safety-safe-border: #86efac;
-    --safety-safe-text: #166534;
+    --safety-safe-bg: var(--clin-ok-bg);
+    --safety-safe-border: var(--clin-ok-edge);
+    --safety-safe-text: var(--clin-ok-deep);
 
-    --safety-warn-bg: #fffbeb;
-    --safety-warn-border: #fde68a;
-    --safety-warn-text: #92400e;
+    --safety-warn-bg: var(--clin-warn-bg);
+    --safety-warn-border: var(--clin-warn-edge);
+    --safety-warn-text: var(--clin-warn-deep);
 
-    --safety-danger-bg: #fef2f2;
-    --safety-danger-border: #fca5a5;
-    --safety-danger-text: #991b1b;
+    --safety-danger-bg: var(--clin-danger-bg);
+    --safety-danger-border: var(--clin-danger-edge);
+    --safety-danger-text: var(--clin-danger-deep);
 
     /* Typography & Fonts */
-    --font-ui: "Inter Tight", "Neue Haas Grotesk", "Sarabun", sans-serif;
+    --font-ui: var(--font-body);
     --font-mono: "JetBrains Mono", "SF Mono", monospace;
 
     /* Body horizontal/vertical padding — .top-nav's breakout math (below)
@@ -203,12 +221,14 @@
 
 /* ===== Base Styles ===== */
 html {
+    overflow-x: clip;
     scroll-padding-top: 72px;
     scroll-padding-bottom: 80px;
     scroll-behavior: smooth;
 }
 
 body {
+    overflow-x: clip;
     font-family: var(--font-ui);
     background-color: var(--bg-screen);
     color: var(--text-primary);
@@ -227,9 +247,9 @@ body {
     width: 100%;
     max-width: 1100px;
     background: var(--bg-card);
-    border-radius: 8px;
+    border-radius: var(--radius-card);
     border: 1px solid var(--rule);
-    box-shadow: 0 2px 10px rgba(0,0,0,0.04);
+    box-shadow: var(--shadow-card);
 }
 
 .form-container {
@@ -285,7 +305,7 @@ h3 {
     width: 150px;
     font-weight: bold;
     text-align: right;
-    padding-right: 12px;
+    padding-right: var(--space-sm);
     font-size: 14px;
 }
 
@@ -301,7 +321,7 @@ input[type="number"],
 select {
     padding: 9px;
     border-radius: 4px;
-    border: 1px solid #ccc;
+    border: 1px solid var(--color-muted);
     box-sizing: border-box;
     font-size: 15px;
     font-family: var(--font-ui);
@@ -312,7 +332,7 @@ select {
 .theme-stroke input[type="number"]:focus,
 .theme-stroke select:focus {
     border-color: var(--stroke-primary);
-    box-shadow: 0 0 5px rgba(0, 123, 255, 0.3);
+    box-shadow: 0 0 0 3px color-mix(in oklab, var(--color-accent) 25%, transparent);
     outline: none;
 }
 
@@ -320,7 +340,7 @@ select {
 .theme-cardiac input[type="number"]:focus,
 .theme-cardiac select:focus {
     border-color: var(--cardiac-primary);
-    box-shadow: 0 0 5px rgba(192, 57, 43, 0.3);
+    box-shadow: 0 0 0 3px color-mix(in oklab, var(--color-accent) 25%, transparent);
     outline: none;
 }
 
@@ -335,7 +355,7 @@ input[type="checkbox"] {
 .gender-radio {
     display: inline-flex;
     align-items: center;
-    gap: 4px;
+    gap: var(--space-2xs);
     margin-right: 10px;
     cursor: pointer;
     font-size: 14px;
@@ -365,21 +385,21 @@ input[type="checkbox"] {
 .fib-choice-group {
     display: flex;
     gap: 10px;
-    margin-top: 8px;
+    margin-top: var(--space-xs);
 }
 
 .fib-card {
     flex: 1;
-    border: 2px solid #ddd;
+    border: 2px solid var(--color-paper-3);
     border-radius: 8px;
-    padding: 12px;
+    padding: var(--space-sm);
     cursor: pointer;
-    transition: all 0.2s;
+    transition: color 0.2s, background-color 0.2s, border-color 0.2s, box-shadow 0.2s, transform 0.2s, opacity 0.2s;
 }
 
 .theme-stroke .fib-card:hover {
-    border-color: #9eccff;
-    background: #f4f9ff;
+    border-color: var(--color-accent-edge);
+    background: var(--color-paper);
 }
 
 .theme-stroke .fib-card.selected {
@@ -388,8 +408,8 @@ input[type="checkbox"] {
 }
 
 .theme-cardiac .fib-card:hover {
-    border-color: #e0a59a;
-    background: #fff8f7;
+    border-color: var(--clin-danger-edge);
+    background: var(--color-paper);
 }
 
 .theme-cardiac .fib-card.selected {
@@ -398,7 +418,7 @@ input[type="checkbox"] {
 }
 
 .fib-card input {
-    margin-right: 8px;
+    margin-right: var(--space-xs);
 }
 
 .fib-card strong {
@@ -407,16 +427,16 @@ input[type="checkbox"] {
 
 .fib-card small {
     display: block;
-    color: #777;
+    color: var(--color-muted);
     margin-top: 3px;
     font-size: 11.5px;
 }
 
 .sk-warning-wrap {
     margin-top: 10px;
-    padding: 10px 12px;
-    background: #fff3cd;
-    border-left: 4px solid #e67e22;
+    padding: 10px var(--space-sm);
+    background: var(--clin-warn-bg);
+    border-left: 4px solid var(--clin-urgent-fill);
     border-radius: 4px;
     font-size: 13.5px;
 }
@@ -438,23 +458,30 @@ input[type="checkbox"] {
     flex-shrink: 0;
     display: flex;
     align-items: center;
-    gap: 12px;
-    background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
-    padding: 0 24px;
-    height: 64px;
+    gap: var(--space-sm);
+    background: var(--nav-bg);
+    padding: 0 var(--space-lg);
+    height: 56px;
     box-sizing: border-box;
-    color: #F0EDE5;
+    color: var(--nav-ink);
+}
+
+/* the global ring is navy; on the navy bar it draws in the bar ink */
+.top-nav a:focus-visible,
+.top-nav button:focus-visible {
+    outline: 2px solid var(--nav-ink);
+    outline-offset: 2px;
 }
 
 .nav-logo {
-    height: 38px;
+    height: 32px;
     width: auto;
     flex-shrink: 0;
     border-radius: 4px;
 }
 
 .nav-home {
-    color: #F0EDE5;
+    color: var(--nav-ink);
     text-decoration: none;
     font-weight: 700;
     display: flex;
@@ -463,10 +490,10 @@ input[type="checkbox"] {
 }
 
 .nav-title {
-    color: #F0EDE5;
+    color: var(--nav-ink);
     font-size: 14px;
-    border-left: 1px solid rgba(240, 237, 229, 0.3);
-    padding-left: 16px;
+    border-left: 1px solid var(--nav-rule);
+    padding-left: var(--space-md);
 }
 
 .nav-title-short {
@@ -476,26 +503,26 @@ input[type="checkbox"] {
 .nav-right {
     margin-left: auto;
     font-size: 11px;
-    color: #F0EDE5;
+    color: var(--nav-ink);
     display: flex;
     align-items: center;
     font-family: var(--font-mono, monospace);
     opacity: 0.85;
-    padding-right: 4px;
+    padding-right: var(--space-2xs);
 }
 
 /* ===== Buttons ===== */
 .btn {
     width: 100%;
     min-height: 48px;
-    padding: 12px 16px;
+    padding: var(--space-sm) var(--space-md);
     border: none;
-    border-radius: 6px;
-    color: #fff;
+    border-radius: var(--radius-input);
+    color: var(--color-accent-ink);
     font-size: 16px;
     font-weight: bold;
     cursor: pointer;
-    transition: background-color 0.2s ease, transform 0.1s ease;
+    transition: background-color var(--dur-micro) var(--ease-out), transform var(--dur-micro) var(--ease-out);
     margin-top: 10px;
     font-family: var(--font-ui);
     display: inline-flex;
@@ -519,27 +546,27 @@ input[type="checkbox"] {
 .hidden { display: none !important; }
 
 .field-error {
-    border-color: #c0392b !important;
-    box-shadow: 0 0 5px rgba(192, 57, 43, 0.4) !important;
+    border-color: var(--clin-danger) !important;
+    box-shadow: 0 0 5px color-mix(in oklch, var(--clin-danger) 40%, transparent) !important;
 }
 
 .inline-error-msg {
-    color: #c0392b;
+    color: var(--clin-danger);
     font-size: 13px;
     font-weight: bold;
-    padding: 4px 0 4px 162px;
-    margin-bottom: 8px;
+    padding: var(--space-2xs) 0 var(--space-2xs) 162px;
+    margin-bottom: var(--space-xs);
 }
 
 .clinical-warning {
-    background: #fff3cd;
-    border: 2px solid #e67e22;
+    background: var(--clin-warn-bg);
+    border: 2px solid var(--clin-urgent-fill);
     border-radius: 6px;
-    padding: 12px 16px;
+    padding: var(--space-sm) var(--space-md);
     margin: 10px 0;
     font-size: 14px;
     font-weight: bold;
-    color: #856404;
+    color: var(--clin-warn);
     line-height: 1.5;
 }
 
@@ -549,19 +576,19 @@ input[type="checkbox"] {
     bottom: 0;
     left: 0;
     right: 0;
-    background: #27ae60;
-    color: #fff;
-    padding: 12px 20px;
+    background: var(--clin-ok);
+    color: var(--color-on-fill);
+    padding: var(--space-sm) 20px;
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 12px;
+    gap: var(--space-sm);
     z-index: 1000;
-    box-shadow: 0 -2px 10px rgba(0,0,0,0.2);
+    box-shadow: 0 -2px 10px color-mix(in oklch, var(--color-ink) 20%, transparent);
 }
 
 .float-print-bar button {
-    padding: 8px 18px;
+    padding: var(--space-xs) 18px;
     border: none;
     border-radius: 5px;
     font-size: 14px;
@@ -571,13 +598,13 @@ input[type="checkbox"] {
 }
 
 .float-print-bar .btn-print-now {
-    background: #fff;
-    color: #27ae60;
+    background: var(--color-surface);
+    color: var(--clin-ok);
 }
 
 .float-print-bar .btn-view-order {
-    background: rgba(255,255,255,0.2);
-    color: #fff;
+    background: color-mix(in oklch, var(--color-surface) 20%, transparent);
+    color: var(--color-on-fill);
 }
 
 
@@ -589,7 +616,7 @@ input[type="checkbox"] {
 
 .summary-banner {
     border-radius: 8px;
-    padding: 16px;
+    padding: var(--space-md);
     margin: 20px 0;
     display: flex;
     flex-wrap: wrap;
@@ -625,15 +652,15 @@ input[type="checkbox"] {
 
 .dose-label {
     font-size: 12px;
-    color: #555;
+    color: var(--color-muted);
 }
 
 .note-pill {
-    background: #ecf0f1;
+    background: var(--color-paper-2);
     padding: 7px 14px;
     border-radius: 20px;
     font-size: 12.5px;
-    color: #444;
+    color: var(--color-ink-2);
 }
 
 .note-pill.warn {
@@ -643,6 +670,13 @@ input[type="checkbox"] {
 }
 
 /* ===== Responsive Styles ===== */
+/* body clips horizontal overflow (Hallmark 34), so the 900px order grid scrolls inside its own container */
+@media screen and (max-width: 1000px) {
+    .results-container {
+        overflow-x: auto;
+    }
+}
+
 @media (max-width: 900px) {
     body {
         --page-pad: 10px;
@@ -669,7 +703,7 @@ input[type="checkbox"] {
 
 @media (max-width: 768px) {
     .top-nav {
-        padding: 0 16px;
+        padding: 0 var(--space-md);
     }
 }
 
@@ -677,7 +711,7 @@ input[type="checkbox"] {
 @media (max-width: 899px) {
     .inline-input-group {
         flex-direction: column;
-        gap: 4px;
+        gap: var(--space-2xs);
     }
     .inline-input-group label {
         width: auto;
@@ -696,7 +730,7 @@ input[type="checkbox"] {
         --page-pad: 8px;
     }
     .form-container {
-        padding: 12px;
+        padding: var(--space-sm);
         border-radius: 8px;
     }
     .header h1 {
@@ -713,8 +747,8 @@ input[type="checkbox"] {
         display: block;
         text-align: center;
         font-size: 11px;
-        color: #888;
-        padding: 4px 0;
+        color: var(--color-muted);
+        padding: var(--space-2xs) 0;
     }
 
     /* Flag checkboxes: stack vertically */
@@ -732,9 +766,9 @@ input[type="checkbox"] {
   position: absolute;
   top: -40px;
   left: 0;
-  background: #1e3c72;
-  color: #F0EDE5;
-  padding: 8px 16px;
+  background: var(--color-accent-deep);
+  color: var(--color-accent-ink);
+  padding: var(--space-xs) var(--space-md);
   z-index: 200;
   font-family: var(--font-ui, 'Inter Tight', sans-serif);
   font-size: 14px;
@@ -792,14 +826,14 @@ dialog,
 
 dialog::backdrop,
 [popover]::backdrop {
-    background-color: rgba(26, 26, 26, 0.4);
+    background-color: color-mix(in oklch, var(--color-ink) 40%, transparent);
     backdrop-filter: blur(4px);
     transition: display 0.22s allow-discrete,
                 overlay 0.22s allow-discrete,
                 background-color 0.22s ease-out;
 
     @starting-style {
-        background-color: rgba(26, 26, 26, 0);
+        background-color: color-mix(in oklch, var(--color-ink) 0%, transparent);
     }
 }
 
@@ -817,7 +851,7 @@ dialog::backdrop,
     .result-box {
         flex-direction: column;
         align-items: stretch;
-        gap: 12px;
+        gap: var(--space-sm);
     }
     .result-box .rate-large {
         text-align: right;
@@ -900,3 +934,10 @@ details.reference-card[open]::details-content {
   margin-top: 6px;
 }
 
+
+/* Field edges hold 3:1 against the card (Hallmark 40). Error and invalid states keep their own colour; focus adds its ring on top. */
+input:not([type="checkbox"], [type="radio"], [type="range"], [type="hidden"], [type="color"], [type="button"], [type="submit"], [type="reset"], .field-error, [aria-invalid="true"]):not(:disabled),
+select:not(.field-error, [aria-invalid="true"]):not(:disabled),
+textarea:not(.field-error, [aria-invalid="true"]):not(:disabled) {
+    border-color: var(--color-muted) !important;
+}

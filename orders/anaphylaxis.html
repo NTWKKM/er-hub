@@ -9,14 +9,15 @@
     <link rel="icon" type="image/png" href="../docs/Logo_of_Maharat_Nakhon_Ratchasima-removebg-preview.png">
     <link rel="stylesheet" href="../shared/base.css">
     <link rel="stylesheet" href="../shared/print.css">
+    <link rel="stylesheet" href="../shared/ui/action-bar.css">
     <style>
-        .checklist-group { margin-bottom: 12px; }
-        .treatment-section { background: #fff5f5; border: 1px solid #ffcccc; padding: 12px; border-radius: 6px; margin-bottom: 12px; }
-        .treatment-section h4 { color: #c0392b; margin-top: 0; margin-bottom: 8px; border-bottom: 1px solid #ffcccc; padding-bottom: 4px; }
-        .dose-highlight { font-weight: bold; color: #c0392b; font-size: 1.1em; background: #ffeaa7; padding: 2px 6px; border-radius: 4px; }
-        .refractory-link { display: inline-block; background: #e74c3c; color: white; padding: 6px 12px; border-radius: 4px; text-decoration: none; font-size: 14px; margin-top: 8px; font-weight: bold; }
-        .refractory-link:hover { background: #c0392b; }
-        .beta-blocker-alert { background: #ffeb3b; padding: 8px; border-radius: 4px; border: 1px solid #fbc02d; font-size: 13.5px; margin-top: 8px; display: none; }
+        .checklist-group { margin-bottom: var(--space-sm); }
+        .treatment-section { background: var(--clin-danger-bg); border: 1px solid var(--clin-danger-edge); padding: var(--space-sm); border-radius: 6px; margin-bottom: var(--space-sm); }
+        .treatment-section h4 { color: var(--clin-danger); margin-top: 0; margin-bottom: var(--space-xs); border-bottom: 1px solid var(--clin-danger-edge); padding-bottom: var(--space-2xs); }
+        .dose-highlight { font-weight: bold; color: var(--clin-danger); font-size: 1.1em; background: var(--clin-warn-tint); padding: var(--space-3xs) 6px; border-radius: 4px; }
+        .refractory-link { display: inline-block; background: var(--clin-danger); color: var(--color-on-fill); padding: 6px var(--space-sm); border-radius: 4px; text-decoration: none; font-size: 14px; margin-top: var(--space-xs); font-weight: bold; }
+        .refractory-link:hover { background: var(--clin-danger); }
+        .beta-blocker-alert { background: var(--clin-warn-tint); padding: var(--space-xs); border-radius: 4px; border: 1px solid var(--clin-warn-edge); font-size: 13.5px; margin-top: var(--space-xs); display: none; }
         .glucagon-box { display: none; }
     </style>
 </head>
@@ -50,8 +51,8 @@
                         </label>
                     </div>
                     
-                    <div style="margin-top:14px; padding:10px; background:#f8f9fa; border-radius:6px;">
-                        <strong style="font-size:14.5px; color:#c0392b;">Allergy & Med History:</strong>
+                    <div style="margin-top:14px; padding:10px; background:var(--color-paper); border-radius:6px;">
+                        <strong style="font-size:14.5px; color:var(--clin-danger);">Allergy & Med History:</strong>
                         <label class="flag-label" style="margin-top:6px;">
                             <input type="checkbox" id="hx-bb"> 
                             Beta-blocker use <small>(เพิ่มความเสี่ยงดื้อต่อ Epi, อาจต้องใช้ Glucagon)</small>
@@ -84,35 +85,35 @@
 
             <!-- Second Line Meds Selection -->
             <h3>3. เลือกยาเพิ่มเติม (Adjunctive Treatments)</h3>
-            <div class="treatment-section" style="background:#f8f9fa; border-color:#ddd;">
+            <div class="treatment-section" style="background:var(--color-paper); border-color:var(--color-paper-3);">
                 <label class="flag-label"><input type="checkbox" id="chk-ivf" checked> <strong>IV Fluid Resuscitation:</strong> 0.9% NSS <span id="lbl-ivf-vol">1000 mL</span> IV rapid (ในเด็ก 20 mL/kg)</label>
                 <label class="flag-label"><input type="checkbox" id="chk-h1" checked> <strong>H1 Antagonist:</strong> Chlorpheniramine 10 mg IV</label>
                 <label class="flag-label"><input type="checkbox" id="chk-h2" checked> <strong>H2 Antagonist:</strong> Ranitidine 50 mg IV หรือ Famotidine 20 mg IV</label>
                 <label class="flag-label"><input type="checkbox" id="chk-steroid" checked> <strong>Corticosteroid:</strong> Hydrocortisone 200 mg IV หรือ Dexamethasone 8 mg IV</label>
                 <label class="flag-label"><input type="checkbox" id="chk-neb"> <strong>Bronchodilator:</strong> Salbutamol NB 2.5-5 mg (ถ้ามี Bronchospasm)</label>
                 
-                <div id="glucagon-section" class="glucagon-box" style="margin-top:8px; padding-top:8px; border-top:1px dashed #ccc;">
+                <div id="glucagon-section" class="glucagon-box" style="margin-top:8px; padding-top:8px; border-top:1px dashed var(--color-rule);">
                     <label class="flag-label"><input type="checkbox" id="chk-glucagon"> <strong>Glucagon (สำหรับผู้ป่วยใช้ Beta-blocker):</strong> 1-5 mg IV</label>
                 </div>
             </div>
             
             <div class="treatment-section">
-                <h4>⚠️ Refractory Anaphylaxis</h4>
-                <p style="margin:0; font-size:13px; color:#555;">หากให้ Epinephrine IM ไปแล้ว 3 doses (ทุก 5-15 นาที) อาการยังไม่ดีขึ้น พิจารณาให้ Epinephrine IV Infusion</p>
-                <a href="../tools/drip-calculator.html" target="_blank" class="refractory-link">คำนวณ Epinephrine IV Drip 🧮</a>
+                <h4>Refractory Anaphylaxis</h4>
+                <p style="margin:0; font-size:13px; color:var(--color-muted);">หากให้ Epinephrine IM ไปแล้ว 3 doses (ทุก 5-15 นาที) อาการยังไม่ดีขึ้น พิจารณาให้ Epinephrine IV Infusion</p>
+                <a href="../tools/drip-calculator.html" target="_blank" class="refractory-link">คำนวณ Epinephrine IV Drip</a>
             </div>
 
-            <button type="submit" class="btn btn-calculate">🧮 ตรวจสอบและสร้างใบสั่งยา</button>
-            <button type="button" id="clear-btn" class="btn btn-clear">🗑️ ล้างข้อมูล (Clear)</button>
+            <button type="submit" class="btn btn-calculate">ตรวจสอบและสร้างใบสั่งยา</button>
+            <button type="button" id="clear-btn" class="btn btn-clear">ล้างข้อมูล (Clear)</button>
 
             <!-- Clinical Evidence & Guidelines Drawer -->
-            <div class="reference-card" style="margin-top:16px; padding:12px 16px; background:#f8f7f4; border:1px solid #d8d4c8; border-radius:8px; font-size:12.5px; color:#4a4a4a;">
+            <div class="reference-card" style="margin-top:16px; padding:12px 16px; background:var(--color-paper); border:1px solid var(--color-rule); border-radius:8px; font-size:12.5px; color:var(--color-muted);">
                 <details>
-                    <summary style="font-weight:700; cursor:pointer; color:#1a1a1a; display:flex; align-items:center; justify-content:space-between;">
-                        <span>📚 ข้อมูลอ้างอิงและแนวทางเวชปฏิบัติ (Clinical Guidelines &amp; Evidence)</span>
-                        <span style="font-size:11px; color:#737373;">EAACI 2024 / WAO 2020 / Cochrane CD007596</span>
+                    <summary style="font-weight:700; cursor:pointer; color:var(--color-ink); display:flex; align-items:center; justify-content:space-between;">
+                        <span>ข้อมูลอ้างอิงและแนวทางเวชปฏิบัติ (Clinical Guidelines &amp; Evidence)</span>
+                        <span style="font-size:11px; color:var(--color-muted);">EAACI 2024 / WAO 2020 / Cochrane CD007596</span>
                     </summary>
-                    <div style="margin-top:10px; padding-top:8px; border-top:1px dashed #d8d4c8; line-height:1.6;">
+                    <div style="margin-top:10px; padding-top:8px; border-top:1px dashed var(--color-rule); line-height:1.6;">
                         <ul style="margin:0; padding-left:18px;">
                             <li><strong>EAACI 2024 / WAO 2020:</strong> Epinephrine IM (1:1000) 0.01 mg/kg (Adults: 0.5 mg, Children: 0.01 mg/kg max 0.3-0.5 mg) into anterolateral mid-thigh is the <em>only first-line life-saving medication</em>. Repeat q5-15 min if needed.</li>
                             <li><strong>Steroid &amp; Antihistamine Downgrade:</strong> Systemic corticosteroids and H1/H2 antihistamines are systematically downgraded to second/third-line. Meta-analyses (Cochrane CD007596) show corticosteroids <em>do not prevent biphasic anaphylaxis</em> and must never delay epinephrine or aggressive crystalloid boluses.</li>
@@ -133,8 +134,8 @@
                     <div class="dose-num" id="screen-epi-dose">-- mg</div>
                 </div>
             </div>
-            <div class="note-pill warn" style="display:inline-block; margin-left:15px; vertical-align:top; margin-top:5px;">🚨 ฉีดเข้ากล้ามเนื้อ (IM) ต้นขาด้านนอก (Mid-outer thigh) ทันที</div>
-            <div id="screen-bb-alert" class="beta-blocker-alert">⚠️ ผู้ป่วยมีประวัติใช้ Beta-blocker: อาจตอบสนองต่อ Epinephrine ลดลง พิจารณาเตรียม Glucagon</div>
+            <div class="note-pill warn" style="display:inline-block; margin-left:15px; vertical-align:top; margin-top:5px;">ฉีดเข้ากล้ามเนื้อ (IM) ต้นขาด้านนอก (Mid-outer thigh) ทันที</div>
+            <div id="screen-bb-alert" class="beta-blocker-alert">ผู้ป่วยมีประวัติใช้ Beta-blocker: อาจตอบสนองต่อ Epinephrine ลดลง พิจารณาเตรียม Glucagon</div>
         </div>
 
         <h3>4. ตรวจสอบและพิมพ์ใบสั่งยา</h3>
@@ -166,7 +167,7 @@
                     </div>
 
                     <div class="divider"></div>
-                    <strong style="color:#c0392b;">Epinephrine IM Administration Record</strong><br>
+                    <strong style="color:var(--clin-danger);">Epinephrine IM Administration Record</strong><br>
                     <small>Repeat q 5-15 min if no improvement</small>
                     <ul class="order-list" style="margin-top:4px;">
                         <li>☐ Dose 1: _____ น. <small>BP=___/___</small></li>
@@ -184,8 +185,8 @@
 
                 <!-- Col 3: One day orders -->
                 <div class="grid-cell">
-                    <strong style="font-size:1.1em; color:#c0392b;">🔴 First-Line Treatment:</strong>
-                    <div class="fib-order-box chosen" style="border-color:#c0392b; background:#fff5f5; margin-top:4px;">
+                    <strong style="font-size:1.1em; color:var(--clin-danger);">First-Line Treatment:</strong>
+                    <div class="fib-order-box chosen" style="border-color:var(--clin-danger); background:var(--clin-danger-bg); margin-top:4px;">
                         ☑ <strong>Epinephrine 1:1000 (1 mg/mL)</strong><br>
                         Dose 0.01 mg/kg = <span class="dose-highlight"><span id="p-epi-dose">--</span> mg IM</span> ที่ mid-outer thigh ทันที<br>
                         <small>*(Max dose: <span id="p-epi-max">--</span> mg)*</small><br>
@@ -215,7 +216,7 @@
                         <span id="p-chk-neb">☐</span> <strong>Salbutamol NB</strong> 1 neb (2.5 mg) stat
                     </div>
                     
-                    <div id="p-box-glucagon" class="fib-order-box" style="display:none; border-color:#fbc02d; background:#fffde7;">
+                    <div id="p-box-glucagon" class="fib-order-box" style="display:none; border-color:var(--clin-warn-edge); background:var(--clin-warn-bg);">
                         <span id="p-chk-glucagon">☐</span> <strong>Glucagon 1-5 mg</strong> IV stat (เนื่องจากมีประวัติใช้ Beta-blocker)
                     </div>
 
@@ -250,7 +251,7 @@
                     เลขว.: <span class="dotted-line" style="min-width:45px;"></span>
                     <br><br>
                     <div id="sticker-target" style="height:120px; width:100%;"></div>
-                    <small style="color:#777;font-size:9px;">
+                    <small style="color:var(--color-muted);font-size:9px;">
                         Version: 1.0.0 | WAO/EAACI 2024 / ACEP 2024<br>
                         ED MNRH | Generated: <span id="p-generated">--</span>
                     </small>
@@ -258,7 +259,7 @@
             </div>
         </div>
 
-        <button id="print-btn" class="btn btn-print">🖨️ พิมพ์ใบสั่งยา (Print Order)</button>
+        <button id="print-btn" class="btn btn-print">พิมพ์ใบสั่งยา (Print Order)</button>
     </div>
 
 </div>
@@ -394,6 +395,12 @@ document.addEventListener('DOMContentLoaded', () => {
 
     ED_COMPONENTS.injectNavBar('../index.html', '../docs/Logo_of_Maharat_Nakhon_Ratchasima-removebg-preview.png');
     ED_COMPONENTS.setupCommonActions();
+});
+</script>
+<script>
+// Shared order action bar: Print order, blank forms and Clear in one place (DESIGN.md, Order Action Bar)
+document.addEventListener('DOMContentLoaded', function () {
+    if (typeof ED_COMPONENTS.injectActionBar === 'function') ED_COMPONENTS.injectActionBar({"mode": "submit", "form": "ana-form", "hide": ["print-btn"], "hold": ".clinical-warning, #screen-bb-alert"});
 });
 </script>
 </body>

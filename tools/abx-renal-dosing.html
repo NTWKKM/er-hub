@@ -17,35 +17,31 @@
            Clean White Tone (โทนขาว) with Emerald/Cobalt Medical Accents, Slate Dark Mode, 48px Touch Ergonomics
            ========================================================================== */
         :root {
-            --paper: #f8fafc;
-            --ink: #0f172a;
-            --graphite: #334155;
-            --rule: #e2e8f0;
             --surface-card: #ffffff;
-            --surface-hover: #f1f5f9;
-            --surface-sub: #f8fafc;
-            --surface-nested: #ffffff;
-            --card-border: #e2e8f0;
-            --brand-green: #16a34a;
-            --brand-green-dark: #15803d;
-            --brand-green-light: #f0fdf4;
-            --brand-green-border: #86efac;
-            --brand-blue: #2563eb;
-            --brand-blue-light: #eff6ff;
-            --brand-blue-border: #93c5fd;
-            --accent-amber: #d97706;
-            --accent-amber-bg: #fffbeb;
-            --accent-amber-border: #fcd34d;
-            --accent-red: #dc2626;
-            --accent-red-bg: #fef2f2;
-            --accent-red-border: #fca5a5;
-            --accent-purple: #7c3aed;
-            --accent-purple-bg: #f5f3ff;
-            --accent-teal: #0d9488;
-            --accent-teal-bg: #f0fdfa;
-            --text-main: #0f172a;
-            --text-muted: #64748b;
-            --focus-ring: rgba(22, 163, 74, 0.25);
+            --surface-hover: var(--color-paper);
+            --surface-sub: var(--color-paper);
+            --surface-nested: var(--color-surface);
+            --card-border: var(--color-paper-3);
+            --brand-green: var(--clin-ok);
+            --brand-green-dark: var(--clin-ok-deep);
+            --brand-green-light: var(--clin-ok-bg);
+            --brand-green-border: var(--clin-ok-edge);
+            --brand-blue: var(--color-accent);
+            --brand-blue-light: var(--color-paper-2);
+            --brand-blue-border: var(--color-accent-edge);
+            --accent-amber: var(--clin-warn);
+            --accent-amber-bg: var(--clin-warn-bg);
+            --accent-amber-border: var(--clin-warn-edge);
+            --accent-red: var(--clin-danger);
+            --accent-red-bg: var(--clin-danger-bg);
+            --accent-red-border: var(--clin-danger-edge);
+            --accent-purple: var(--clin-neuro);
+            --accent-purple-bg: var(--clin-neuro-bg);
+            --accent-teal: var(--color-accent);
+            --accent-teal-bg: var(--color-paper-2);
+            --text-main: var(--color-ink);
+            --text-muted: var(--color-muted);
+            --focus-ring: color-mix(in oklch, var(--clin-ok) 25%, transparent);
         }
 
         body.theme-neutral {
@@ -54,6 +50,7 @@
             font-family: var(--font-ui), "Sarabun", -apple-system, BlinkMacSystemFont, sans-serif;
             margin: 0;
             padding: 0;
+            --page-pad: 0px; /* .top-nav breaks out by this amount; body has no padding here */
             min-height: 100vh;
             -webkit-font-smoothing: antialiased;
         }
@@ -67,9 +64,10 @@
         }
 
         .portal-wrapper {
+            width: 100%; /* body is a centring flex column (shared/base.css); without this the wrapper sizes to content and overflows below 1440px */
             max-width: 1440px;
             margin: 0 auto;
-            padding: 12px 16px 40px;
+            padding: var(--space-sm) var(--space-md) var(--space-xl);
             box-sizing: border-box;
             overflow-x: hidden;
         }
@@ -80,8 +78,8 @@
             justify-content: space-between;
             align-items: center;
             flex-wrap: wrap;
-            gap: 8px;
-            margin-bottom: 12px;
+            gap: var(--space-xs);
+            margin-bottom: var(--space-sm);
             padding-bottom: 10px;
             border-bottom: 1px solid var(--rule);
         }
@@ -98,7 +96,7 @@
             letter-spacing: -0.01em;
         }
         .page-header-subtitle {
-            margin: 2px 0 0 0;
+            margin: var(--space-3xs) 0 0 0;
             font-size: 0.8rem;
             color: var(--text-muted);
         }
@@ -106,7 +104,7 @@
             display: inline-flex;
             align-items: center;
             gap: 6px;
-            padding: 6px 12px;
+            padding: 6px var(--space-sm);
             border-radius: 6px;
             border: 1px solid var(--card-border);
             background: var(--surface-card);
@@ -116,7 +114,7 @@
             font-size: 0.82rem;
             min-height: 40px;
             box-sizing: border-box;
-            transition: all 150ms ease;
+            transition: color 150ms ease, background-color 150ms ease, border-color 150ms ease, box-shadow 150ms ease, transform 150ms ease, opacity 150ms ease;
         }
         .btn-back:hover {
             background: var(--surface-hover);
@@ -141,8 +139,8 @@
             background: var(--surface-card);
             border: 1px solid var(--card-border);
             border-radius: 10px;
-            padding: 14px 16px;
-            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.03);
+            padding: 14px var(--space-md);
+            box-shadow: 0 1px 3px color-mix(in oklch, var(--color-ink) 3%, transparent);
             box-sizing: border-box;
             transition: box-shadow 160ms ease;
         }
@@ -154,14 +152,14 @@
             background: var(--surface-card);
             border: 1px solid var(--card-border);
             border-radius: 10px;
-            padding: 12px 14px;
+            padding: var(--space-sm) 14px;
         }
         .renal-summary-bar {
             display: flex;
             align-items: center;
             justify-content: space-between;
             flex-wrap: wrap;
-            gap: 8px;
+            gap: var(--space-xs);
             cursor: pointer;
             user-select: none;
         }
@@ -169,7 +167,7 @@
             display: flex;
             align-items: center;
             flex-wrap: wrap;
-            gap: 8px;
+            gap: var(--space-xs);
         }
         .renal-summary-title {
             font-weight: 800;
@@ -180,11 +178,11 @@
             gap: 6px;
         }
         .summary-meta-pill {
-            background: #f1f5f9;
+            background: var(--color-paper);
             color: var(--text-main);
             font-size: 0.8rem;
             font-weight: 600;
-            padding: 3px 8px;
+            padding: 3px var(--space-xs);
             border-radius: 6px;
             border: 1px solid var(--card-border);
         }
@@ -194,11 +192,11 @@
             color: var(--brand-green-dark);
             font-size: 0.8rem;
             font-weight: 700;
-            padding: 3px 8px;
+            padding: 3px var(--space-xs);
             border-radius: 6px;
             display: inline-flex;
             align-items: center;
-            gap: 4px;
+            gap: var(--space-2xs);
         }
         .summary-badge-egfr {
             background: var(--brand-blue-light);
@@ -206,37 +204,37 @@
             color: var(--brand-blue);
             font-size: 0.8rem;
             font-weight: 700;
-            padding: 3px 8px;
+            padding: 3px var(--space-xs);
             border-radius: 6px;
             display: inline-flex;
             align-items: center;
-            gap: 4px;
+            gap: var(--space-2xs);
         }
         .summary-badge-disc {
             background: var(--accent-amber-bg);
             border: 1px solid var(--accent-amber-border);
-            color: #b45309;
+            color: var(--clin-urgent);
             font-size: 0.76rem;
             font-weight: 800;
-            padding: 3px 8px;
+            padding: 3px var(--space-xs);
             border-radius: 6px;
             display: inline-flex;
             align-items: center;
-            gap: 4px;
+            gap: var(--space-2xs);
         }
         .btn-toggle-module {
             display: inline-flex;
             align-items: center;
             gap: 6px;
-            padding: 6px 12px;
-            background: #f8fafc;
+            padding: 6px var(--space-sm);
+            background: var(--color-paper);
             border: 1px solid var(--card-border);
             border-radius: 6px;
             color: var(--brand-green-dark);
             font-size: 0.8rem;
             font-weight: 700;
             cursor: pointer;
-            transition: all 120ms ease;
+            transition: color 120ms ease, background-color 120ms ease, border-color 120ms ease, box-shadow 120ms ease, transform 120ms ease, opacity 120ms ease;
             touch-action: manipulation;
         }
         .btn-toggle-module:hover {
@@ -254,9 +252,9 @@
             transition: max-height 250ms cubic-bezier(0.4, 0, 0.2, 1), opacity 200ms ease, margin-top 200ms ease;
             max-height: 2000px;
             opacity: 1;
-            margin-top: 12px;
+            margin-top: var(--space-sm);
             border-top: 1px solid var(--rule);
-            padding-top: 12px;
+            padding-top: var(--space-sm);
         }
         .collapsible-content.collapsed {
             max-height: 0;
@@ -277,8 +275,8 @@
         .renal-form-grid-options {
             display: grid;
             grid-template-columns: 1fr 1fr;
-            gap: 12px;
-            margin-top: 8px;
+            gap: var(--space-sm);
+            margin-top: var(--space-xs);
         }
         @media (max-width: 768px) {
             .renal-form-grid-options {
@@ -293,7 +291,7 @@
             display: block;
             font-weight: 700;
             font-size: 0.8rem;
-            margin-bottom: 4px;
+            margin-bottom: var(--space-2xs);
             color: var(--text-main);
         }
         .input-stepper-wrap {
@@ -337,7 +335,7 @@
             width: 48px;
             min-width: 48px;
             min-height: 48px;
-            background: #ffffff;
+            background: var(--color-surface);
             border: 1px solid var(--card-border);
             border-radius: 6px;
             cursor: pointer;
@@ -348,41 +346,41 @@
             font-weight: 800;
             font-size: 18px;
             color: var(--text-main);
-            transition: all 120ms ease;
+            transition: color 120ms ease, background-color 120ms ease, border-color 120ms ease, box-shadow 120ms ease, transform 120ms ease, opacity 120ms ease;
             touch-action: manipulation;
-            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.02);
+            box-shadow: 0 1px 2px color-mix(in oklch, var(--color-ink) 2%, transparent);
         }
         .btn-step:hover:not(:disabled) {
-            background: #f8fafc;
+            background: var(--color-paper);
             border-color: var(--brand-green);
             color: var(--brand-green-dark);
         }
         .btn-step:active:not(:disabled) {
             transform: scale(0.96);
-            background: #f1f5f9;
+            background: var(--color-paper);
         }
 
         /* Toggle Button Groups (Modern Segmented Pill Controller) */
         .btn-toggle-group, .drop-factor-btn-group {
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(70px, 1fr));
-            gap: 4px;
-            background: #f1f5f9;
+            gap: var(--space-2xs);
+            background: var(--color-paper);
             padding: 3px;
             border-radius: 6px;
-            border: 1px solid #e2e8f0;
+            border: 1px solid var(--color-paper-3);
         }
         .btn-toggle, .drop-factor-btn {
             border: none;
             background: transparent;
-            color: #64748b;
+            color: var(--color-muted);
             font-family: inherit;
             font-size: 0.82rem;
             font-weight: 600;
             padding: 6px 10px;
             border-radius: 4px;
             cursor: pointer;
-            transition: all 140ms ease;
+            transition: color 140ms ease, background-color 140ms ease, border-color 140ms ease, box-shadow 140ms ease, transform 140ms ease, opacity 140ms ease;
             min-height: 40px;
             display: inline-flex;
             align-items: center;
@@ -392,20 +390,20 @@
         }
         .btn-toggle:hover, .drop-factor-btn:hover {
             color: var(--text-main);
-            background: rgba(255, 255, 255, 0.6);
+            background: color-mix(in oklch, var(--color-surface) 60%, transparent);
         }
         .btn-toggle.active, .drop-factor-btn.active {
             background: var(--brand-blue);
-            color: #ffffff;
+            color: var(--color-on-fill);
             font-weight: 700;
-            box-shadow: 0 1px 3px rgba(37, 99, 235, 0.25);
+            box-shadow: 0 1px 3px color-mix(in oklch, var(--color-accent-mid) 25%, transparent);
         }
 
         /* Clearance Cards & Anthropometrics Layout */
         .clearance-row-wrapper {
             display: grid;
             grid-template-columns: minmax(280px, 1fr) 2fr;
-            gap: 12px;
+            gap: var(--space-sm);
             margin-top: 10px;
             align-items: stretch;
         }
@@ -428,11 +426,11 @@
             background: var(--brand-green-light);
             border: 1px solid var(--brand-green-border);
             border-radius: 8px;
-            padding: 12px 14px;
+            padding: var(--space-sm) 14px;
             display: flex;
             flex-direction: column;
             justify-content: space-between;
-            transition: all 180ms ease;
+            transition: color 180ms ease, background-color 180ms ease, border-color 180ms ease, box-shadow 180ms ease, transform 180ms ease, opacity 180ms ease;
             box-sizing: border-box;
         }
         .clearance-card.card-egfr {
@@ -444,7 +442,7 @@
             align-items: center;
             justify-content: space-between;
             gap: 6px;
-            margin-bottom: 2px;
+            margin-bottom: var(--space-3xs);
         }
         .clearance-title {
             font-size: 0.8rem;
@@ -468,23 +466,22 @@
             display: inline-block;
             font-size: 0.72rem;
             font-weight: 800;
-            text-transform: uppercase;
-            padding: 3px 8px;
+            padding: 3px var(--space-xs);
             border-radius: 10px;
             margin-top: 6px;
             align-self: flex-start;
             letter-spacing: 0.02em;
         }
-        .tier-badge.tier-green { background: #16a34a; color: #ffffff; }
-        .tier-badge.tier-amber { background: var(--accent-amber); color: #ffffff; }
-        .tier-badge.tier-orange { background: #ea580c; color: #ffffff; }
-        .tier-badge.tier-red { background: var(--accent-red); color: #ffffff; }
-        .tier-badge.tier-purple { background: var(--accent-purple); color: #ffffff; }
-        .tier-badge.tier-teal { background: var(--accent-teal); color: #ffffff; }
+        .tier-badge.tier-green { background: var(--clin-ok); color: var(--color-on-fill); }
+        .tier-badge.tier-amber { background: var(--accent-amber); color: var(--color-on-fill); }
+        .tier-badge.tier-orange { background: var(--clin-urgent); color: var(--color-on-fill); }
+        .tier-badge.tier-red { background: var(--accent-red); color: var(--color-on-fill); }
+        .tier-badge.tier-purple { background: var(--accent-purple); color: var(--color-on-fill); }
+        .tier-badge.tier-teal { background: var(--accent-teal); color: var(--color-on-fill); }
 
         /* Weight Indicator & Anthropometrics Card */
         .weight-rational-card {
-            background: #ffffff;
+            background: var(--color-surface);
             border: 1px solid var(--card-border);
             border-radius: 8px;
             padding: 10px 14px;
@@ -499,23 +496,23 @@
             display: flex;
             align-items: center;
             gap: 6px;
-            margin-bottom: 2px;
+            margin-bottom: var(--space-3xs);
         }
         .weight-rational-desc {
             color: var(--text-muted);
             line-height: 1.35;
-            margin-bottom: 8px;
+            margin-bottom: var(--space-xs);
             font-size: 0.78rem;
         }
         .metric-pill-row {
             display: flex;
             flex-wrap: wrap;
-            gap: 4px;
+            gap: var(--space-2xs);
         }
         .metric-pill {
-            background: #f1f5f9;
+            background: var(--color-paper);
             border: 1px solid var(--card-border);
-            padding: 2px 8px;
+            padding: var(--space-3xs) var(--space-xs);
             border-radius: 4px;
             font-size: 0.74rem;
             font-weight: 600;
@@ -547,7 +544,7 @@
             display: flex;
             align-items: center;
             gap: 6px;
-            margin-bottom: 2px;
+            margin-bottom: var(--space-3xs);
         }
         .discordance-body {
             font-size: 0.8rem;
@@ -572,8 +569,8 @@
             background: var(--surface-card);
             border: 1px solid var(--card-border);
             border-radius: 10px;
-            padding: 14px 16px;
-            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.03);
+            padding: 14px var(--space-md);
+            box-shadow: 0 1px 3px color-mix(in oklch, var(--color-ink) 3%, transparent);
             box-sizing: border-box;
             width: 100%;
         }
@@ -584,7 +581,7 @@
             flex-wrap: wrap;
             justify-content: space-between;
             align-items: center;
-            gap: 8px;
+            gap: var(--space-xs);
             margin-bottom: 10px;
         }
         .search-box-wrap {
@@ -592,10 +589,11 @@
             flex: 1;
             min-width: 220px;
         }
+        .search-box-wrap .search-input { padding-left: 36px; }
         .search-input {
             width: 100%;
             height: 38px;
-            padding: 0 12px 0 32px;
+            padding: 0 var(--space-sm) 0 32px;
             background: var(--surface-card);
             border: 1px solid var(--card-border);
             border-radius: 6px;
@@ -605,7 +603,7 @@
             font-family: inherit;
             box-sizing: border-box;
             outline: none;
-            transition: all 120ms ease;
+            transition: color 120ms ease, background-color 120ms ease, border-color 120ms ease, box-shadow 120ms ease, transform 120ms ease, opacity 120ms ease;
         }
         .search-input:focus {
             border-color: var(--brand-green);
@@ -616,6 +614,7 @@
             left: 10px;
             top: 50%;
             transform: translateY(-50%);
+            display: flex;
             font-size: 13px;
             color: var(--text-muted);
             pointer-events: none;
@@ -625,14 +624,14 @@
         .filter-chip-container {
             display: flex;
             flex-wrap: wrap;
-            gap: 4px;
+            gap: var(--space-2xs);
             margin-bottom: 10px;
             align-items: center;
         }
         .filter-chip {
             min-height: 28px;
             padding: 3px 9px;
-            background: #f8fafc;
+            background: var(--color-paper);
             border: 1px solid var(--card-border);
             border-radius: 6px;
             color: var(--text-main);
@@ -641,22 +640,22 @@
             cursor: pointer;
             display: inline-flex;
             align-items: center;
-            gap: 4px;
-            transition: all 120ms ease;
+            gap: var(--space-2xs);
+            transition: color 120ms ease, background-color 120ms ease, border-color 120ms ease, box-shadow 120ms ease, transform 120ms ease, opacity 120ms ease;
             touch-action: manipulation;
             user-select: none;
             white-space: nowrap;
         }
         .filter-chip:hover {
             border-color: var(--brand-green);
-            background: #f0fdf4;
+            background: var(--clin-ok-bg);
         }
         .filter-chip.active {
             background: var(--brand-green);
             border-color: var(--brand-green-dark);
-            color: #ffffff;
+            color: var(--color-on-fill);
             font-weight: 700;
-            box-shadow: 0 1px 3px rgba(22, 163, 74, 0.2);
+            box-shadow: 0 1px 3px color-mix(in oklch, var(--clin-ok-fill) 20%, transparent);
         }
 
         /* Primary Dosing Table: Full Width, Fits on Display, Zero Horizontal Scroll */
@@ -670,7 +669,7 @@
             border: 1px solid var(--card-border);
             border-radius: 8px;
             background: var(--surface-card);
-            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.02);
+            box-shadow: 0 1px 3px color-mix(in oklch, var(--color-ink) 2%, transparent);
             margin-bottom: 14px;
         }
         .dual-abx-table {
@@ -685,9 +684,9 @@
             position: sticky;
             top: 0;
             z-index: 5;
-            background: #ffffff;
+            background: var(--color-surface);
             color: var(--text-main);
-            padding: 10px 12px;
+            padding: 10px var(--space-sm);
             font-weight: 800;
             border-bottom: 2px solid var(--card-border);
             white-space: nowrap;
@@ -695,8 +694,8 @@
             font-size: 0.82rem;
         }
         .dual-abx-table td {
-            padding: 9px 12px;
-            border-bottom: 1px solid #f1f5f9;
+            padding: 9px var(--space-sm);
+            border-bottom: 1px solid var(--color-paper);
             vertical-align: middle;
             transition: background-color 100ms ease;
             font-size: 0.82rem;
@@ -705,10 +704,10 @@
             border-bottom: none;
         }
         .dual-abx-table tr:hover td {
-            background: #f8fafc;
+            background: var(--color-paper);
         }
         .dual-abx-table tr.row-discordant td {
-            background: rgba(245, 158, 11, 0.04);
+            background: color-mix(in oklch, var(--clin-warn-fill) 4%, transparent);
         }
         .dual-abx-table tr.row-selected td {
             background: var(--brand-green-light);
@@ -721,7 +720,7 @@
             border: 1px solid var(--brand-green-border);
             color: var(--brand-green-dark);
             font-weight: 800;
-            padding: 2px 8px;
+            padding: var(--space-3xs) var(--space-xs);
             border-radius: 5px;
             font-size: 0.82rem;
             font-variant-numeric: tabular-nums;
@@ -733,7 +732,7 @@
             border: 1px solid var(--brand-blue-border);
             color: var(--brand-blue);
             font-weight: 800;
-            padding: 2px 8px;
+            padding: var(--space-3xs) var(--space-xs);
             border-radius: 5px;
             font-size: 0.82rem;
             font-variant-numeric: tabular-nums;
@@ -742,7 +741,7 @@
         .dose-pill-discordant {
             border-color: var(--accent-amber-border) !important;
             background: var(--accent-amber-bg) !important;
-            color: #b45309 !important;
+            color: var(--clin-urgent) !important;
         }
 
         .status-badge-concordant {
@@ -751,9 +750,9 @@
             gap: 3px;
             font-size: 0.72rem;
             font-weight: 800;
-            color: #15803d;
-            background: #dcfce7;
-            padding: 2px 7px;
+            color: var(--clin-ok);
+            background: var(--clin-ok-bg);
+            padding: var(--space-3xs) 7px;
             border-radius: 10px;
             white-space: nowrap;
         }
@@ -763,11 +762,11 @@
             gap: 3px;
             font-size: 0.72rem;
             font-weight: 800;
-            color: #b45309;
-            background: #fef3c7;
-            padding: 2px 7px;
+            color: var(--clin-urgent);
+            background: var(--clin-warn-bg);
+            padding: var(--space-3xs) 7px;
             border-radius: 10px;
-            border: 1px solid #f59e0b;
+            border: 1px solid var(--clin-warn-fill);
             white-space: nowrap;
             cursor: pointer;
         }
@@ -781,8 +780,8 @@
             cursor: pointer;
             display: inline-flex;
             align-items: center;
-            gap: 4px;
-            transition: all 120ms ease;
+            gap: var(--space-2xs);
+            transition: color 120ms ease, background-color 120ms ease, border-color 120ms ease, box-shadow 120ms ease, transform 120ms ease, opacity 120ms ease;
             touch-action: manipulation;
             border: 1px solid var(--card-border);
             background: var(--surface-card);
@@ -796,7 +795,7 @@
         .btn-table-action.primary {
             background: var(--brand-green);
             border-color: var(--brand-green-dark);
-            color: #ffffff;
+            color: var(--color-on-fill);
         }
         .btn-table-action.primary:hover {
             background: var(--brand-green-dark);
@@ -806,7 +805,7 @@
         .abx-cards-grid {
             display: flex;
             flex-direction: column;
-            gap: 12px;
+            gap: var(--space-sm);
         }
         .abx-card {
             background: var(--surface-card);
@@ -825,7 +824,7 @@
             align-items: flex-start;
             flex-wrap: wrap;
             gap: 6px;
-            margin-bottom: 8px;
+            margin-bottom: var(--space-xs);
         }
         .abx-card-title {
             font-size: 1.1rem;
@@ -837,7 +836,7 @@
             background: var(--surface-hover);
             border: 1px solid var(--card-border);
             color: var(--text-muted);
-            padding: 2px 7px;
+            padding: var(--space-3xs) 7px;
             border-radius: 4px;
             font-size: 0.72rem;
             font-weight: 700;
@@ -849,7 +848,7 @@
             border: 1px solid var(--card-border);
             border-radius: 6px;
             padding: 10px 14px;
-            margin: 8px 0;
+            margin: var(--space-xs) 0;
             display: flex;
             justify-content: space-between;
             align-items: center;
@@ -859,13 +858,12 @@
         .dose-hud-left {
             display: flex;
             flex-direction: column;
-            gap: 2px;
+            gap: var(--space-3xs);
         }
         .dose-hud-label {
             font-size: 0.74rem;
             font-weight: 700;
             color: var(--text-muted);
-            text-transform: uppercase;
         }
         .dose-hud-value {
             font-size: 1.5rem;
@@ -889,21 +887,21 @@
         .feature-tags-row {
             display: flex;
             flex-wrap: wrap;
-            gap: 4px;
+            gap: var(--space-2xs);
             margin: 6px 0;
         }
         .feature-tag {
             font-size: 0.72rem;
             font-weight: 700;
-            padding: 2px 8px;
+            padding: var(--space-3xs) var(--space-xs);
             border-radius: 4px;
             display: inline-flex;
             align-items: center;
             gap: 3px;
         }
-        .feature-tag-load { background: #eff6ff; color: #1d4ed8; border: 1px solid #93c5fd; }
-        .feature-tag-extended { background: #ecfdf5; color: #047857; border: 1px solid #6ee7b7; }
-        .feature-tag-dialysis { background: #faf5ff; color: #7e22ce; border: 1px solid #d8b4fe; }
+        .feature-tag-load { background: var(--color-paper-2); color: var(--color-accent-mid); border: 1px solid var(--color-accent-edge); }
+        .feature-tag-extended { background: var(--clin-ok-bg); color: var(--clin-ok); border: 1px solid var(--clin-ok-edge); }
+        .feature-tag-dialysis { background: var(--clin-neuro-bg); color: var(--clin-neuro); border: 1px solid var(--clin-neuro-edge); }
 
         /* Expandable 6-Tier Stanford Table */
         .abx-expand-trigger {
@@ -916,7 +914,7 @@
             padding: 6px 0;
             display: inline-flex;
             align-items: center;
-            gap: 4px;
+            gap: var(--space-2xs);
             touch-action: manipulation;
             min-height: 38px;
         }
@@ -925,8 +923,8 @@
         }
         .abx-expand-content {
             display: none;
-            margin-top: 8px;
-            padding-top: 8px;
+            margin-top: var(--space-xs);
+            padding-top: var(--space-xs);
             border-top: 1px dashed var(--card-border);
             animation: fadeIn 150ms ease;
         }
@@ -942,7 +940,7 @@
         }
         .renal-table th, .renal-table td {
             border: 1px solid var(--card-border);
-            padding: 6px 8px;
+            padding: 6px var(--space-xs);
             text-align: left;
         }
         .renal-table th {
@@ -968,7 +966,7 @@
             background: var(--surface-hover);
             border-left: 4px solid var(--accent-amber);
             border-radius: 4px;
-            padding: 8px 10px;
+            padding: var(--space-xs) 10px;
             font-size: 0.78rem;
             color: var(--text-main);
             margin-top: 6px;
@@ -980,7 +978,7 @@
             height: 40px;
             min-height: 40px;
             background: var(--brand-green);
-            color: #ffffff;
+            color: var(--color-on-fill);
             border: none;
             border-radius: 6px;
             padding: 0 14px;
@@ -990,7 +988,7 @@
             display: inline-flex;
             align-items: center;
             gap: 6px;
-            transition: all 140ms ease;
+            transition: color 140ms ease, background-color 140ms ease, border-color 140ms ease, box-shadow 140ms ease, transform 140ms ease, opacity 140ms ease;
             touch-action: manipulation;
         }
         .btn-action-copy:hover {
@@ -1002,15 +1000,15 @@
             background: var(--surface-card);
             border: 1px solid var(--brand-blue-border);
             border-radius: 10px;
-            padding: 12px 14px;
-            margin-top: 16px;
-            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.03);
+            padding: var(--space-sm) 14px;
+            margin-top: var(--space-md);
+            box-shadow: 0 1px 3px color-mix(in oklch, var(--color-ink) 3%, transparent);
         }
         .rx-preview-header {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            margin-bottom: 8px;
+            margin-bottom: var(--space-xs);
         }
         .rx-preview-title {
             font-size: 0.92rem;
@@ -1043,13 +1041,13 @@
             left: 0;
             width: 100%;
             height: 100%;
-            background: rgba(15, 23, 42, 0.45);
+            background: color-mix(in oklch, var(--color-ink) 45%, transparent);
             backdrop-filter: blur(6px);
             -webkit-backdrop-filter: blur(6px);
             z-index: 10000;
             align-items: center;
             justify-content: center;
-            padding: 16px;
+            padding: var(--space-md);
             box-sizing: border-box;
         }
         .modal-backdrop.open {
@@ -1064,7 +1062,7 @@
             max-height: 90vh;
             overflow-y: auto;
             padding: 20px;
-            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
+            box-shadow: 0 20px 40px color-mix(in oklch, var(--color-ink) 15%, transparent);
             box-sizing: border-box;
         }
         .modal-header {
@@ -1089,7 +1087,7 @@
             cursor: pointer;
             color: var(--text-muted);
             line-height: 1;
-            padding: 4px;
+            padding: var(--space-2xs);
             border-radius: 4px;
             transition: color 120ms ease;
         }
@@ -1104,17 +1102,17 @@
             bottom: 24px;
             left: 50%;
             transform: translateX(-50%);
-            background: #1e293b;
-            color: #f8fafc;
+            background: var(--color-ink-2);
+            color: var(--color-paper);
             padding: 10px 20px;
             border-radius: 8px;
-            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+            box-shadow: 0 8px 24px color-mix(in oklch, var(--color-ink) 28%, transparent);
             font-size: 13.5px;
             font-weight: 600;
             z-index: 100000;
             animation: toastIn 180ms ease-out;
             pointer-events: none;
-            border: 1px solid #475569;
+            border: 1px solid var(--color-muted);
         }
         @keyframes toastIn {
             from { opacity: 0; transform: translate(-50%, 12px); }
@@ -1136,7 +1134,7 @@
                 <div>
                     <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
                         <h1>Antimicrobial Renal Dosing</h1>
-                        <span class="badge-class" style="background: #fef3c7; color: #b45309; border-color: #f59e0b; font-weight: 800; font-size: 0.75rem; padding: 3px 8px; border-radius: 4px;">PROTOTYPE</span>
+                        <span class="badge-class" style="background: var(--clin-warn-bg); color: var(--clin-urgent); border-color: var(--clin-warn-fill); font-weight: 800; font-size: 0.75rem; padding: 3px 8px; border-radius: 4px;">Prototype</span>
                     </div>
                     <p class="page-header-subtitle">Stanford Antimicrobial Safety Protocol (2026) · Dual CrCl &amp; eGFR Clearance Table</p>
                 </div>
@@ -1156,15 +1154,15 @@
                 <!-- Live Summary Bar (Always Visible, Click to Toggle) -->
                 <div class="renal-summary-bar" onclick="toggleRenalModule()" role="button" tabindex="0" aria-expanded="false" aria-controls="renal-module-body" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleRenalModule();}">
                     <div class="renal-summary-left">
-                        <span class="renal-summary-title">🩺 รายละเอียดค่าไต &amp; ข้อมูลผู้ป่วย</span>
-                        <span id="summary-pt-info" class="summary-meta-pill">ชาย 65 ปี · 70.0 kg · 170 cm · SCr 1.2 mg/dL</span>
+                        <span class="renal-summary-title">รายละเอียดค่าไต &amp; ข้อมูลผู้ป่วย</span>
+                        <span id="summary-pt-info" class="summary-meta-pill">ชาย 65 ปี, 70.0 kg, 170 cm, SCr 1.2 mg/dL</span>
                         <span class="summary-badge-crcl">CrCl: <strong id="summary-crcl-val">--</strong> mL/min</span>
                         <span class="summary-badge-egfr">eGFR: <strong id="summary-egfr-val">--</strong> mL/min/1.73m²</span>
-                        <span id="summary-disc-badge" class="summary-badge-disc" style="display: none;">⚠️ ค่าไตต่างระดับ</span>
+                        <span id="summary-disc-badge" class="summary-badge-disc" style="display: none;">ค่าไตต่างระดับ</span>
                     </div>
                     <div class="renal-summary-right">
                         <button type="button" class="btn-toggle-module" id="btn-toggle-renal" onclick="event.stopPropagation(); toggleRenalModule()" aria-expanded="false" aria-controls="renal-module-body">
-                            <span id="renal-toggle-text">⚙️ ปรับข้อมูลผู้ป่วย</span>
+                            <span id="renal-toggle-text">ปรับข้อมูลผู้ป่วย</span>
                             <span id="renal-toggle-icon" class="toggle-arrow">▼</span>
                         </button>
                     </div>
@@ -1172,7 +1170,7 @@
 
                 <!-- Collapsible Parameter Form & Clearance Cards (Default Collapsed) -->
                 <div id="renal-module-body" class="collapsible-content collapsed">
-                    <div id="patient-validation-msg" class="validation-msg" role="alert" style="display: none; background: #fee2e2; color: #991b1b; padding: 8px 12px; border-radius: 6px; font-size: 0.82rem; margin-bottom: 10px; border: 1px solid #f87171; font-weight: 600;"></div>
+                    <div id="patient-validation-msg" class="validation-msg" role="alert" style="display: none; background: var(--clin-danger-tint); color: var(--clin-danger-deep); padding: 8px 12px; border-radius: 6px; font-size: 0.82rem; margin-bottom: 10px; border: 1px solid var(--clin-danger-fill); font-weight: 600;"></div>
                     
                     <form id="patient-form" onsubmit="event.preventDefault();">
                         <!-- Demographics & Labs Horizontal Row -->
@@ -1289,7 +1287,7 @@
                         <!-- Weight Strategy & Anthropometrics -->
                         <div class="weight-rational-card">
                             <div class="weight-rational-title">
-                                <span>⚖️ Weight Strategy:</span>
+                                <span>Weight Strategy:</span>
                                 <span id="out-weight-type" style="color: var(--brand-green); font-weight: 800;">TBW</span>
                                 <span>(<span id="out-weight-used">--</span> kg used)</span>
                             </div>
@@ -1309,7 +1307,7 @@
                     <!-- Discordance Alert Banner -->
                     <div id="discordance-banner" class="discordance-banner" role="alert">
                         <div class="discordance-title">
-                            <span id="discordance-icon">⚠️</span>
+                            <span id="discordance-icon"></span>
                             <span id="discordance-heading">Clearance Tier Discordance Detected</span>
                         </div>
                         <div class="discordance-body" id="discordance-text">
@@ -1332,17 +1330,17 @@
             <main class="panel panel-drug-module" id="module-drugs" aria-label="Antimicrobial Dosing Protocols">
                 <div class="toolbar-container">
                     <h2 style="margin: 0; font-size: 1.15rem; font-weight: 800; color: var(--text-main); display: flex; align-items: center; gap: 8px;">
-                        <span>💊 ตารางแนวทางการปรับขนาดยาต้านจุลชีพตามการทำงานของไต</span>
+                        <span>ตารางแนวทางการปรับขนาดยาต้านจุลชีพตามการทำงานของไต</span>
                         <span id="active-indication-badge" class="badge-class" style="font-size: 0.76rem;">All Antimicrobials</span>
                     </h2>
 
                     <!-- View Mode Switcher -->
                     <div class="drop-factor-btn-group" role="group" aria-label="View Mode">
                         <button type="button" class="drop-factor-btn active" id="btn-view-table" onclick="setViewMode('table')">
-                            📊 ตารางยาเทียบ CrCl &amp; eGFR
+                           ตารางยาเทียบ CrCl &amp; eGFR
                         </button>
                         <button type="button" class="drop-factor-btn" id="btn-view-cards" onclick="setViewMode('cards')">
-                            🗂️ การ์ดยาละเอียด
+                           การ์ดยาละเอียด
                         </button>
                     </div>
                 </div>
@@ -1350,12 +1348,12 @@
                 <!-- Search and Discordant Filter Row -->
                 <div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 10px;">
                     <div class="search-box-wrap">
-                        <span class="search-icon">🔍</span>
+                        <span class="search-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M15.5 15.5 21 21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span>
                         <input aria-label="Search drug name" type="text" id="drug-search-input" class="search-input" placeholder="ค้นหาชื่อยา (เช่น Meropenem, Cefepime, Colistin, Pip/Tazo)..." oninput="handleSearch(this.value)">
                     </div>
 
                     <button type="button" id="btn-filter-discordant" class="drop-factor-btn" onclick="toggleDiscordantFilter()" style="border: 1px solid var(--card-border); background: var(--surface-hover); min-height: 38px; padding: 0 12px; font-size: 0.78rem;">
-                        ⚠️ เฉพาะยาที่ขนาดยาต่างกัน (<span id="discordant-count">0</span>)
+                       เฉพาะยาที่ขนาดยาต่างกัน (<span id="discordant-count">0</span>)
                     </button>
                     <span id="table-count-badge" class="badge-class" style="min-height: 38px; display: inline-flex; align-items: center; font-weight: 700; font-size: 0.78rem;">29 รายการ</span>
                 </div>
@@ -1364,28 +1362,28 @@
                 <div>
                     <div class="filter-chip-container" role="toolbar" aria-label="Disease Protocol Filter Chips">
                         <button type="button" class="filter-chip active" id="chip-all" onclick="selectIndicationFilter('all')">
-                            🌐 All Antimicrobials
+                           All Antimicrobials
                         </button>
                         <button type="button" class="filter-chip" id="chip-meningitis" onclick="selectIndicationFilter('meningitis_ca')">
-                            🧠 Meningitis
+                           Meningitis
                         </button>
                         <button type="button" class="filter-chip" id="chip-cap" onclick="selectIndicationFilter('cap')">
-                            🫁 CAP
+                           CAP
                         </button>
                         <button type="button" class="filter-chip" id="chip-hap_vap" onclick="selectIndicationFilter('hap_vap')">
-                            🫁 HAP / VAP
+                           HAP / VAP
                         </button>
                         <button type="button" class="filter-chip" id="chip-uti_pyelo" onclick="selectIndicationFilter('uti_pyelo')">
-                            💧 Complicated UTI / Pyelo
+                           Complicated UTI / Pyelo
                         </button>
                         <button type="button" class="filter-chip" id="chip-intra_abdominal" onclick="selectIndicationFilter('intra_abdominal')">
-                            🫃 Intra-abdominal
+                           Intra-abdominal
                         </button>
                         <button type="button" class="filter-chip" id="chip-skin_soft_tissue" onclick="selectIndicationFilter('skin_soft_tissue')">
-                            🩹 Skin &amp; Soft Tissue
+                           Skin &amp; Soft Tissue
                         </button>
                         <button type="button" class="filter-chip" id="chip-sepsis_unknown" onclick="selectIndicationFilter('sepsis_unknown')">
-                            ⚡ Sepsis / Septic Shock
+                           Sepsis / Septic Shock
                         </button>
                     </div>
                 </div>
@@ -1425,13 +1423,13 @@
                 <section class="rx-preview-card" aria-label="Prescription Note Generator">
                     <div class="rx-preview-header">
                         <div class="rx-preview-title">
-                            <span>📋 Clinical Prescription Note</span>
-                            <span style="font-size: 0.72rem; font-weight: 700; color: #16a34a; background: #dcfce7; padding: 2px 8px; border-radius: 10px;">
-                                🔒 ZERO-PHI COMPLIANT
+                            <span>Clinical Prescription Note</span>
+                            <span style="font-size: 0.72rem; font-weight: 700; color: var(--clin-ok); background: var(--clin-ok-bg); padding: 2px 8px; border-radius: 10px;">
+                               ZERO-PHI COMPLIANT
                             </span>
                         </div>
                         <button type="button" class="btn-action-copy" onclick="copyPrescriptionNote()" aria-label="Copy Rx Note to Clipboard">
-                            📋 Copy Clinical Note
+                           Copy Clinical Note
                         </button>
                     </div>
                     <div id="rx-note-text" class="rx-text-area" role="textbox" aria-readonly="true">
@@ -1499,7 +1497,7 @@ Please calculate parameters and select an antimicrobial to view clinical prescri
 
             if (typeof ABX_ENGINE === 'undefined') {
                 console.error("ABX_ENGINE failed to load.");
-                showToast("⚠️ Warning: Dosing engine offline");
+                showToast("Warning: Dosing engine offline");
                 return;
             }
 
@@ -1537,7 +1535,7 @@ Please calculate parameters and select an antimicrobial to view clinical prescri
                 if (btn) btn.setAttribute('aria-expanded', 'false');
                 if (summaryBar) summaryBar.setAttribute('aria-expanded', 'false');
                 if (icon) icon.textContent = '▼';
-                if (text) text.textContent = '⚙️ ปรับข้อมูลผู้ป่วย';
+                if (text) text.textContent = 'ปรับข้อมูลผู้ป่วย';
             }
         }
 
@@ -1694,7 +1692,7 @@ Please calculate parameters and select an antimicrobial to view clinical prescri
                     if (!isWeightValid) errs.push('Weight (20-300 kg)');
                     if (!isHeightValid) errs.push('Height (80-250 cm)');
                     if (!isScrValid) errs.push('SCr (0.1-30.0 mg/dL)');
-                    valMsg.textContent = `⚠️ Invalid clinical inputs: Please verify ${errs.join(', ')}.`;
+                    valMsg.textContent = `Invalid clinical inputs: Please verify ${errs.join(', ')}.`;
                     valMsg.style.display = 'block';
                 }
 
@@ -1777,8 +1775,8 @@ Please calculate parameters and select an antimicrobial to view clinical prescri
 
             if (sumPt) {
                 const sexText = patientState.sex === 'M' ? 'ชาย' : 'หญิง';
-                const rrtText = patientState.rrt === 'hd' ? ' · HD' : (patientState.rrt === 'crrt' ? ' · CRRT' : '');
-                sumPt.textContent = `${sexText} ${age} ปี · ${weight} kg · ${height} cm · SCr ${scr} mg/dL${rrtText}`;
+                const rrtText = patientState.rrt === 'hd' ? ', HD' : (patientState.rrt === 'crrt' ? ', CRRT' : '');
+                sumPt.textContent = `${sexText} ${age} ปี, ${weight} kg, ${height} cm, SCr ${scr} mg/dL${rrtText}`;
             }
 
             if (sumCrcl) {
@@ -1830,7 +1828,7 @@ Please calculate parameters and select an antimicrobial to view clinical prescri
                 }
             } else {
                 outCrcl.textContent = '--';
-                badgeCrcl.textContent = '⚠️ Renal Function Required';
+                badgeCrcl.textContent = 'Renal Function Required';
                 badgeCrcl.className = 'tier-badge tier-amber';
             }
 
@@ -1983,12 +1981,12 @@ Please calculate parameters and select an antimicrobial to view clinical prescri
 
                 // Feature pearls (loading, infusion, dialysis)
                 let pearls = [];
-                if (drug.id === 'vancomycin') pearls.push('⚡ Load 25-30 mg/kg TBW');
-                if (drug.id === 'pip_tazo') pearls.push('⏱️ Extended 4h; Sepsis 4.5g load');
-                if (drug.id === 'cefepime') pearls.push('⏱️ Extended 4h; CIN risk');
-                if (drug.id === 'meropenem') pearls.push('⏱️ Extended 3h; Avoid valproate');
-                if (drug.id === 'colistin') pearls.push('⚡ Load 300 mg CBA (9 MU)');
-                if (drug.renalTiers?.hd?.postHD) pearls.push(`💧 HD: ${drug.renalTiers.hd.postHD}`);
+                if (drug.id === 'vancomycin') pearls.push('Load 25-30 mg/kg TBW');
+                if (drug.id === 'pip_tazo') pearls.push('Extended 4h; Sepsis 4.5g load');
+                if (drug.id === 'cefepime') pearls.push('Extended 4h; CIN risk');
+                if (drug.id === 'meropenem') pearls.push('Extended 3h; Avoid valproate');
+                if (drug.id === 'colistin') pearls.push('Load 300 mg CBA (9 MU)');
+                if (drug.renalTiers?.hd?.postHD) pearls.push(`HD: ${drug.renalTiers.hd.postHD}`);
 
                 const pearlsHtml = pearls.length > 0
                     ? pearls.map(p => `<span style="display:block; font-size:0.75rem; color:var(--text-muted); margin-bottom:2px;">${p}</span>`).join('')
@@ -2016,17 +2014,17 @@ Please calculate parameters and select an antimicrobial to view clinical prescri
                     </td>
                     <td>
                         ${isDisc
-                            ? `<span class="status-badge-discordant" title="${dual.discordanceAdvice}">⚠️ ต่างกัน (Discordant)</span>`
+                            ? `<span class="status-badge-discordant" title="${dual.discordanceAdvice}">ต่างกัน (Discordant)</span>`
                             : `<span class="status-badge-concordant">✓ สอดคล้อง</span>`
                         }
                     </td>
                     <td style="line-height:1.35; max-width:280px;">${pearlsHtml}</td>
                     <td style="text-align:right; white-space:nowrap;">
                         <button type="button" class="btn-table-action primary" onclick="selectAndCopyDrug('${drug.id}')" title="Select for Prescription Note">
-                            📋 สั่งยานี้
+                            สั่งยานี้
                         </button>
                         <button type="button" class="btn-table-action" onclick="openTierModal('${drug.id}')" title="View Stanford 6-Tier Adjustment Table">
-                            ℹ️ ตาราง 6 ระดับ
+                            ตาราง 6 ระดับ
                         </button>
                     </td>
                 `;
@@ -2127,21 +2125,21 @@ Please calculate parameters and select an antimicrobial to view clinical prescri
                 // Feature tags (loading dose, extended infusion, post-HD)
                 let featureTagsHtml = '';
                 if (drug.id === 'vancomycin') {
-                    featureTagsHtml += `<span class="feature-tag feature-tag-load">⚡ Load: 25-30 mg/kg TBW</span>`;
-                    featureTagsHtml += `<span class="feature-tag feature-tag-extended">⏱️ Infuse &le; 1000 mg/hr</span>`;
+                    featureTagsHtml += `<span class="feature-tag feature-tag-load">Load: 25-30 mg/kg TBW</span>`;
+                    featureTagsHtml += `<span class="feature-tag feature-tag-extended">Infuse &le; 1000 mg/hr</span>`;
                 } else if (drug.id === 'pip_tazo') {
-                    featureTagsHtml += `<span class="feature-tag feature-tag-load">⚡ Sepsis Load: 4.5g / 30min</span>`;
-                    featureTagsHtml += `<span class="feature-tag feature-tag-extended">⏱️ 4-Hour Extended Infusion</span>`;
+                    featureTagsHtml += `<span class="feature-tag feature-tag-load">Sepsis Load: 4.5g / 30min</span>`;
+                    featureTagsHtml += `<span class="feature-tag feature-tag-extended">4-Hour Extended Infusion</span>`;
                 } else if (drug.id === 'cefepime') {
-                    featureTagsHtml += `<span class="feature-tag feature-tag-extended">⏱️ 3-4h Extended Infusion</span>`;
+                    featureTagsHtml += `<span class="feature-tag feature-tag-extended">3-4h Extended Infusion</span>`;
                 } else if (drug.id === 'meropenem') {
-                    featureTagsHtml += `<span class="feature-tag feature-tag-extended">⏱️ 3-Hour Extended Infusion</span>`;
+                    featureTagsHtml += `<span class="feature-tag feature-tag-extended">3-Hour Extended Infusion</span>`;
                 } else if (drug.id === 'colistin') {
-                    featureTagsHtml += `<span class="feature-tag feature-tag-load">⚡ Load: 300 mg CBA (9 MU)</span>`;
+                    featureTagsHtml += `<span class="feature-tag feature-tag-load">Load: 300 mg CBA (9 MU)</span>`;
                 }
 
                 if (drug.renalTiers?.hd?.postHD) {
-                    featureTagsHtml += `<span class="feature-tag feature-tag-dialysis">💧 Dialysis: ${drug.renalTiers.hd.postHD}</span>`;
+                    featureTagsHtml += `<span class="feature-tag feature-tag-dialysis">Dialysis: ${drug.renalTiers.hd.postHD}</span>`;
                 }
 
                 const isUnresolved = Boolean(item.renalUnresolved || (!dCalc && (patientState.calc?.crcl != null || patientState.rrt !== 'none')));
@@ -2200,7 +2198,7 @@ Please calculate parameters and select an antimicrobial to view clinical prescri
                         </div>
                         <div style="text-align: right;">
                             <button type="button" class="btn-action-copy" onclick="selectAndCopyDrug('${drug.id}')">
-                                📋 Select &amp; Copy Rx
+                                Select &amp; Copy Rx
                             </button>
                         </div>
                     </div>
@@ -2232,7 +2230,7 @@ Please calculate parameters and select an antimicrobial to view clinical prescri
 
                     <!-- Safety Box -->
                     <div class="safety-box">
-                        <strong>⚠️ Safety &amp; Administration:</strong> ${drug.safetyNotes || drug.clinicalNotes || 'Monitor clinical response and renal function.'}
+                        <strong>Safety &amp; Administration:</strong> ${drug.safetyNotes || drug.clinicalNotes || 'Monitor clinical response and renal function.'}
                     </div>
                 `;
 
@@ -2282,8 +2280,8 @@ Please calculate parameters and select an antimicrobial to view clinical prescri
                 const isEGFRActive = (egfrTier === tk.k);
 
                 let activeBadges = [];
-                if (isCrClActive) activeBadges.push('<span class="tier-badge tier-green">★ CrCl Active</span>');
-                if (isEGFRActive) activeBadges.push('<span class="tier-badge tier-teal">★ eGFR Active</span>');
+                if (isCrClActive) activeBadges.push('<span class="tier-badge tier-green">CrCl Active</span>');
+                if (isEGFRActive) activeBadges.push('<span class="tier-badge tier-teal">eGFR Active</span>');
 
                 return `
                     <tr class="${isCrClActive ? 'active-tier' : ''}">
@@ -2318,11 +2316,11 @@ Please calculate parameters and select an antimicrobial to view clinical prescri
                     </tbody>
                 </table>
                 <div class="safety-box" style="margin-top: 14px;">
-                    <strong>⚠️ Safety Notes &amp; Pearls:</strong> ${drug.safetyNotes || drug.clinicalNotes || 'Monitor clinical response.'}
+                    <strong>Safety Notes &amp; Pearls:</strong> ${drug.safetyNotes || drug.clinicalNotes || 'Monitor clinical response.'}
                 </div>
                 <div style="margin-top: 16px; text-align: right;">
                     <button type="button" class="btn-action-copy" onclick="selectAndCopyDrug('${drug.id}'); closeTierModal();">
-                        📋 สั่งยานี้ (Generate Rx Note)
+                        สั่งยานี้ (Generate Rx Note)
                     </button>
                 </div>
             `;
@@ -2402,7 +2400,7 @@ Please calculate parameters and select an antimicrobial to view clinical prescri
                 document.execCommand('copy');
                 showToast("✓ Prescription note copied (Zero-PHI compliant)");
             } catch (err) {
-                showToast("⚠️ Could not copy note");
+                showToast("Could not copy note");
             }
             document.body.removeChild(ta);
         }

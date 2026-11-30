@@ -7,12 +7,15 @@
     <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self';">
     <meta name="referrer" content="no-referrer">
   <title>NIHSS - National Institutes of Health Stroke Scale</title>
+  <link rel="stylesheet" href="../shared/ui/tokens.css">
   <style>
+    html, body { overflow-x: clip; }
     :root {
       --cream: #ebe7df;
       --line: #2b2b2b;
       --line-soft: #8a8a82;
       --header-bg: #49628d;
+      --font-sheet: "TH Sarabun New", "Sarabun", "Noto Sans Thai", Tahoma, sans-serif;
     }
 
     * {
@@ -20,17 +23,17 @@
     }
 
     body {
-      font-family: "TH Sarabun New", "Sarabun", "Noto Sans Thai", Tahoma, sans-serif;
+      font-family: var(--font-sheet);
       background: var(--cream);
       margin: 0;
-      padding: 24px;
-      color: #1c1c1c;
+      padding: var(--space-lg);
+      color: var(--color-ink);
     }
 
     .sheet {
       max-width: 900px;
       margin: 0 auto;
-      background: #fff;
+      background: var(--color-surface);
       border: 2px solid var(--line);
     }
 
@@ -47,7 +50,7 @@
     }
 
     .title-bar p {
-      margin: 4px 0 0;
+      margin: var(--space-2xs) 0 0;
       font-size: 14px;
     }
 
@@ -60,7 +63,7 @@
     th,
     td {
       border: 1px solid var(--line);
-      padding: 6px 8px;
+      padding: 6px var(--space-xs);
       vertical-align: top;
     }
 
@@ -87,7 +90,7 @@
       font-size: 10.5px;
       font-weight: 400;
       line-height: 1.25;
-      color: #4a4a4a;
+      color: var(--color-muted);
     }
 
     .score-list div {
@@ -107,8 +110,8 @@
     }
 
     input.cell:focus {
-      outline: 1px solid #000;
-      background: #fffceb;
+      outline: 1px solid var(--color-print-ink);
+      background: var(--clin-warn-bg);
     }
 
     tr.total td {
@@ -145,8 +148,8 @@
         margin: 0 !important;
         padding: 0 !important;
         width: auto !important;
-        background: #fff !important;
-        color: #000 !important;
+        background: var(--color-print-paper) !important;
+        color: var(--color-print-ink) !important;
         font-size: 10pt;
         line-height: 1.2;
       }
@@ -163,8 +166,8 @@
       }
 
       .title-bar {
-        border-bottom: 1.5px solid #000;
-        padding: 4px 6px;
+        border-bottom: 1.5px solid var(--color-print-ink);
+        padding: var(--space-2xs) 6px;
       }
 
       .title-bar h1 {
@@ -173,7 +176,7 @@
 
       .title-bar p {
         font-size: 9pt;
-        margin-top: 2px;
+        margin-top: var(--space-3xs);
       }
 
       table {
@@ -182,7 +185,7 @@
 
       th,
       td {
-        border: 0.75px solid #000 !important;
+        border: 0.75px solid var(--color-print-ink) !important;
         padding: 2.5px 3px;
       }
 
@@ -210,7 +213,7 @@
       tr.total td {
         font-size: 10pt;
         padding: 3px;
-        border-top: 1.5px solid #000 !important;
+        border-top: 1.5px solid var(--color-print-ink) !important;
       }
 
       .sig-row th {
@@ -223,15 +226,15 @@
 
       .footer-note {
         font-size: 7pt;
-        padding: 2px 6px;
-        border-top: 0.75px solid #000;
-        color: #000 !important;
+        padding: var(--space-3xs) 6px;
+        border-top: 0.75px solid var(--color-print-ink);
+        color: var(--color-print-ink) !important;
       }
     }
 
     .toolbar {
       max-width: 900px;
-      margin: 0 auto 12px;
+      margin: 0 auto var(--space-sm);
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -246,7 +249,7 @@
     .toolbar-left a {
       font-size: 22px;
       text-decoration: none;
-      color: #1c1c1c;
+      color: var(--color-ink);
       line-height: 1;
     }
 
@@ -262,17 +265,19 @@
     .toolbar button {
       font-family: inherit;
       font-size: 14px;
-      padding: 8px 16px;
+      padding: var(--space-xs) var(--space-md);
       border: 1px solid var(--line);
       background: var(--header-bg);
-      color: #fff;
+      color: var(--color-on-fill);
       cursor: pointer;
     }
 
     .toolbar button:hover {
-      background: #cfc9b8;
-      color: #1c1c1c;
+      background: var(--color-rule);
+      color: var(--color-ink);
     }
+    /* phones: the five-column sheet scrolls inside itself; the body clips (Hallmark 34) */
+    @media screen and (max-width: 40rem) { .sheet { overflow-x: auto; max-width: 100%; min-width: 0; } }
   </style>
 </head>
 
@@ -561,13 +566,13 @@
     <div class="footer-note">แบบประเมิน NIHSS สำหรับใช้งานทางคลินิก — โปรดกรอกคะแนนตามผลการตรวจจริง (AHA/ASA 2026 Stroke Guidelines)</div>
 
     <!-- Clinical Evidence & Guidelines Drawer -->
-    <div class="reference-card no-print" style="margin-top:16px; padding:12px 16px; background:#f8f7f4; border:1px solid #d8d4c8; border-radius:8px; font-size:12px; color:#4a4a4a;">
+    <div class="reference-card no-print" style="margin-top:16px; padding:12px 16px; background:var(--color-paper); border:1px solid var(--color-rule); border-radius:8px; font-size:12px; color:var(--color-muted);">
         <details>
-            <summary style="font-weight:700; cursor:pointer; color:#1a1a1a; display:flex; align-items:center; justify-content:space-between;">
-                <span>📚 ข้อมูลอ้างอิงและเกณฑ์ประเมิน (AHA/ASA 2026 NIHSS Stroke Severity)</span>
-                <span style="font-size:11px; color:#737373;">Stroke 2026 / 15-domain scale</span>
+            <summary style="font-weight:700; cursor:pointer; color:var(--color-ink); display:flex; align-items:center; justify-content:space-between;">
+                <span>ข้อมูลอ้างอิงและเกณฑ์ประเมิน (AHA/ASA 2026 NIHSS Stroke Severity)</span>
+                <span style="font-size:11px; color:var(--color-muted);">Stroke 2026 / 15-domain scale</span>
             </summary>
-            <div style="margin-top:8px; padding-top:8px; border-top:1px dashed #d8d4c8; line-height:1.5;">
+            <div style="margin-top:8px; padding-top:8px; border-top:1px dashed var(--color-rule); line-height:1.5;">
                 <ul style="margin:0; padding-left:18px;">
                     <li><strong>NIHSS Severity Stratification:</strong> 0 = No stroke, 1–4 = Minor stroke, 5–15 = Moderate stroke, 16–20 = Moderate-to-severe stroke, 21–42 = Severe stroke.</li>
                     <li><strong>Serial Assessment Protocol:</strong> Score prior to thrombolysis, at 2 hours post-infusion, 24 hours post-infusion, and on discharge. An increase of &ge;4 points indicates acute neurological deterioration requiring urgent repeat CT Brain.</li>

@@ -9,7 +9,7 @@
 
 .print-header {
     text-align: center;
-    margin-bottom: 8px;
+    margin-bottom: var(--space-xs);
 }
 
 .print-header h4 {
@@ -18,25 +18,25 @@
 }
 
 .print-header small {
-    color: #777;
+    color: var(--color-muted);
 }
 
 /* 5-column Doctor Order grid */
 .order-grid-5col {
     display: grid;
     grid-template-columns: 2fr 1fr 3fr 1fr 3fr;
-    border: 1px solid #000;
+    border: 1px solid var(--color-print-ink);
     min-width: 900px; /* Keep table format intact on screen */
-    background: #fff;
-    color: #000;
+    background: var(--color-surface);
+    color: var(--color-print-ink);
 }
 
 .grid-header {
     font-weight: bold;
-    background-color: #e9ecef;
-    padding: 6px 4px;
-    border-bottom: 1px solid #000;
-    border-right: 1px solid #000;
+    background-color: var(--color-paper-3);
+    padding: 6px var(--space-2xs);
+    border-bottom: 1px solid var(--color-print-ink);
+    border-right: 1px solid var(--color-print-ink);
     text-align: center;
     font-size: 13px;
     display: flex;
@@ -51,12 +51,12 @@
 
 .grid-cell {
     padding: 6px 5px;
-    border-right: 1px solid #000;
-    border-bottom: 1px solid #000;
+    border-right: 1px solid var(--color-print-ink);
+    border-bottom: 1px solid var(--color-print-ink);
     vertical-align: top;
     font-size: 10.5px;
-    background: #fff;
-    color: #000;
+    background: var(--color-surface);
+    color: var(--color-print-ink);
 }
 
 .order-cell-flex {
@@ -77,47 +77,47 @@
 .grid-cell:nth-child(5n+4) {
     text-align: center;
     vertical-align: top;
-    padding-top: 8px; /* Top-aligned with .order-list first item (padding-top 6px + margin-top 2px) */
+    padding-top: var(--space-xs); /* Top-aligned with .order-list first item (padding-top 6px + margin-top 2px) */
 }
 
 .highlight {
     font-weight: bold;
-    color: #c0392b;
+    color: var(--clin-danger);
 }
 
 .order-list {
     padding-left: 15px;
-    margin: 2px 0;
+    margin: var(--space-3xs) 0;
 }
 
 .order-list li {
-    margin-bottom: 2px;
+    margin-bottom: var(--space-3xs);
     line-height: 1.4;
 }
 
 .divider {
-    border-top: 1px solid #ddd;
+    border-top: 1px solid var(--color-paper-3);
     margin: 5px 0;
 }
 
 .dotted-line {
-    border-bottom: 1px dotted #000;
+    border-bottom: 1px dotted var(--color-print-ink);
     display: inline-block;
     min-width: 70px;
 }
 
 /* Fibrinolysis and Anticoagulant choice print cards */
 .fib-order-box, .ac-opt {
-    border: 1px solid #ccc;
+    border: 1px solid var(--color-rule);
     border-radius: 3px;
-    padding: 6px 8px;
-    margin-top: 4px;
+    padding: 6px var(--space-xs);
+    margin-top: var(--space-2xs);
     font-size: 10.5px;
 }
 
 .fib-order-box.chosen, .ac-opt.recommended {
-    border: 2px solid #c0392b;
-    background: #fff8f8;
+    border: 2px solid var(--clin-danger);
+    background: var(--color-paper);
 }
 
 .ac-opt.na {
@@ -126,10 +126,10 @@
 }
 
 .monitor-alert {
-    margin-top: 4px;
+    margin-top: var(--space-2xs);
     padding: 5px 7px;
-    background: #fff3cd;
-    border-left: 3px solid #e67e22;
+    background: var(--clin-warn-bg);
+    border-left: 3px solid var(--clin-urgent-fill);
     font-size: 9.5px;
     line-height: 1.5;
 }
@@ -138,12 +138,12 @@
 .sticker-box-container {
     display: flex;
     justify-content: flex-end;
-    margin-top: 4px;
+    margin-top: var(--space-2xs);
 }
 
 .sticker-area {
-    border: 1px dashed #999;
-    padding: 4px 8px;
+    border: 1px dashed var(--color-rule);
+    padding: var(--space-2xs) var(--space-xs);
     width: 170px;
     height: 46px;
     text-align: center;
@@ -166,7 +166,7 @@
     align-items: center;
     justify-content: center;
     position: relative;
-    margin-bottom: 8px;
+    margin-bottom: var(--space-xs);
     min-height: 48px;
 }
 
@@ -194,7 +194,7 @@
     font-size: 14pt;
     font-weight: bold;
     line-height: 1.2;
-    color: #000;
+    color: var(--color-print-ink);
     margin: 0;
 }
 
@@ -202,8 +202,8 @@
     font-size: 11pt;
     font-weight: bold;
     line-height: 1.2;
-    color: #000;
-    margin-top: 2px;
+    color: var(--color-print-ink);
+    margin-top: var(--space-3xs);
 }
 
 /* ═══════════════════════════════════════════
@@ -220,8 +220,8 @@
         margin: 0 !important;
         padding: 0 !important;
         width: 210mm !important;
-        background: #fff !important;
-        color: #000 !important;
+        background: var(--color-print-paper) !important;
+        color: var(--color-print-ink) !important;
         display: block !important;
         font-size: 10pt;
     }
@@ -256,7 +256,7 @@
         border-radius: 0 !important;
         padding: 0 !important;
         margin: 0 !important;
-        background: #fff !important;
+        background: var(--color-print-paper) !important;
     }
 
     /* ── Results area ── */
@@ -264,7 +264,7 @@
         margin: 0 !important;
         padding: 5mm !important;
         border-top: none !important;
-        background: #fff !important;
+        background: var(--color-print-paper) !important;
     }
 
 
@@ -280,7 +280,7 @@
     .order-grid-5col {
         min-width: auto !important;
         width: 100% !important;
-        border: 1px solid #000;
+        border: 1px solid var(--color-print-ink);
         page-break-inside: avoid;
         font-size: 8.5pt;
     }
@@ -311,13 +311,13 @@
         font-size: 8pt;
         text-align: center;
         vertical-align: top;
-        padding-top: 4px !important; /* Top-aligned with .order-list first item (padding-top 3px + margin-top 1px) */
+        padding-top: var(--space-2xs) !important; /* Top-aligned with .order-list first item (padding-top 3px + margin-top 1px) */
     }
 
     /* ── Print header ── */
     .print-header h4 {
         font-size: 12pt;
-        margin-bottom: 2px;
+        margin-bottom: var(--space-3xs);
     }
 
     .print-header small {
@@ -359,7 +359,7 @@
         font-size: 13pt !important;
         font-weight: bold !important;
         line-height: 1.2 !important;
-        color: #000 !important;
+        color: var(--color-print-ink) !important;
         margin: 0 !important;
     }
 
@@ -367,13 +367,13 @@
         font-size: 10.5pt !important;
         font-weight: bold !important;
         line-height: 1.2 !important;
-        color: #000 !important;
+        color: var(--color-print-ink) !important;
         margin-top: 1px !important;
     }
 
     /* ── Order content ── */
     .order-list {
-        padding-left: 12px;
+        padding-left: var(--space-sm);
     }
 
     .order-list li {
@@ -382,28 +382,28 @@
     }
 
     .highlight {
-        color: #000 !important;
+        color: var(--color-print-ink) !important;
         font-weight: bold;
     }
 
     .divider {
-        border-top: 1px solid #000;
+        border-top: 1px solid var(--color-print-ink);
         margin: 3px 0;
     }
 
     .dotted-line {
-        border-bottom: 1px dotted #000;
+        border-bottom: 1px dotted var(--color-print-ink);
     }
 
     /* ── Fib/AC boxes ── */
     .fib-order-box, .ac-opt {
         font-size: 8pt;
-        padding: 4px 6px;
+        padding: var(--space-2xs) 6px;
     }
 
     .fib-order-box.chosen, .ac-opt.recommended {
-        border: 2px solid #000 !important;
-        background: #f4f4f4 !important;
+        border: 2px solid var(--color-print-ink) !important;
+        background: var(--color-paper-2) !important;
     }
 
     .ac-opt.na {
@@ -413,8 +413,8 @@
     .monitor-alert {
         font-size: 7.5pt;
         padding: 3px 5px;
-        background: #f9f9f9 !important;
-        border-left: 3px solid #000 !important;
+        background: var(--color-paper) !important;
+        border-left: 3px solid var(--color-print-ink) !important;
     }
 
     /* ── Sticker box ── */
@@ -422,7 +422,7 @@
         width: 48mm;
         height: 16mm;
         font-size: 7pt;
-        border: 1px dashed #000 !important;
+        border: 1px dashed var(--color-print-ink) !important;
         padding: 1px 3px;
         line-height: 1.15;
         box-sizing: border-box;
@@ -449,7 +449,7 @@
     }
 
     .sticker-box-container {
-        margin-top: 2px !important;
+        margin-top: var(--space-3xs) !important;
         page-break-inside: avoid;
     }
 
@@ -461,12 +461,12 @@
     }
 
     .tnk-table td, .tnk-table th {
-        border: 1px solid #000;
-        padding: 2px 4px;
+        border: 1px solid var(--color-print-ink);
+        padding: var(--space-3xs) var(--space-2xs);
     }
 
     .tnk-table tr.active-row {
-        background: #ddd !important;
+        background: var(--color-paper-3) !important;
         -webkit-print-color-adjust: exact;
         print-color-adjust: exact;
     }
@@ -531,7 +531,7 @@
     }
 
     .stroke-sticker {
-        border: 1px solid #000 !important;
+        border: 1px solid var(--color-print-ink) !important;
     }
 
     .p3-table {
@@ -565,8 +565,8 @@
 
     /* Ensure black text on white */
     .grid-cell, .grid-header, .print-header, .order-list, .fib-order-box, .ac-opt {
-        color: #000 !important;
-        background: #fff !important;
+        color: var(--color-print-ink) !important;
+        background: var(--color-print-paper) !important;
     }
 
     .grid-header {
@@ -577,9 +577,9 @@
     .version-attribution {
         display: block !important;
         font-size: 8pt;
-        color: #666 !important;
+        color: var(--color-muted) !important;
         text-align: left;
-        padding-top: 4px;
-        border-top: 0.5px solid #ccc;
+        padding-top: var(--space-2xs);
+        border-top: 0.5px solid var(--color-rule);
     }
 }

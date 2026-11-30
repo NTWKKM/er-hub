@@ -24,8 +24,10 @@ All 8 use `ED_PRINT_BOOTSTRAP` for page lifecycle and `ED_VALIDATE` for non-bloc
 All orders include print-area version/guideline attribution footer (ISMP compliance).
 4 pages (stemi, pe, heparin, sedation) open source PDFs from `docs/` for blank printing.
 3 pages (rtpa, nstemi, antivenom) render blank HTML templates via `ED_BLANK_PRINT`.
-rtpa and nstemi use a floating print action bar as the sole print trigger (no `#print-btn`).
-rtpa toolbar includes a "NIHSS เปล่า" button that opens `tools/nihss.html?print-blank-direct=true` in a popup window for instant blank NIHSS printing.
+nstemi uses a floating print action bar as the sole print trigger (no `#print-btn`).
+rtpa (V1) and rtpa-v2 (V2) run on `ED_RTPA_ORDER` (`shared/rtpa-order-app.js` + `shared/rtpa-order.css`, ADR-41): Page 1 and Pages 2–4 sync on every keystroke (no Generate step), a collapsible Live Preview starts collapsed, and `#form-print-btn` (Print Order, beside Clear Form) plus the sticky `#print-btn` are the only print triggers. Both stay disabled until HN and a 10–250 kg weight are valid; < 35 kg / > 150 kg needs a confirm per HN + weight + regimen. Raw Ctrl+P on an incomplete or unconfirmed order prints only `#print-incomplete-warning` / `#print-unconfirmed-warning` (`.is-order-incomplete`, `.is-print-unauthorized`). Blank Order sets `.is-blank-print` until the next edit or `afterprint`.
+rtpa Pages 2–4 follow the MNRH paper form (ported from rTPAMNRH): CSS `.chk-sq` / `.chk-circle` boxes instead of ☐/○ glyphs, the Page 1 logo cloned into each page header, HN and order date synced via `.sync-patient-hn` / `.sync-order-date` / `.sync-order-time`, and a 4-column Timeline table.
+rtpa toolbar includes a "Blank NIHSS" button that opens `tools/nihss.html?print-blank-direct=true` in a popup window for instant blank NIHSS printing.
 
 ### ER NOTE Tool (`tools/er-note/`)
 
@@ -222,11 +224,13 @@ Offline antimicrobial dose-adjustment tool powered by `shared/abx-engine.js`. Co
 | --- | --- | --- |
 | `base.css` | Design system, CSS custom properties, responsive layout, top-nav styling | None |
 | `print.css` | A4 print constraints (`@page`, grid, font sizes, `@media print`, universal unshaded table headers) | None |
-| `components.js` | UI component injection: sticky nav bar (`injectNavBar`), print header, sticker box, float bar. `setupCommonActions()` wires `print-btn` to `window.print()`. | None |
+| `components.js` | UI component injection: sticky navy nav bar (`injectNavBar`, version and `Online`/`Offline` as words), print header, sticker box, float bar, and the shared order action bar (`injectActionBar`: proxy mode drives the page's own print button, submit mode submits the form and prints when the order renders, holding for a visible warning). `setupCommonActions()` wires `print-btn` to `window.print()`. | None |
 | `calc-engine.js` | Generic drip rate calculation engine (mL/hr). Guards against null/undefined/NaN params. | None |
 | `clinical-engine.js` | GRACE score + eGFR (CKD-EPI 2021) + NSTE-ACS enoxaparin (`calcEnoxaparinACS`: 1 mg/kg q12h at any age, 1 mg/kg OD at eGFR < 30; `enoxFreqForEgfr`). The 0.75 mg/kg age ≥ 75 regimen is STEMI-only and is not applied. Sole eGFR source of truth. Case-insensitive sex normalization, `Math.round()` return, null-safe. Killip lookup uses direct string key. | None |
 | `anticoag-engine.js` | Heparin standalone dosing/titration engine. Exports `calcHeparinInitialDose`, `getHeparinTitration`, `HEPARIN_STANDALONE_PROTOCOLS`. | None |
-| `stroke-engine.js` | Stroke rt-PA thrombolytic dosing engine. Exports `calcRtpaDose` for 0.9 mg/kg and 0.6 mg/kg regimens. | None |
+| `stroke-engine.js` | Stroke thrombolytic dosing engine (ADR-41). `calcRtpaDose` (0.9 / 0.6 mg/kg) and `calcTnkStrokeDose` (AHA/ASA 2026 Table 7 weight bands, 1-kg band below 50 kg, max 25 mg) compute in integers (weight 0.01 kg, total 0.01 mg, push 0.1 mg); TNK cuts finer entries to completed 0.01 kg (`floorCents`) so no weight rounds up into a heavier band, alteplase rounds to the nearest 0.01 kg; push steps up near the ceiling so drip never exceeds 81 / 51 mg, and Push + Drip = Total exactly. Strict parsing (`strictParseNumber`), 10–250 kg bounds, `isLowAdultWeight` (< 35 kg), `isHighAdultWeight` (> 150 kg), `isCapped` only when the ceiling reduced the dose. `formatOrderDateTime` renders Buddhist Era date / 24 h time in Asia/Bangkok. | None |
+| `rtpa-order-app.js` | `ED_RTPA_ORDER.init()` live order controller shared by rtpa V1/V2: Page 1–4 sync, inline HN/weight errors with polite announcer, wheel lock, IME-safe Enter, unusual-weight confirmation, Ctrl+P guard classes, `beforeprint` timestamp refresh, Live Preview toggle, Clear Form, Blank Order mode. Pages supply `getRegimenKey`, `compute`, `render`, `resetRegimen`. | `stroke-engine.js` |
+| `rtpa-order.css` | Live Preview, action row, sticky print bar, print guard warnings, CSS checkboxes and MNRH Pages 2–4 print sizing for rtpa V1/V2. | None |
 | `stemi-engine.js` | STEMI TNK weight-bracket dosing engine. Exports `calcTNK`. | None |
 | `ob-engine.js` | MgSO4 dosing & pre-eclampsia severity classification engine. `MNRH_SEVERE_PE_SO` holds the hospital standing order (2569) aligned with RTCOG OB 69-046 (loading 4 g in 140 mL over 20 min, maintenance 40 g/1,080 mL at 50 or 25 mL/h, monitoring and BP ladder); `SERUM_MG_LEVELS`, `BP_SECOND_LINE`. Toxicity RR threshold < 14/min; renal impairment keeps the 4 g loading and drops maintenance to 1 g/h. Legacy formulas A/B/C, IM Pritchard and textbook variants remain as reference. | None |
 | `burn-engine.js` | Burn assessment & resuscitation engine. | None |
@@ -234,28 +238,27 @@ Offline antimicrobial dose-adjustment tool powered by `shared/abx-engine.js`. Co
 | `electrolyte-engine.js` | Electrolyte and acid-base calculation and diagnostic tree engine. Grounded in 2026 international consensus. Exports `calcTBW`, `calcCorrectedSodium`, `calcAdrogueMadias`, `calcHyponatremiaInfusionRate`, `calcHyponatremiaBolus`, `calcFreeWaterDeficit`, `calcPotassiumDeficit`, `calcSpotUKCr`, `evaluatePotassiumSafety`, `calcBicarbonateDeficit`, `evaluateBicarbonateIndication`, `evaluateCalcium`, `calcHypercalcemiaHydration`, `calcMgRepletion`, `calcPhosphateRepletion`, `calcAnionGap`, `calcDeltaDelta`, `calcOsmolarGap`, `calcUrineGaps`, `calcFractionalExcretions`, `evaluateHyponatremiaWorkup`, `evaluateHypokalemiaWorkup`. | None |
 | `drug-data.js` | 17-drug catalog: concentrations, dose limits, safety ceilings, titration instructions, optional `indications` array for per-drug guide rendering, optional `absoluteMaxPerHour` for weight-based drugs with clinical hourly ceilings (e.g. Fentanyl 500 mcg/hr). | None |
 | `print-bootstrap.js` | Print/page lifecycle: `handlePrintBlankDirect()`, `handlePrintBlankDirectPdf()`, `openBlankPdf()`, `showResults()`, `clearResults()`, date/time helpers. | `components.js` |
-| `blank-print-engine.js` | Declarative blank-print reset. Each page registers a manifest of reset rules (`{ id, value }` for textContent, `{ id, html }` for innerHTML, etc.). `apply()` executes all rules. Used by rtpa and nstemi only. | None |
+| `blank-print-engine.js` | Declarative blank-print reset. Each page registers a manifest of reset rules (`{ id, value }` for textContent, `{ id, html }` for innerHTML, etc.). `apply()` executes all rules. Used by rtpa (V1/V2) and nstemi. | None |
 | `form-validate.js` | Non-blocking form validation. `fail()`, `warn()`, `range()`, `clearAll()`. Replaces `alert()` across all order pages. | `components.js` |
 
 ### Portal Hub (`index.html`)
 
-Main entry point. Braun × Mid-Century Modern layout.
-Divided into two parts: Active releases (rt-PA, NSTEMI, and tools T1 to T8 marked with ACTIVE status, displayed first directly without a header) and a "Prototype" section (containing the remaining standing orders and tools T9 to T11 marked with PROTOTYPE status, which is collapsed by default and toggleable via a tactile 3D perspective accordion header).
-Uses semantic vertical ordered lists with 1px hairlines, tabular numerals, muted category styles, signal orange indicators for time-critical actions.
-Each `.order-row` has a mouse-tracking 3D tilt effect (`perspective(600px)` + `rotateX/Y` + `translateZ`). The collapsible content container toggles `overflow: hidden` during the expand/collapse animation, then switches to `overflow: visible` after the transition completes so the 3D tilt on child rows is not clipped.
+Main entry point, styled by `shared/ui/portal.css` (Hallmark Dose system, see DESIGN.md § 0).
+A magnifier in the top bar opens the search field (`#hub-search`; any keystroke on the page opens it, Enter opens the first match), above an unlabelled recent row (`localStorage` `er-hub-recent`) and always-open groups: Time-critical and Orders and tools (active), then Prototype. Every destination is one click.
+Prototypes sit apart in their own always-open section at the foot. Dual-version items (rt-PA, NSTEMI, NIHSS, Antivenom) show V1 and V2 as direct links; the last choice is stored in `localStorage` (`er-hub-ver-<key>`) and becomes the row's target. A classic inline script owns search, recent and version memory; it degrades to plain V1 links without script.
 Registers service worker for offline PWA support with dynamic reload notification.
 Redirect script validates `order` slug against allow-list.
 
 ### Service Worker (`service-worker.js`)
 
 PWA offline cache. Code is network-first: navigations, HTML, JS, CSS and JSON are fetched with `cache: 'no-cache'` (Navigation Preload for navigations), written to the current cache in the background (the 5 s timeout covers only the network request, and a failed or slow cache write never replaces a good response), and fall back to the cache after 5 s or offline (query strings ignored, then the portal shell). This keeps a page and the engines it loads on the same deploy only when `CACHE_VERSION` changes with each deploy and every code fetch completes within 5 s; a request that times out falls back to whatever the cache holds, which may be from an earlier deploy. Cache-first code caused HTML/engine version skew, which is why code is network-first. A failed `cache.put` is logged and the network response is still returned. Fonts, images and PDFs stay cache-first, and only `docs/*` uses a Static Routing cache route. Precache fetches with `cache: 'reload'`.
-`CACHE_VERSION` is `er-hub-v124` and `CACHE_DATE` is `23/11/2569` — dynamically extracted by `index.html` and `shared/components.js` at runtime via `fetch()` and regex parsing, backed by `localStorage` (`er-hub-cached-version`) for cold-load offline resilience.
+`CACHE_VERSION` is `er-hub-v132` and `CACHE_DATE` is `30/11/2569` — dynamically extracted by `index.html` and `shared/components.js` at runtime via `fetch()` and regex parsing, backed by `localStorage` (`er-hub-cached-version`) for cold-load offline resilience.
 Precaches all HTML/CSS/JS + shared engines + ER NOTE templates + drip-calculator + nihss-v2.html + 512×512 app icon + source PDFs + 16 self-hosted WOFF2 font files in `shared/fonts/` (zero external CDN dependencies).
 Per-asset retry with exponential backoff via `fetchWithRetry()`. Install is atomic: if any asset still fails, the partial cache is deleted and install aborts so the previous complete cache stays active. Includes Static Routing API progressive enhancement (Chromium 123+); route patterns are resolved against `registration.scope` so they match under a sub-path deployment. A cache miss while offline returns a synthetic `503` response instead of an undefined `respondWith()` value.
 
 ### PWA Manifest (`manifest.json`)
 
-App name, theme color (`#f4f2ec` Braun cream), background color (`#ebe7df` Braun paper),
+App name, theme color and background color `#f9f6ef` (Dose paper),
 display `standalone` with `display_override` (`["window-controls-overlay", "standalone"]`),
 512×512 and 192×192 icons (`docs/icon-512x512.png`, `purpose: any maskable`).
 
@@ -314,7 +317,7 @@ User enters history, exam, investigations, scoring variables
 
 ## Test Suite Architecture & Quality Guardrails
 
-The ER-Hub test suite is designed with high signal-to-noise ratio and zero clinical false-alarms. It comprises **32 test files** (669 tests total) executing via Node.js native test runner (`node:test`):
+The ER-Hub test suite is designed with high signal-to-noise ratio and zero clinical false-alarms. It comprises **35 test files** (715 tests total) executing via Node.js native test runner (`node:test`):
 
 ```bash
 node --test tests/*.test.js
@@ -329,12 +332,16 @@ node --test tests/*.test.js
 - [`ob-engine.test.js`](file:///Users/ntwkkm/er-hub/tests/ob-engine.test.js): Obstetric emergency engine: MgSO4 4g loading, maintenance infusions, Pritchard IM, toxicity flags (RR, DTR, UO), severe pre-eclampsia criteria, antidotes, and Myasthenia Gravis safety blocks.
 - [`score-hub.test.js`](file:///Users/ntwkkm/er-hub/tests/score-hub.test.js): Clinical execution tests for all 10 emergency clinical calculators (AWS, SIRS, NEWS2, MEWS, Sepsis Abx, ABCD2, HEART, Wells PE, Revised Geneva, PERC Rule).
 - [`stemi-engine.test.js`](file:///Users/ntwkkm/er-hub/tests/stemi-engine.test.js): TNK (Tenecteplase) weight brackets (<60kg to ≥90kg) and elderly halving boundary (age ≥ 75).
-- [`stroke-engine.test.js`](file:///Users/ntwkkm/er-hub/tests/stroke-engine.test.js): rt-PA (Alteplase) 0.9 & 0.6 mg/kg dosing, push vs drip breakdown, 90mg/50mg max caps, and remainder rounding.
+- [`stroke-engine.test.js`](file:///Users/ntwkkm/er-hub/tests/stroke-engine.test.js): rt-PA (Alteplase) 0.9 & 0.6 mg/kg dosing, push vs drip breakdown, 90mg/50mg max caps, remainder rounding, a BigInt oracle at every 0.01 kg from 10 to 250 kg, near-ceiling push step, strict parsing / bounds / unusual-weight flags, and Asia/Bangkok timestamps.
 - [`tb-calculator.test.js`](file:///Users/ntwkkm/er-hub/tests/tb-calculator.test.js): Clinical execution tests via JSDOM for Thailand CPG 2018 & 2022 TB regimens: Adult 4-FDC weight bands, Pediatric dispersible FDCs, TPT 3HP, H-monoresistance 6(H)RZELfx, MDR Shorter Bdq Regimen (Table 6.3), and MDR Individualized Longer Regimen validator (Tables 6.4–6.6).
 
 ### 2. System & Architectural Guards (6 Files)
 - [`components.test.js`](file:///Users/ntwkkm/er-hub/tests/components.test.js): Thai Buddhist Era date formatting (`fmtDate`), 24h Thai time (`fmtTime`), standing order title parsing (`parseTitle`), dynamic navbar DOM injection (`injectNavBar`), version badge (`#nav-ver-display`, `#nav-ver-text`), and network status dot (`#online-status`).
-- [`index-flip-cards.test.js`](file:///Users/ntwkkm/er-hub/tests/index-flip-cards.test.js): Validates portal 3D flip card mechanics (`01`, `02`, `T2`, `06`), default V1 state on initial load, version swap button toggling, and tabindex accessibility.
+- [`index-portal.test.js`](file:///Users/ntwkkm/er-hub/tests/index-portal.test.js): Portal register: every destination one click with nothing collapsed, active time-critical group first, Prototype section apart at the foot, V1/V2 direct links and remembered version (including corrupt storage), recent list, top-bar search (button, typing anywhere, Enter, Esc), English-only UI, accessible names.
+- [`order-action-bar.test.js`](file:///Users/ntwkkm/er-hub/tests/order-action-bar.test.js): `injectActionBar` proxy and submit modes, disabled mirroring with reason, one-click print, no print and no stale order on invalid input, warning hold and re-arm, Clear, hidden-not-removed sources, float-bar suppression, HN focus, and a per-page check that all 11 orders link the stylesheet and name ids that exist.
+- [`rtpa-remediation.test.js`](file:///Users/ntwkkm/er-hub/tests/rtpa-remediation.test.js): rt-PA V1/V2 live order: print guards, unusual-weight reprint, colour token names and values, one BP boundary across the packet, TNK Page 4 exam line.
+- [`stemi-sk-retract.test.js`](file:///Users/ntwkkm/er-hub/tests/stemi-sk-retract.test.js): The repeat-SK hard stop retracts an earlier SK order.
+- [`home-med-print.test.js`](file:///Users/ntwkkm/er-hub/tests/home-med-print.test.js): Home Medication print hides `.no-print` blocks, so the checklist stays on one A4 page.
 - [`id-integrity-guard.test.js`](file:///Users/ntwkkm/er-hub/tests/id-integrity-guard.test.js): AST/Regex scanner validating that every DOM ID referenced in JavaScript across all `orders/*.html` and `tools/*.html` exists in the markup.
 - [`pwa-assets.test.js`](file:///Users/ntwkkm/er-hub/tests/pwa-assets.test.js): Validates that every asset in `service-worker.js` `ASSETS` array exists on disk, ensuring offline installation never fails.
 - [`order-safety-guard.test.js`](file:///Users/ntwkkm/er-hub/tests/order-safety-guard.test.js): Ensures all hard-stop contraindication lock-out branches are followed by a `return;` statement.
@@ -351,7 +358,7 @@ These are invariant rules the codebase follows. They are not decisions with date
 - **No runtime dependencies.** The site ships zero packages. Tests use `node:test`; `jsdom` is the only dev dependency, managed with `pnpm` (`pnpm-lock.yaml`, standalone `pnpm-workspace.yaml`). CI (`.github/workflows/test.yml`) runs `pnpm test` and `pnpm audit --audit-level high` on every push to `main` and every pull request.
 - **Patient identifier retention ≤ 24 h.** Any `localStorage` record that can hold an HN must carry a timestamp and be purged after 24 h without edits.
 - **No shared component files across er-note/orders.** ER NOTE templates use local `er-note.css`/`er-note.js` only. Standing orders use `shared/` modules. The two families are decoupled.
-- **Braun cream theme.** Portal/order pages use Braun palette: `#f4f2ec` background, `#ebe7df` paper, `#F0EDE5` Braun White nav text, `#1a1a1a` ink. ER NOTE uses dark glassmorphism (`#0f1115` bg, `#5E6AD2` accent).
+- **Shared navy system.** `shared/ui/tokens.css` is the single token source; `shared/base.css` imports it and maps the legacy names, and `tools/screen/tokens.css` mirrors it (DESIGN.md, One System Across Every Page). Historical: Portal/order pages used Braun palette: `#f4f2ec` background, `#ebe7df` paper, `#F0EDE5` Braun White nav text, `#1a1a1a` ink. ER NOTE uses dark glassmorphism (`#0f1115` bg, `#5E6AD2` accent).
 - **Existing field `id`s preserved.** DOM IDs are the stable contract between HTML and JS. Renaming an ID requires updating all references and running `tests/id-integrity-guard.test.js`.
 - **Print output is plain text.** Print renders black-on-white A4. No color, no shadows, no screen-only UI. `@media print` hides nav, float bar, forms, sidebar.
 - **`CACHE_VERSION` sync.** `service-worker.js` `CACHE_VERSION` is the single source of truth for the app version, auto-synced across portal and worksheets via runtime fetch + regex extraction and local cache storage.

@@ -235,11 +235,11 @@ describe('rt-PA & Tenecteplase Stroke Worksheet (orders/rtpa-v2.html) DOM Execut
         tnkRadio.checked = true;
         tnkRadio.dispatchEvent(new win.Event('change', { bubbles: true }));
 
-        // 60 kg * 0.25 = 15 mg (3.0 mL of 5 mg/mL)
-        assert.equal(doc.getElementById('hud-total-dose').textContent, '15.0');
-        assert.equal(doc.getElementById('hud-total-unit').textContent, 'mg (3.0 mL)');
-        assert.equal(doc.getElementById('hud-push-dose').textContent, '15.0');
-        assert.equal(doc.getElementById('hud-push-unit').textContent, 'mg (3.0 mL)');
+        // 60 to <70 kg band = 17.5 mg (3.5 mL of 5 mg/mL)
+        assert.equal(doc.getElementById('hud-total-dose').textContent, '17.5');
+        assert.equal(doc.getElementById('hud-total-unit').textContent, 'mg (3.5 mL)');
+        assert.equal(doc.getElementById('hud-push-dose').textContent, '17.5');
+        assert.equal(doc.getElementById('hud-push-unit').textContent, 'mg (3.5 mL)');
         assert.equal(doc.getElementById('hud-drip-dose').textContent, '—');
         assert.equal(doc.getElementById('hud-regimen-badge').textContent, 'TNK 0.25 mg/kg');
         assert.equal(doc.getElementById('hud-push-title').textContent, 'Push (Single Bolus)');
@@ -269,8 +269,8 @@ describe('rt-PA & Tenecteplase Stroke Worksheet (orders/rtpa-v2.html) DOM Execut
         assert.ok(printHeader.textContent.includes('Tenecteplase'), 'Print order header must specify Tenecteplase');
 
         const printDetails = doc.getElementById('print-drug-details');
-        assert.ok(printDetails.textContent.includes('17.5'), 'Print details must include calculated 17.5 mg dose (70*0.25)');
-        assert.ok(printDetails.textContent.includes('3.5'), 'Print details must include calculated 3.5 mL volume');
+        assert.ok(printDetails.textContent.includes('20.0'), 'Print details must include the 70 to <80 kg band dose 20.0 mg');
+        assert.ok(printDetails.textContent.includes('4.0'), 'Print details must include 4.0 mL volume');
         assert.ok(printDetails.innerHTML.includes('<li>ฉีดทาง IV push'), 'Must not have leading dash in IV push bullet');
         assert.ok(printDetails.innerHTML.includes('<li><u>ไม่ต้องต่อ IV drip</u></li>'), 'Must not have leading dash in no drip bullet');
     });
@@ -338,7 +338,7 @@ describe('rt-PA & Tenecteplase Stroke Worksheet (orders/rtpa-v2.html) DOM Execut
         doc.getElementById('rtpa-form').dispatchEvent(new win.Event('submit', { bubbles: true, cancelable: true }));
 
         assert.ok(doc.getElementById('print-drug-header').textContent.includes('Tenecteplase'));
-        assert.ok(doc.getElementById('print-drug-details').textContent.includes('15.0'));
+        assert.ok(doc.getElementById('print-drug-details').textContent.includes('17.5'));
 
         // 2. Switch to Alteplase 0.9 and submit
         const stdRadio = doc.querySelector('input[name="dose-radio"][value="0.9"]');
@@ -379,7 +379,7 @@ describe('rt-PA & Tenecteplase Stroke Worksheet (orders/rtpa-v2.html) DOM Execut
         }, 'Submitting TNK again must not throw');
 
         assert.ok(doc.getElementById('print-drug-header').textContent.includes('Tenecteplase'));
-        assert.ok(doc.getElementById('print-drug-details').textContent.includes('15.0'));
+        assert.ok(doc.getElementById('print-drug-details').textContent.includes('17.5'));
     });
 
     test('Blank Order print after calculation contains zero residual numeric doses (ADR-10 clean purge)', () => {
@@ -403,24 +403,24 @@ describe('rt-PA & Tenecteplase Stroke Worksheet (orders/rtpa-v2.html) DOM Execut
         assert.ok(!detailsText.includes('48.60'), 'Blank order must not contain 48.60 mg');
         assert.ok(detailsText.includes('.....'), 'Blank order must contain underline / placeholder slots');
 
-        // 2. Calculate Tenecteplase for 60 kg (15.0 mg, 3.0 mL)
+        // 2. Calculate Tenecteplase for 60 kg (17.5 mg, 3.5 mL)
         const tnkRadio = doc.querySelector('input[name="dose-radio"][value="tnk"]');
         tnkRadio.checked = true;
         tnkRadio.dispatchEvent(new win.Event('change', { bubbles: true }));
         doc.getElementById('rtpa-form').dispatchEvent(new win.Event('submit', { bubbles: true, cancelable: true }));
 
         assert.ok(doc.getElementById('print-drug-header').textContent.includes('Tenecteplase'));
-        assert.ok(doc.getElementById('print-drug-details').textContent.includes('15.0'));
-        assert.ok(doc.getElementById('print-drug-details').textContent.includes('3.0'));
+        assert.ok(doc.getElementById('print-drug-details').textContent.includes('17.5'));
+        assert.ok(doc.getElementById('print-drug-details').textContent.includes('3.5'));
 
         // Click print blank order
         doc.getElementById('print-blank-btn').click();
 
-        // Print details must keep TNK header & placeholders, but NOT contain 15.0 mg or 3.0 mL
+        // Print details must keep TNK header & placeholders, but NOT contain 17.5 mg, 3.5 mL or the band
         assert.ok(doc.getElementById('print-drug-header').textContent.includes('Tenecteplase'));
         detailsText = doc.getElementById('print-drug-details').textContent;
-        assert.ok(!detailsText.includes('15.0'), 'Blank TNK order must not contain 15.0 mg');
-        assert.ok(!detailsText.includes('3.0'), 'Blank TNK order must not contain calculated 3.0 mL volume');
+        assert.ok(!detailsText.includes('17.5'), 'Blank TNK order must not contain 17.5 mg');
+        assert.ok(!detailsText.includes('3.5'), 'Blank TNK order must not contain calculated 3.5 mL volume');
         assert.ok(detailsText.includes('.....'), 'Blank TNK order must contain underline / placeholder slots');
     });
 });

@@ -604,7 +604,7 @@
                 secondDoseInstructions: '',
                 sodiumThiosulfateMg: 0,
                 sodiumThiosulfateMl: 0,
-                clinicalWarnings: ['⚠️ กรุณาใส่น้ำหนักผู้ป่วยเพื่อคำนวณขนาดยา']
+                clinicalWarnings: ['กรุณาใส่น้ำหนักผู้ป่วยเพื่อคำนวณขนาดยา']
             };
         }
 
@@ -922,8 +922,8 @@
             criteriaMetCount: metCount,
             criteriaList: criteriaList,
             indicationText: isPresumptiveCyanide
-                ? '🚨 เข้าเกณฑ์สงสัยพิษไซยาไนด์รุนแรง (Presumptive Cyanide Toxicity) ตาม ATLS 11th Ch 9 → แนะนำให้ Hydroxocobalamin (Cyanokit) 5 g IV ในผู้ใหญ่ (70 mg/kg ในเด็ก) ทันที'
-                : '✅ ยังไม่เข้าเกณฑ์ข้อบ่งชี้ Presumptive Cyanide Treatment'
+                ? 'เข้าเกณฑ์สงสัยพิษไซยาไนด์รุนแรง (Presumptive Cyanide Toxicity) ตาม ATLS 11th Ch 9 → แนะนำให้ Hydroxocobalamin (Cyanokit) 5 g IV ในผู้ใหญ่ (70 mg/kg ในเด็ก) ทันที'
+                : 'ยังไม่เข้าเกณฑ์ข้อบ่งชี้ Presumptive Cyanide Treatment'
         };
     }
 

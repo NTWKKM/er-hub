@@ -1,5 +1,106 @@
 # Changelog
 
+## [3.10.2] — 2026-11-30
+
+### rt-PA V1/V2 Hallmark Polish
+
+- **Colour tokens:** every colour in the two rt-PA worksheets is a token: `--clin-*`, `--color-surface` (card and on-screen sheet) or page `--rtpa-*` tokens holding the former values (`#ECECEE` canvas, `#D8D8DC` edge, `#FEF08A` / `#0066CC` / `#1C8930` dose line). The rt-PA design tests now assert token names and values instead of hex declarations.
+- **Labels:** `Blank Order` and `Blank NIHSS` lose the printer emoji (tests updated). V1 dose buttons put `(Max 90 mg)` on its own line below 420px instead of breaking mid-label.
+- **Shared sheet:** `shared/rtpa-order.css` carries the Hallmark stamp; spacing on the 4px scale; Live Preview toggle gains a visible hover and a pressed state; headings balance.
+- **V1 phone fit:** HN and weight fields take the full row below 900px (they had shrunk to 77px, cutting the placeholder).
+- **Kept:** printed A4 output and clinical wording (except the changes below), all fields and script hooks (kept check 4/4 fields, 42/42 hooks).
+- **Stroke TNK dose:** follows AHA/ASA 2026 Table 7 weight bands (`<60` 15 mg, `60 to <70` 17.5 mg, `70 to <80` 20 mg, `80 to <90` 22.5 mg, `≥90` 25 mg), was 0.25 mg/kg to 0.1 mg. Below 50 kg the 1-kg band applies (completed kg × 0.25 mg) to measured and estimated weights alike; for estimated weights this is a local safety rule, not the Table 7 footnote. No dose reaches 0.4 mg/kg of the entered weight. Dose and volume name one amount at every weight; the order prints the band. Entries finer than 0.01 kg are cut, not rounded up, so 49.999 kg gets 12.25 mg, not the 50 kg band's 15 mg.
+- **rt-PA Page 2 (V1 and V2):** inclusion and exclusion criteria follow AHA/ASA 2026 Table 8 and section 4.6.1, replacing the 2018 MNRH list and its 3 to 4.5 h extra list. BP is an inclusion target (`SBP < 185 and DBP < 110 before IVT`), no longer an exclusion. Prior ICH, DOAC within 48 h, GI/GU bleeding within 21 days and CNS trauma or surgery at 14 days to 3 months move from absolute to relative. Active internal bleeding, LMWH within 24 h and suspected subarachnoid hemorrhage are not in Table 8 and were removed by protocol owner request.
+- **rt-PA V2 TNK Page 4 labs:** abnormal results read `ให้ notify แพทย์ทันที` when TNK is selected, on live and blank sheets; alteplase keeps `ให้หยุด rt-PA ทันที`.
+- **CodeRabbit (PR 22):** inherited names in the recent list are ignored; STEMI clears an earlier hard-stop banner; a composing Enter keeps its default action; weight strings must be decimal; Home Medication checkboxes keep their natural width; two print-guard tests tightened.
+- **rt-PA post-lysis BP:** the notify line (was `SBP > 180 or DBP > 105`) and the Nicardipine line (was `SBP >= 180 or DBP > 105`) both read `SBP ≥ 180 or DBP ≥ 105`, matching the packet's target `< 180/105` (AHA/ASA 2026 section 4.3, recommendation 7).
+- **Home Medication print:** the guideline drawer (`.no-print`) no longer prints; it had spilled onto a near-empty second page.
+- **Sloplint:** 153 FAIL to 0 (render tier included). Tests: 716 pass. SW cache `er-hub-v132`.
+
+## [3.10.1] — 2026-11-30
+
+### CodeRabbit Review Fixes (base `main`, 17 findings)
+
+- **Home Medication print:** the dose-table scroll (`.med-card { overflow-x: auto }`) is screen-only; printed sheets paginate the full checklist again, immunization rows and physician signature included.
+- **STEMI:** the repeat-SK hard stop retracts an earlier SK order, as the PE page already did, so raw Ctrl+P cannot print it.
+- **rt-PA V1/V2:** a confirmed < 35 kg or > 150 kg weight reprints without a second prompt until HN, weight or regimen changes; the error border is red on an invalid weight or HN, focused or not (V2's own field rule had hidden it in every state).
+- **Action bar:** the ready Print order button shows a distinct focus ring.
+- **Portal:** Recently used refreshes after a version choice or a new item.
+- **Checked, no change needed:** action-bar stale print (sedation, PE, STEMI via the bar, NSTEMI proxy, `requestSubmit` without click handlers), rt-PA print with Live Preview collapsed, 15 kg / 9.99 kg bounds, `"0.6"` regimen key, Blank Order clearing and cancel.
+- **rt-PA BP boundary:** the Page 2 exclusion reads `SBP ≥ 185 or DBP ≥ 110 mmHg despite adequate treatment` (was `>`), matching Page 1 (`≥ 185`, notify) and Page 4 (`< 185/110`). The AHA/ASA 2026 pre-thrombolysis goal is `< 185/110`, so 185 mmHg exactly is not eligible until lowered.
+- **rt-PA V2 TNK Page 4:** the exam line reads "before TNK bolus" when TNK is selected, on live and blank sheets; alteplase keeps "before rt-PA infusion".
+- **Tests:** 707 pass (4 new). SW cache `er-hub-v131`.
+
+## [3.10.0] — 2026-11-29
+
+### Clinical Semantic Tokens, Contrast and Phone Fit for Orders and Tools
+
+- **Clinical colour tokens:** `shared/ui/tokens.css` gains `--clin-danger`, `--clin-urgent`, `--clin-warn`, `--clin-ok` and `--clin-neuro`, each in seven steps from background to dark, plus surface, on-fill and print ink/paper tokens. About 1300 colour literals in order and tool styles now use them; red, amber and green keep their clinical meaning. Page-level tokens (`--accent-red`, `--brand-green`, `--safety-*` and kin) point at the same families. ER NOTE carries its own copy (Asset Isolation Rule) and names the wound illustration colours `--anat-*`.
+- **Spacing and fonts:** 559 padding, margin and gap values use `--space-*`; remaining font literals use `--font-body`, `--font-display`, `--font-outlier`, or NIHSS's `--font-sheet`.
+- **Contrast:** white text no longer sits on light fills (Resus Pause and Deliver Shock, ABX green buttons and tier badges, Heparin titration button, Anaphylaxis refractory link, antivenom badges); field edges reach 3:1 on every order and tool page; ER NOTE Clear button, score lines, field edges, input focus and nav focus fixed.
+- **Emoji in script-built text** removed from screen toasts, guidance, badges and the Resus timeline (94); the ER NOTE drafts button is an SVG with a label. Print-area fields, TB EMR note text and test-pinned strings keep theirs.
+- **Phone fit at 375px:** NIHSS sheets and the Home Medication dose table scroll inside themselves; ER NOTE field rows stack; the Home Medication allergy row wraps.
+- **Heparin:** the bleeding-risk checklist shows all items (was an inner scroll box that hid the last contraindications).
+- **Search:** Score Hub and ABX search text no longer runs under the magnifier.
+- **Kept:** rt-PA V1/V2 page colours and ABX `--surface-card` literals pinned by tests; printed A4 output.
+- **Tests:** 703 pass. SW cache `er-hub-v130`.
+
+## [3.9.0] — 2026-11-29
+
+### Orders and Tools: Fewer Machine-Made Tells (Hallmark polish)
+
+- **Emoji icons removed from screen UI** (214 across 25 pages): buttons, tabs, summaries, labels and warnings now read as words. The search fields in Score Hub and Antimicrobial Renal Dosing use the portal's SVG magnifier, and the Resus Timer sound toggle reads `Sound on` / `Muted`. Kept: print checkbox glyphs (☐ ☑), warnings inside the printed A4 orders, the rt-PA `⚠ Max dose capped` badge and `🖨️ Blank Order` / `Blank NIHSS` labels (pinned by tests), and plain-text EMR and clipboard notes.
+- **Motion:** every `transition: all` (42) lists its properties; the Resus Timer cycle bar animates `transform: scaleX` instead of `width`.
+- **Labels:** small uppercase, letter-spaced labels and badges in Antivenom V2, ABX, Electrolyte, Resus Timer, Score Hub, TB and ER NOTE are sentence case and untracked; Electrolyte part headers read `Part A: Hyponatremia management`; the ABX badge reads `Prototype`.
+- **Separators:** the ABX patient summary and two ER NOTE section titles use commas instead of middle-dot strings.
+- **Access:** Mammalian Bite wound illustrations are `aria-hidden`; nav links show a warm-white focus ring on the navy bar (was 1.85:1); the Electrolyte sex toggle shows keyboard focus.
+- **Overflow:** `html` and `body` clip horizontal overflow (`shared/base.css`, `er-note.css`, NIHSS); the order grid scrolls inside `.results-container` below 1000px; Electrolyte hides its nav badge and subtitle under 40rem; the Resus header tools wrap.
+- **Not done:** colour literals (1259), raw spacing and render-tier contrast findings remain; see DESIGN.md.
+- **Tests:** 703 pass. SW cache `er-hub-v129`.
+
+## [3.8.0] — 2026-11-29
+
+### One Navy Design System for Orders and Tools
+
+- **Navy nav everywhere:** every order and tool nav is solid navy (was a blue gradient), 56px, with version and `Online`/`Offline` as words like the portal.
+- **Shared tokens:** `shared/base.css` now imports `shared/ui/tokens.css` and maps the old Braun names onto it: warm paper, navy ink, white cards with 14px radius, 10px controls, navy focus rings. The blue (stroke), red (cardiac) and green (print) themes become one navy accent. MgSO4 and Burn (`tools/screen/tokens.css`) match.
+- **Page literals:** old blues, the nav gradient and the rt-PA green replaced with tokens; local token overrides in Electrolyte, Score Hub, Resus Timer, NIHSS V2 and ABX removed.
+- **ER NOTE and Home Medication:** nav is solid navy too (`er-note.css`, literal value; ER NOTE keeps its own stylesheet otherwise).
+- **Antimicrobial Renal Dosing:** fixed a horizontal overflow below 1440px (the wrapper now fills the body, and the nav no longer breaks out 20px past a padding-less body).
+- **Kept:** clinical red/amber/green meanings, printed A4 output, every layout.
+- **Tests:** 4 tests that pinned old colour literals now assert the tokens (703 total). SW cache `er-hub-v128`.
+
+## [3.7.0] — 2026-11-29
+
+### Shared Order Action Bar; Prototype Section Back on the Portal
+
+- **Order action bar (all 11 standing orders):** `Clear`, the page's blank-form buttons and a navy `Print order` sit in one sticky bar at the foot of every order. STEMI, Massive PE, Heparin, Sedation and Anaphylaxis now calculate and print in one click (was Calculate, scroll, Print). A visible clinical warning (e.g. the Anaphylaxis beta-blocker alert) holds the print for a second, deliberate click. rt-PA shows `Enter HN and weight to print` while Print is disabled. The page's own validation, guards and print paths are unchanged; the old buttons, float bar and rt-PA sticky strip are hidden on screen.
+- **HN first:** on desktop, an empty HN field takes focus when an order opens.
+- **Portal:** unfinished work is set apart again in an always-open Prototype section at the foot (STEMI, Massive PE, Heparin, Antivenom, Sedation, Anaphylaxis, ER NOTE, RSI, Resus Timer, Antimicrobial Renal Dosing), on a dashed tray with a caution note. Active work leads: Time-critical, then Orders and tools.
+- **Tests:** `tests/order-action-bar.test.js` (21); portal tests updated (703 total). SW cache `er-hub-v127`.
+
+## [3.6.0] — 2026-11-29
+
+### Portal: Fewer Clicks, New Design System
+
+- **One click to everything (`index.html`):** the collapsed Prototype section is gone; rows are grouped Time-critical, Standing orders, Tools, so STEMI and Massive PE sit beside rt-PA at the top. Prototype is a tag on each row.
+- **V1 / V2:** the 3D flip card is replaced by two direct links per item (rt-PA, NSTEMI, NIHSS, Antivenom). The last version chosen is remembered per item and opened by the row.
+- **Search:** a magnifier in the top bar, or any keystroke on the page, opens a filter by name, Thai or English keyword (`งู`, `potassium`) or code (`T3`); Enter opens the first match, Esc clears and closes.
+- **Recent:** the last four items opened on this device appear at the top, with no label.
+- **Design system (`shared/ui/`):** Hallmark Dose theme (warm paper) with a navy accent and self-hosted fonts; all UI text in English; tilt and flip motion removed; version and connection shown as words. Order pages and tools unchanged.
+- **Tests:** `tests/index-portal.test.js` (17) replaces `tests/index-flip-cards.test.js`; the update-toast test now expects `Updating...` (682 total). SW cache `er-hub-v126`.
+
+## [3.5.0] — 2026-11-29
+
+### rt-PA V1 and V2: Live Order, Print Guards and MNRH Form Fidelity Ported from rTPAMNRH
+
+- **Dose engine (`shared/stroke-engine.js`):** alteplase and tenecteplase doses are computed in integers (weight 0.01 kg, total 0.01 mg, push 0.1 mg). Near the ceiling the push steps up to 9.0 mg so the drip never exceeds 81 / 51 mg (previously 99.95 kg gave drip 81.06 mg); Push + Drip equals Total exactly. Strict number parsing, 10–250 kg bounds, < 35 kg and > 150 kg flags, Asia/Bangkok Buddhist Era timestamps.
+- **Live order (`shared/rtpa-order-app.js`, `shared/rtpa-order.css`, `orders/rtpa.html`, `orders/rtpa-v2.html`):** Calculate & Generate is gone. Page 1 and Pages 2–4 update on every keystroke behind a collapsible Live Preview; Print Order sits beside Clear Form and in a sticky bottom bar, disabled until HN and weight are valid. Inline field errors with a polite screen-reader announcer, mouse-wheel lock on weight, IME-safe Enter.
+- **Print safety:** < 35 kg or > 150 kg (lbs-vs-kg) needs a confirm before printing. Raw Ctrl+P / Cmd+P on an incomplete or unconfirmed order prints a warning page instead of the order. Timestamps refresh on `beforeprint`. Blank Order still prints the blank sheet.
+- **Pages 2–4:** MNRH form markup with CSS checkboxes (no ☐/○ font fallback), the hospital logo on every page, HN and order date synced from the form, a 4-column Timeline table and full-A4 print sizing. Text fixes from the paper form (revision date 08 พ.ย. 61, "elevated aPTT", consent footnote). Page 4 keeps the er-hub title.
+- **Kept from ADR-40:** DTX 140–180 mg/dL, nicardipine max 75 mL/h with SBP and DBP targets, rescue tips, V1 alteplase-only, V2 TNK option.
+- **Tests:** BigInt oracle at every 0.01 kg from 10 to 250 kg, near-ceiling, parsing and timestamp tests; live-sync, unusual-weight confirmation and print-guard DOM tests for V1 and V2 (675 total). SW cache `er-hub-v125`.
+
 ## [3.4.0] — 2026-11-22
 
 ### rt-PA and NSTEMI Re-audit: Enoxaparin Dosing, Guideline Alignment, Rescue Tips, Polish

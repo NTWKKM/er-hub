@@ -5,28 +5,23 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self';">
     <meta name="referrer" content="no-referrer">
-    <title>⚡ Electrolyte &amp; Acid-Base Hub — ED MNRH</title>
+    <title>Electrolyte &amp; Acid-Base Hub — ED MNRH</title>
     <link rel="icon" type="image/png" href="../docs/Logo_of_Maharat_Nakhon_Ratchasima-removebg-preview.png">
     <link rel="stylesheet" href="../shared/base.css">
     <link rel="stylesheet" href="../shared/print.css">
     <style>
         :root {
-            --paper: #ebe7df;
-            --ink: #1a1a1a;
-            --graphite: #4a4a4a;
-            --rule: #d8d4c8;
-            --rule-dark: #b8b4a8;
-            --signal-orange: #c83b0e;
-            --signal-blue: #1d4ed8;
-            --signal-emerald: #047857;
-            --signal-amber: #b45309;
-            --signal-red: #b91c1c;
-            --signal-cyan: #0284c7;
-            --signal-purple: #6d28d9;
-            --surface-card: #ffffff;
-            --surface-sub: #f8f7f4;
-            --surface-hover: #f1ede4;
-            --font-ui: "Inter Tight", "Sarabun", sans-serif;
+            --rule-dark: var(--color-muted);
+            --signal-orange: var(--color-accent);
+            --signal-blue: var(--color-accent);
+            --signal-emerald: var(--clin-ok);
+            --signal-amber: var(--clin-warn);
+            --signal-red: var(--clin-danger);
+            --signal-cyan: var(--color-accent);
+            --signal-purple: var(--clin-neuro);
+            --surface-card: var(--color-surface);
+            --surface-sub: var(--color-paper);
+            --surface-hover: var(--color-paper-2);
             --font-mono: "JetBrains Mono", monospace;
         }
 
@@ -34,7 +29,7 @@
             background-color: var(--paper);
             color: var(--ink);
             font-family: var(--font-ui);
-            padding: var(--page-pad, 16px);
+            padding: var(--page-pad, var(--space-md));
             margin: 0;
             display: flex;
             flex-direction: column;
@@ -48,22 +43,21 @@
             max-width: 1160px;
             background: var(--surface-card);
             border: 1px solid var(--rule);
-            box-shadow: 0 4px 24px rgba(0, 0, 0, 0.06);
+            box-shadow: 0 4px 24px color-mix(in oklch, var(--color-ink) 6%, transparent);
             border-radius: 10px;
-            padding: 20px 24px;
+            padding: 20px var(--space-lg);
             box-sizing: border-box;
-            margin-bottom: 24px;
+            margin-bottom: var(--space-lg);
         }
 
         .badge-2026 {
-            background: #dcfce7;
-            color: #166534;
-            border: 1px solid #bbf7d0;
+            background: var(--clin-ok-bg);
+            color: var(--clin-ok-deep);
+            border: 1px solid var(--clin-ok-tint);
             font-size: 11px;
             font-weight: 700;
-            padding: 4px 8px;
+            padding: var(--space-2xs) var(--space-xs);
             border-radius: 4px;
-            text-transform: uppercase;
             letter-spacing: 0.03em;
             white-space: nowrap;
         }
@@ -75,17 +69,17 @@
             border-radius: 8px;
             margin-bottom: 18px;
             overflow: hidden;
-            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+            box-shadow: 0 2px 6px color-mix(in oklch, var(--color-ink) 4%, transparent);
         }
 
         .patient-card-header {
-            padding: 10px 16px;
-            background: #e7e3d8;
+            padding: 10px var(--space-md);
+            background: var(--color-paper-3);
             border-bottom: 1px solid var(--rule);
             display: flex;
             align-items: center;
             justify-content: space-between;
-            gap: 12px;
+            gap: var(--space-sm);
             flex-wrap: wrap;
         }
 
@@ -107,7 +101,6 @@
             font-size: 11px;
             font-weight: 700;
             color: var(--graphite);
-            text-transform: uppercase;
             letter-spacing: 0.03em;
             white-space: nowrap;
         }
@@ -115,29 +108,29 @@
         .input-control-sm {
             font-family: var(--font-ui);
             font-size: 12.5px;
-            padding: 4px 8px;
+            padding: var(--space-2xs) var(--space-xs);
             border: 1px solid var(--rule-dark);
             border-radius: 4px;
-            background: #ffffff;
+            background: var(--color-surface);
             color: var(--ink);
             font-weight: 600;
             height: 32px;
             box-sizing: border-box;
-            transition: all 120ms ease;
+            transition: color 120ms ease, background-color 120ms ease, border-color 120ms ease, box-shadow 120ms ease, transform 120ms ease, opacity 120ms ease;
         }
 
         .input-control-sm:focus {
             outline: none;
             border-color: var(--signal-orange);
-            box-shadow: 0 0 0 2px rgba(200, 59, 14, 0.15);
+            box-shadow: 0 0 0 2px color-mix(in oklch, var(--clin-danger) 15%, transparent);
         }
 
         .pt-telemetry-badge {
             display: flex;
             align-items: center;
             gap: 10px;
-            background: #ded9cd;
-            padding: 4px 10px;
+            background: var(--color-rule);
+            padding: var(--space-2xs) 10px;
             border-radius: 5px;
             font-size: 11px;
         }
@@ -145,7 +138,7 @@
         .telemetry-item {
             display: flex;
             align-items: center;
-            gap: 4px;
+            gap: var(--space-2xs);
             white-space: nowrap;
         }
 
@@ -163,12 +156,12 @@
         /* Compact Segmented Control for Sex */
         .segmented-control {
             display: flex;
-            background: #ded9cd;
+            background: var(--color-rule);
             border-radius: 4px;
-            padding: 2px;
+            padding: var(--space-3xs);
             height: 32px;
             box-sizing: border-box;
-            gap: 2px;
+            gap: var(--space-3xs);
         }
 
         .segmented-option {
@@ -179,7 +172,7 @@
             font-weight: 700;
             cursor: pointer;
             border-radius: 3px;
-            transition: all 120ms ease;
+            transition: color 120ms ease, background-color 120ms ease, border-color 120ms ease, box-shadow 120ms ease, transform 120ms ease, opacity 120ms ease;
             user-select: none;
             color: var(--graphite);
             padding: 0 6px;
@@ -196,9 +189,9 @@
         }
 
         .segmented-option:has(input:checked) {
-            background: #ffffff;
+            background: var(--color-surface);
             color: var(--signal-orange);
-            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+            box-shadow: 0 1px 2px color-mix(in oklch, var(--color-ink) 10%, transparent);
         }
 
         .pt-header-actions {
@@ -212,44 +205,44 @@
             font-family: var(--font-ui);
             font-size: 11.5px;
             font-weight: 700;
-            padding: 4px 10px;
+            padding: var(--space-2xs) 10px;
             border-radius: 4px;
             height: 32px;
             cursor: pointer;
             border: 1px solid var(--rule-dark);
-            background: #ffffff;
+            background: var(--color-surface);
             color: var(--ink);
             display: inline-flex;
             align-items: center;
-            gap: 4px;
-            transition: all 120ms ease;
+            gap: var(--space-2xs);
+            transition: color 120ms ease, background-color 120ms ease, border-color 120ms ease, box-shadow 120ms ease, transform 120ms ease, opacity 120ms ease;
             user-select: none;
             white-space: nowrap;
         }
 
         .btn-xs:hover {
-            background: #f1ede4;
+            background: var(--color-paper-2);
             border-color: var(--signal-orange);
             color: var(--signal-orange);
         }
 
         /* ══ Integrated Inline Lab Flowsheet Panel ══ */
         .patient-flowsheet-body {
-            padding: 12px 16px;
+            padding: var(--space-sm) var(--space-md);
             background: var(--surface-sub);
         }
 
         .flowsheet-grid-3 {
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-            gap: 12px;
+            gap: var(--space-sm);
         }
 
         .flowsheet-panel {
-            background: #ffffff;
+            background: var(--color-surface);
             border: 1px solid var(--rule);
             border-radius: 6px;
-            padding: 10px 12px;
+            padding: 10px var(--space-sm);
         }
 
         .flowsheet-panel-blue {
@@ -267,7 +260,7 @@
             font-weight: 700;
             color: var(--ink);
             padding-bottom: 6px;
-            margin-bottom: 8px;
+            margin-bottom: var(--space-xs);
             border-bottom: 1px solid var(--rule);
             display: flex;
             align-items: center;
@@ -278,22 +271,21 @@
             font-size: 9.5px;
             font-weight: 700;
             color: var(--graphite);
-            background: #f1ede4;
+            background: var(--color-paper-2);
             padding: 1px 5px;
             border-radius: 3px;
-            text-transform: uppercase;
         }
 
         .flowsheet-fields-grid {
             display: grid;
             grid-template-columns: repeat(4, 1fr);
-            gap: 6px 8px;
+            gap: 6px var(--space-xs);
         }
 
         .fs-field {
             display: flex;
             flex-direction: column;
-            gap: 2px;
+            gap: var(--space-3xs);
         }
 
         .fs-field label {
@@ -311,40 +303,40 @@
             padding: 3px 6px;
             border: 1px solid var(--rule-dark);
             border-radius: 3px;
-            background: #ffffff;
+            background: var(--color-surface);
             color: var(--ink);
             font-weight: 600;
             height: 28px;
             box-sizing: border-box;
             width: 100%;
-            transition: all 120ms ease;
+            transition: color 120ms ease, background-color 120ms ease, border-color 120ms ease, box-shadow 120ms ease, transform 120ms ease, opacity 120ms ease;
         }
 
         .fs-input:focus {
             outline: none;
             border-color: var(--signal-orange);
-            box-shadow: 0 0 0 2px rgba(200, 59, 14, 0.15);
+            box-shadow: 0 0 0 2px color-mix(in oklch, var(--clin-danger) 15%, transparent);
         }
 
         /* ══ Dynamic Lab Value Range Styling (Low / Normal / High) ══ */
         .lab-low {
-            background-color: #e0f2fe !important; /* Soft clinical sky blue */
-            border-color: #0284c7 !important;
-            color: #0369a1 !important;
+            background-color: var(--color-paper-2) !important; /* Soft clinical sky blue */
+            border-color: var(--color-accent-mid) !important;
+            color: var(--color-accent-mid) !important;
             font-weight: 700 !important;
         }
 
         .lab-normal {
-            background-color: #f0fdf4 !important; /* Soft clinical emerald green */
-            border-color: #16a34a !important;
-            color: #15803d !important;
+            background-color: var(--clin-ok-bg) !important; /* Soft clinical emerald green */
+            border-color: var(--clin-ok-fill) !important;
+            color: var(--clin-ok) !important;
             font-weight: 700 !important;
         }
 
         .lab-high {
-            background-color: #fef2f2 !important; /* Soft clinical rose/red */
-            border-color: #dc2626 !important;
-            color: #b91c1c !important;
+            background-color: var(--clin-danger-bg) !important; /* Soft clinical rose/red */
+            border-color: var(--clin-danger-fill) !important;
+            color: var(--clin-danger) !important;
             font-weight: 700 !important;
         }
 
@@ -352,33 +344,33 @@
         .chip-group {
             display: flex;
             flex-wrap: wrap;
-            gap: 4px;
-            margin-top: 4px;
+            gap: var(--space-2xs);
+            margin-top: var(--space-2xs);
         }
 
         .chip-btn {
             background: var(--surface-sub);
             border: 1px solid var(--rule-dark);
             border-radius: 4px;
-            padding: 2px 7px;
+            padding: var(--space-3xs) 7px;
             font-size: 11px;
             font-family: var(--font-mono);
             font-weight: 600;
             color: var(--graphite);
             cursor: pointer;
-            transition: all 120ms ease;
+            transition: color 120ms ease, background-color 120ms ease, border-color 120ms ease, box-shadow 120ms ease, transform 120ms ease, opacity 120ms ease;
             user-select: none;
         }
 
         .chip-btn:hover {
-            background: #e2ddd3;
+            background: var(--color-paper-3);
             color: var(--ink);
             border-color: var(--signal-orange);
         }
 
         .chip-btn.active {
             background: var(--signal-orange);
-            color: #ffffff;
+            color: var(--color-on-fill);
             border-color: var(--signal-orange);
         }
 
@@ -400,21 +392,21 @@
             display: flex;
             gap: 6px;
             min-width: max-content;
-            padding-bottom: 2px;
+            padding-bottom: var(--space-3xs);
         }
 
         .tab-btn {
-            background: #ded9cd;
+            background: var(--color-rule);
             border: 1px solid var(--rule);
             border-bottom: none;
             border-radius: 6px 6px 0 0;
-            padding: 9px 16px;
+            padding: 9px var(--space-md);
             font-family: var(--font-ui);
             font-size: 13px;
             font-weight: 700;
             color: var(--graphite);
             cursor: pointer;
-            transition: all 150ms ease;
+            transition: color 150ms ease, background-color 150ms ease, border-color 150ms ease, box-shadow 150ms ease, transform 150ms ease, opacity 150ms ease;
             display: flex;
             align-items: center;
             gap: 6px;
@@ -424,15 +416,15 @@
         }
 
         .tab-btn:hover {
-            background: #d4cec0;
+            background: var(--color-rule);
             color: var(--ink);
         }
 
         .tab-btn.active {
             background: var(--signal-orange);
-            color: #ffffff;
+            color: var(--color-on-fill);
             border-color: var(--signal-orange);
-            box-shadow: 0 2px 6px rgba(200, 59, 14, 0.25);
+            box-shadow: 0 2px 6px color-mix(in oklch, var(--clin-danger) 25%, transparent);
         }
 
         .tab-panel {
@@ -456,23 +448,23 @@
             justify-content: space-between;
             padding: 10px 14px;
             border-radius: 6px;
-            margin: 16px 0 12px 0;
+            margin: var(--space-md) 0 var(--space-sm) 0;
             font-weight: 700;
             font-size: 13.5px;
             letter-spacing: 0.02em;
         }
 
         .partition-hypo {
-            background: #eff6ff;
-            color: #1e40af;
-            border: 1px solid #bfdbfe;
+            background: var(--color-paper-2);
+            color: var(--color-focus);
+            border: 1px solid var(--color-accent-soft);
             border-left: 5px solid var(--signal-blue);
         }
 
         .partition-hyper {
-            background: #fef2f2;
-            color: #991b1b;
-            border: 1px solid #fecaca;
+            background: var(--clin-danger-bg);
+            color: var(--clin-danger-deep);
+            border: 1px solid var(--clin-danger-edge);
             border-left: 5px solid var(--signal-red);
         }
 
@@ -480,31 +472,31 @@
         .grid-2 {
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
-            gap: 16px;
-            margin-bottom: 16px;
+            gap: var(--space-md);
+            margin-bottom: var(--space-md);
         }
 
         .grid-3 {
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-            gap: 16px;
-            margin-bottom: 16px;
+            gap: var(--space-md);
+            margin-bottom: var(--space-md);
         }
 
         .grid-4 {
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-            gap: 12px;
-            margin-bottom: 16px;
+            gap: var(--space-sm);
+            margin-bottom: var(--space-md);
         }
 
         .card {
             background: var(--surface-card);
             border: 1px solid var(--rule);
             border-radius: 8px;
-            padding: 16px;
+            padding: var(--space-md);
             position: relative;
-            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.02);
+            box-shadow: 0 1px 3px color-mix(in oklch, var(--color-ink) 2%, transparent);
         }
 
         .card-header {
@@ -512,20 +504,20 @@
             font-weight: 700;
             color: var(--ink);
             border-bottom: 1px solid var(--rule);
-            padding-bottom: 8px;
-            margin-bottom: 12px;
+            padding-bottom: var(--space-xs);
+            margin-bottom: var(--space-sm);
             display: flex;
             justify-content: space-between;
             align-items: center;
-            gap: 8px;
+            gap: var(--space-xs);
             flex-wrap: wrap;
         }
 
         .card-sub {
             background: var(--surface-sub);
             border-radius: 6px;
-            padding: 12px;
-            margin-top: 12px;
+            padding: var(--space-sm);
+            margin-top: var(--space-sm);
             border: 1px solid var(--rule);
         }
 
@@ -535,34 +527,34 @@
             border-radius: 6px;
             font-size: 12.5px;
             line-height: 1.45;
-            margin-bottom: 12px;
+            margin-bottom: var(--space-sm);
             display: flex;
-            gap: 8px;
+            gap: var(--space-xs);
             align-items: flex-start;
         }
 
         .alert-danger {
-            background: #fef2f2;
-            border: 1px solid #fecaca;
-            color: #991b1b;
+            background: var(--clin-danger-bg);
+            border: 1px solid var(--clin-danger-edge);
+            color: var(--clin-danger-deep);
         }
 
         .alert-warning {
-            background: #fffbeb;
-            border: 1px solid #fef3c7;
-            color: #92400e;
+            background: var(--clin-warn-bg);
+            border: 1px solid var(--clin-warn-bg);
+            color: var(--clin-urgent);
         }
 
         .alert-info {
-            background: #eff6ff;
-            border: 1px solid #dbeafe;
-            color: #1e40af;
+            background: var(--color-paper-2);
+            border: 1px solid var(--color-paper-3);
+            color: var(--color-focus);
         }
 
         .alert-success {
-            background: #f0fdf4;
-            border: 1px solid #bbf7d0;
-            color: #166534;
+            background: var(--clin-ok-bg);
+            border: 1px solid var(--clin-ok-tint);
+            color: var(--clin-ok-deep);
         }
 
         /* ══ Result Badges & Values ══ */
@@ -570,25 +562,25 @@
             display: flex;
             align-items: center;
             justify-content: space-between;
-            background: #1e293b;
-            color: #ffffff;
-            padding: 12px 16px;
+            background: var(--color-ink-2);
+            color: var(--color-on-fill);
+            padding: var(--space-sm) var(--space-md);
             border-radius: 6px;
-            margin-bottom: 12px;
+            margin-bottom: var(--space-sm);
             gap: 10px;
         }
 
         .stat-label {
             font-size: 12px;
             font-weight: 600;
-            color: #cbd5e1;
+            color: var(--color-rule);
         }
 
         .stat-value {
             font-family: var(--font-mono);
             font-size: 1.45rem;
             font-weight: 700;
-            color: #38bdf8;
+            color: var(--color-accent-edge);
             font-variant-numeric: tabular-nums;
             text-align: right;
             white-space: nowrap;
@@ -596,16 +588,16 @@
 
         .stat-unit {
             font-size: 12px;
-            color: #94a3b8;
+            color: var(--color-muted);
             font-family: var(--font-ui);
-            margin-left: 4px;
+            margin-left: var(--space-2xs);
         }
 
         /* ══ Sliders & Controls ══ */
         .slider-row {
             display: flex;
             align-items: center;
-            gap: 8px;
+            gap: var(--space-xs);
         }
 
         .slider-control {
@@ -618,19 +610,19 @@
         .radio-group {
             display: flex;
             flex-wrap: wrap;
-            gap: 8px;
-            margin-top: 4px;
+            gap: var(--space-xs);
+            margin-top: var(--space-2xs);
         }
 
         .radio-label {
-            background: #ffffff;
+            background: var(--color-surface);
             border: 1px solid var(--rule-dark);
             border-radius: 5px;
-            padding: 7px 12px;
+            padding: 7px var(--space-sm);
             font-size: 12px;
             font-weight: 600;
             cursor: pointer;
-            transition: all 120ms ease;
+            transition: color 120ms ease, background-color 120ms ease, border-color 120ms ease, box-shadow 120ms ease, transform 120ms ease, opacity 120ms ease;
             display: inline-flex;
             align-items: center;
             gap: 6px;
@@ -655,9 +647,9 @@
         .decision-step {
             background: var(--surface-sub);
             border-left: 4px solid var(--signal-blue);
-            padding: 12px 14px;
+            padding: var(--space-sm) 14px;
             border-radius: 0 6px 6px 0;
-            margin-bottom: 12px;
+            margin-bottom: var(--space-sm);
         }
 
         .decision-step h4 {
@@ -672,7 +664,7 @@
             justify-content: flex-end;
             gap: 10px;
             border-top: 2px solid var(--rule);
-            padding-top: 16px;
+            padding-top: var(--space-md);
             margin-top: 20px;
             flex-wrap: wrap;
         }
@@ -685,7 +677,7 @@
             border-radius: 5px;
             cursor: pointer;
             border: 1px solid transparent;
-            transition: all 140ms ease;
+            transition: color 140ms ease, background-color 140ms ease, border-color 140ms ease, box-shadow 140ms ease, transform 140ms ease, opacity 140ms ease;
             display: inline-flex;
             align-items: center;
             gap: 6px;
@@ -696,21 +688,21 @@
 
         .btn-primary {
             background: var(--signal-orange);
-            color: #ffffff;
+            color: var(--color-on-fill);
         }
 
         .btn-primary:hover {
-            background: #b0340a;
+            background: var(--clin-danger);
         }
 
         .btn-secondary {
-            background: #ded9cd;
+            background: var(--color-rule);
             color: var(--ink);
             border-color: var(--rule-dark);
         }
 
         .btn-secondary:hover {
-            background: #cfc8b8;
+            background: var(--color-rule);
         }
 
         /* ══ Toast Notification ══ */
@@ -718,13 +710,13 @@
             position: fixed;
             bottom: 24px;
             right: 24px;
-            background: #1e293b;
-            color: #ffffff;
+            background: var(--color-ink-2);
+            color: var(--color-on-fill);
             padding: 10px 18px;
             border-radius: 6px;
             font-size: 13px;
             font-weight: 600;
-            box-shadow: 0 8px 24px rgba(0,0,0,0.25);
+            box-shadow: 0 8px 24px color-mix(in oklch, var(--color-ink) 25%, transparent);
             display: none;
             z-index: 9999;
             animation: toastIn 180ms ease-out;
@@ -738,20 +730,20 @@
         /* ══ HIS Note Card ══ */
         #his-note-card {
             display: none;
-            margin-top: 16px;
-            background: #f8fafc;
-            border: 1px solid #cbd5e1;
+            margin-top: var(--space-md);
+            background: var(--color-paper);
+            border: 1px solid var(--color-rule);
             border-radius: 8px;
-            padding: 16px;
+            padding: var(--space-md);
         }
 
         #his-note-text {
             font-family: var(--font-mono);
             font-size: 12.5px;
-            background: #ffffff;
-            border: 1px solid #cbd5e1;
+            background: var(--color-surface);
+            border: 1px solid var(--color-rule);
             border-radius: 5px;
-            padding: 12px;
+            padding: var(--space-sm);
             width: 100%;
             box-sizing: border-box;
             height: 240px;
@@ -793,8 +785,8 @@
             }
 
             body {
-                background: #ffffff !important;
-                color: #000000 !important;
+                background: var(--color-print-paper) !important;
+                color: var(--color-print-ink) !important;
                 padding: 0 !important;
             }
 
@@ -817,15 +809,15 @@
 
             #print-worksheet-area {
                 display: block !important;
-                font-family: "Sarabun", "Inter Tight", sans-serif;
-                color: #000000;
+                font-family: var(--font-body);
+                color: var(--color-print-ink);
             }
 
             .print-header-mnrh {
                 text-align: center;
-                border-bottom: 2px solid #000000;
-                padding-bottom: 8px;
-                margin-bottom: 12px;
+                border-bottom: 2px solid var(--color-print-ink);
+                padding-bottom: var(--space-xs);
+                margin-bottom: var(--space-sm);
             }
 
             .print-header-mnrh h2 {
@@ -835,33 +827,33 @@
             }
 
             .print-header-mnrh p {
-                margin: 2px 0 0;
+                margin: var(--space-3xs) 0 0;
                 font-size: 10pt;
-                color: #333333;
+                color: var(--color-ink-2);
             }
 
             .print-patient-box {
                 display: grid;
                 grid-template-columns: 2fr 1fr;
-                border: 1px solid #000000;
-                padding: 8px 12px;
+                border: 1px solid var(--color-print-ink);
+                padding: var(--space-xs) var(--space-sm);
                 margin-bottom: 14px;
                 font-size: 10pt;
             }
 
             .print-section {
-                border: 1px solid #000000;
+                border: 1px solid var(--color-print-ink);
                 border-radius: 4px;
-                padding: 10px 12px;
-                margin-bottom: 12px;
+                padding: 10px var(--space-sm);
+                margin-bottom: var(--space-sm);
                 page-break-inside: avoid;
             }
 
             .print-section-title {
                 font-weight: 700;
                 font-size: 11pt;
-                border-bottom: 1px solid #cccccc;
-                padding-bottom: 4px;
+                border-bottom: 1px solid var(--color-rule);
+                padding-bottom: var(--space-2xs);
                 margin-bottom: 6px;
             }
 
@@ -873,15 +865,24 @@
             }
 
             .print-table th, .print-table td {
-                border: 1px solid #333333;
-                padding: 5px 8px;
+                border: 1px solid var(--color-ink-2);
+                padding: 5px var(--space-xs);
                 text-align: left;
             }
 
             .print-table th {
-                background: #f0f0f0 !important;
+                background: var(--color-paper-2) !important;
                 -webkit-print-color-adjust: exact;
             }
+        }
+        .segmented-option:has(input:focus-visible) {
+            outline: 2px solid var(--color-focus);
+            outline-offset: 2px;
+        }
+        /* phone: the nav badge and subtitle give the title its row */
+        @media (max-width: 40rem) {
+            .nav-right .badge-2026,
+            .top-nav .nav-subtitle { display: none; }
         }
     </style>
 </head>
@@ -891,17 +892,17 @@
 <nav class="top-nav" role="navigation">
     <img src="../docs/Logo_of_Maharat_Nakhon_Ratchasima-removebg-preview.png" alt="MNRH Logo" class="nav-logo">
     <a href="../index.html" class="nav-home" aria-label="Home">Home</a>
-    <div style="border-left: 1px solid rgba(240, 237, 229, 0.3); padding-left: 14px; display: flex; flex-direction: column; justify-content: center;">
-        <div style="font-size: 15px; font-weight: 700; color: #ffffff; display: flex; align-items: center; gap: 6px; letter-spacing: 0.01em;">
-            ⚡ Electrolyte &amp; Acid-Base Clinical Suite
+    <div style="border-left: 1px solid color-mix(in oklch, var(--color-paper-2) 30%, transparent); padding-left: 14px; display: flex; flex-direction: column; justify-content: center;">
+        <div style="font-size: 15px; font-weight: 700; color: var(--color-on-fill); display: flex; align-items: center; gap: 6px; letter-spacing: 0.01em;">
+           Electrolyte &amp; Acid-Base Clinical Suite
         </div>
-        <div class="nav-subtitle" style="font-size: 11px; color: #cbd5e1; font-weight: 500; margin-top: 1px;">
+        <div class="nav-subtitle" style="font-size: 11px; color: var(--color-rule); font-weight: 500; margin-top: 1px;">
             MNRH Emergency Department · 2026 Evidence-Based Critical Care &amp; Nephrology Architecture
         </div>
     </div>
     <div class="nav-right" style="margin-left: auto; display: flex; align-items: center; gap: 10px;">
         <span class="badge-2026">2026 Consensus Synced</span>
-        <span id="nav-ver-display" style="font-size: 11px; color: #cbd5e1;">...</span>
+        <span id="nav-ver-display" style="font-size: 11px; color: var(--color-rule);">...</span>
     </div>
 </nav>
 
@@ -958,7 +959,7 @@
                     ↺ Normal Labs
                 </button>
                 <button type="button" id="btn-clear-labs" class="btn-xs" title="Clear all lab inputs">
-                    🧹 Clear
+                   Clear
                 </button>
                 <button type="button" id="btn-toggle-flowsheet" class="btn-xs" title="Expand or Collapse Lab Flowsheet">
                     <span id="toggle-flowsheet-icon">▲</span> Flowsheet
@@ -1097,12 +1098,12 @@
     <!-- ══ Accessible Navigation Tabs (Segmented Control) ══ -->
     <div class="tab-bar-container">
         <div class="tab-bar" role="tablist" aria-label="Electrolyte and Acid-Base Disorder Modules">
-            <button type="button" role="tab" aria-selected="true" aria-controls="tab-sodium" id="tab-btn-sodium" class="tab-btn active" data-tab="tab-sodium">💧 Sodium (Na⁺)</button>
-            <button type="button" role="tab" aria-selected="false" aria-controls="tab-potassium" id="tab-btn-potassium" class="tab-btn" data-tab="tab-potassium">⚡ Potassium (K⁺)</button>
-            <button type="button" role="tab" aria-selected="false" aria-controls="tab-acidosis" id="tab-btn-acidosis" class="tab-btn" data-tab="tab-acidosis">🧪 Metabolic Acidosis</button>
-            <button type="button" role="tab" aria-selected="false" aria-controls="tab-minerals" id="tab-btn-minerals" class="tab-btn" data-tab="tab-minerals">🦴 Calcium, Mg &amp; PO₄</button>
-            <button type="button" role="tab" aria-selected="false" aria-controls="tab-gaps" id="tab-btn-gaps" class="tab-btn" data-tab="tab-gaps">📐 Gaps &amp; Excretions</button>
-            <button type="button" role="tab" aria-selected="false" aria-controls="tab-workup" id="tab-btn-workup" class="tab-btn" data-tab="tab-workup">🧭 Diagnostic Work-up</button>
+            <button type="button" role="tab" aria-selected="true" aria-controls="tab-sodium" id="tab-btn-sodium" class="tab-btn active" data-tab="tab-sodium">Sodium (Na⁺)</button>
+            <button type="button" role="tab" aria-selected="false" aria-controls="tab-potassium" id="tab-btn-potassium" class="tab-btn" data-tab="tab-potassium">Potassium (K⁺)</button>
+            <button type="button" role="tab" aria-selected="false" aria-controls="tab-acidosis" id="tab-btn-acidosis" class="tab-btn" data-tab="tab-acidosis">Metabolic Acidosis</button>
+            <button type="button" role="tab" aria-selected="false" aria-controls="tab-minerals" id="tab-btn-minerals" class="tab-btn" data-tab="tab-minerals">Calcium, Mg &amp; PO₄</button>
+            <button type="button" role="tab" aria-selected="false" aria-controls="tab-gaps" id="tab-btn-gaps" class="tab-btn" data-tab="tab-gaps">Gaps &amp; Excretions</button>
+            <button type="button" role="tab" aria-selected="false" aria-controls="tab-workup" id="tab-btn-workup" class="tab-btn" data-tab="tab-workup">Diagnostic Work-up</button>
         </div>
     </div>
 
@@ -1112,7 +1113,7 @@
     <div id="tab-sodium" role="tabpanel" aria-labelledby="tab-btn-sodium" class="tab-panel active">
         <!-- 🔵 PART A: HYPONATREMIA MANAGEMENT -->
         <div class="partition-header partition-hypo">
-            <span>🔵 PART A: HYPONATREMIA MANAGEMENT (Na⁺ &lt; 135 mEq/L)</span>
+            <span>Part A: Hyponatremia management (Na⁺ &lt; 135 mEq/L)</span>
             <span style="font-size:11px; font-weight:600;">2026 ESE / ERBP Guidelines</span>
         </div>
 
@@ -1160,24 +1161,24 @@
         </div>
 
         <div id="na-hyper-contraindicated-alert" class="alert-box alert-danger" style="display:none; margin-bottom:14px;">
-            <span><strong>⛔ CONTRAINDICATION ALERT (Hypernatremia / Normonatremia):</strong> Patient's measured Na⁺ is <strong id="disp-na-contra-val">--</strong> mEq/L (≥ 135 mEq/L). <strong>Hypertonic Saline (3% NaCl) bolus and sodium-raising infusions are STRICTLY CONTRAINDICATED</strong> (will worsen hyperosmolality and risk cerebral demyelination/hemorrhage). Please use <strong>PART B below</strong> for Hypernatremia Free Water Deficit (FWD) management.</span>
+            <span><strong>CONTRAINDICATION ALERT (Hypernatremia / Normonatremia):</strong> Patient's measured Na⁺ is <strong id="disp-na-contra-val">--</strong> mEq/L (≥ 135 mEq/L). <strong>Hypertonic Saline (3% NaCl) bolus and sodium-raising infusions are STRICTLY CONTRAINDICATED</strong> (will worsen hyperosmolality and risk cerebral demyelination/hemorrhage). Please use <strong>PART B below</strong> for Hypernatremia Free Water Deficit (FWD) management.</span>
         </div>
 
         <div class="grid-2">
             <!-- Acute Severe Hyponatremia Bolus -->
             <div class="card">
                 <div class="card-header" style="color:var(--signal-red);">
-                    <span>🚨 Severe Symptomatic Hyponatremia (Herniation / Seizures / Coma)</span>
+                    <span>Severe Symptomatic Hyponatremia (Herniation / Seizures / Coma)</span>
                 </div>
                 <div class="alert-box alert-danger">
                     <span><strong>2026 Consensus Protocol:</strong> For active seizures, coma, GCS &lt; 8, or signs of herniation: <strong>DO NOT use slow infusion formulas</strong>. Give fixed 3% NaCl bolus to raise Na⁺ acutely by +4 to +6 mEq/L, then stop immediately.</span>
                 </div>
-                <div class="stat-banner" style="background:#7f1d1d;">
+                <div class="stat-banner" style="background:var(--clin-danger-deep);">
                     <div>
                         <div class="stat-label">Initial 3% NaCl Bolus</div>
-                        <div id="disp-3pct-bolus-subtitle" style="font-size:12px; color:#fca5a5;">Infuse over 10-20 minutes</div>
+                        <div id="disp-3pct-bolus-subtitle" style="font-size:12px; color:var(--clin-danger-tint);">Infuse over 10-20 minutes</div>
                     </div>
-                    <div id="disp-3pct-bolus" class="stat-value" style="color:#fef08a;">100 - 150 <span class="stat-unit" style="color:#fef08a;">mL</span></div>
+                    <div id="disp-3pct-bolus" class="stat-value" style="color:var(--clin-warn-tint);">100 - 150 <span class="stat-unit" style="color:var(--clin-warn-tint);">mL</span></div>
                 </div>
                 <ul style="font-size:12px; color:var(--ink); padding-left:18px; margin:8px 0; line-height:1.45;">
                     <li>Recheck serum Na⁺ 20 minutes post-infusion.</li>
@@ -1210,12 +1211,12 @@
                     </div>
                 </div>
                 <div id="na-fluid-alert" class="alert-box alert-warning" style="display:none; margin-bottom:8px;">
-                    <span>⚠️ Selected fluid is hypotonic relative to serum sodium and will lower Na⁺ further. Use hypertonic 3% NaCl or 0.9% NaCl for hyponatremia.</span>
+                    <span>Selected fluid is hypotonic relative to serum sodium and will lower Na⁺ further. Use hypertonic 3% NaCl or 0.9% NaCl for hyponatremia.</span>
                 </div>
                 <div class="stat-banner">
                     <div>
                         <div class="stat-label">Expected ΔNa⁺ per 1L Fluid</div>
-                        <div class="stat-label" style="font-size:10px; color:#94a3b8;">(Infusate Na - Serum Na) / (TBW + 1)</div>
+                        <div class="stat-label" style="font-size:10px; color:var(--color-rule);">(Infusate Na - Serum Na) / (TBW + 1)</div>
                     </div>
                     <div id="disp-delta-na-liter" class="stat-value">-- <span class="stat-unit">mEq/L</span></div>
                 </div>
@@ -1228,7 +1229,7 @@
 
         <!-- 🔴 PART B: HYPERNATREMIA MANAGEMENT -->
         <div class="partition-header partition-hyper" style="margin-top:24px;">
-            <span>🔴 PART B: HYPERNATREMIA MANAGEMENT (Na⁺ &gt; 145 mEq/L)</span>
+            <span>Part B: Hypernatremia management (Na⁺ &gt; 145 mEq/L)</span>
         </div>
 
         <div class="card">
@@ -1249,12 +1250,12 @@
                     </div>
                 </div>
                 <div>
-                    <div class="stat-banner" style="background:#1e3a8a;">
+                    <div class="stat-banner" style="background:var(--color-accent);">
                         <div>
                             <div class="stat-label">Total Free Water Deficit</div>
-                            <div style="font-size:11px; color:#93c5fd;">TBW × [(Na / 140) - 1]</div>
+                            <div style="font-size:11px; color:var(--color-accent-edge);">TBW × [(Na / 140) - 1]</div>
                         </div>
-                        <div id="disp-fwd-liters" class="stat-value" style="color:#60a5fa;">-- <span class="stat-unit" style="color:#60a5fa;">L</span></div>
+                        <div id="disp-fwd-liters" class="stat-value" style="color:var(--color-accent-edge);">-- <span class="stat-unit" style="color:var(--color-accent-edge);">L</span></div>
                     </div>
                 </div>
             </div>
@@ -1270,11 +1271,11 @@
     <div id="tab-potassium" role="tabpanel" aria-labelledby="tab-btn-potassium" class="tab-panel">
         <!-- 🔴 PART A: HYPERKALEMIA PROTOCOL -->
         <div class="partition-header partition-hyper">
-            <span>🔴 PART A: HYPERKALEMIA MANAGEMENT (K⁺ &gt; 5.0 mEq/L)</span>
+            <span>Part A: Hyperkalemia management (K⁺ &gt; 5.0 mEq/L)</span>
         </div>
 
         <div id="k-hypo-contraindicated-alert" class="alert-box alert-danger" style="display:none; margin-bottom:14px;">
-            <span><strong>⛔ CONTRAINDICATION ALERT (Hypokalemia):</strong> Patient's serum K⁺ is <strong id="disp-k-contra-val">--</strong> mEq/L (&lt; 3.5 mEq/L). <strong>Insulin, Salbutamol, and Potassium-lowering agents are STRICTLY CONTRAINDICATED</strong> (will drive potassium lower and precipitate fatal arrhythmias or cardiac arrest). Please follow <strong>PART B below</strong> for Potassium repletion.</span>
+            <span><strong>CONTRAINDICATION ALERT (Hypokalemia):</strong> Patient's serum K⁺ is <strong id="disp-k-contra-val">--</strong> mEq/L (&lt; 3.5 mEq/L). <strong>Insulin, Salbutamol, and Potassium-lowering agents are STRICTLY CONTRAINDICATED</strong> (will drive potassium lower and precipitate fatal arrhythmias or cardiac arrest). Please follow <strong>PART B below</strong> for Potassium repletion.</span>
         </div>
 
         <!-- Emergency Protocol -->
@@ -1289,18 +1290,18 @@
 
             <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(280px, 1fr)); gap:12px; margin-top:10px;">
                 <!-- Step 1 -->
-                <div class="card-sub" style="border-left:3px solid #dc2626;">
-                    <strong style="color:#dc2626; font-size:12px;">1. Membrane Stabilization (Immediate)</strong>
+                <div class="card-sub" style="border-left:3px solid var(--clin-danger-fill);">
+                    <strong style="color:var(--clin-danger); font-size:12px;">1. Membrane Stabilization (Immediate)</strong>
                     <p style="font-size:12px; margin:4px 0;">• <strong>10% Calcium Gluconate 10-20 mL IV</strong> over 2-5 min (or 10% Calcium Chloride 5-10 mL central/arrest). Onset: 1-3 min, duration: 30-60 min.</p>
                 </div>
                 <!-- Step 2 -->
-                <div class="card-sub" style="border-left:3px solid #2563eb;">
-                    <strong style="color:#2563eb; font-size:12px;">2. Intracellular Shifting (Rapid)</strong>
+                <div class="card-sub" style="border-left:3px solid var(--color-accent-mid);">
+                    <strong style="color:var(--color-accent-mid); font-size:12px;">2. Intracellular Shifting (Rapid)</strong>
                     <p style="font-size:12px; margin:4px 0;">• <strong>Regular Insulin 10 units IV + D50W 50 mL (25g)</strong> over 5 min.<br>• <strong>Salbutamol 10-20 mg</strong> nebulized.<br>• <strong>7.5% NaHCO₃ 50-100 mL (44.6-89.2 mEq)</strong> [TH] or <strong>8.4% NaHCO₃ 50-100 mEq</strong> (if pH &lt; 7.20).</p>
                 </div>
                 <!-- Step 3 -->
-                <div class="card-sub" style="border-left:3px solid #059669;">
-                    <strong style="color:#059669; font-size:12px;">3. Elimination (Definitive)</strong>
+                <div class="card-sub" style="border-left:3px solid var(--clin-ok-fill);">
+                    <strong style="color:var(--clin-ok); font-size:12px;">3. Elimination (Definitive)</strong>
                     <p style="font-size:12px; margin:4px 0;">• <strong>Furosemide 40-80 mg IV</strong>.<br>• <strong>Lokelma (SZC) 10g PO</strong> TID (Avoid Kayexalate/SPS due to colonic necrosis).<br>• <strong>Emergent Hemodialysis</strong> if refractory.</p>
                 </div>
             </div>
@@ -1333,7 +1334,7 @@
 
         <!-- 🔵 PART B: HYPOKALEMIA MANAGEMENT -->
         <div class="partition-header partition-hypo">
-            <span>🔵 PART B: HYPOKALEMIA MANAGEMENT &amp; IV DRIP CALCULATOR (K⁺ &lt; 3.5 mEq/L)</span>
+            <span>Part B: Hypokalemia management &amp; IV drip calculator (K⁺ &lt; 3.5 mEq/L)</span>
         </div>
 
         <div class="grid-2">
@@ -1356,7 +1357,7 @@
                 <div class="stat-banner">
                     <div>
                         <div class="stat-label">Estimated Total Body Deficit</div>
-                        <div id="disp-hypok-severity" style="font-size:11px; color:#cbd5e1;">--</div>
+                        <div id="disp-hypok-severity" style="font-size:11px; color:var(--color-rule);">--</div>
                     </div>
                     <div id="disp-hypok-deficit" class="stat-value">-- <span class="stat-unit">mEq</span></div>
                 </div>
@@ -1414,12 +1415,12 @@
                         <input type="number" id="k-iv-rate-input" class="input-control-sm" value="100" min="10" max="300" style="width:80px; height:36px;">
                     </div>
                 </div>
-                <div class="stat-banner" style="background:#0f766e;">
+                <div class="stat-banner" style="background:var(--color-accent-mid);">
                     <div>
                         <div class="stat-label">Delivered K⁺ Rate &amp; Duration</div>
-                        <div id="disp-k-duration" style="font-size:11px; color:#ccfbf1;">10.0 hours per 1,000 mL bottle</div>
+                        <div id="disp-k-duration" style="font-size:11px; color:var(--color-paper-2);">10.0 hours per 1,000 mL bottle</div>
                     </div>
-                    <div id="disp-k-delivery-rate" class="stat-value" style="color:#5eead4;">4.0 <span class="stat-unit" style="color:#5eead4;">mEq/hr</span></div>
+                    <div id="disp-k-delivery-rate" class="stat-value" style="color:var(--color-accent-edge);">4.0 <span class="stat-unit" style="color:var(--color-accent-edge);">mEq/hr</span></div>
                 </div>
                 <div id="k-safety-alert" class="alert-box alert-success" style="margin-top:6px;">
                     <span>✓ Parameters within safe clinical limits for Peripheral line.</span>
@@ -1433,7 +1434,7 @@
     ════════════════════════════════════════ -->
     <div id="tab-acidosis" role="tabpanel" aria-labelledby="tab-btn-acidosis" class="tab-panel">
         <div id="acid-alkalemia-alert" class="alert-box alert-danger" style="display:none; margin-bottom:14px;">
-            <span><strong>⛔ CONTRAINDICATION ALERT (Alkalemia):</strong> Blood pH is <strong id="disp-acid-ph-val">--</strong> (≥ 7.45) or Serum HCO₃⁻ is <strong id="disp-acid-hco3-val">--</strong> mEq/L. <strong>Intravenous Sodium Bicarbonate is STRICTLY CONTRAINDICATED</strong> (will worsen metabolic alkalosis, drop ionized calcium causing tetany, trigger hypokalemia, and impair tissue oxygen delivery).</span>
+            <span><strong>CONTRAINDICATION ALERT (Alkalemia):</strong> Blood pH is <strong id="disp-acid-ph-val">--</strong> (≥ 7.45) or Serum HCO₃⁻ is <strong id="disp-acid-hco3-val">--</strong> mEq/L. <strong>Intravenous Sodium Bicarbonate is STRICTLY CONTRAINDICATED</strong> (will worsen metabolic alkalosis, drop ionized calcium causing tetany, trigger hypokalemia, and impair tissue oxygen delivery).</span>
         </div>
 
         <div class="grid-2">
@@ -1446,8 +1447,8 @@
                 <div class="input-group" style="margin-bottom:12px;">
                     <label for="acid-formulation">Select NaHCO₃ Formulation</label>
                     <select id="acid-formulation" class="input-control-sm" style="height:38px; width:100%;">
-                        <option value="75" selected>🇹🇭 7.5% NaHCO₃ (Thailand / GPO) — 44.6 mEq / 50 mL amp (~1,785 mOsm/L)</option>
-                        <option value="84">🌐 8.4% NaHCO₃ (International Standard) — 50.0 mEq / 50 mL amp (~2,000 mOsm/L)</option>
+                        <option value="75" selected>7.5% NaHCO₃ (Thailand / GPO) — 44.6 mEq / 50 mL amp (~1,785 mOsm/L)</option>
+                        <option value="84">8.4% NaHCO₃ (International Standard) — 50.0 mEq / 50 mL amp (~2,000 mOsm/L)</option>
                     </select>
                 </div>
                 <div class="grid-2">
@@ -1476,20 +1477,20 @@
                 <div class="stat-banner" style="margin-top:12px;">
                     <div>
                         <div class="stat-label">Calculated Total Body Deficit</div>
-                        <div id="disp-bicarb-half" style="font-size:11px; color:#cbd5e1;">--</div>
+                        <div id="disp-bicarb-half" style="font-size:11px; color:var(--color-rule);">--</div>
                     </div>
                     <div id="disp-bicarb-total" class="stat-value">-- <span class="stat-unit">mEq</span></div>
                 </div>
                 <!-- Slow IV Push & Continuous Infusion Cards -->
                 <div class="card-sub" style="border-left:3px solid var(--signal-amber);">
-                    <strong style="font-size:12px; color:var(--ink);">⚡ Acute / Slow IV Push (Undiluted in Emergencies):</strong>
+                    <strong style="font-size:12px; color:var(--ink);">Acute / Slow IV Push (Undiluted in Emergencies):</strong>
                     <p id="disp-bicarb-push-dose" style="font-size:12px; margin:4px 0 0; color:var(--graphite);">
                         Give <strong>1 - 2 ampules (50 - 100 mL = 44.6 - 89.2 mEq of 7.5% NaHCO₃)</strong> slow IV push over 2 - 5 min for acute severe instability.
                     </p>
                 </div>
                 <div class="card-sub" style="border-left:3px solid var(--signal-blue); margin-top:8px;">
                     <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
-                        <strong style="font-size:12px; color:var(--ink);">💧 Isotonic Continuous Infusion Recipe (~150 mEq/L):</strong>
+                        <strong style="font-size:12px; color:var(--ink);">Isotonic Continuous Infusion Recipe (~150 mEq/L):</strong>
                         <span id="disp-bicarb-form-badge" style="font-size:11px; font-weight:700; color:var(--signal-orange);">7.5% GPO</span>
                     </div>
                     <p id="disp-bicarb-recipe" style="font-size:12px; margin:4px 0 0; color:var(--graphite); line-height:1.45;">
@@ -1543,13 +1544,13 @@
                 </div>
 
                 <!-- Salicylate Urinary Alkalinization Dynamic Card -->
-                <div id="salicylate-protocol-card" class="card-sub" style="display:none; border-left:3px solid #7c3aed; background:#faf5ff;">
-                    <strong style="color:#6b21a8; font-size:12px;">🧪 Salicylate Urinary Alkalinization Protocol (Aspirin Toxicity):</strong>
-                    <ul style="font-size:12px; margin:4px 0 0; padding-left:18px; color:#4c1d95; line-height:1.45;">
+                <div id="salicylate-protocol-card" class="card-sub" style="display:none; border-left:3px solid var(--clin-neuro); background:var(--clin-neuro-bg);">
+                    <strong style="color:var(--clin-neuro-deep); font-size:12px;">Salicylate Urinary Alkalinization Protocol (Aspirin Toxicity):</strong>
+                    <ul style="font-size:12px; margin:4px 0 0; padding-left:18px; color:var(--clin-neuro-deep); line-height:1.45;">
                         <li><strong>Target:</strong> Urine pH <strong>7.5 - 8.0</strong> (Blood pH ≤ 7.55).</li>
                         <li><strong>Recipe:</strong> <span id="disp-salicylate-recipe">3.5 amp (156 mEq) 7.5% NaHCO₃ + 20 - 40 mEq KCl in 850 mL D5W</span>.</li>
                         <li><strong>Calculated Infusion Rate:</strong> <strong id="disp-salicylate-rate">120 mL/hr</strong> (1.5 - 2.0 mL/kg/hr).</li>
-                        <li><strong>⚠️ Mandatory Potassium:</strong> Maintain serum K⁺ ≥ 4.0 - 4.5 mEq/L. Hypokalemia triggers renal H⁺ excretion via H⁺/K⁺ ATPase, causing paradoxical aciduria and treatment failure.</li>
+                        <li><strong>Mandatory Potassium:</strong> Maintain serum K⁺ ≥ 4.0 - 4.5 mEq/L. Hypokalemia triggers renal H⁺ excretion via H⁺/K⁺ ATPase, causing paradoxical aciduria and treatment failure.</li>
                         <li><strong>Hemodialysis Triggers:</strong> Salicylate &gt; 100 mg/dL (acute), &gt; 60 mg/dL (chronic with AKI), altered mental status, pulmonary edema, or severe refractory acidosis.</li>
                     </ul>
                 </div>
@@ -1559,41 +1560,41 @@
         <!-- Emergent Dialysis Indications (AEIOU) -->
         <div class="card" style="margin-top:16px;">
             <div class="card-header" style="color:var(--signal-red);">
-                <span>🚨 Emergent Indications for Renal Replacement Therapy (RRT / Dialysis) — "AEIOU" Criteria</span>
+                <span>Emergent Indications for Renal Replacement Therapy (RRT / Dialysis) — "AEIOU" Criteria</span>
             </div>
             <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(200px, 1fr)); gap:10px; font-size:12px;">
-                <div class="card-sub" style="border-left:3px solid #dc2626;"><strong>A - Acidemia:</strong> Severe metabolic acidosis (pH &lt; 7.15 - 7.20) refractory to medical treatment.</div>
-                <div class="card-sub" style="border-left:3px solid #dc2626;"><strong>E - Electrolytes:</strong> Severe hyperkalemia (K⁺ &gt; 6.5 mEq/L or ECG changes) unresponsive to shifting/binders.</div>
-                <div class="card-sub" style="border-left:3px solid #dc2626;"><strong>I - Ingestions:</strong> Toxic alcohols (Methanol, Ethylene glycol), Salicylate (&gt; 100 mg/dL), Lithium, Theophylline.</div>
-                <div class="card-sub" style="border-left:3px solid #dc2626;"><strong>O - Overload:</strong> Acute pulmonary edema / severe volume overload refractory to diuretics.</div>
-                <div class="card-sub" style="border-left:3px solid #dc2626;"><strong>U - Uremia:</strong> Uremic encephalopathy, pericarditis, pleuritis, or uremic bleeding (BUN &gt; 100 mg/dL).</div>
+                <div class="card-sub" style="border-left:3px solid var(--clin-danger-fill);"><strong>A - Acidemia:</strong> Severe metabolic acidosis (pH &lt; 7.15 - 7.20) refractory to medical treatment.</div>
+                <div class="card-sub" style="border-left:3px solid var(--clin-danger-fill);"><strong>E - Electrolytes:</strong> Severe hyperkalemia (K⁺ &gt; 6.5 mEq/L or ECG changes) unresponsive to shifting/binders.</div>
+                <div class="card-sub" style="border-left:3px solid var(--clin-danger-fill);"><strong>I - Ingestions:</strong> Toxic alcohols (Methanol, Ethylene glycol), Salicylate (&gt; 100 mg/dL), Lithium, Theophylline.</div>
+                <div class="card-sub" style="border-left:3px solid var(--clin-danger-fill);"><strong>O - Overload:</strong> Acute pulmonary edema / severe volume overload refractory to diuretics.</div>
+                <div class="card-sub" style="border-left:3px solid var(--clin-danger-fill);"><strong>U - Uremia:</strong> Uremic encephalopathy, pericarditis, pleuritis, or uremic bleeding (BUN &gt; 100 mg/dL).</div>
             </div>
         </div>
 
         <!-- ⚠️ 5 Critical Hazards of Bicarbonate -->
         <div class="card" style="margin-top:16px;">
             <div class="card-header" style="color:var(--signal-amber);">
-                <span>⚠️ 5 Critical Hazards of IV Sodium Bicarbonate</span>
+                <span>5 Critical Hazards of IV Sodium Bicarbonate</span>
             </div>
             <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(200px, 1fr)); gap:10px; font-size:12px;">
-                <div class="card-sub" style="border-left:3px solid #d97706;">
-                    <strong>🧠 1. Paradoxical CNS Acidosis</strong>
+                <div class="card-sub" style="border-left:3px solid var(--clin-urgent-fill);">
+                    <strong>1. Paradoxical CNS Acidosis</strong>
                     <p style="margin:4px 0 0; color:var(--graphite);">CO₂ crosses BBB rapidly while HCO₃⁻ crosses slowly, worsening intracellular acidosis if hypoventilating.</p>
                 </div>
-                <div class="card-sub" style="border-left:3px solid #d97706;">
-                    <strong>⚡ 2. Acute Severe Hypokalemia</strong>
+                <div class="card-sub" style="border-left:3px solid var(--clin-urgent-fill);">
+                    <strong>2. Acute Severe Hypokalemia</strong>
                     <p style="margin:4px 0 0; color:var(--graphite);">Alkalinization drives K⁺ rapidly into cells, precipitating fatal cardiac arrhythmias. Keep K⁺ &gt; 4.0.</p>
                 </div>
-                <div class="card-sub" style="border-left:3px solid #d97706;">
-                    <strong>🦴 3. Ionized Hypocalcemia</strong>
+                <div class="card-sub" style="border-left:3px solid var(--clin-urgent-fill);">
+                    <strong>3. Ionized Hypocalcemia</strong>
                     <p style="margin:4px 0 0; color:var(--graphite);">Higher pH increases calcium binding to albumin, sharply dropping ionized Ca²⁺ and depressing cardiac inotropy.</p>
                 </div>
-                <div class="card-sub" style="border-left:3px solid #d97706;">
-                    <strong>🌊 4. Hyperosmolar Overload</strong>
+                <div class="card-sub" style="border-left:3px solid var(--clin-urgent-fill);">
+                    <strong>4. Hyperosmolar Overload</strong>
                     <p style="margin:4px 0 0; color:var(--graphite);">7.5% (1,785 mOsm/L) and 8.4% (2,000 mOsm/L) carry heavy sodium loads; can cause pulmonary edema.</p>
                 </div>
-                <div class="card-sub" style="border-left:3px solid #d97706;">
-                    <strong>🩸 5. Impaired O₂ Delivery</strong>
+                <div class="card-sub" style="border-left:3px solid var(--clin-urgent-fill);">
+                    <strong>5. Impaired O₂ Delivery</strong>
                     <p style="margin:4px 0 0; color:var(--graphite);">Alkalemia shifts the oxyhemoglobin curve to the left (decreases P50), impairing oxygen unloading to ischemic tissues.</p>
                 </div>
             </div>
@@ -1612,7 +1613,7 @@
             <!-- 1. Calcium Module Card -->
             <div class="card" style="border-top:4px solid var(--signal-blue);">
                 <div class="card-header" style="color:var(--signal-blue);">
-                    <span>🦴 1. Calcium (Ca²⁺) Assessment</span>
+                    <span>1. Calcium (Ca²⁺) Assessment</span>
                 </div>
                 <div class="input-group" style="margin-bottom:8px;">
                     <label for="min-ica">Direct Ionized Ca²⁺ (mmol/L) [Priority]</label>
@@ -1639,9 +1640,9 @@
                 <div class="stat-banner" style="margin-top:12px; min-height:48px;">
                     <div>
                         <div class="stat-label">Calcium Status</div>
-                        <div id="disp-ca-status-desc" style="font-size:11px; color:#cbd5e1;">Enter lab values</div>
+                        <div id="disp-ca-status-desc" style="font-size:11px; color:var(--color-rule);">Enter lab values</div>
                     </div>
-                    <div id="disp-ca-status" class="stat-value" style="color:#94a3b8; font-size:1.15rem;">--</div>
+                    <div id="disp-ca-status" class="stat-value" style="color:var(--color-muted); font-size:1.15rem;">--</div>
                 </div>
 
                 <div id="disp-ca-treatment-box" class="card-sub" style="font-size:12px;">
@@ -1653,7 +1654,7 @@
             <!-- 2. Magnesium Module Card -->
             <div class="card" style="border-top:4px solid var(--signal-cyan);">
                 <div class="card-header" style="color:var(--signal-cyan);">
-                    <span>⚡ 2. Magnesium (Mg²⁺) Assessment</span>
+                    <span>2. Magnesium (Mg²⁺) Assessment</span>
                 </div>
                 <div class="input-group" style="margin-bottom:8px;">
                     <label for="min-mg">Serum Mg²⁺ (mg/dL)</label>
@@ -1673,12 +1674,12 @@
                     </label>
                 </div>
 
-                <div class="stat-banner" style="margin-top:12px; background:#0f766e; min-height:48px;">
+                <div class="stat-banner" style="margin-top:12px; background:var(--color-accent-mid); min-height:48px;">
                     <div>
                         <div class="stat-label">Magnesium Status</div>
-                        <div id="disp-mg-status-desc" style="font-size:11px; color:#ccfbf1;">Enter lab values</div>
+                        <div id="disp-mg-status-desc" style="font-size:11px; color:var(--color-paper-2);">Enter lab values</div>
                     </div>
-                    <div id="disp-mg-status" class="stat-value" style="color:#94a3b8; font-size:1.15rem;">--</div>
+                    <div id="disp-mg-status" class="stat-value" style="color:var(--color-muted); font-size:1.15rem;">--</div>
                 </div>
 
                 <div id="disp-mg-treatment-box" class="card-sub" style="font-size:12px;">
@@ -1690,7 +1691,7 @@
             <!-- 3. Phosphate Module Card -->
             <div class="card" style="border-top:4px solid var(--signal-purple);">
                 <div class="card-header" style="color:var(--signal-purple);">
-                    <span>🧪 3. Phosphate (PO₄³⁻) Assessment</span>
+                    <span>3. Phosphate (PO₄³⁻) Assessment</span>
                 </div>
                 <div class="input-group" style="margin-bottom:8px;">
                     <label for="min-po4">Serum PO₄³⁻ (mg/dL)</label>
@@ -1704,12 +1705,12 @@
                     </div>
                 </div>
                 
-                <div class="stat-banner" style="margin-top:12px; background:#581c87; min-height:48px;">
+                <div class="stat-banner" style="margin-top:12px; background:var(--clin-neuro-deep); min-height:48px;">
                     <div>
                         <div class="stat-label">Phosphate Status</div>
-                        <div id="disp-po4-status-desc" style="font-size:11px; color:#e9d5ff;">Enter lab values</div>
+                        <div id="disp-po4-status-desc" style="font-size:11px; color:var(--clin-neuro-tint);">Enter lab values</div>
                     </div>
-                    <div id="disp-po4-status" class="stat-value" style="color:#94a3b8; font-size:1.15rem;">--</div>
+                    <div id="disp-po4-status" class="stat-value" style="color:var(--color-muted); font-size:1.15rem;">--</div>
                 </div>
 
                 <div id="disp-po4-treatment-box" class="card-sub" style="font-size:12px;">
@@ -1754,7 +1755,7 @@
                 <div class="stat-banner" style="margin-top:12px;">
                     <div>
                         <div class="stat-label">Albumin-Corrected Anion Gap</div>
-                        <div id="disp-gap-interp" style="font-size:11px; color:#cbd5e1;">--</div>
+                        <div id="disp-gap-interp" style="font-size:11px; color:var(--color-rule);">--</div>
                     </div>
                     <div id="disp-gap-corr" class="stat-value">-- <span class="stat-unit">mEq/L</span></div>
                 </div>
@@ -1792,12 +1793,12 @@
                         <input type="number" id="gap-ethanol" class="input-control-sm" style="font-family:var(--font-mono); font-size:13.5px; height:38px;" value="">
                     </div>
                 </div>
-                <div class="stat-banner" style="background:#1e3a8a; margin-top:10px;">
+                <div class="stat-banner" style="background:var(--color-accent); margin-top:10px;">
                     <div>
                         <div class="stat-label">Serum Osmolar Gap</div>
-                        <div style="font-size:10px; color:#93c5fd;">Normal ≤ 10 mOsm/kg</div>
+                        <div style="font-size:10px; color:var(--color-accent-edge);">Normal ≤ 10 mOsm/kg</div>
                     </div>
-                    <div id="disp-osm-gap" class="stat-value" style="color:#60a5fa;">-- <span class="stat-unit" style="color:#60a5fa;">mOsm</span></div>
+                    <div id="disp-osm-gap" class="stat-value" style="color:var(--color-accent-edge);">-- <span class="stat-unit" style="color:var(--color-accent-edge);">mOsm</span></div>
                 </div>
                 <div class="card-sub">
                     <strong style="font-size:12px;">Urine Anion Gap (UAG = U_Na + U_K - U_Cl):</strong>
@@ -1816,7 +1817,7 @@
         <!-- ══ Fractional Excretions & Renal Clearance Suite ══ -->
         <div class="card" style="margin-top:16px; border-top:4px solid var(--signal-orange);">
             <div class="card-header" style="color:var(--signal-orange);">
-                <span>🧪 Fractional Excretions Suite (FE_Na, FE_Urea, FE_Urate, CCCR)</span>
+                <span>Fractional Excretions Suite (FE_Na, FE_Urea, FE_Urate, CCCR)</span>
                 <span style="font-size:11px; color:var(--graphite);">KDIGO &amp; Endocrine Society Reference</span>
             </div>
             
@@ -1899,7 +1900,7 @@
             <!-- 1. Hyponatremia Wizard (Blue Theme) -->
             <div class="card" style="border-top:4px solid var(--signal-blue);">
                 <div class="card-header" style="color:var(--signal-blue);">
-                    <span>💧 1. Hyponatremia Diagnostic Wizard</span>
+                    <span>1. Hyponatremia Diagnostic Wizard</span>
                 </div>
                 <div class="decision-step" style="border-left-color:var(--signal-blue);">
                     <h4>Step 1: Serum Tonicity</h4>
@@ -1941,7 +1942,7 @@
             <!-- 2. Hypernatremia Wizard (Red Theme) -->
             <div class="card" style="border-top:4px solid var(--signal-red);">
                 <div class="card-header" style="color:var(--signal-red);">
-                    <span>🔥 2. Hypernatremia Diagnostic Wizard</span>
+                    <span>2. Hypernatremia Diagnostic Wizard</span>
                 </div>
                 <div class="decision-step" style="border-left-color:var(--signal-red);">
                     <h4>Step 1: Urine Osmolality</h4>
@@ -1971,7 +1972,7 @@
             <!-- 3. Hypokalemia Wizard (Teal Theme) -->
             <div class="card" style="border-top:4px solid var(--signal-cyan);">
                 <div class="card-header" style="color:var(--signal-cyan);">
-                    <span>⚡ 3. Hypokalemia Diagnostic Wizard (Spot U_K/U_Cr)</span>
+                    <span>3. Hypokalemia Diagnostic Wizard (Spot U_K/U_Cr)</span>
                 </div>
                 <div class="decision-step" style="border-left-color:var(--signal-cyan);">
                     <h4>Step 1: Spot Urine K⁺/Cr Ratio (Replaces TTKG)</h4>
@@ -2011,7 +2012,7 @@
             <!-- 4. Hyperkalemia Wizard (Amber Theme) -->
             <div class="card" style="border-top:4px solid var(--signal-amber);">
                 <div class="card-header" style="color:var(--signal-amber);">
-                    <span>⚡ 4. Hyperkalemia Diagnostic Wizard</span>
+                    <span>4. Hyperkalemia Diagnostic Wizard</span>
                 </div>
                 <div class="decision-step" style="border-left-color:var(--signal-amber);">
                     <h4>Step 1: Artifact &amp; Shift Screen</h4>
@@ -2047,7 +2048,7 @@
             <!-- 5. Metabolic Acidosis Wizard (Purple Theme) -->
             <div class="card" style="border-top:4px solid var(--signal-purple);">
                 <div class="card-header" style="color:var(--signal-purple);">
-                    <span>🧪 5. Metabolic Acidosis Diagnostic Wizard</span>
+                    <span>5. Metabolic Acidosis Diagnostic Wizard</span>
                 </div>
                 <div class="decision-step" style="border-left-color:var(--signal-purple);">
                     <h4>Step 1: Modern ISE Anion Gap</h4>
@@ -2080,7 +2081,7 @@
             <!-- 6. Metabolic Alkalosis Wizard (Emerald Theme) -->
             <div class="card" style="border-top:4px solid var(--signal-emerald);">
                 <div class="card-header" style="color:var(--signal-emerald);">
-                    <span>🧪 6. Metabolic Alkalosis Diagnostic Wizard</span>
+                    <span>6. Metabolic Alkalosis Diagnostic Wizard</span>
                 </div>
                 <div class="decision-step" style="border-left-color:var(--signal-emerald);">
                     <h4>Step 1: Urine Chloride (U_Cl)</h4>
@@ -2106,27 +2107,27 @@
         </div>
 
         <!-- 7. Interactive Calcium & Mineral Diagnostic Wizard -->
-        <div class="card" style="margin-top:20px; border-top:4px solid #64748b;">
+        <div class="card" style="margin-top:20px; border-top:4px solid var(--color-muted);">
             <div class="card-header">
-                <span>🦴 7. Calcium, Magnesium &amp; Phosphate Diagnostic Wizard</span>
+                <span>7. Calcium, Magnesium &amp; Phosphate Diagnostic Wizard</span>
                 <span style="font-size:11px; color:var(--graphite);">Interactive Decision Engine</span>
             </div>
             <div class="grid-3" style="margin-top:10px;">
-                <div class="decision-step" style="border-left-color:#64748b;">
+                <div class="decision-step" style="border-left-color:var(--color-muted);">
                     <h4>Step 1: Primary Calcium Disorder</h4>
                     <select aria-label="Step 1: Primary Calcium Disorder" id="w-ca-type" class="input-control-sm" style="height:36px; width:100%;">
                         <option value="hyper" selected>Hypercalcemia (iCa &gt; 1.33 or Ca &gt; 10.5)</option>
                         <option value="hypo">Hypocalcemia (iCa &lt; 1.15 or Ca &lt; 8.5)</option>
                     </select>
                 </div>
-                <div class="decision-step" style="border-left-color:#64748b;">
+                <div class="decision-step" style="border-left-color:var(--color-muted);">
                     <h4>Step 2: Intact PTH (pg/mL)</h4>
                     <select aria-label="Step 2: Intact PTH (pg/mL)" id="w-ca-pth" class="input-control-sm" style="height:36px; width:100%;">
                         <option value="high" selected>Elevated / Inappropriately Normal PTH (&gt; 20 pg/mL)</option>
                         <option value="suppressed">Suppressed PTH (&lt; 15-20 pg/mL)</option>
                     </select>
                 </div>
-                <div class="decision-step" style="border-left-color:#64748b;">
+                <div class="decision-step" style="border-left-color:var(--color-muted);">
                     <h4>Step 3: CCCR / Vitamin D</h4>
                     <select aria-label="Step 3: CCCR / Vitamin D" id="w-ca-cccr" class="input-control-sm" style="height:36px; width:100%;">
                         <option value="high" selected>CCCR &gt; 0.02 (Renal Ca Excretion High)</option>
@@ -2148,26 +2149,26 @@
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; flex-wrap:wrap; gap:8px;">
             <strong style="font-size:12.5px; color:var(--ink);">Generated HIS Clinical Documentation (Smart Sparse Output)</strong>
             <div style="display:flex; gap:6px;">
-                <button type="button" id="btn-copy-note" class="btn btn-primary" style="padding:5px 14px; font-size:11.5px;">📋 Copy to Clipboard</button>
+                <button type="button" id="btn-copy-note" class="btn btn-primary" style="padding:5px 14px; font-size:11.5px;">Copy to Clipboard</button>
             </div>
         </div>
         <textarea aria-label="Generated HIS note text" id="his-note-text" readonly></textarea>
     </div>
 
     <div class="action-bar">
-        <button type="button" id="btn-gen-note" class="btn btn-primary">📝 Generate HIS Note</button>
-        <button type="button" id="btn-print" class="btn btn-secondary">🖨️ Print Worksheet</button>
+        <button type="button" id="btn-gen-note" class="btn btn-primary">Generate HIS Note</button>
+        <button type="button" id="btn-print" class="btn btn-secondary">Print Worksheet</button>
         <button type="button" id="btn-reset" class="btn btn-secondary">↺ Reset</button>
     </div>
 
     <!-- Clinical Evidence & Guidelines Drawer -->
-    <div class="reference-card no-print" style="margin-top:16px; padding:14px 18px; background:#f8f7f4; border:1px solid #d8d4c8; border-radius:8px; font-size:12.5px; color:#4a4a4a;">
+    <div class="reference-card no-print" style="margin-top:16px; padding:14px 18px; background:var(--color-paper); border:1px solid var(--color-rule); border-radius:8px; font-size:12.5px; color:var(--color-muted);">
         <details>
-            <summary style="font-weight:700; cursor:pointer; color:#1a1a1a; display:flex; align-items:center; justify-content:space-between;">
-                <span>📚 ข้อมูลอ้างอิงและแนวทางเวชปฏิบัติ (Electrolyte &amp; Acid-Base Evidence &amp; KDIGO/IFCC 2026)</span>
-                <span style="font-size:11px; color:#737373;">KDIGO 2024 / IFCC 2026 / BICAR-ICU / ADA 2024-2026</span>
+            <summary style="font-weight:700; cursor:pointer; color:var(--color-ink); display:flex; align-items:center; justify-content:space-between;">
+                <span>ข้อมูลอ้างอิงและแนวทางเวชปฏิบัติ (Electrolyte &amp; Acid-Base Evidence &amp; KDIGO/IFCC 2026)</span>
+                <span style="font-size:11px; color:var(--color-muted);">KDIGO 2024 / IFCC 2026 / BICAR-ICU / ADA 2024-2026</span>
             </summary>
-            <div style="margin-top:10px; padding-top:8px; border-top:1px dashed #d8d4c8; line-height:1.6;">
+            <div style="margin-top:10px; padding-top:8px; border-top:1px dashed var(--color-rule); line-height:1.6;">
                 <ul style="margin:0; padding-left:18px;">
                     <li><strong>Direct Ionized Calcium Gold Standard (IFCC/KDIGO 2026):</strong> Payne total calcium correction formula carries a 20-40% error rate in hypoalbuminemia and critical illness. Direct Ionized Calcium (iCa²⁺ via point-of-care blood gas) is the only reliable clinical standard.</li>
                     <li><strong>BICAR-ICU Trial Evidence:</strong> In severe metabolic acidemia (pH &le; 7.20, HCO3- &le; 20, PaCO2 &le; 45) with AKI (AKIN 2-3), 4.2% Sodium Bicarbonate infusion reduces 28-day mortality and requirement for renal replacement therapy (Lancet. 2018;392:31-40).</li>
@@ -2202,8 +2203,8 @@
             <strong>eGFR:</strong> <span id="p-egfr-disp">--</span> mL/min &nbsp;|&nbsp; 
             <strong>Albumin:</strong> <span id="p-alb-disp">--</span> g/dL
         </div>
-        <div style="text-align:right; border-left:1px dashed #666; padding-left:10px;">
-            <div style="border:1px dashed #000; padding:6px; font-size:8pt; text-align:center;">
+        <div style="text-align:right; border-left:1px dashed var(--color-muted); padding-left:10px;">
+            <div style="border:1px dashed var(--color-print-ink); padding:6px; font-size:8pt; text-align:center;">
                 [ ติดสติกเกอร์ผู้ป่วย ]<br>Patient Sticker
             </div>
         </div>
@@ -2256,9 +2257,9 @@
     <div style="display:flex; justify-content:space-between; margin-top:24px; font-size:10pt;">
         <div>
             <strong>Worksheet Generated:</strong> <span id="p-time-disp">--</span><br>
-            <span style="font-size:8pt; color:#666;">2026 Evidence-Based Critical Care Architecture</span>
+            <span style="font-size:8pt; color:var(--color-muted);">2026 Evidence-Based Critical Care Architecture</span>
         </div>
-        <div style="text-align:center; width:220px; border-top:1px solid #000; padding-top:4px;">
+        <div style="text-align:center; width:220px; border-top:1px solid var(--color-print-ink); padding-top:4px;">
             Attending Physician Signature &amp; License No.
         </div>
     </div>
@@ -2591,7 +2592,7 @@
             }
         });
         recalc();
-        showToast('🧹 Cleared All Inputs');
+        showToast('Cleared All Inputs');
     });
 
     function showToast(msg) {
@@ -2763,7 +2764,7 @@
 
             const kDef = ELECTROLYTE_ENGINE.calcPotassiumDeficit(hypok);
             if (hypok >= 5.0) {
-                document.getElementById('disp-hypok-severity').innerHTML = '<span style="color:#fca5a5; font-weight:700;">⚠️ Hyperkalemic (≥5.0) — See Part A Protocol</span>';
+                document.getElementById('disp-hypok-severity').innerHTML = '<span style="color:var(--clin-danger); font-weight:700;">Hyperkalemic (≥5.0) — See Part A Protocol</span>';
                 document.getElementById('disp-hypok-deficit').textContent = '0 mEq';
             } else {
                 document.getElementById('disp-hypok-severity').textContent = kDef.severity;
@@ -2789,7 +2790,7 @@
             document.getElementById('disp-k-delivery-rate').textContent = '0.0 mEq/hr';
             document.getElementById('disp-k-duration').textContent = 'N/A — IV KCl Infusion is Blocked';
             kAlertEl.className = 'alert-box alert-danger';
-            kAlertEl.innerHTML = `<span><strong>⛔ CONTRAINDICATED:</strong> Serum K⁺ is ${hypok} mEq/L (≥ 5.0 mEq/L). Intravenous Potassium infusion is <strong>STRICTLY CONTRAINDICATED</strong> (risk of fatal hyperkalemic arrest). Follow Emergency Hyperkalemia Protocol in Part A above!</span>`;
+            kAlertEl.innerHTML = `<span><strong>CONTRAINDICATED:</strong> Serum K⁺ is ${hypok} mEq/L (≥ 5.0 mEq/L). Intravenous Potassium infusion is <strong>STRICTLY CONTRAINDICATED</strong> (risk of fatal hyperkalemic arrest). Follow Emergency Hyperkalemia Protocol in Part A above!</span>`;
         } else {
             const kInfusionResult = ELECTROLYTE_ENGINE.calcPotassiumInfusion({
                 fluidVolumeMl: kFluidVol,
@@ -2929,7 +2930,7 @@
                 caDescEl.textContent = caEval.primaryType === 'ionized' 
                     ? `iCa ${ica} mmol/L (High > 1.33)` 
                     : `Total Ca ${totCa} mg/dL (Payne Corrected: ${caEval.payneCorrectedCa || totCa} mg/dL)`;
-                caTreatBox.innerHTML = `<strong>⛔ Hypercalcemia Protocol (IV Calcium Contraindicated):</strong><p style="margin:4px 0 0; color:var(--ink);">• <strong>0.9% NaCl Normal Saline 200 - 500 mL/hr</strong> (target UO 100-150 mL/hr).<br>• <strong>Calcitonin 4 - 8 IU/kg SC/IM q12h</strong> (rapid onset in 4-6h).<br>• <strong>Zoledronic acid 4 mg IV</strong> over 15 min (or Pamidronate 60-90 mg).</p>`;
+                caTreatBox.innerHTML = `<strong>Hypercalcemia Protocol (IV Calcium Contraindicated):</strong><p style="margin:4px 0 0; color:var(--ink);">• <strong>0.9% NaCl Normal Saline 200 - 500 mL/hr</strong> (target UO 100-150 mL/hr).<br>• <strong>Calcitonin 4 - 8 IU/kg SC/IM q12h</strong> (rapid onset in 4-6h).<br>• <strong>Zoledronic acid 4 mg IV</strong> over 15 min (or Pamidronate 60-90 mg).</p>`;
             } else {
                 caStatEl.textContent = 'NORMAL';
                 caStatEl.style.color = '#34d399';
@@ -2966,7 +2967,7 @@
                 mgStatEl.textContent = 'HYPERMAGNESEMIA';
                 mgStatEl.style.color = '#f87171';
                 mgDescEl.textContent = `Mg²⁺ ${mg} mg/dL (Elevated > 2.4)`;
-                mgTreatBox.innerHTML = `<strong>⛔ Hypermagnesemia Protocol (IV Mg Contraindicated):</strong><p style="margin:4px 0 0; color:var(--ink);">Discontinue all Magnesium sources. If symptomatic (hypotension/loss of DTR/arrhythmia), give <strong>10% Calcium Gluconate 10-20 mL IV</strong> over 5-10 min to antagonize neuromuscular effects.</p>`;
+                mgTreatBox.innerHTML = `<strong>Hypermagnesemia Protocol (IV Mg Contraindicated):</strong><p style="margin:4px 0 0; color:var(--ink);">Discontinue all Magnesium sources. If symptomatic (hypotension/loss of DTR/arrhythmia), give <strong>10% Calcium Gluconate 10-20 mL IV</strong> over 5-10 min to antagonize neuromuscular effects.</p>`;
             } else {
                 mgStatEl.textContent = 'NORMAL';
                 mgStatEl.style.color = '#34d399';
@@ -3012,7 +3013,7 @@
                 if (po4 < 2.5) {
                     po4GuidanceEl.innerHTML = `<strong>Dose:</strong> ${po4Rep.recommendedDoseMmol} mmol IV (${po4Rep.infusionDuration}).<br><strong>Safety:</strong> ${po4Rep.safetyGate}`;
                 } else if (po4 > 4.5) {
-                    po4GuidanceEl.innerHTML = `<strong>⛔ Hyperphosphatemia Alert (IV Phosphate Contraindicated):</strong><br><strong>Management:</strong> ${po4Rep.management}<br><strong>Safety:</strong> ${po4Rep.safetyGate}`;
+                    po4GuidanceEl.innerHTML = `<strong>Hyperphosphatemia Alert (IV Phosphate Contraindicated):</strong><br><strong>Management:</strong> ${po4Rep.management}<br><strong>Safety:</strong> ${po4Rep.safetyGate}`;
                 } else {
                     po4GuidanceEl.innerHTML = `✓ Serum Phosphate is within normal range (2.5 - 4.5 mg/dL).`;
                 }
@@ -3351,7 +3352,7 @@
                 const fluidText = document.getElementById('na-fluid-choice').selectedOptions[0].text;
                 ordersList.push(`
                     <tr>
-                        <td><strong style="color:#b91c1c;">Hyponatremia</strong> (Na⁺ ${measNa} mEq/L)</td>
+                        <td><strong style="color:var(--clin-danger);">Hyponatremia</strong> (Na⁺ ${measNa} mEq/L)</td>
                         <td>• <strong>Acute Emergency:</strong> 3% NaCl ${bolusVal} IV over 10-20 min (for seizures/herniation)<br>• <strong>Maintenance:</strong> ${fluidText} at ${adrogueRate}</td>
                         <td>Bolus ${bolusVal} / Drip ${adrogueRate}</td>
                         <td>Recheck Na⁺ in 20m post-bolus, then q4h (Max +8 mEq/L/24h)</td>
@@ -3362,7 +3363,7 @@
                 const d5wRate = document.getElementById('disp-fwd-d5w-rate').textContent;
                 ordersList.push(`
                     <tr>
-                        <td><strong style="color:#b91c1c;">Hypernatremia</strong> (Na⁺ ${measNa} mEq/L)</td>
+                        <td><strong style="color:var(--clin-danger);">Hypernatremia</strong> (Na⁺ ${measNa} mEq/L)</td>
                         <td>5% Dextrose in Water (D5W) IV infusion + Enteral free water via NG tube (FWD: ${fwdLiters})</td>
                         <td><strong>${d5wRate}</strong></td>
                         <td>Serum Na⁺ q4h (Max drop ≤ 10 mEq/L in 24h)</td>
@@ -3391,7 +3392,7 @@
                 const kDelivery = document.getElementById('disp-k-delivery-rate').textContent;
                 ordersList.push(`
                     <tr>
-                        <td><strong style="color:#b45309;">Hypokalemia</strong> (K⁺ ${kVal} mEq/L)</td>
+                        <td><strong style="color:var(--clin-urgent);">Hypokalemia</strong> (K⁺ ${kVal} mEq/L)</td>
                         <td>${kFluidName} + KCl ${kMeq} mEq via <strong>${kRoute}</strong> line (Deficit: ${document.getElementById('disp-hypok-deficit').textContent})</td>
                         <td><strong>${kRate} mL/hr</strong> (${kDelivery})</td>
                         <td>Continuous ECG / Telemetry; K⁺ &amp; Mg²⁺ q4h</td>
@@ -3400,7 +3401,7 @@
             } else if (kVal >= 5.5) {
                 ordersList.push(`
                     <tr>
-                        <td><strong style="color:#b91c1c;">Hyperkalemia</strong> (K⁺ ${kVal} mEq/L)</td>
+                        <td><strong style="color:var(--clin-danger);">Hyperkalemia</strong> (K⁺ ${kVal} mEq/L)</td>
                         <td>• <strong>10% Calcium Gluconate 10-20 mL IV</strong> over 2-5 min<br>• <strong>Regular Insulin 10 units IV + D50W 50 mL</strong> over 5 min<br>• <strong>Lokelma 10g PO TID</strong></td>
                         <td>Emergency STAT Protocol</td>
                         <td>Continuous ECG monitor; Repeat K⁺ in 1-2h</td>
@@ -3431,7 +3432,7 @@
             if ((!isNaN(phVal) && phVal <= 7.20 && akiStage >= 2) || (etiology === 'toxicology_tca' || etiology === 'toxicology_salicylate') || (!isNaN(hco3Val) && hco3Val < 15 && bDefVal !== '0' && bDefVal !== '--')) {
                 ordersList.push(`
                     <tr>
-                        <td><strong style="color:#6d28d9;">Metabolic Acidosis</strong> (pH ${phVal || '--'}, HCO₃⁻ ${hco3Val || '--'})</td>
+                        <td><strong style="color:var(--clin-neuro);">Metabolic Acidosis</strong> (pH ${phVal || '--'}, HCO₃⁻ ${hco3Val || '--'})</td>
                         <td>${bFormBadge}: Isotonic NaHCO₃ in D5W (~150 mEq/L)<br><em>${bHalfDesc}</em></td>
                         <td><strong>100 - 250 mL/hr</strong> (titrated)</td>
                         <td>ABG / VBG, Serum K⁺, and Ionized Ca²⁺ q2-4h</td>
@@ -3461,7 +3462,7 @@
                 : 'MgSO₄ 2-4g IV in 250 mL D5W over 4 hours (Rate ≤ 1.0 g/hr; 0.5 g/hr if eGFR < 30)';
             ordersList.push(`
                 <tr>
-                    <td><strong style="color:#0284c7;">Hypomagnesemia</strong> (Mg²⁺ ${mgVal} mg/dL)</td>
+                    <td><strong style="color:var(--color-accent-mid);">Hypomagnesemia</strong> (Mg²⁺ ${mgVal} mg/dL)</td>
                     <td>${mgTreatText}</td>
                     <td>Rate ≤ 1.0 g/hr (0.5 g/hr if eGFR &lt; 30)</td>
                     <td>Deep tendon reflexes, RR, and Mg²⁺ q4h</td>
@@ -3470,7 +3471,7 @@
         } else if ((!isNaN(icaVal) && icaVal < 1.15) || (!isNaN(totCaVal) && totCaVal < 8.5)) {
             ordersList.push(`
                 <tr>
-                    <td><strong style="color:#0284c7;">Hypocalcemia</strong> (${!isNaN(icaVal) ? 'iCa ' + icaVal + ' mmol/L' : 'Total Ca ' + totCaVal + ' mg/dL'})</td>
+                    <td><strong style="color:var(--color-accent-mid);">Hypocalcemia</strong> (${!isNaN(icaVal) ? 'iCa ' + icaVal + ' mmol/L' : 'Total Ca ' + totCaVal + ' mg/dL'})</td>
                     <td>10% Calcium Gluconate 10-20 mL in 100 mL D5W IV over 10-20 min</td>
                     <td>10 - 20 mL IV infusion</td>
                     <td>Continuous ECG; Ionized Ca²⁺ q4h</td>
@@ -3489,7 +3490,7 @@
 
         ordersBody.innerHTML = ordersList.length > 0 ? ordersList.join('') : `
             <tr>
-                <td colspan="4" style="text-align:center; color:#666; padding:12px;">
+                <td colspan="4" style="text-align:center; color:var(--color-muted); padding:12px;">
                     ✓ All electrolytes and acid-base parameters are within physiological limits. No acute intravenous electrolyte intervention required.
                 </td>
             </tr>

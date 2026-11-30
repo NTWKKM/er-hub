@@ -1,19 +1,20 @@
 <!DOCTYPE html>
-<html lang="th">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self';">
     <meta name="referrer" content="no-referrer">
-    <title>MNRH-ED Standing Order Hub — Maharat Nakhon Ratchasima Hospital</title>
+    <title>MNRH-ED Standing Order Hub, Maharat Nakhon Ratchasima Hospital</title>
+    <meta name="description" content="Standing orders, calculators and tools for the Emergency Department, Maharat Nakhon Ratchasima Hospital. Works offline.">
     <link rel="icon" type="image/png" href="docs/Logo_of_Maharat_Nakhon_Ratchasima-removebg-preview.png">
     <link rel="manifest" href="manifest.json">
-    <meta name="theme-color" content="#f4f2ec">
+    <meta name="theme-color" content="#f9f6ef">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
     <link rel="apple-touch-icon" href="docs/icon-512x512.png">
 
-    <link rel="stylesheet" href="shared/base.css">
+    <link rel="stylesheet" href="shared/ui/portal.css">
 
     <script type="speculationrules">
     {
@@ -47,1082 +48,362 @@
     </script>
 
     <style>
-        :root {
-            --paper: #ebe7df;
-            --ink: #1a1a1a;
-            --graphite: #4a4a4a;
-            --rule: #d8d4c8;
-            --signal-orange: #d84315;
-
-            --font-ui: "Inter Tight", "Neue Haas Grotesk", sans-serif;
-
-        }
-
-        body {
-            --page-pad: 0px;
-            background-color: var(--paper);
-            color: var(--ink);
-            font-family: "Inter Tight", "Neue Haas Grotesk", "Sarabun", sans-serif;
-            margin: 0;
-            padding: 0;
-            display: block;
-            min-height: 100vh;
-            -webkit-font-smoothing: antialiased;
-            -moz-osx-font-smoothing: grayscale;
-        }
-
-        .portal-container {
-            width: 100%;
-            max-width: 1120px;
-            margin: 0 auto;
-            padding: 16px 24px;
-            box-sizing: border-box;
-            position: relative;
-            z-index: 2;
-        }
-
-        /* Sticky top nav override to match Braun theme */
-        .top-nav {
-            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%) !important;
-            border-bottom: none !important;
-            box-shadow: none !important;
-            height: 64px;
-            box-sizing: border-box;
-            padding: 0 24px !important;
-            display: flex !important;
-            align-items: center !important;
-            justify-content: space-between !important;
-            margin-bottom: 16px !important;
-            width: 100% !important;
-            margin-left: 0 !important;
-            margin-right: 0 !important;
-            margin-top: 0 !important;
-        }
-
-        .nav-left {
-            display: flex;
-            align-items: center;
-            flex: 1;
-        }
-        
-        .nav-center {
-            font-weight: 700;
-            font-size: 16px;
-            letter-spacing: 0.15em;
-            text-transform: uppercase;
-            color: #F0EDE5;
-            text-align: center;
-            flex: 1;
-            font-family: var(--font-ui);
-        }
-
-        .nav-right {
-            font-size: 12px;
-            color: #F0EDE5;
-            text-align: right;
-            flex: 1;
-            font-family: var(--font-ui);
-            display: flex;
-            align-items: center;
-            justify-content: flex-end;
-        }
-
-        .section-eyebrow {
-            font-size: 12px;
-            font-weight: 700;
-            text-transform: uppercase;
-            letter-spacing: 0.12em;
-            color: var(--ink);
-            margin: 0 0 16px 0;
-            padding-bottom: 8px;
-            border-bottom: 2px solid var(--ink);
-            font-family: var(--font-ui);
-        }
-
-        .order-list {
-            list-style: none;
-            margin: 0;
-            padding: 0;
-            border-top: 1px solid var(--rule);
-        }
-
-        .list-section {
-            margin-bottom: 48px;
-            opacity: 0;
-            transform: translateY(24px);
-            animation: sectionReveal 520ms ease-out forwards;
-        }
-
-        @keyframes sectionReveal {
-            to { opacity: 1; transform: translateY(0); }
-        }
-
-        .order-item-wrap {
-            margin: 0;
-            padding: 0;
-            opacity: 0;
-            animation: rowReveal 360ms ease-out forwards;
-        }
-
-        .list-section:nth-child(1) { animation-delay: 80ms; }
-        .list-section:nth-child(2) { animation-delay: 220ms; }
-        .list-section:nth-child(3) { animation-delay: 360ms; }
-
-        .order-item-wrap:nth-child(1) { animation-delay: 120ms; }
-        .order-item-wrap:nth-child(2) { animation-delay: 170ms; }
-        .order-item-wrap:nth-child(3) { animation-delay: 220ms; }
-        .order-item-wrap:nth-child(4) { animation-delay: 270ms; }
-        .order-item-wrap:nth-child(5) { animation-delay: 320ms; }
-        .order-item-wrap:nth-child(6) { animation-delay: 370ms; }
-        .order-item-wrap:nth-child(7) { animation-delay: 420ms; }
-        .order-item-wrap:nth-child(8) { animation-delay: 470ms; }
-        .order-item-wrap:nth-child(9) { animation-delay: 520ms; }
-        .order-item-wrap:nth-child(10) { animation-delay: 570ms; }
-
-        .order-row {
-            display: flex;
-            align-items: center;
-            min-height: 56px;
-            box-sizing: border-box;
-            padding: 12px 16px 12px 12px;
-            text-decoration: none;
-            color: var(--ink);
-            border-bottom: 1px solid var(--rule);
-            border-left: 4px solid transparent;
-            background-color: transparent;
-            transition: background-color 120ms linear, border-left-color 120ms linear, color 120ms linear, transform 400ms ease, box-shadow 400ms ease;
-            -webkit-backface-visibility: hidden;
-            backface-visibility: hidden;
-            -webkit-font-smoothing: antialiased;
-            -moz-osx-font-smoothing: grayscale;
-            text-rendering: optimizeLegibility;
-            transform: translateZ(0);
-        }
-
-        .order-row:hover,
-        .flip-card-container:hover {
-            will-change: transform;
-        }
-
-        .order-row:hover {
-            background-color: #49628d;
-            border-left-color: #d84315;
-            color: #F0EDE5;
-        }
-
-        .order-row:hover .order-num,
-        .order-row:hover .order-category,
-        .order-row:hover .order-title,
-        .order-row:hover .order-status,
-        .order-row:hover .order-arrow {
-            color: #F0EDE5;
-        }
-
-        .order-row:focus {
-            outline: 2px solid var(--ink);
-            outline-offset: 2px;
-            border-radius: 2px;
-        }
-
-        .order-num,
-        .order-category,
-        .order-title,
-        .order-status,
-        .order-arrow {
-            -webkit-font-smoothing: antialiased;
-            -moz-osx-font-smoothing: grayscale;
-            text-rendering: optimizeLegibility;
-            -webkit-backface-visibility: hidden;
-            backface-visibility: hidden;
-        }
-
-        .order-num {
-            font-variant-numeric: tabular-nums;
-            font-weight: 700;
-            font-size: 14px;
-            color: var(--graphite);
-            width: 48px;
-            flex-shrink: 0;
-            font-family: var(--font-ui);
-        }
-
-        .order-main-info {
-            display: flex;
-            align-items: center;
-            flex-grow: 1;
-            gap: 16px;
-        }
-
-        .order-category {
-            font-size: 12px;
-            font-weight: 700;
-            text-transform: uppercase;
-            letter-spacing: 0.05em;
-            width: 140px;
-            flex-shrink: 0;
-            font-family: var(--font-ui);
-        }
-
-        /* Category text uses inherited graphite — no per-category colour differentiation */
-
-        .order-title {
-            font-size: 16px;
-            font-weight: 500;
-            color: var(--ink);
-            flex-grow: 1;
-        }
-
-        .order-status {
-            font-family: monospace;
-            font-size: 11px;
-            font-weight: 700;
-            letter-spacing: 0.05em;
-            color: var(--graphite);
-            margin-right: 12px;
-            flex-shrink: 0;
-        }
-
-        .signal-dot {
-            width: 8px;
-            height: 8px;
-            border-radius: 50%;
-            margin-right: 16px;
-            flex-shrink: 0;
-            background-color: transparent;
-        }
-
-        .signal-dot.time-critical {
-            background-color: var(--signal-orange);
-            box-shadow: inset 0 0 0 1px rgba(0,0,0,0.12);
-            animation: ledPulse 2.4s ease-in-out infinite;
-        }
-
-        @keyframes ledPulse {
-            0%, 100% { opacity: 1; box-shadow: 0 0 0 0 rgba(216, 67, 21, 0.35); }
-            50% { opacity: 0.78; box-shadow: 0 0 0 3px rgba(216, 67, 21, 0.12); }
-        }
-
-        .order-arrow {
-            font-size: 14px;
-            color: var(--graphite);
-            flex-shrink: 0;
-            transition: transform 200ms ease;
-        }
-
-        @keyframes rowReveal {
-            from { opacity: 0; transform: translateY(14px); }
-            to { opacity: 1; }
-        }
-
-        .order-row:hover .order-arrow {
-            transform: translateX(4px);
-        }
-
-        .portal-footer {
-            font-size: 12px;
-            color: var(--graphite);
-            text-align: center;
-            padding: 32px 24px;
-            margin-top: 48px;
-            border-top: 1px solid var(--rule);
-            font-family: var(--font-ui);
-        }
-
-        /* Responsive Breakpoints */
-        @media (max-width: 768px) {
-            .top-nav {
-                padding: 0 16px !important;
-            }
-            .nav-center {
-                font-size: 14px;
-                letter-spacing: 0.1em;
-            }
-            .nav-right {
-                font-size: 11px;
-            }
-            .portal-container {
-                padding: 24px 16px;
-            }
-        }
-
-        @media (max-width: 640px) {
-            .order-row {
-                padding: 12px 8px;
-            }
-            .order-main-info {
-                flex-direction: column;
-                align-items: flex-start;
-                gap: 4px;
-            }
-            .order-category {
-                width: auto;
-                font-size: 11px;
-            }
-            .order-title {
-                font-size: 14px;
-            }
-            .order-num {
-                width: 32px;
-            }
-            .version-flip-btn {
-                margin-right: 6px;
-                padding: 3px 6px;
-                font-size: 10px;
-            }
-        }
-
-        /* 3D Flip Card Component (Tactile Braun Dual-Version Switch) */
-        .flip-card-container {
-            perspective: 1200px;
-            position: relative;
-            transform-style: preserve-3d;
-            transition: transform 400ms ease;
-            -webkit-backface-visibility: hidden;
-            backface-visibility: hidden;
-        }
-
-        .flip-card-container.is-flipped {
-            transform: perspective(600px) rotateX(0deg) rotateY(180deg) translateZ(0px);
-        }
-
-        .flip-card-container:hover {
-            z-index: 5;
-        }
-
-        .flip-card-inner {
-            position: relative;
-            width: 100%;
-            transform-style: preserve-3d;
-            transition: transform 520ms cubic-bezier(0.2, 0.8, 0.2, 1);
-        }
-
-        .flip-card-inner.is-flipped {
-            transform: rotateY(180deg);
-        }
-
-        .flip-card-front,
-        .flip-card-back {
-            width: 100%;
-            -webkit-backface-visibility: hidden;
-            backface-visibility: hidden;
-            box-sizing: border-box;
-            position: relative;
-            -webkit-font-smoothing: antialiased;
-            -moz-osx-font-smoothing: grayscale;
-            text-rendering: optimizeLegibility;
-            transform: translateZ(0);
-        }
-
-        .flip-card-front {
-            z-index: 2;
-            transform: rotateY(0deg);
-        }
-
-        .flip-card-back {
-            position: absolute;
-            top: 0;
-            left: 0;
-            height: 100%;
-            z-index: 1;
-            transform: rotateY(180deg);
-            pointer-events: none;
-        }
-
-        .flip-card-inner.is-flipped .flip-card-front {
-            pointer-events: none;
-        }
-
-        .flip-card-inner.is-flipped .flip-card-back {
-            pointer-events: auto;
-            z-index: 2;
-        }
-
-        .order-link-cover {
-            position: absolute;
-            inset: 0;
-            z-index: 1;
-            border-radius: inherit;
-            cursor: pointer;
-            text-decoration: none;
-            outline: none;
-        }
-
-        .order-link-cover:focus-visible {
-            outline: 2px solid var(--ink);
-            outline-offset: -2px;
-        }
-
-        /* Version Badge & Tactile Switch Button */
-        .ver-badge {
-            font-size: 11px;
-            font-family: monospace;
-            font-weight: 700;
-            letter-spacing: 0.05em;
-            padding: 1px 6px;
-            border-radius: 2px;
-            background-color: var(--rule);
-            color: var(--ink);
-            display: inline-block;
-            margin-left: 6px;
-            vertical-align: middle;
-            transition: background-color 120ms linear, color 120ms linear;
-        }
-
-        .ver-badge.v2-badge {
-            background-color: #2a5298;
-            color: #F0EDE5;
-        }
-
-        .order-row:hover .ver-badge {
-            background-color: rgba(240, 237, 229, 0.25);
-            color: #F0EDE5;
-        }
-
-        .order-row:hover .ver-badge.v2-badge {
-            background-color: var(--signal-orange);
-            color: #F0EDE5;
-        }
-
-        .version-flip-btn {
-            position: relative;
-            z-index: 2;
-            display: inline-flex;
-            align-items: center;
-            gap: 4px;
-            background-color: #dfdbd1;
-            border: 1px solid var(--rule);
-            color: var(--ink);
-            font-family: var(--font-ui);
-            font-size: 11px;
-            font-weight: 700;
-            letter-spacing: 0.05em;
-            padding: 3px 8px;
-            border-radius: 2px;
-            cursor: pointer;
-            margin-right: 12px;
-            flex-shrink: 0;
-            outline: none;
-            transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease, transform 150ms ease, box-shadow 150ms ease;
-            user-select: none;
-        }
-
-        .version-flip-btn:hover {
-            background-color: #ffffff;
-            border-color: var(--ink);
-            color: var(--ink);
-            transform: scale(1.06);
-            box-shadow: 0 2px 6px rgba(0,0,0,0.12);
-        }
-
-        .version-flip-btn:active {
-            transform: scale(0.95);
-        }
-
-        .version-flip-btn:focus-visible {
-            outline: 2px solid var(--ink);
-            outline-offset: 1px;
-        }
-
-        .order-row:hover .version-flip-btn {
-            background-color: rgba(240, 237, 229, 0.2);
-            border-color: rgba(240, 237, 229, 0.4);
-            color: #F0EDE5;
-        }
-
-        .order-row:hover .version-flip-btn:hover {
-            background-color: #F0EDE5;
-            border-color: #F0EDE5;
-            color: #1e3c72;
-        }
-
-        .flip-icon {
-            font-size: 12px;
-            display: inline-block;
-            transition: transform 300ms ease;
-        }
-
-        .version-flip-btn:hover .flip-icon {
-            transform: rotate(180deg);
-        }
-
-        .flip-text {
-            font-variant-numeric: tabular-nums;
-        }
-
-        /* Collapsible Prototype Section (Tactile 3D Braun Design) */
-        .prototype-toggle {
-            cursor: pointer;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            user-select: none;
-            outline: none;
-            transition: color 180ms ease, border-bottom-color 180ms ease, transform 180ms cubic-bezier(0.19, 1, 0.22, 1);
-            transform-style: preserve-3d;
-            perspective: 800px;
-        }
-        .prototype-toggle:hover {
-            color: var(--signal-orange);
-            border-bottom-color: var(--signal-orange);
-            transform: translateZ(4px);
-        }
-        .prototype-toggle:active {
-            transform: translateZ(-2px);
-        }
-        .prototype-toggle:focus-visible {
-            outline: 2px solid var(--ink);
-            outline-offset: 2px;
-        }
-        .prototype-toggle .toggle-icon {
-            font-size: 11px;
-            font-family: monospace;
-            display: inline-block;
-            transition: transform 450ms cubic-bezier(0.19, 1, 0.22, 1);
-            transform: rotateX(0deg);
-            transform-style: preserve-3d;
-        }
-        .prototype-toggle[aria-expanded="true"] .toggle-icon {
-            transform: rotateX(180deg);
-        }
-        .collapsible-content {
-            transform-origin: top;
-            transform: perspective(1200px) rotateX(0deg) translateZ(0px);
-            opacity: 1;
-            max-height: 1000px;
-            transition: transform 500ms cubic-bezier(0.19, 1, 0.22, 1), 
-                        opacity 350ms ease,
-                        max-height 500ms cubic-bezier(0.19, 1, 0.22, 1);
-            overflow: hidden;
-            position: relative;
-            transform-style: preserve-3d;
-        }
-        .collapsible-content::before {
-            content: '';
-            position: absolute;
-            top: 0; left: 0; right: 0; bottom: 0;
-            background: linear-gradient(to bottom, rgba(26, 26, 26, 0.12), rgba(26, 26, 26, 0.02));
-            pointer-events: none;
-            opacity: 0;
-            transition: opacity 500ms cubic-bezier(0.19, 1, 0.22, 1);
-            z-index: 10;
-        }
-        .collapsible-content.collapsed {
-            transform: perspective(1200px) rotateX(-90deg) translateZ(-10px);
-            opacity: 0;
-            max-height: 0;
-            pointer-events: none;
-        }
-        .collapsible-content.collapsed::before {
-            opacity: 1;
-        }
-        @media (prefers-reduced-motion: reduce) {
-            .order-row {
-                transition: none !important;
-                transform: none !important;
-            }
-            .signal-dot.time-critical {
-                animation: none !important;
-            }
-            .collapsible-content {
-                transition: none !important;
-            }
-            .list-section,
-            .order-item-wrap {
-                animation: none !important;
-                opacity: 1 !important;
-                transform: none !important;
-            }
-            .flip-card-inner {
-                transition: none !important;
-            }
-            .flip-icon {
-                transition: none !important;
-            }
-        }
-
-        /* Service Worker Update Notification Toast */
+        /* SW update toast: kept inline because the sw-update-toast suite asserts these two rule blocks */
         #sw-update-toast {
             position: fixed;
+            right: 24px;
             bottom: calc(24px + env(safe-area-inset-bottom, 0px));
-            right: calc(24px + env(safe-area-inset-right, 0px));
-            background: #1a1a1a;
-            color: #f4f2ec;
-            padding: 14px 20px;
-            border-radius: 4px;
-            font-family: var(--font-ui);
-            font-size: 14px;
-            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+            transform: translateY(120%);
+            display: flex;
+            align-items: center;
+            gap: var(--space-md);
+            padding: var(--space-sm) var(--space-sm) var(--space-sm) var(--space-lg);
+            border-radius: var(--radius-card);
+            background: var(--color-ink);
+            color: var(--color-paper);
+            box-shadow: var(--shadow-lift);
+            font-size: var(--text-sm);
             z-index: 100000;
             pointer-events: auto;
-            align-items: center;
-            gap: 16px;
-            transform: translateY(120%);
-            transition: transform 300ms cubic-bezier(0.19, 1, 0.22, 1);
-            max-width: calc(100vw - 32px);
-            box-sizing: border-box;
+            transition: transform var(--dur-short) var(--ease-out);
         }
-
         #sw-refresh-btn {
-            background: #d84315;
-            color: #f4f2ec;
-            border: none;
-            padding: 10px 20px;
-            font-family: var(--font-ui);
-            font-weight: 700;
-            font-size: 13px;
-            cursor: pointer;
-            text-transform: uppercase;
-            letter-spacing: 0.05em;
-            border-radius: 4px;
             min-height: 44px;
-            min-width: 44px;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
+            padding: 0 20px;
+            border: 0;
+            border-radius: var(--radius-input);
+            background: var(--color-accent);
+            color: var(--color-accent-ink);
+            font-weight: 700;
             white-space: nowrap;
-            touch-action: manipulation;
-            transition: background 150ms ease, transform 100ms ease, opacity 150ms ease;
+            cursor: pointer;
             pointer-events: auto;
+            transition: transform var(--dur-micro) var(--ease-out), background-color var(--dur-micro) var(--ease-out);
         }
-
-        #sw-refresh-btn:hover {
-            background: #bf360c;
-        }
-
-        #sw-refresh-btn:active {
-            transform: scale(0.97);
-            background: #a32d08;
-        }
-
-        #sw-refresh-btn:focus-visible {
-            outline: 2px solid #fff;
-            outline-offset: 2px;
-        }
-
+        #sw-refresh-btn:hover { background: var(--color-accent-deep); }
+        #sw-refresh-btn:active { transform: translateY(2px); }
+        #sw-refresh-btn:focus-visible { outline: 2px solid var(--color-accent-soft); outline-offset: 2px; }
+        #sw-refresh-btn:disabled { cursor: wait; background: var(--color-ink-2); color: var(--color-paper-3); }
         @media (max-width: 600px) {
-            #sw-update-toast {
-                left: 16px;
-                right: 16px;
-                bottom: calc(16px + env(safe-area-inset-bottom, 0px));
-                justify-content: space-between;
-                font-size: 13px;
-                padding: 12px 16px;
-                gap: 12px;
-            }
+            #sw-update-toast { left: 16px; right: 16px; justify-content: space-between; }
         }
     </style>
 </head>
 <body>
 
-<div class="portal-container">
-    <div class="list-section">
-        <ol class="order-list">
-            <!-- Neurology rt-PA (Flippable V1 / V2) -->
-            <li class="order-item-wrap flip-card-container">
-                <div class="flip-card-inner">
-                    <!-- Front: V1 (Default) -->
-                    <div class="order-row flip-card-front" aria-hidden="false">
-                        <a href="orders/rtpa.html" class="order-link-cover" aria-label="rt-PA Stroke FAST TRACK V1 (Active)"></a>
-                        <span class="order-num">01</span>
-                        <div class="order-main-info">
-                            <span class="order-category">Neurology</span>
-                            <span class="order-title">rt-PA Stroke FAST TRACK <span class="ver-badge">V1</span></span>
-                        </div>
-                        <button type="button" class="version-flip-btn" aria-label="สลับเป็น V2" aria-pressed="false" title="สลับเป็น V2 (Click to flip)">
-                            <span class="flip-icon">↺</span>
-                            <span class="flip-text">V2</span>
-                        </button>
-                        <span class="order-status">ACTIVE</span>
-                        <span class="signal-dot time-critical" role="img" aria-label="Time-critical emergency"></span>
-                        <span class="order-arrow">→</span>
-                    </div>
-                    <!-- Back: V2 -->
-                    <div class="order-row flip-card-back" aria-hidden="true">
-                        <a href="orders/rtpa-v2.html" class="order-link-cover" tabindex="-1" aria-label="rt-PA Stroke FAST TRACK V2 (Active)"></a>
-                        <span class="order-num">01</span>
-                        <div class="order-main-info">
-                            <span class="order-category">Neurology</span>
-                            <span class="order-title">rt-PA Stroke FAST TRACK <span class="ver-badge v2-badge">V2</span></span>
-                        </div>
-                        <button type="button" class="version-flip-btn" aria-label="สลับเป็น V1" aria-pressed="true" title="สลับเป็น V1 (Click to flip)" tabindex="-1">
-                            <span class="flip-icon">↺</span>
-                            <span class="flip-text">V1</span>
-                        </button>
-                        <span class="order-status">ACTIVE</span>
-                        <span class="signal-dot time-critical" role="img" aria-label="Time-critical emergency"></span>
-                        <span class="order-arrow">→</span>
-                    </div>
-                </div>
-            </li>
-            <!-- Cardiac NSTEMI (Flippable V1 / V2) -->
-            <li class="order-item-wrap flip-card-container">
-                <div class="flip-card-inner">
-                    <!-- Front: V1 (Default) -->
-                    <div class="order-row flip-card-front" aria-hidden="false">
-                        <a href="orders/nstemi.html" class="order-link-cover" aria-label="NSTEMI Standing Order V1 (Active)"></a>
-                        <span class="order-num">02</span>
-                        <div class="order-main-info">
-                            <span class="order-category">Cardiac</span>
-                            <span class="order-title">NSTEMI Standing Order <span class="ver-badge">V1</span></span>
-                        </div>
-                        <button type="button" class="version-flip-btn" aria-label="สลับเป็น V2" aria-pressed="false" title="สลับเป็น V2 (Click to flip)">
-                            <span class="flip-icon">↺</span>
-                            <span class="flip-text">V2</span>
-                        </button>
-                        <span class="order-status">ACTIVE</span>
-                        <span class="signal-dot" role="img" aria-label=""></span>
-                        <span class="order-arrow">→</span>
-                    </div>
-                    <!-- Back: V2 -->
-                    <div class="order-row flip-card-back" aria-hidden="true">
-                        <a href="orders/nstemi-v2.html" class="order-link-cover" tabindex="-1" aria-label="NSTEMI Standing Order V2 (Active)"></a>
-                        <span class="order-num">02</span>
-                        <div class="order-main-info">
-                            <span class="order-category">Cardiac</span>
-                            <span class="order-title">NSTEMI Standing Order <span class="ver-badge v2-badge">V2</span></span>
-                        </div>
-                        <button type="button" class="version-flip-btn" aria-label="สลับเป็น V1" aria-pressed="true" title="สลับเป็น V1 (Click to flip)" tabindex="-1">
-                            <span class="flip-icon">↺</span>
-                            <span class="flip-text">V1</span>
-                        </button>
-                        <span class="order-status">ACTIVE</span>
-                        <span class="signal-dot" role="img" aria-label=""></span>
-                        <span class="order-arrow">→</span>
-                    </div>
-                </div>
-            </li>
-            <!-- Drip Calculator -->
-            <li class="order-item-wrap">
-                <a href="tools/drip-calculator.html" class="order-row">
-                    <span class="order-num">T1</span>
-                    <div class="order-main-info">
-                        <span class="order-category">Calculator</span>
-                        <span class="order-title">IV Infusion Drip Calculator</span>
-                    </div>
-                    <span class="order-status">ACTIVE</span>
-                    <span class="signal-dot" role="img" aria-label=""></span>
-                    <span class="order-arrow">→</span>
-                </a>
-            </li>
-            <!-- NIHSS Score Sheet (Flippable V1 / V2) -->
-            <li class="order-item-wrap flip-card-container">
-                <div class="flip-card-inner">
-                    <!-- Front: V1 (Default) -->
-                    <div class="order-row flip-card-front" aria-hidden="false">
-                        <a href="tools/nihss.html" class="order-link-cover" aria-label="NIHSS Score Sheet V1 (Active)"></a>
-                        <span class="order-num">T2</span>
-                        <div class="order-main-info">
-                            <span class="order-category">Neurology</span>
-                            <span class="order-title">NIHSS Score Sheet <span class="ver-badge">V1</span></span>
-                        </div>
-                        <button type="button" class="version-flip-btn" aria-label="สลับเป็น V2" aria-pressed="false" title="สลับเป็น V2 (Click to flip)">
-                            <span class="flip-icon">↺</span>
-                            <span class="flip-text">V2</span>
-                        </button>
-                        <span class="order-status">ACTIVE</span>
-                        <span class="signal-dot" role="img" aria-label=""></span>
-                        <span class="order-arrow">→</span>
-                    </div>
-                    <!-- Back: V2 -->
-                    <div class="order-row flip-card-back" aria-hidden="true">
-                        <a href="tools/nihss-v2.html" class="order-link-cover" tabindex="-1" aria-label="NIHSS Score Sheet V2 (Active)"></a>
-                        <span class="order-num">T2</span>
-                        <div class="order-main-info">
-                            <span class="order-category">Neurology</span>
-                            <span class="order-title">NIHSS Score Sheet <span class="ver-badge v2-badge">V2</span></span>
-                        </div>
-                        <button type="button" class="version-flip-btn" aria-label="สลับเป็น V1" aria-pressed="true" title="สลับเป็น V1 (Click to flip)" tabindex="-1">
-                            <span class="flip-icon">↺</span>
-                            <span class="flip-text">V1</span>
-                        </button>
-                        <span class="order-status">ACTIVE</span>
-                        <span class="signal-dot" role="img" aria-label=""></span>
-                        <span class="order-arrow">→</span>
-                    </div>
-                </div>
-            </li>
-            <!-- Electrolyte & Acid-Base Hub -->
-            <li class="order-item-wrap">
-                <a href="tools/electrolyte-hub.html" class="order-row">
-                    <span class="order-num">T3</span>
-                    <div class="order-main-info">
-                        <span class="order-category">Nephrology / Critical Care</span>
-                        <span class="order-title">Electrolyte &amp; Acid-Base Hub</span>
-                    </div>
-                    <span class="order-status">ACTIVE</span>
-                    <span class="signal-dot time-critical" role="img" aria-label="Time-critical emergency"></span>
-                    <span class="order-arrow">→</span>
-                </a>
-            </li>
-            <!-- Burn Management & Resuscitation Hub -->
-            <li class="order-item-wrap">
-                <a href="tools/burn-manager.html" class="order-row">
-                    <span class="order-num">T4</span>
-                    <div class="order-main-info">
-                        <span class="order-category">Trauma / Burns</span>
-                        <span class="order-title">Burn Management & Resuscitation Hub</span>
-                    </div>
-                    <span class="order-status">ACTIVE</span>
-                    <span class="signal-dot time-critical" role="img" aria-label="Time-critical emergency"></span>
-                    <span class="order-arrow">→</span>
-                </a>
-            </li>
-            <!-- TB Weight-Based Dosing Calculator Tool -->
-            <li class="order-item-wrap">
-                <a href="tools/tb-calculator.html" class="order-row">
-                    <span class="order-num">T5</span>
-                    <div class="order-main-info">
-                        <span class="order-category">Calculator</span>
-                        <span class="order-title">TB Weight-Based Dosing Calculator</span>
-                    </div>
-                    <span class="order-status">ACTIVE</span>
-                    <span class="signal-dot" role="img" aria-label=""></span>
-                    <span class="order-arrow">→</span>
-                </a>
-            </li>
-            <!-- Obstetric MgSO4 Calculator Tool -->
-            <li class="order-item-wrap">
-                <a href="tools/mgso4-calculator.html" class="order-row">
-                    <span class="order-num">T6</span>
-                    <div class="order-main-info">
-                        <span class="order-category">Obstetric</span>
-                        <span class="order-title">MgSO4 Calculator (Pre-eclampsia/Eclampsia)</span>
-                    </div>
-                    <span class="order-status">ACTIVE</span>
-                    <span class="signal-dot time-critical" role="img" aria-label="Time-critical emergency"></span>
-                    <span class="order-arrow">→</span>
-                </a>
-            </li>
-            <!-- Urgent Clinic Home Medication -->
-            <li class="order-item-wrap">
-                <a href="tools/Urgent-Clinic-Home-Medication.html" class="order-row">
-                    <span class="order-num">T7</span>
-                    <div class="order-main-info">
-                        <span class="order-category">Documentation</span>
-                        <span class="order-title">Urgent Clinic Home Medication</span>
-                    </div>
-                    <span class="order-status">ACTIVE</span>
-                    <span class="signal-dot" role="img" aria-label=""></span>
-                    <span class="order-arrow">→</span>
-                </a>
-            </li>
-            <!-- Clinical Score Hub Tool -->
-            <li class="order-item-wrap">
-                <a href="tools/score-hub.html" class="order-row">
-                    <span class="order-num">T8</span>
-                    <div class="order-main-info">
-                        <span class="order-category">Calculator</span>
-                        <span class="order-title">Clinical Score & Risk Hub</span>
-                    </div>
-                    <span class="order-status">ACTIVE</span>
-                    <span class="signal-dot" role="img" aria-label=""></span>
-                    <span class="order-arrow">→</span>
-                </a>
-            </li>
-        </ol>
-    </div>
-
-    <div class="list-section" style="perspective: 1000px;">
-        <h3 class="section-eyebrow prototype-toggle" id="prototype-toggle" role="button" aria-expanded="false" tabindex="0">
-            <span>Prototype</span>
-            <span class="toggle-icon">▼</span>
-        </h3>
-        <div class="collapsible-content collapsed" id="prototype-content">
-            <ol class="order-list">
-                <!-- Cardiac STEMI -->
-                <li class="order-item-wrap">
-                    <a href="orders/stemi.html" class="order-row">
-                        <span class="order-num">03</span>
-                        <div class="order-main-info">
-                            <span class="order-category">Cardiac</span>
-                            <span class="order-title">STEMI Standing Order</span>
-                        </div>
-                        <span class="order-status">PROTOTYPE</span>
-                        <span class="signal-dot time-critical" role="img" aria-label="Time-critical emergency"></span>
-                        <span class="order-arrow">→</span>
-                    </a>
-                </li>
-                <!-- Pulmonary PE -->
-                <li class="order-item-wrap">
-                    <a href="orders/pe.html" class="order-row">
-                        <span class="order-num">04</span>
-                        <div class="order-main-info">
-                            <span class="order-category">Pulmonary</span>
-                            <span class="order-title">Massive PE Fibrinolysis</span>
-                        </div>
-                        <span class="order-status">PROTOTYPE</span>
-                        <span class="signal-dot time-critical" role="img" aria-label="Time-critical emergency"></span>
-                        <span class="order-arrow">→</span>
-                    </a>
-                </li>
-                <!-- Anticoag Heparin -->
-                <li class="order-item-wrap">
-                    <a href="orders/heparin.html" class="order-row">
-                        <span class="order-num">05</span>
-                        <div class="order-main-info">
-                            <span class="order-category">Anticoag.</span>
-                            <span class="order-title">Heparin Protocol</span>
-                        </div>
-                        <span class="order-status">PROTOTYPE</span>
-                        <span class="signal-dot" role="img" aria-label=""></span>
-                        <span class="order-arrow">→</span>
-                    </a>
-                </li>
-                <!-- Tox Antivenom (Flippable V1 / V2) -->
-                <li class="order-item-wrap flip-card-container">
-                    <div class="flip-card-inner">
-                        <!-- Front: V1 (Default) -->
-                        <div class="order-row flip-card-front" aria-hidden="false">
-                            <a href="orders/antivenom.html" class="order-link-cover" aria-label="Antivenom Standing Order V1 (Prototype)"></a>
-                            <span class="order-num">06</span>
-                            <div class="order-main-info">
-                                <span class="order-category">Toxicology</span>
-                                <span class="order-title">Antivenom Standing Order <span class="ver-badge">V1</span></span>
-                            </div>
-                            <button type="button" class="version-flip-btn" aria-label="สลับเป็น V2" aria-pressed="false" title="สลับเป็น V2 (Click to flip)">
-                                <span class="flip-icon">↺</span>
-                                <span class="flip-text">V2</span>
-                            </button>
-                            <span class="order-status">PROTOTYPE</span>
-                            <span class="signal-dot" role="img" aria-label=""></span>
-                            <span class="order-arrow">→</span>
-                        </div>
-                        <!-- Back: V2 -->
-                        <div class="order-row flip-card-back" aria-hidden="true">
-                            <a href="orders/antivenom-v2.html" class="order-link-cover" tabindex="-1" aria-label="Antivenom Standing Order V2 (Prototype)"></a>
-                            <span class="order-num">06</span>
-                            <div class="order-main-info">
-                                <span class="order-category">Toxicology</span>
-                                <span class="order-title">Antivenom Standing Order <span class="ver-badge v2-badge">V2</span></span>
-                            </div>
-                            <button type="button" class="version-flip-btn" aria-label="สลับเป็น V1" aria-pressed="true" title="สลับเป็น V1 (Click to flip)" tabindex="-1">
-                                <span class="flip-icon">↺</span>
-                                <span class="flip-text">V1</span>
-                            </button>
-                            <span class="order-status">PROTOTYPE</span>
-                            <span class="signal-dot" role="img" aria-label=""></span>
-                            <span class="order-arrow">→</span>
-                        </div>
-                    </div>
-                </li>
-                <!-- Procedural Sedation -->
-                <li class="order-item-wrap">
-                    <a href="orders/sedation.html" class="order-row">
-                        <span class="order-num">07</span>
-                        <div class="order-main-info">
-                            <span class="order-category">Procedural</span>
-                            <span class="order-title">Post-Intubation Sedation</span>
-                        </div>
-                        <span class="order-status">PROTOTYPE</span>
-                        <span class="signal-dot" role="img" aria-label=""></span>
-                        <span class="order-arrow">→</span>
-                    </a>
-                </li>
-                <!-- Anaphylaxis Standing Order -->
-                <li class="order-item-wrap">
-                    <a href="orders/anaphylaxis.html" class="order-row">
-                        <span class="order-num">08</span>
-                        <div class="order-main-info">
-                            <span class="order-category">Allergy</span>
-                            <span class="order-title">Anaphylaxis Standing Order</span>
-                        </div>
-                        <span class="order-status">PROTOTYPE</span>
-                        <span class="signal-dot time-critical" role="img" aria-label="Time-critical emergency"></span>
-                        <span class="order-arrow">→</span>
-                    </a>
-                </li>
-                <!-- ER NOTE Tool -->
-                <li class="order-item-wrap">
-                    <a href="tools/er-note/index.html" class="order-row">
-                        <span class="order-num">T9</span>
-                        <div class="order-main-info">
-                            <span class="order-category">Documentation</span>
-                            <span class="order-title">ER NOTE Tool</span>
-                        </div>
-                        <span class="order-status">PROTOTYPE</span>
-                        <span class="signal-dot" role="img" aria-label=""></span>
-                        <span class="order-arrow">→</span>
-                    </a>
-                </li>
-                <!-- RSI Checklist -->
-                <li class="order-item-wrap">
-                    <a href="tools/rsi-checklist.html" class="order-row">
-                        <span class="order-num">T10</span>
-                        <div class="order-main-info">
-                            <span class="order-category">Procedural</span>
-                            <span class="order-title">RSI Checklist</span>
-                        </div>
-                        <span class="order-status">PROTOTYPE</span>
-                        <span class="signal-dot time-critical" role="img" aria-label="Time-critical emergency"></span>
-                        <span class="order-arrow">→</span>
-                    </a>
-                </li>
-                <!-- Resuscitation Timer -->
-                <li class="order-item-wrap">
-                    <a href="tools/resus-timer.html" class="order-row">
-                        <span class="order-num">T11</span>
-                        <div class="order-main-info">
-                            <span class="order-category">Resuscitation</span>
-                            <span class="order-title">Resuscitation Timer</span>
-                        </div>
-                        <span class="order-status">PROTOTYPE</span>
-                        <span class="signal-dot time-critical" role="img" aria-label="Time-critical emergency"></span>
-                        <span class="order-arrow">→</span>
-                    </a>
-                </li>
-                <!-- Antimicrobial Renal Dosing Tool -->
-                <li class="order-item-wrap">
-                    <a href="tools/abx-renal-dosing.html" class="order-row">
-                        <span class="order-num">T12</span>
-                        <div class="order-main-info">
-                            <span class="order-category">Antimicrobial / Renal</span>
-                            <span class="order-title">Antimicrobial Renal Dosing Guide (CrCl &amp; eGFR)</span>
-                        </div>
-                        <span class="order-status">PROTOTYPE</span>
-                        <span class="signal-dot" role="img" aria-label=""></span>
-                        <span class="order-arrow">→</span>
-                    </a>
-                </li>
-            </ol>
+<header class="bar">
+    <div class="bar-inner">
+        <img class="bar-logo" src="docs/Logo_of_Maharat_Nakhon_Ratchasima-removebg-preview.png" alt="MNRH Logo" width="32" height="32">
+        <span class="bar-name">MNRH-ED Hub</span>
+        <div class="find" id="hub-find" role="search" hidden>
+            <label class="visually-hidden" for="hub-search">Search orders and tools</label>
+            <input class="find-input" id="hub-search" type="search" placeholder="Search orders and tools" autocomplete="off" spellcheck="false" enterkeyhint="go">
+        </div>
+        <button class="bar-search" id="hub-search-btn" type="button" aria-label="Search orders and tools" aria-expanded="false" aria-controls="hub-find">
+            <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M15.5 15.5 21 21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        </button>
+        <div class="bar-meta" id="nav-ver-display">
+            <span class="bar-ver" id="nav-ver-text">v132</span>
+            <span class="bar-status" id="online-status" role="status" data-state="online">Online</span>
         </div>
     </div>
+</header>
 
-    <footer class="portal-footer">
-        Maharat Nakhon Ratchasima Hospital · Emergency Department
-    </footer>
-</div>
+<main class="hub">
+    <h1 class="visually-hidden">Standing orders and ER tools</h1>
+
+    <nav class="recent" id="recent" aria-label="Recently used" hidden></nav>
+
+    <section class="group" aria-labelledby="g-critical">
+        <div class="group-head">
+            <h2 id="g-critical">Time-critical</h2>
+            <span class="group-count">4</span>
+        </div>
+        <ol class="list">
+            <li class="item"><div class="row" data-key="rtpa" data-k="stroke อัมพาต tpa alteplase tenecteplase tnk fast track neurology">
+                <span class="row-code">01</span>
+                <div class="row-main"><a class="row-link" href="orders/rtpa.html">rt-PA Stroke FAST TRACK</a><span class="row-cat">Neurology</span></div>
+                <div class="row-side"><span class="ver" role="group" aria-label="rt-PA version"><a class="ver-link" data-ver="v1" href="orders/rtpa.html" aria-label="rt-PA Stroke FAST TRACK V1" aria-current="true">V1</a><a class="ver-link" data-ver="v2" href="orders/rtpa-v2.html" aria-label="rt-PA Stroke FAST TRACK V2">V2</a></span></div>
+            </div></li>
+            <li class="item"><div class="row" data-key="mgso4" data-k="magnesium preeclampsia eclampsia ครรภ์เป็นพิษ ob obstetric ชัก">
+                <span class="row-code">T6</span>
+                <div class="row-main"><a class="row-link" href="tools/mgso4-calculator.html">MgSO4 Calculator (Pre-eclampsia/Eclampsia)</a><span class="row-cat">Obstetric</span></div>
+            </div></li>
+            <li class="item"><div class="row" data-key="burn" data-k="แผลไหม้ น้ำร้อนลวก parkland tbsa fluid trauma">
+                <span class="row-code">T4</span>
+                <div class="row-main"><a class="row-link" href="tools/burn-manager.html">Burn Management &amp; Resuscitation Hub</a><span class="row-cat">Trauma / Burns</span></div>
+            </div></li>
+            <li class="item"><div class="row" data-key="electrolyte" data-k="potassium sodium calcium hyperkalemia hypokalemia hyponatremia เกลือแร่ dka abg acid base">
+                <span class="row-code">T3</span>
+                <div class="row-main"><a class="row-link" href="tools/electrolyte-hub.html">Electrolyte &amp; Acid-Base Hub</a><span class="row-cat">Nephrology / Critical Care</span></div>
+            </div></li>
+        </ol>
+    </section>
+
+    <section class="group" aria-labelledby="g-active">
+        <div class="group-head">
+            <h2 id="g-active">Orders and tools</h2>
+            <span class="group-count">6</span>
+        </div>
+        <ol class="list">
+            <li class="item"><div class="row" data-key="nstemi" data-k="acs grace หัวใจ troponin dapt cardiac">
+                <span class="row-code">02</span>
+                <div class="row-main"><a class="row-link" href="orders/nstemi.html">NSTEMI Standing Order</a><span class="row-cat">Cardiac</span></div>
+                <div class="row-side"><span class="ver" role="group" aria-label="NSTEMI version"><a class="ver-link" data-ver="v1" href="orders/nstemi.html" aria-label="NSTEMI Standing Order V1" aria-current="true">V1</a><a class="ver-link" data-ver="v2" href="orders/nstemi-v2.html" aria-label="NSTEMI Standing Order V2">V2</a></span></div>
+            </div></li>
+            <li class="item"><div class="row" data-key="drip" data-k="infusion pump norepinephrine levophed dopamine drip rate calculator">
+                <span class="row-code">T1</span>
+                <div class="row-main"><a class="row-link" href="tools/drip-calculator.html">IV Infusion Drip Calculator</a><span class="row-cat">Calculator</span></div>
+            </div></li>
+            <li class="item"><div class="row" data-key="nihss" data-k="stroke score อัมพาต neurology">
+                <span class="row-code">T2</span>
+                <div class="row-main"><a class="row-link" href="tools/nihss.html">NIHSS Score Sheet</a><span class="row-cat">Neurology</span></div>
+                <div class="row-side"><span class="ver" role="group" aria-label="NIHSS version"><a class="ver-link" data-ver="v1" href="tools/nihss.html" aria-label="NIHSS Score Sheet V1" aria-current="true">V1</a><a class="ver-link" data-ver="v2" href="tools/nihss-v2.html" aria-label="NIHSS Score Sheet V2">V2</a></span></div>
+            </div></li>
+            <li class="item"><div class="row" data-key="tb" data-k="วัณโรค tuberculosis rifampicin isoniazid ethambutol pyrazinamide calculator">
+                <span class="row-code">T5</span>
+                <div class="row-main"><a class="row-link" href="tools/tb-calculator.html">TB Weight-Based Dosing Calculator</a><span class="row-cat">Calculator</span></div>
+            </div></li>
+            <li class="item"><div class="row" data-key="homemed" data-k="ยากลับบ้าน home medication urgent clinic prescription documentation">
+                <span class="row-code">T7</span>
+                <div class="row-main"><a class="row-link" href="tools/Urgent-Clinic-Home-Medication.html">Urgent Clinic Home Medication</a><span class="row-cat">Documentation</span></div>
+            </div></li>
+            <li class="item"><div class="row" data-key="score" data-k="wells curb heart score risk calculator">
+                <span class="row-code">T8</span>
+                <div class="row-main"><a class="row-link" href="tools/score-hub.html">Clinical Score &amp; Risk Hub</a><span class="row-cat">Calculator</span></div>
+            </div></li>
+        </ol>
+    </section>
+
+    <section class="group group--proto" aria-labelledby="g-proto">
+        <div class="group-head">
+            <h2 id="g-proto">Prototype</h2>
+            <span class="group-count">10</span>
+            <p class="group-note">In development. Check against the source guideline before use.</p>
+        </div>
+        <ol class="list">
+            <li class="item"><div class="row" data-key="stemi" data-k="mi stemi หัวใจ tnk sk streptokinase cardiac">
+                <span class="row-code">03</span>
+                <div class="row-main"><a class="row-link" href="orders/stemi.html">STEMI Standing Order</a><span class="row-cat">Cardiac</span></div>
+            </div></li>
+            <li class="item"><div class="row" data-key="pe" data-k="pulmonary embolism ลิ่มเลือด ปอด fibrinolysis">
+                <span class="row-code">04</span>
+                <div class="row-main"><a class="row-link" href="orders/pe.html">Massive PE Fibrinolysis</a><span class="row-cat">Pulmonary</span></div>
+            </div></li>
+            <li class="item"><div class="row" data-key="heparin" data-k="ufh anticoagulation anticoag ptt">
+                <span class="row-code">05</span>
+                <div class="row-main"><a class="row-link" href="orders/heparin.html">Heparin Protocol</a><span class="row-cat">Anticoag.</span></div>
+            </div></li>
+            <li class="item"><div class="row" data-key="antivenom" data-k="งู งูกัด snake bite cobra viper toxicology">
+                <span class="row-code">06</span>
+                <div class="row-main"><a class="row-link" href="orders/antivenom.html">Antivenom Standing Order</a><span class="row-cat">Toxicology</span></div>
+                <div class="row-side"><span class="ver" role="group" aria-label="Antivenom version"><a class="ver-link" data-ver="v1" href="orders/antivenom.html" aria-label="Antivenom Standing Order V1" aria-current="true">V1</a><a class="ver-link" data-ver="v2" href="orders/antivenom-v2.html" aria-label="Antivenom Standing Order V2">V2</a></span></div>
+            </div></li>
+            <li class="item"><div class="row" data-key="sedation" data-k="fentanyl midazolam dormicum ventilator ใส่ท่อ procedural">
+                <span class="row-code">07</span>
+                <div class="row-main"><a class="row-link" href="orders/sedation.html">Post-Intubation Sedation</a><span class="row-cat">Procedural</span></div>
+            </div></li>
+            <li class="item"><div class="row" data-key="anaphylaxis" data-k="แพ้ adrenaline epinephrine allergy shock">
+                <span class="row-code">08</span>
+                <div class="row-main"><a class="row-link" href="orders/anaphylaxis.html">Anaphylaxis Standing Order</a><span class="row-cat">Allergy</span></div>
+            </div></li>
+            <li class="item"><div class="row" data-key="ernote" data-k="note บันทึก er note sepsis trauma chest pain documentation">
+                <span class="row-code">T9</span>
+                <div class="row-main"><a class="row-link" href="tools/er-note/index.html">ER NOTE Tool</a><span class="row-cat">Documentation</span></div>
+            </div></li>
+            <li class="item"><div class="row" data-key="rsi" data-k="intubation ใส่ท่อ airway rapid sequence">
+                <span class="row-code">T10</span>
+                <div class="row-main"><a class="row-link" href="tools/rsi-checklist.html">RSI Checklist</a><span class="row-cat">Procedural</span></div>
+            </div></li>
+            <li class="item"><div class="row" data-key="resus" data-k="cpr acls arrest กู้ชีพ timer epinephrine">
+                <span class="row-code">T11</span>
+                <div class="row-main"><a class="row-link" href="tools/resus-timer.html">Resuscitation Timer</a><span class="row-cat">Resuscitation</span></div>
+            </div></li>
+            <li class="item"><div class="row" data-key="abx" data-k="antibiotic antimicrobial ยาฆ่าเชื้อ crcl egfr renal ไต">
+                <span class="row-code">T12</span>
+                <div class="row-main"><a class="row-link" href="tools/abx-renal-dosing.html">Antimicrobial Renal Dosing Guide (CrCl &amp; eGFR)</a><span class="row-cat">Antimicrobial / Renal</span></div>
+            </div></li>
+        </ol>
+    </section>
+
+    <div class="empty" id="hub-empty" role="status" hidden>
+        <p>No matching order or tool</p>
+        <p>Try a drug, a condition or a code such as T3</p>
+    </div>
+</main>
+
+<footer class="foot">Maharat Nakhon Ratchasima Hospital, Emergency Department</footer>
 
 <div id="sw-update-toast" role="alert" aria-live="assertive" style="display:none;">
-    <span>พบเวอร์ชันใหม่ (New version available)</span>
-    <button id="sw-refresh-btn" type="button">อัปเดต (Update)</button>
+    <span>New version available</span>
+    <button id="sw-refresh-btn" type="button">Update</button>
 </div>
 
+<script>
+// Portal register: remembered V1/V2, recent list, type-to-filter. Classic script so it runs before first paint of interaction.
+(function () {
+  var store = {
+    get: function (k) { try { return window.localStorage.getItem(k); } catch (_) { return null; } },
+    set: function (k, v) { try { window.localStorage.setItem(k, v); } catch (_) {} }
+  };
+  var VER_PREFIX = 'er-hub-ver-';
+  var RECENT_KEY = 'er-hub-recent';
+  var RECENT_MAX = 4;
+  var rows = Array.prototype.slice.call(document.querySelectorAll('.row[data-key]'));
+  var byKey = Object.create(null);
+  rows.forEach(function (row) { byKey[row.dataset.key] = row; });
+
+  // 1. Version memory: the row link opens the version last used for that item.
+  function applyVersion(row, ver) {
+    var links = row.querySelectorAll('.ver-link');
+    if (!links.length) return;
+    var target = null;
+    links.forEach(function (a) {
+      var on = a.dataset.ver === ver;
+      if (on) { a.setAttribute('aria-current', 'true'); target = a; } else { a.removeAttribute('aria-current'); }
+    });
+    if (target) row.querySelector('.row-link').setAttribute('href', target.getAttribute('href'));
+  }
+  rows.forEach(function (row) {
+    var saved = store.get(VER_PREFIX + row.dataset.key);
+    if (saved === 'v1' || saved === 'v2') applyVersion(row, saved);
+  });
+
+  // 2. Recent: the last few items opened from this device.
+  function readRecent() {
+    try {
+      var list = JSON.parse(store.get(RECENT_KEY) || '[]');
+      return Array.isArray(list) ? list.filter(function (k) { return typeof k === 'string' && byKey[k]; }) : [];
+    } catch (_) { return []; }
+  }
+  function remember(key) {
+    var list = readRecent().filter(function (k) { return k !== key; });
+    list.unshift(key);
+    store.set(RECENT_KEY, JSON.stringify(list.slice(0, RECENT_MAX)));
+  }
+  var recentNav = document.getElementById('recent');
+  function renderRecent() {
+    if (!recentNav) return;
+    recentNav.querySelectorAll('.recent-link').forEach(function (a) { a.remove(); });
+    var list = readRecent().slice(0, RECENT_MAX);
+    list.forEach(function (key) {
+      var row = byKey[key];
+      var main = row.querySelector('.row-link');
+      var a = document.createElement('a');
+      a.className = 'recent-link';
+      a.href = main.getAttribute('href');
+      a.dataset.key = key;
+      var cur = row.querySelector('.ver-link[aria-current="true"]');
+      a.textContent = main.textContent + (cur ? ' ' + cur.textContent : '');
+      recentNav.appendChild(a);
+    });
+    recentNav.hidden = list.length === 0;
+  }
+  renderRecent();
+
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('a');
+    if (!a) return;
+    var row = a.closest('.row[data-key]');
+    var key = row ? row.dataset.key : a.dataset.key;
+    if (!key || !byKey[key]) return;
+    if (a.classList.contains('ver-link')) {
+      store.set(VER_PREFIX + key, a.dataset.ver);
+      applyVersion(byKey[key], a.dataset.ver);
+    }
+    remember(key);
+    // After this click's navigation is settled: a removed anchor would cancel it.
+    setTimeout(renderRecent, 0);
+  });
+
+  // 3. Search behind the top-bar magnifier: every word must match the title, category, code or keywords.
+  var input = document.getElementById('hub-search');
+  var find = document.getElementById('hub-find');
+  var searchBtn = document.getElementById('hub-search-btn');
+  var bar = document.querySelector('.bar');
+  var empty = document.getElementById('hub-empty');
+  var groups = Array.prototype.slice.call(document.querySelectorAll('.group'));
+  function haystack(row) {
+    return (row.querySelector('.row-link').textContent + ' ' + row.querySelector('.row-cat').textContent + ' ' +
+      row.querySelector('.row-code').textContent + ' ' + (row.dataset.k || '')).toLowerCase();
+  }
+  rows.forEach(function (row) { row._hay = haystack(row); });
+  function filter() {
+    var words = input.value.toLowerCase().trim().split(/\s+/).filter(Boolean);
+    var shown = 0;
+    groups.forEach(function (g) {
+      var n = 0;
+      g.querySelectorAll('.item').forEach(function (item) {
+        var row = item.querySelector('.row');
+        var hit = words.every(function (w) { return row._hay.indexOf(w) !== -1; });
+        item.hidden = !hit;
+        if (hit) n++;
+      });
+      g.hidden = n === 0;
+      var count = g.querySelector('.group-count');
+      if (count) count.textContent = String(n);
+      shown += n;
+    });
+    if (empty) empty.hidden = shown !== 0;
+  }
+  function firstVisible() {
+    return document.querySelector('.group:not([hidden]) .item:not([hidden]) .row-link');
+  }
+  function isOpen() { return !find.hidden; }
+  function openSearch() {
+    find.hidden = false;
+    bar.classList.add('is-searching');
+    searchBtn.setAttribute('aria-expanded', 'true');
+    searchBtn.setAttribute('aria-label', 'Close search');
+    input.focus();
+  }
+  function closeSearch() {
+    input.value = '';
+    filter();
+    find.hidden = true;
+    bar.classList.remove('is-searching');
+    searchBtn.setAttribute('aria-expanded', 'false');
+    searchBtn.setAttribute('aria-label', 'Search orders and tools');
+    searchBtn.focus();
+  }
+  if (input && find && searchBtn && bar) {
+    searchBtn.addEventListener('click', function () { if (isOpen()) closeSearch(); else openSearch(); });
+    input.addEventListener('input', filter);
+    input.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') {
+        var first = firstVisible();
+        if (first && input.value.trim()) { e.preventDefault(); first.click(); }
+      } else if (e.key === 'Escape') {
+        e.preventDefault();
+        closeSearch();
+      }
+    });
+    // Typing anywhere starts a search: "/" opens it, any other letter or digit opens it with that character.
+    document.addEventListener('keydown', function (e) {
+      if (e.metaKey || e.ctrlKey || e.altKey || e.key.length !== 1 || e.key === ' ') return;
+      var t = e.target;
+      if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable)) return;
+      e.preventDefault();
+      if (!isOpen()) openSearch(); else input.focus();
+      if (e.key !== '/') { input.value += e.key; filter(); }
+    });
+  }
+})();
+</script>
+
 <script type="module">
-// Create navigation bar directly to fit the Braun header layout without redundant helper injection
-const nav = document.createElement('nav');
-nav.className = 'top-nav';
-nav.setAttribute('role', 'navigation');
-nav.innerHTML = `
-    <div class="nav-left">
-        <img src="docs/Logo_of_Maharat_Nakhon_Ratchasima-removebg-preview.png" alt="MNRH Logo" style="height: 38px; width: auto; display: block;">
-    </div>
-    <div class="nav-center">MNRH-ED HUB</div>
-    <div class="nav-right" id="nav-ver-display"><span id="nav-ver-text">...</span></div>
-`;
-document.body.insertBefore(nav, document.body.firstChild);
-
-const statusDot = document.createElement('span');
-statusDot.id = 'online-status';
-statusDot.style.cssText = 'width: 8px; height: 8px; border-radius: 50%; display: inline-block; margin-left: 8px; flex-shrink: 0;';
-statusDot.style.backgroundColor = navigator.onLine ? '#27ae60' : '#c0392b';
-statusDot.setAttribute('aria-label', navigator.onLine ? 'Online' : 'Offline');
-statusDot.setAttribute('role', 'status');
-document.getElementById('nav-ver-display').appendChild(statusDot);
-window.addEventListener('online', () => { statusDot.style.backgroundColor = '#27ae60'; statusDot.setAttribute('aria-label', 'Online'); });
-window.addEventListener('offline', () => { statusDot.style.backgroundColor = '#c0392b'; statusDot.setAttribute('aria-label', 'Offline'); });
-
-// Dynamically sync top bar version with service-worker.js CACHE_VERSION
+// Version and connection, shown as words in the top bar
 const verEl = document.getElementById('nav-ver-text');
+const statusEl = document.getElementById('online-status');
+function paintStatus() {
+  const on = navigator.onLine;
+  statusEl.textContent = on ? 'Online' : 'Offline';
+  statusEl.dataset.state = on ? 'online' : 'offline';
+}
+paintStatus();
+window.addEventListener('online', paintStatus);
+window.addEventListener('offline', paintStatus);
+
 try {
   const cachedVer = localStorage.getItem('er-hub-cached-version');
   if (cachedVer && verEl) verEl.textContent = cachedVer;
@@ -1134,7 +415,7 @@ fetch('service-worker.js')
     const match = code.match(/CACHE_VERSION\s*=\s*['"]er-hub-(v\d+)['"]/i);
     const dateMatch = code.match(/CACHE_DATE\s*=\s*['"]([^'"]+)['"]/i);
     if (match && match[1]) {
-      const displayText = dateMatch && dateMatch[1] ? `${match[1]} · ${dateMatch[1]}` : match[1];
+      const displayText = dateMatch && dateMatch[1] ? `${match[1]}, ${dateMatch[1]}` : match[1];
       if (verEl) {
         verEl.textContent = displayText;
       }
@@ -1184,7 +465,7 @@ if ('serviceWorker' in navigator) {
           btn.dataset.wired = '1';
           btn.addEventListener('click', () => {
             btn.disabled = true;
-            btn.textContent = 'กำลังอัปเดต... (Updating...)';
+            btn.textContent = 'Updating...';
             btn.style.opacity = '0.75';
             btn.style.cursor = 'wait';
 
@@ -1218,182 +499,6 @@ if ('serviceWorker' in navigator) {
     })
     .catch(function(e) { console.warn('SW registration failed:', e); });
 }
-</script>
-
-<script>
-(function() {
-  const prefersReducedMotion = (typeof window.matchMedia === 'function') 
-    ? window.matchMedia('(prefers-reduced-motion: reduce)').matches 
-    : false;
-  const MAX_TILT = 8;  // deg, at cursor fully to the edge
-  const LIFT = 6;      // px translateZ at full tilt
-
-  if (!prefersReducedMotion) {
-    const tiltTargets = document.querySelectorAll('.order-item-wrap:not(.flip-card-container) .order-row, .flip-card-container');
-    tiltTargets.forEach(function(card) {
-      let ticking = false;
-      let lastEvent = null;
-      let rafId = null;
-      let resetTimer = null;
-
-      function applyTilt(e) {
-        const rect = card.getBoundingClientRect();
-        const px = ((e.clientX - rect.left) / rect.width) - 0.5;  // -0.5 .. 0.5
-        const py = ((e.clientY - rect.top) / rect.height) - 0.5;  // -0.5 .. 0.5
-
-        const rotateY = px * MAX_TILT * 2;   // cursor left/right -> tilt around vertical axis
-        const rotateX = -py * MAX_TILT * 2;  // cursor up/down -> tilt around horizontal axis
-
-        const isFlipped = card.classList.contains('is-flipped');
-        const baseRotateY = isFlipped ? 180 : 0;
-        const totalRotateY = (baseRotateY + rotateY).toFixed(2);
-
-        card.style.transform =
-          'perspective(600px) rotateX(' + rotateX.toFixed(2) + 'deg) rotateY(' + totalRotateY + 'deg) translateZ(' + LIFT + 'px)';
-      }
-
-      card.addEventListener('mouseenter', function() {
-        if (resetTimer) {
-          clearTimeout(resetTimer);
-          resetTimer = null;
-        }
-        card.style.transitionDuration = '80ms';
-      });
-
-      card.addEventListener('mousemove', function(e) {
-        if (resetTimer) {
-          clearTimeout(resetTimer);
-          resetTimer = null;
-        }
-        lastEvent = e;
-        if (!ticking) {
-          ticking = true;
-          const rAF = (typeof window !== 'undefined' && window.requestAnimationFrame) || function(cb) { return setTimeout(cb, 16); };
-          rafId = rAF(function() {
-            if (lastEvent) applyTilt(lastEvent);
-            ticking = false;
-            rafId = null;
-          });
-        }
-      });
-
-      card.addEventListener('mouseleave', function() {
-        lastEvent = null;
-        if (rafId) {
-          const cAF = (typeof window !== 'undefined' && window.cancelAnimationFrame) || clearTimeout;
-          cAF(rafId);
-          rafId = null;
-        }
-        ticking = false;
-        card.style.transitionDuration = '400ms';
-        const isFlipped = card.classList.contains('is-flipped');
-        const resetRotateY = isFlipped ? '180deg' : '0deg';
-        card.style.transform = 'perspective(600px) rotateX(0deg) rotateY(' + resetRotateY + ') translateZ(0px)';
-
-        if (!isFlipped) {
-          clearTimeout(resetTimer);
-          resetTimer = setTimeout(function() {
-            if (!lastEvent && !card.classList.contains('is-flipped') && card.style.transform === 'perspective(600px) rotateX(0deg) rotateY(0deg) translateZ(0px)') {
-              card.style.transform = '';
-            }
-          }, 420);
-        }
-      });
-    });
-  }
-
-  // Version 3D Flip Card Logic
-  document.querySelectorAll('.flip-card-container').forEach(function(cardContainer) {
-    const inner = cardContainer.querySelector('.flip-card-inner');
-    const frontFace = cardContainer.querySelector('.flip-card-front');
-    const backFace = cardContainer.querySelector('.flip-card-back');
-    const flipBtns = cardContainer.querySelectorAll('.version-flip-btn');
-    if (!inner || !frontFace || !backFace) return;
-
-    flipBtns.forEach(function(btn) {
-      btn.addEventListener('click', function(e) {
-        e.preventDefault();
-        e.stopPropagation();
-
-        const isFlipped = inner.classList.toggle('is-flipped');
-        const frontBtn = frontFace.querySelector('.version-flip-btn');
-        const backBtn = backFace.querySelector('.version-flip-btn');
-        const frontLink = frontFace.querySelector('.order-link-cover') || frontFace;
-        const backLink = backFace.querySelector('.order-link-cover') || backFace;
-
-        if (isFlipped) {
-          frontFace.setAttribute('aria-hidden', 'true');
-          backFace.setAttribute('aria-hidden', 'false');
-          frontLink.setAttribute('tabindex', '-1');
-          backLink.setAttribute('tabindex', '0');
-          if (frontBtn) {
-            frontBtn.setAttribute('tabindex', '-1');
-            frontBtn.setAttribute('aria-pressed', 'true');
-          }
-          if (backBtn) {
-            backBtn.setAttribute('tabindex', '0');
-            backBtn.setAttribute('aria-pressed', 'true');
-            backBtn.focus();
-          }
-        } else {
-          frontFace.setAttribute('aria-hidden', 'false');
-          backFace.setAttribute('aria-hidden', 'true');
-          frontLink.setAttribute('tabindex', '0');
-          backLink.setAttribute('tabindex', '-1');
-          if (backBtn) {
-            backBtn.setAttribute('tabindex', '-1');
-            backBtn.setAttribute('aria-pressed', 'false');
-          }
-          if (frontBtn) {
-            frontBtn.setAttribute('tabindex', '0');
-            frontBtn.setAttribute('aria-pressed', 'false');
-            frontBtn.focus();
-          }
-        }
-      });
-    });
-  });
-
-  // Prototype collapsible logic
-  const toggle = document.getElementById('prototype-toggle');
-  const content = document.getElementById('prototype-content');
-  
-  if (toggle && content) {
-    function toggleSection() {
-      const isExpanded = toggle.getAttribute('aria-expanded') === 'true';
-      if (isExpanded) {
-        // Collapsing: restore overflow:hidden so content clips during animation
-        content.style.overflow = 'hidden';
-        toggle.setAttribute('aria-expanded', 'false');
-        content.classList.add('collapsed');
-      } else {
-        // Expanding: keep overflow:hidden during animation, then allow 3D tilt overflow
-        toggle.setAttribute('aria-expanded', 'true');
-        content.classList.remove('collapsed');
-        let done = false;
-        function enableOverflow() {
-          if (done) return;
-          done = true;
-          content.style.overflow = 'visible';
-          content.removeEventListener('transitionend', onTEnd);
-        }
-        function onTEnd(e) {
-          if (e.target === content && e.propertyName === 'transform') enableOverflow();
-        }
-        content.addEventListener('transitionend', onTEnd);
-        setTimeout(enableOverflow, 550);
-      }
-    }
-
-    toggle.addEventListener('click', toggleSection);
-    toggle.addEventListener('keydown', function(e) {
-      if (e.key === 'Enter' || e.key === ' ') {
-        e.preventDefault();
-        toggleSection();
-      }
-    });
-  }
-})();
 </script>
 
 </body>

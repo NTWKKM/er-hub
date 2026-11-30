@@ -108,7 +108,7 @@ describe('ED_COMPONENTS.injectNavBar', () => {
 
     const verDisplay = nav.querySelector('#nav-ver-display');
     assert.ok(verDisplay, '#nav-ver-display should exist');
-    assert.equal(verDisplay.style.color, 'rgb(240, 237, 229)');
+    assert.match(verDisplay.style.cssText, /color:\s*var\(--nav-ink/, 'version text follows the nav ink token');
 
     const verText = nav.querySelector('#nav-ver-text');
     assert.ok(verText, '#nav-ver-text should exist');
@@ -116,7 +116,8 @@ describe('ED_COMPONENTS.injectNavBar', () => {
 
     const statusDot = nav.querySelector('#online-status');
     assert.ok(statusDot, '#online-status should exist');
-    assert.equal(statusDot.style.backgroundColor, 'rgb(39, 174, 96)'); // #27ae60
+    assert.equal(statusDot.textContent, 'Online');
+    assert.equal(statusDot.getAttribute('aria-label'), 'Online');
 
     const skipLink = document.querySelector('a.skip-link');
     assert.ok(skipLink, '.skip-link element should exist');

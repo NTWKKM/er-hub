@@ -11,28 +11,40 @@
     <link rel="icon" type="image/png" href="../docs/Logo_of_Maharat_Nakhon_Ratchasima-removebg-preview.png">
     <link rel="stylesheet" href="../shared/base.css">
     <link rel="stylesheet" href="../shared/print.css">
+    <link rel="stylesheet" href="../shared/ui/action-bar.css">
+    <link rel="stylesheet" href="../shared/rtpa-order.css">
 
     <style>
+        :root {
+            /* rt-PA worksheet tones: slate canvas, card edge and the dose-line accents */
+            --rtpa-canvas: #ECECEE;
+            --rtpa-card-edge: #D8D8DC;
+            --rtpa-dose-edge: #C9C6B8;
+            --rtpa-dose-ink: #55524B;
+            --rtpa-total-bg: #FEF08A;
+            --rtpa-push: #0066CC;
+            --rtpa-drip: #1C8930;
+        }
         /* ══ Design Theme & Palette (Modern Apple / iPadOS Slate: Neutral Cool Gray Canvas & Elevated White Card) ══ */
         body {
-            background-color: #ECECEE;
+            background-color: var(--rtpa-canvas);
         }
 
         .container {
-            background-color: #FFFFFF;
+            background-color: var(--color-surface);
             border-radius: 12px;
-            border: 1px solid #D8D8DC;
-            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.07), 0 1px 3px rgba(0, 0, 0, 0.04);
+            border: 1px solid var(--rtpa-card-edge);
+            box-shadow: 0 4px 20px color-mix(in oklch, var(--color-ink) 7%, transparent), 0 1px 3px color-mix(in oklch, var(--color-ink) 4%, transparent);
         }
 
         /* Realistic Order Sheet with elevated white paper styling on screen */
         #print-area {
-            background: #ffffff;
-            border: 1px solid #D8D8DC;
+            background: var(--color-surface);
+            border: 1px solid var(--rtpa-card-edge);
             border-radius: 8px;
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08), 0 2px 8px rgba(0, 0, 0, 0.04);
-            padding: 24px;
-            margin: 16px auto;
+            box-shadow: 0 10px 30px color-mix(in oklch, var(--color-ink) 8%, transparent), 0 2px 8px color-mix(in oklch, var(--color-ink) 4%, transparent);
+            padding: var(--space-lg);
+            margin: var(--space-md) auto;
             box-sizing: border-box;
         }
 
@@ -56,132 +68,22 @@
         .dose-button:focus-visible,
         .btn:focus-visible,
         details summary:focus-visible {
-            outline: 2px solid #007BFF !important;
+            outline: 2px solid var(--stroke-primary) !important;
             outline-offset: 2px !important;
         }
 
         .reference-card {
-            background: #FAF9F6 !important;
-            border: 1px solid #E8E6DC !important;
+            background: var(--color-paper) !important;
+            border: 1px solid var(--color-paper-3) !important;
         }
 
-        /* Specific Stroke Document Custom Styles (Not in base.css) */
-        .stroke-page {
-            display: none;
-            /* Hidden on screen */
-        }
-
-        .stroke-page * {
-            font-family: 'Sarabun', sans-serif;
-        }
-
-        .stroke-checklist {
-            list-style: none;
-            padding: 0;
-            margin: 0;
-            font-size: 8pt;
-            line-height: 1.25;
-        }
-
-        .stroke-checklist li {
-            margin-bottom: 0;
-        }
-
-        .stroke-checklist li::before {
-            content: '☐Y☐N ';
-            font-size: 8pt;
-        }
-
-        .stroke-section-title {
-            font-weight: bold;
-            border-top: 1px solid #000;
-            padding-top: 2px;
-            margin-top: 2px;
-            font-size: 9pt;
-        }
-
-        .stroke-page-header {
-            text-align: center;
-            margin-bottom: 4px;
-        }
-
-        .stroke-page-header h4 {
-            margin: 0;
-            font-size: 12pt;
-        }
-
-        .stroke-page-header p {
-            margin: 1px 0;
-            font-size: 10pt;
-        }
-
-        .consent-text {
-            font-size: 10pt;
-            line-height: 1.6;
-            text-indent: 40px;
-        }
-
-        .consent-text p {
-            margin: 4px 0;
-        }
-
-        .sig-grid {
-            width: 100%;
-            font-size: 9pt;
-            margin-top: 10px;
-        }
-
-        .sig-grid td {
-            padding: 2px 0;
-            width: 50%;
-            vertical-align: top;
-        }
-
-        .stroke-sticker {
-            border: 1px solid #000;
-            padding: 6px;
-            width: 150px;
-            height: 40px;
-            text-align: center;
-            font-size: 8pt;
-            float: right;
-            margin-top: 5px;
-        }
-
-        .stroke-footnote {
-            font-size: 7.5pt;
-            line-height: 1.3;
-            margin-top: 8px;
-            clear: both;
-        }
-
-        /* Page 3 specific */
-        .p3-table {
-            width: 100%;
-            border-collapse: collapse;
-            font-size: 9pt;
-        }
-
-        .p3-table td {
-            border: 1px solid #000;
-            padding: 3px 6px;
-            vertical-align: top;
-        }
-
-        .p3-table .time-col {
-            width: 60px;
-        }
-
-        .p3-table .sig-col {
-            width: 70px;
-        }
 
         .input-layout {
             display: grid;
             grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-            gap: 16px 20px;
+            gap: var(--space-md) 20px;
             align-items: start;
-            margin-bottom: 16px;
+            margin-bottom: var(--space-md);
         }
 
         .input-column {
@@ -211,14 +113,14 @@
         .micro-badge {
             display: inline-flex;
             align-items: center;
-            gap: 4px;
-            padding: 2px 8px;
+            gap: var(--space-2xs);
+            padding: var(--space-3xs) var(--space-xs);
             font-size: 11.5px;
             font-weight: 600;
             border-radius: 12px;
-            background-color: #fff3cd;
-            color: #856404;
-            border: 1px solid #ffeeba;
+            background-color: var(--clin-warn-bg);
+            color: var(--clin-warn);
+            border: 1px solid var(--clin-warn-bg);
             opacity: 0;
             visibility: hidden;
             transition: opacity 0.2s ease-in-out, visibility 0.2s ease-in-out;
@@ -255,15 +157,15 @@
             align-items: center;
             justify-content: center;
             flex-wrap: wrap;
-            gap: 8px 14px;
-            background-color: #F4F7FB;
-            border: 1px solid #D0DBE5;
+            gap: var(--space-xs) 14px;
+            background-color: var(--color-paper);
+            border: 1px solid var(--color-accent-soft);
             border-radius: 6px;
-            padding: 8px 14px;
-            margin-top: 4px;
-            margin-bottom: 12px;
+            padding: var(--space-xs) 14px;
+            margin-top: var(--space-2xs);
+            margin-bottom: var(--space-sm);
             font-size: 14.5px;
-            color: #333333;
+            color: var(--color-ink-2);
             font-variant-numeric: tabular-nums;
             animation: fadeInBadge 0.15s ease-out;
         }
@@ -276,34 +178,34 @@
             display: inline-flex;
             align-items: center;
             white-space: nowrap;
-            gap: 4px;
+            gap: var(--space-2xs);
         }
         .live-dose-eq {
-            margin: 0 2px;
-            color: #4B5563;
+            margin: 0 var(--space-3xs);
+            color: var(--color-muted);
             font-weight: 500;
         }
         .live-dose-unit {
             font-size: 13.5px;
-            color: #55524B;
+            color: var(--rtpa-dose-ink);
             font-weight: normal;
         }
         .live-dose-sep {
-            color: #C0C8D0;
+            color: var(--color-rule);
             font-weight: 300;
-            margin: 0 4px;
+            margin: 0 var(--space-2xs);
         }
         .live-dose-total-label {
             font-weight: 600;
-            color: #1d1d1f;
+            color: var(--color-ink);
         }
         .live-dose-push-label {
             font-weight: 600;
-            color: #0056b3;
+            color: var(--stroke-hover);
         }
         .live-dose-drip-label {
             font-weight: 600;
-            color: #157A28;
+            color: var(--clin-ok);
         }
         .live-dose-val {
             font-weight: 800;
@@ -315,17 +217,17 @@
             transition: opacity 0.15s ease-out;
         }
         .live-dose-val.total {
-            color: #111827;
-            background-color: #FEF08A;
-            border: 1px solid #FDE047;
+            color: var(--color-ink);
+            background-color: var(--rtpa-total-bg);
+            border: 1px solid var(--clin-warn-tint);
             padding: 1px 5px;
             border-radius: 4px;
         }
         .live-dose-val.push {
-            color: #0066CC;
+            color: var(--rtpa-push);
         }
         .live-dose-val.drip {
-            color: #1C8930;
+            color: var(--rtpa-drip);
         }
         .live-dose-val.fade-in {
             animation: fadeInBadge 0.15s ease-out;
@@ -334,7 +236,7 @@
         .inline-input-group {
             display: flex;
             align-items: center;
-            margin-bottom: 12px;
+            margin-bottom: var(--space-sm);
         }
 
         .inline-input-group label {
@@ -342,42 +244,59 @@
             width: 130px;
             font-weight: bold;
             text-align: right;
-            padding-right: 12px;
+            padding-right: var(--space-sm);
             font-size: 15px;
         }
 
         .inline-input-group input {
             flex: 1;
             height: 44px;
-            padding: 8px 12px;
-            border: 1px solid #ccc;
+            padding: var(--space-xs) var(--space-sm);
+            border: 1px solid var(--color-rule);
             border-radius: 6px;
             font-size: 15px;
             box-sizing: border-box;
         }
 
+        /* Flex drops the space between the two label spans; the margin puts it back. */
+        .dose-button .dose-max { margin-left: 0.3em; }
+
+        /* Narrow phones: the dose cap gets its own line instead of breaking mid-label. */
+        @media (max-width: 420px) {
+            .dose-button { flex-direction: column; align-items: flex-start; justify-content: center; gap: var(--space-3xs); text-align: left; }
+            .dose-button .dose-name,
+            .dose-button .dose-max { display: block; }
+            .dose-button .dose-max { margin-left: 0; font-weight: 600; font-size: 0.92em; }
+        }
+
+        /* base.css stacks the label over the field below 900px; the field takes the full row. */
+        @media (max-width: 899px) {
+            .inline-input-group { align-items: stretch; }
+            .inline-input-group label { width: auto; text-align: left; padding-right: 0; }
+        }
+
         .inline-input-group input:focus {
             border-color: var(--stroke-primary);
-            box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.15);
+            box-shadow: 0 0 0 3px color-mix(in oklab, var(--color-accent) 15%, transparent);
             outline: none;
         }
 
         .button-dose-group {
             display: flex;
             flex-direction: column;
-            gap: 12px;
+            gap: var(--space-sm);
             width: 100%;
         }
 
         .dose-button {
             height: 44px;
-            padding: 0 16px;
+            padding: 0 var(--space-md);
             display: flex;
             align-items: center;
-            border: 2px solid #C9C6B8;
+            border: 2px solid var(--rtpa-dose-edge);
             border-radius: 8px;
-            background-color: #ffffff;
-            color: #55524B;
+            background-color: var(--color-surface);
+            color: var(--rtpa-dose-ink);
             font-size: 15px;
             font-weight: bold;
             cursor: pointer;
@@ -394,20 +313,20 @@
         }
 
         .dose-button:hover {
-            border-color: #a8a495;
-            background-color: #f7f6f2;
+            border-color: var(--color-rule);
+            background-color: var(--color-paper);
         }
 
         .dose-button.active {
-            background-color: #007BFF;
-            color: #ffffff;
-            border: 2px solid #007BFF;
-            box-shadow: 0 4px 12px rgba(0, 123, 255, 0.25);
+            background-color: var(--stroke-primary);
+            color: var(--color-on-fill);
+            border: 2px solid var(--stroke-primary);
+            box-shadow: 0 4px 12px color-mix(in oklab, var(--color-accent) 25%, transparent);
             outline: none;
         }
 
         .dose-button.active:hover {
-            background-color: #0069d9;
+            background-color: var(--color-accent-mid);
         }
 
         .btn-calculate {
@@ -416,18 +335,18 @@
             font-size: 16px;
             font-weight: bold;
             margin-bottom: 10px;
-            background-color: #007BFF;
-            color: #ffffff;
+            background-color: var(--stroke-primary);
+            color: var(--color-on-fill);
             border: none;
             border-radius: 8px;
             cursor: pointer;
             transition: background-color 0.2s, box-shadow 0.2s;
-            box-shadow: 0 2px 6px rgba(0, 123, 255, 0.2);
+            box-shadow: 0 2px 6px color-mix(in oklab, var(--color-accent) 20%, transparent);
         }
 
         .btn-calculate:hover {
-            background-color: #0069d9;
-            box-shadow: 0 4px 12px rgba(0, 123, 255, 0.3);
+            background-color: var(--color-accent-mid);
+            box-shadow: 0 4px 12px color-mix(in oklab, var(--color-accent) 30%, transparent);
         }
 
         .blank-btn-row {
@@ -442,8 +361,8 @@
             height: 44px;
             font-size: 15px;
             font-weight: bold;
-            background-color: #24963e !important;
-            color: #ffffff !important;
+            background-color: var(--color-accent) !important;
+            color: var(--color-on-fill) !important;
             border: none !important;
             border-radius: 8px;
             cursor: pointer;
@@ -455,7 +374,7 @@
         }
 
         .btn-blank-order:hover {
-            background-color: #1e7e34 !important;
+            background-color: var(--color-accent-deep) !important;
         }
 
         .btn-blank-nihss {
@@ -463,8 +382,8 @@
             height: 44px;
             font-size: 14px;
             font-weight: bold;
-            background-color: #0e7490 !important;
-            color: #ffffff !important;
+            background-color: var(--color-accent-mid) !important;
+            color: var(--color-on-fill) !important;
             border: none !important;
             border-radius: 8px;
             cursor: pointer;
@@ -477,7 +396,7 @@
         }
 
         .btn-blank-nihss:hover {
-            background-color: #0c647c !important;
+            background-color: var(--color-focus) !important;
         }
 
         .btn-clear-red {
@@ -485,13 +404,13 @@
             height: 44px;
             font-size: 15px;
             font-weight: bold;
-            background-color: #ffffff !important;
-            color: #b02a37 !important;
-            border: 1.5px solid #b02a37 !important;
+            background-color: var(--color-surface) !important;
+            color: var(--clin-danger) !important;
+            border: 1.5px solid var(--clin-danger) !important;
             border-radius: 8px;
             cursor: pointer;
             margin-top: 0 !important;
-            margin-bottom: 16px !important;
+            margin-bottom: var(--space-md) !important;
             display: flex;
             align-items: center;
             justify-content: center;
@@ -499,7 +418,7 @@
         }
 
         .btn-clear-red:hover {
-            background-color: #c82333 !important;
+            background-color: var(--clin-danger) !important;
         }
 
         @media (max-width: 768px) {
@@ -519,8 +438,8 @@
             .live-dose-line {
                 display: grid;
                 grid-template-columns: repeat(3, 1fr);
-                gap: 4px;
-                padding: 8px 6px;
+                gap: var(--space-2xs);
+                padding: var(--space-xs) 6px;
                 text-align: center;
             }
             .live-dose-sep {
@@ -594,82 +513,22 @@
                 height: 11.5em !important;
             }
 
-            .stroke-page {
-                display: block !important;
-                page-break-before: always;
-                width: 195mm;
-                margin: 0 auto;
-                padding: 3mm 0;
-                box-sizing: border-box;
-                background: transparent !important;
-                border: none !important;
-                box-shadow: none !important;
-            }
-
-            #stroke-page-1 .stroke-checklist {
-                font-size: 9.5pt;
-                line-height: 1.35;
-            }
-
-            #stroke-page-1 .stroke-checklist li::before {
-                font-size: 9.5pt;
-            }
-
-            #stroke-page-1 .stroke-section-title {
-                font-size: 10pt;
-                margin-top: 3px;
-                padding-top: 3px;
-            }
-
-            #stroke-page-1 .stroke-page-header {
-                margin-bottom: 5px;
-            }
-
-            #stroke-page-2 .consent-text {
-                font-size: 11pt;
-                line-height: 1.7;
-            }
-
-            #stroke-page-2 .stroke-page-header p {
-                font-size: 12pt;
-            }
-
-            #stroke-page-2 .sig-grid {
-                font-size: 10pt;
-            }
-
-            #stroke-page-2 .stroke-footnote {
-                font-size: 8pt;
-                line-height: 1.4;
-            }
-
-            #stroke-page-3 .p3-table {
-                font-size: 10pt;
-            }
-
-            #stroke-page-3 .stroke-page-header h4 {
-                font-size: 14pt;
-            }
-
-            #stroke-page-3 .stroke-page-header p {
-                font-size: 11pt;
-            }
         }
             [hidden] { display: none !important; }
 
         /* Post-thrombolysis rescue tips */
-        .rescue-tips { margin-top: 12px; }
-        .btn-rescue-tips { width: 100%; min-height: 40px; padding: 8px 12px; border: 1px solid #d8d4c8; border-radius: 8px; background: #f8f7f4; color: #1a1a1a; font-size: 14px; font-weight: 600; text-align: left; cursor: pointer; white-space: nowrap; transition: background-color 0.15s ease, border-color 0.15s ease; }
-        .btn-rescue-tips:hover { background: #efece4; border-color: #4a4a4a; }
-        .btn-rescue-tips:focus-visible, .btn-rescue-close:focus-visible { outline: 2px solid #1a1a1a; outline-offset: 2px; }
-        .rescue-tips-pop { width: calc(100% - 32px); max-width: 560px; max-height: min(80vh, 720px); overflow-y: auto; margin: auto; padding: 16px 20px; border: 1px solid #d8d4c8; border-radius: 8px; background: #ffffff; color: #1a1a1a; font-size: 14px; line-height: 1.5; }
-        .rescue-tips-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 8px; }
-        .rescue-tips-pop h2 { font-size: 18px; margin: 0; }
-        .rescue-tips-pop h3 { font-size: 15px; margin: 12px 0 4px; }
-        .rescue-tips-pop ol { margin: 0; padding-left: 20px; display: grid; gap: 4px; }
-        .rescue-tips-src { margin-top: 12px; font-size: 12px; color: #4a4a4a; }
-        .btn-rescue-close { min-height: 32px; padding: 4px 12px; border: 1px solid #d8d4c8; border-radius: 6px; background: #ffffff; cursor: pointer; font-weight: 600; }
-        .btn-rescue-close:hover { border-color: #4a4a4a; }
+        .rescue-tips { margin-top: var(--space-sm); }
+        .btn-rescue-tips { width: 100%; min-height: 40px; padding: var(--space-xs) var(--space-sm); border: 1px solid var(--color-rule); border-radius: 8px; background: var(--color-paper); color: var(--color-ink); font-size: 14px; font-weight: 600; text-align: left; cursor: pointer; white-space: nowrap; transition: background-color 0.15s ease, border-color 0.15s ease; }
+        .btn-rescue-tips:hover { background: var(--color-paper-2); border-color: var(--color-muted); }
+        .btn-rescue-tips:focus-visible, .btn-rescue-close:focus-visible { outline: 2px solid var(--color-ink); outline-offset: 2px; }
+        .rescue-tips-pop { width: calc(100% - 32px); max-width: 560px; max-height: min(80vh, 720px); overflow-y: auto; margin: auto; padding: var(--space-md) 20px; border: 1px solid var(--color-rule); border-radius: 8px; background: var(--color-surface); color: var(--color-ink); font-size: 14px; line-height: 1.5; }
+        .rescue-tips-head { display: flex; justify-content: space-between; align-items: center; gap: var(--space-sm); margin-bottom: var(--space-xs); }
+        .rescue-tips-pop h2 { font-size: 18px; margin: 0; text-wrap: balance; }
+        .rescue-tips-pop h3 { font-size: 15px; margin: var(--space-sm) 0 var(--space-2xs); }
+        .rescue-tips-pop ol { margin: 0; padding-left: 20px; display: grid; gap: var(--space-2xs); }
+        .rescue-tips-src { margin-top: var(--space-sm); font-size: 12px; color: var(--color-muted); }
+        .btn-rescue-close { min-height: 32px; padding: var(--space-2xs) var(--space-sm); border: 1px solid var(--color-rule); border-radius: 6px; background: var(--color-surface); cursor: pointer; font-weight: 600; }
+        .btn-rescue-close:hover { border-color: var(--color-muted); }
         @media print { .rescue-tips { display: none !important; } }
     </style>
 </head>
@@ -681,18 +540,23 @@
         <div class="form-container">
 
 
-            <form id="rtpa-form">
+            <form id="rtpa-form" autocomplete="off" novalidate>
                 <div class="input-layout">
                     <!-- form-section-inputs: HN and Weight inputs -->
                     <div class="input-column form-section-inputs">
                         <div class="inline-input-group">
                             <label for="hn">HN:</label>
-                            <input type="text" id="hn" required placeholder="กรอก HN">
+                            <div class="field-control-stack">
+                                <input type="text" id="hn" name="hn" required autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="next" aria-invalid="false" data-error="hn-error" placeholder="กรอก HN">
+                                <span id="hn-error" class="error-msg">กรุณากรอก HN ของผู้ป่วย</span>
+                            </div>
                         </div>
                         <div class="inline-input-group">
                             <label for="weight">Weight (kg):</label>
-                            <input type="number" id="weight" step="0.01" min="20" max="250" required
-                                placeholder="ทศนิยม 2 ตำแหน่ง เช่น 75.58">
+                            <div class="field-control-stack">
+                                <input type="number" id="weight" name="weight" step="0.01" min="10" max="250" required inputmode="decimal" enterkeyhint="done" aria-invalid="false" data-error="weight-error" placeholder="10 – 250 kg (เช่น 75.58)">
+                                <span id="weight-error" class="error-msg">กรุณากรอกน้ำหนักให้ถูกต้อง (ระหว่าง 10 ถึง 250 kg)</span>
+                            </div>
                         </div>
                     </div>
 
@@ -700,10 +564,10 @@
                     <div class="input-column form-section-dose">
                         <div class="button-dose-group" role="radiogroup" aria-label="ขนาดยา rt-PA (Dosage Regimen)">
                             <button type="button" class="dose-button active" data-dose="0.9" role="radio" aria-checked="true" tabindex="0">
-                                Standard Dose: 0.9 mg/kg (Max 90 mg)
+                                <span class="dose-name">Standard Dose: 0.9 mg/kg</span> <span class="dose-max">(Max 90 mg)</span>
                             </button>
                             <button type="button" class="dose-button" data-dose="0.6" role="radio" aria-checked="false" tabindex="-1">
-                                Alternative Dose: 0.6 mg/kg (Max 60 mg)
+                                <span class="dose-name">Alternative Dose: 0.6 mg/kg</span> <span class="dose-max">(Max 60 mg)</span>
                             </button>
                             <input type="hidden" id="selected-dose-value" name="dose" value="0.9">
                         </div>
@@ -749,12 +613,14 @@
                     </span>
                 </div>
 
-                <button type="submit" class="btn btn-calculate">Calculate & Generate Order [TH]</button>
-                <div class="blank-btn-row">
-                    <button type="button" id="print-blank-btn" class="btn btn-blank-order">🖨️ Blank Order</button>
-                    <button type="button" id="print-nihss-blank-btn" class="btn btn-blank-nihss">🖨️ Blank NIHSS</button>
+                <div class="action-button-row">
+                    <button type="submit" id="form-print-btn" class="btn btn-calculate" disabled aria-description="Validate HN and weight, then print the 4-page A4 standing order"><svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><polyline points="6 9 6 2 18 2 18 9"></polyline><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path><rect x="6" y="14" width="12" height="8"></rect></svg><span>Print Order</span></button>
+                    <button type="button" id="clear-btn" class="btn btn-clear btn-clear-red" aria-description="Clear all form inputs and reset calculations">Clear Form</button>
                 </div>
-                <button type="button" id="clear-btn" class="btn btn-clear-red">Clear Form</button>
+                <div class="blank-btn-row">
+                    <button type="button" id="print-blank-btn" class="btn btn-blank-order">Blank Order</button>
+                    <button type="button" id="print-nihss-blank-btn" class="btn btn-blank-nihss">Blank NIHSS</button>
+                </div>
 
                 <!-- Post-thrombolysis rescue tips (screen only; not part of the printed order) -->
                 <div class="rescue-tips no-print">
@@ -785,13 +651,13 @@
                 </div>
 
                 <!-- Clinical Evidence & Guidelines Drawer -->
-                <div class="reference-card" style="margin-top:16px; padding:12px 16px; background:#f8f7f4; border:1px solid #d8d4c8; border-radius:8px; font-size:12.5px; color:#4a4a4a;">
+                <div class="reference-card" style="margin-top:16px; padding:12px 16px; background:var(--color-paper); border:1px solid var(--color-rule); border-radius:8px; font-size:12.5px; color:var(--color-muted);">
                     <details>
-                        <summary style="font-weight:700; cursor:pointer; color:#1a1a1a; display:flex; align-items:center; justify-content:space-between;">
+                        <summary style="font-weight:700; cursor:pointer; color:var(--color-ink); display:flex; align-items:center; justify-content:space-between;">
                             <span>ข้อมูลอ้างอิงและแนวทางเวชปฏิบัติ (Clinical Guidelines &amp; Evidence)</span>
-                            <span style="font-size:11px; color:#737373;">AHA/ASA 2026 / ESO 2023 / Thai Stroke Society</span>
+                            <span style="font-size:11px; color:var(--color-muted);">AHA/ASA 2026 / ESO 2023 / Thai Stroke Society</span>
                         </summary>
-                        <div style="margin-top:10px; padding-top:8px; border-top:1px dashed #d8d4c8; line-height:1.6;">
+                        <div style="margin-top:10px; padding-top:8px; border-top:1px dashed var(--color-rule); line-height:1.6;">
                             <ul style="margin:0; padding-left:18px;">
                                 <li><strong>AHA/ASA AIS 2026:</strong> 2026 Guideline for the Early Management of Patients With Acute Ischemic Stroke (Stroke. 2026; doi:10.1161/STR.0000000000000513): Class 1 recommendation for alteplase 0.9 mg/kg (max 90 mg) within 4.5 hours of onset.</li>
                                 <li><strong>BP Safety Thresholds:</strong> Keep SBP &lt; 185 and DBP &lt; 110 mmHg prior to thrombolysis; keep &lt; 180/105 mmHg for ≥24h post-lysis. First-line IV Labetalol 10-20 mg or Nicardipine infusion 5-15 mg/hr.</li>
@@ -805,9 +671,24 @@
         </div>
 
         <!-- ══════════════ RESULTS ══════════════ -->
-        <div id="results-container" class="results-container hidden" aria-live="polite">
+        <div id="results-container" class="results-container is-order-incomplete is-preview-collapsed">
+            <div class="preview-toggle-row">
+                <button type="button" id="preview-toggle-btn" class="preview-toggle-btn" aria-expanded="false" aria-controls="print-area">
+                    <svg class="preview-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                    <span class="preview-toggle-label-show">Live Preview</span>
+                    <span class="preview-toggle-label-hide">Hide Preview</span>
+                </button>
+            </div>
+            <div id="print-incomplete-warning">
+                <strong>ไม่สามารถพิมพ์ใบสั่งยา rt-PA ได้ (Incomplete Standing Order)</strong><br>
+                กรุณากรอก <strong>HN</strong> และ <strong>น้ำหนักผู้ป่วย (10 – 250 kg)</strong> ให้ครบถ้วนบนหน้าจอก่อนสั่งพิมพ์เอกสาร
+            </div>
+            <div id="print-unconfirmed-warning">
+                <strong>ไม่สามารถพิมพ์ใบสั่งยา rt-PA ได้ (<span lang="en">Unconfirmed Unusual Weight</span>)</strong><br>
+                น้ำหนักผู้ป่วยอยู่นอกเกณฑ์ปกติสำหรับผู้ใหญ่ (&lt; 35 kg หรือ &gt; 150 kg) กรุณากดปุ่ม <strong>Print Order</strong> และยืนยันน้ำหนักก่อนสั่งพิมพ์เอกสาร
+            </div>
 
-            <div id="print-area">
+            <div id="print-area" tabindex="0" role="region" aria-label="ตัวอย่างใบสั่งยา rt-PA หน้า 1">
                 <div id="print-header-container">
                     <div class="stroke-print-header">
                         <div class="stroke-logo-box">
@@ -848,7 +729,7 @@
                                             id="drip-dose" class="highlight">...</span> mg IV drip in 60 min</li>
                                 </ul>
                             </li>
-                            <li>หลังให้ rt-PA if SBP > 180 or DBP > 105 mmHg notify แพทย์ทันที</li>
+                            <li>หลังให้ rt-PA if SBP ≥ 180 or DBP ≥ 105 mmHg notify แพทย์ทันที</li>
                             <li>ห้ามใส่ NG ภายใน 24 hr แรก ถ้าไม่มีเหตุจำเป็นฉุกเฉิน</li>
                             <li>ห้ามใส่ Foley’s catheter หรือ central line ภายใน 8 hr ถ้าไม่มีเหตุจำเป็นฉุกเฉิน</li>
                             <li>notify แพทย์ if
@@ -907,7 +788,7 @@
                             <ul class="order-list">
                                 <li>record V/S และ NS ตาม order continuation
                                     <ul style="padding-left: 15px;">
-                                        <li>if SBP &gt;= 180 mmHg or DBP &gt; 105 mmHg ให้ Notify แพทย์ให้ Nicardipine 20 mg + 5DW
+                                        <li>if SBP ≥ 180 mmHg or DBP ≥ 105 mmHg ให้ Notify แพทย์ให้ Nicardipine 20 mg + 5DW
                                             up to 100 ml iv drip 25 ml/hr titrate ทีละ 10 ml/hr ทุก 5-15 min (max 75 ml/hr หรือ 15 mg/hr) keep SBP &lt;
                                             180 mmHg and DBP &lt; 105 mmHg</li>
                                     </ul>
@@ -935,7 +816,7 @@
                                     </li>
                                     <li style="margin-top: 3px;">Others
                                         <div style="padding-left: 6px; margin-top: 1px;">
-                                            &#9633; Paracetamol (250)<br>
+                                            <span class="chk-sq" aria-hidden="true"></span> Paracetamol (250)<br>
                                             &nbsp;&nbsp;&nbsp;2 tab rectal suppo prn for<br>
                                             &nbsp;&nbsp;&nbsp;Fever and headache ทุก 6 hr
                                         </div>
@@ -950,397 +831,348 @@
             <div id="print-sticker-container"></div>
             </div>
 
-        </div>
-
-        <!-- ==================== STROKE DOCUMENT PAGE 1 ==================== -->
-        <div class="stroke-page" id="stroke-page-1">
-            <div class="stroke-page-header">
-                <h4>Maharat Nakhon Ratchasima Hospital</h4>
-            </div>
-            <p style="font-size:9pt;">Resident / Attending staff <span class="dotted-line"
-                    style="min-width:400px;"></span></p>
-            <hr style="border-top:1px solid #000;margin:4px 0;">
-
-            <p style="font-size:9pt;"><strong>Inclusion criteria (all of below)</strong></p>
-            <ul class="stroke-checklist">
-                <li>Clinical diagnosis of Ischemic stroke</li>
-                <li>Onset of symptoms &lt;4.5 hours before beginning treatment</li>
-                <li>Appropriate for rt-PA administration as per exclusion criteria</li>
-                <li>Age ≥ 18 years</li>
-                <li>Non-contrast CT brain shows no hemorrhage!</li>
-                <li>Informed consent</li>
-            </ul>
-
-            <div class="stroke-section-title">Absolute Exclusion criteria (any one of below)</div>
-            <ul class="stroke-checklist">
-                <li>Presumed septic emboli, bacterial endocarditis</li>
-                <li>Serious head injury, intracranial or intraspinal surgery in previous 3 months,</li>
-                <li>Clinical CT brain, suspicion of subarachnoid hemorrhage</li>
-                <li>History of previous intracranial hemorrhage</li>
-                <li>Intracranial neoplasm</li>
-                <li>SBP > 185 or DBP > 110 mmHg despite adequate treatment</li>
-                <li>Active internal bleeding; GI/GU tract bleeding, within previous 3 weeks</li>
-                <li>Acute bleeding diathesis, including but not limited to</li>
-                <li>Platelet count &lt; 100,000 /mm3</li>
-                <li>aPTT elevated greater than upper limit of normal for laboratory</li>
-                <li>INR&gt; 1.7 or PT >15 seconds or received a dose of LMWH within the previous 24 hours</li>
-                <li>CT shows multilobar infarct (hypodensity > 1/3 cerebral hemisphere)</li>
-                <li>Current use of direct thrombin inhibitors with elevate aPTT or TT or ECT in patient with ClCr > 50
-                    ml/min</li>
-                <li>Current use of direct thrombin inhibitors with last dose of direct thrombin inhibitor. &lt; 2 days
-                    in patients with ClCr > 50ml/min</li>
-                <li>Current use of direct thrombin inhibitors with ClCr&lt; 50 ml/min</li>
-                <li style="font-size: 8.5pt;">Current use of direct factor Xa inhibitors with elevated aPTT or PT or INR or abnormal factor Xa activity in patients with ClCr > 50 mL/min</li>
-                <li style="font-size: 9.2pt;">Current use of direct factor Xa inhibitors with last dose of direct factor Xa inhibitor &lt; 2 days in patients with ClCr > 50 mL/min</li>
-                <li>Current use of direct factor Xa inhibitors with ClCr &lt; 50 mL/min</li>
-            </ul>
-
-            <div class="stroke-section-title">Relative exclusion criteria for ONSET &lt;3 hr :</div>
-            <ul class="stroke-checklist">
-                <li>Female patient who is possibly pregnant or during pregnancy or lactation</li>
-                <li>History of recent stroke or MI within previous 3 months</li>
-                <li>Major surgery or serious trauma within previous 14 days</li>
-                <li>Lumbar puncture or arterial puncture at a non-compressible site in previous 1 week</li>
-                <li>Glucose &lt; 50 mg/dl</li>
-                <li>Only minor (NIHSS &lt; 4) or rapidly improving stroke symptoms (clearing spontaneously)</li>
-                <li>Seizure at onset with postictal residual neurological impairments</li>
-                <li>Intracranial AVM or cerebral aneurysm</li>
-            </ul>
-
-            <div class="stroke-section-title">Relative exclusion criteria ONSET 3-4.5 hr :</div>
-            <ul class="stroke-checklist">
-                <li>Aged >80 years</li>
-                <li>Severe stroke (NIHSS> 25)</li>
-                <li>Taking any oral anticoagulant regardless of INR</li>
-                <li>History of both diabetes and prior ischemic stroke</li>
-                <li>Only minor (NIHSS &lt; 4) or rapidly improving stroke symptoms (clearing spontaneously)</li>
-                <li>Seizure at onset with postictal residual neurologic impairments</li>
-                <li>Female patient who is possibly pregnant or during pregnancy or lactation</li>
-                <li>History of recent stroke or MI within previous 3 months</li>
-                <li>Major surgery or serious trauma within previous 14 days</li>
-                <li>Lumbar puncture or arterial puncture at a non-compressible site in previous 1 week</li>
-                <li>Glucose &lt; 50 mg/dl</li>
-                <li>Intracranial AVM or cerebral aneurysm</li>
-            </ul>
-
-            <hr style="border-top:1px solid #000;margin:6px 0 4px 0;">
-            <p style="font-size:9pt;">
-                สรุปผลการประเมิน ☐ ให้ยา rt-PA &nbsp;&nbsp; ☐ ไม่ให้ยา rt-PA เนื่องจาก: <span class="dotted-line"
-                    style="min-width:250px;"></span>
-            </p>
-            <p style="font-size:9pt;">
-                แพทย์ผู้ประเมิน <span class="dotted-line" style="min-width:150px;"></span>
-                Staff NM <span class="dotted-line" style="min-width:100px;"></span>
-                วันที่ <span class="dotted-line" style="min-width:80px;"></span>
-                เวลา <span class="dotted-line" style="min-width:80px;"></span>
-            </p>
-            <div style="display:flex;justify-content:space-between;align-items:flex-end;margin-top:4px;">
-                <p style="font-size:7pt;margin:0;">Update วันที่ 05 พ.ย. 61</p>
-                <div class="stroke-sticker">
-                    <strong>ติดสติกเกอร์ ชื่อ-สกุล</strong><br>อายุ HN, AN ผู้ป่วย
+            <div class="sticky-print-bar">
+                <div class="sticky-print-inner">
+                    <button id="print-btn" type="button" class="btn btn-print-order" disabled><svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><polyline points="6 9 6 2 18 2 18 9"></polyline><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path><rect x="6" y="14" width="12" height="8"></rect></svg><span>Print Order</span></button>
                 </div>
             </div>
-        </div>
 
-        <!-- ==================== STROKE DOCUMENT PAGE 2 ==================== -->
-        <div class="stroke-page" id="stroke-page-2">
-            <div class="stroke-page-header">
-                <p style="font-size:11pt;"><strong>โรงพยาบาลมหาราชนครราชสีมา</strong></p>
-                <p style="font-size:11pt;"><strong>หนังสือแสดงความยินยอมฉีดยาละลายลิ่มเลือด (rt-PA)
-                        ทางหลอดเลือดดำ</strong></p>
-                <p style="font-size:10pt;"><strong>ผู้ป่วยโรคหลอดเลือดสมองตีบหรืออุดตันระยะเฉียบพลัน</strong></p>
+            <!-- ==================== STROKE DOCUMENT PAGE 2: Inclusion/Exclusion Criteria ==================== -->
+            <div class="stroke-page page-checklist" id="stroke-page-1">
+                <div class="stroke-page-header">
+                    <div class="stroke-page-logo-slot" aria-hidden="true"></div>
+                    <h2>Maharat Nakhon Ratchasima Hospital</h2>
+                </div>
+
+                <div class="checklist-frame">
+                    <div class="checklist-frame-top">
+                        Resident / Attending staff <span class="dotted-line" style="min-width:400px;"></span>
+                    </div>
+
+                    <!-- Inclusion Criteria (AHA/ASA 2026 section 4.3, 4.6.1) -->
+                    <p style="font-size:9pt; margin: 2px 0;"><strong>Inclusion criteria (all of below)</strong></p>
+                    <ul class="stroke-checklist">
+                        <li><span class="yn-pair" aria-hidden="true"><span class="chk-sq"></span>Y<span class="yn-gap"></span><span class="chk-sq"></span>N</span>Clinical diagnosis of ischemic stroke with a disabling deficit, regardless of NIHSS (mild non-disabling deficit: IVT not recommended)</li>
+                        <li><span class="yn-pair" aria-hidden="true"><span class="chk-sq"></span>Y<span class="yn-gap"></span><span class="chk-sq"></span>N</span>Onset of symptoms or last known well &lt;4.5 hours before beginning treatment</li>
+                        <li><span class="yn-pair" aria-hidden="true"><span class="chk-sq"></span>Y<span class="yn-gap"></span><span class="chk-sq"></span>N</span>Age &ge; 18 years</li>
+                        <li><span class="yn-pair" aria-hidden="true"><span class="chk-sq"></span>Y<span class="yn-gap"></span><span class="chk-sq"></span>N</span>Non-contrast CT brain shows no hemorrhage!</li>
+                        <li><span class="yn-pair" aria-hidden="true"><span class="chk-sq"></span>Y<span class="yn-gap"></span><span class="chk-sq"></span>N</span>SBP &lt; 185 and DBP &lt; 110 mmHg before IVT (lower first; IVT only once below target)</li>
+                        <li><span class="yn-pair" aria-hidden="true"><span class="chk-sq"></span>Y<span class="yn-gap"></span><span class="chk-sq"></span>N</span>Blood glucose checked; if &lt; 50 or &gt; 400 mg/dl, corrected and disabling deficit persists</li>
+                        <li><span class="yn-pair" aria-hidden="true"><span class="chk-sq"></span>Y<span class="yn-gap"></span><span class="chk-sq"></span>N</span>Risks and benefits discussed; informed consent</li>
+                    </ul>
+
+                    <!-- Absolute (AHA/ASA 2026 Table 8) -->
+                    <div class="stroke-section-title">Absolute exclusion criteria (any one of below)</div>
+                    <ul class="stroke-checklist">
+                        <li><span class="yn-pair" aria-hidden="true"><span class="chk-sq"></span>Y<span class="yn-gap"></span><span class="chk-sq"></span>N</span>CT: extensive clear hypodensity responsible for the symptoms</li>
+                        <li><span class="yn-pair" aria-hidden="true"><span class="chk-sq"></span>Y<span class="yn-gap"></span><span class="chk-sq"></span>N</span>CT: acute intracranial hemorrhage</li>
+                        <li><span class="yn-pair" aria-hidden="true"><span class="chk-sq"></span>Y<span class="yn-gap"></span><span class="chk-sq"></span>N</span>Moderate to severe traumatic brain injury &lt; 14 days (LOC &gt; 30 min and GCS &lt; 13, or hemorrhage, contusion or skull fracture on imaging)</li>
+                        <li><span class="yn-pair" aria-hidden="true"><span class="chk-sq"></span>Y<span class="yn-gap"></span><span class="chk-sq"></span>N</span>Intracranial or intraspinal surgery &lt; 14 days</li>
+                        <li><span class="yn-pair" aria-hidden="true"><span class="chk-sq"></span>Y<span class="yn-gap"></span><span class="chk-sq"></span>N</span>Acute spinal cord injury within 3 months</li>
+                        <li><span class="yn-pair" aria-hidden="true"><span class="chk-sq"></span>Y<span class="yn-gap"></span><span class="chk-sq"></span>N</span>Intra-axial intracranial neoplasm</li>
+                        <li><span class="yn-pair" aria-hidden="true"><span class="chk-sq"></span>Y<span class="yn-gap"></span><span class="chk-sq"></span>N</span>Symptoms consistent with infective (bacterial) endocarditis</li>
+                        <li><span class="yn-pair" aria-hidden="true"><span class="chk-sq"></span>Y<span class="yn-gap"></span><span class="chk-sq"></span>N</span>Platelet &lt; 100,000 /mm3, INR &gt; 1.7, aPTT &gt; 40 s or PT &gt; 15 s</li>
+                        <li><span class="yn-pair" aria-hidden="true"><span class="chk-sq"></span>Y<span class="yn-gap"></span><span class="chk-sq"></span>N</span>Known or suspected aortic arch dissection</li>
+                        <li><span class="yn-pair" aria-hidden="true"><span class="chk-sq"></span>Y<span class="yn-gap"></span><span class="chk-sq"></span>N</span>Amyloid immunotherapy or amyloid-related imaging abnormalities (ARIA)</li>
+                    </ul>
+
+                    <!-- Relative (AHA/ASA 2026 Table 8; microbleeds: 4.6.1 rec 13) -->
+                    <div class="stroke-section-title">Relative exclusion criteria (individual benefit vs risk)</div>
+                    <ul class="stroke-checklist">
+                        <li><span class="yn-pair" aria-hidden="true"><span class="chk-sq"></span>Y<span class="yn-gap"></span><span class="chk-sq"></span>N</span>Pre-existing disability or frailty</li>
+                        <li><span class="yn-pair" aria-hidden="true"><span class="chk-sq"></span>Y<span class="yn-gap"></span><span class="chk-sq"></span>N</span>DOAC (direct thrombin or direct factor Xa inhibitor) within 48 hours</li>
+                        <li><span class="yn-pair" aria-hidden="true"><span class="chk-sq"></span>Y<span class="yn-gap"></span><span class="chk-sq"></span>N</span>Ischemic stroke within 3 months</li>
+                        <li><span class="yn-pair" aria-hidden="true"><span class="chk-sq"></span>Y<span class="yn-gap"></span><span class="chk-sq"></span>N</span>History of previous intracranial hemorrhage (higher risk with amyloid angiopathy)</li>
+                        <li><span class="yn-pair" aria-hidden="true"><span class="chk-sq"></span>Y<span class="yn-gap"></span><span class="chk-sq"></span>N</span>Major non-CNS trauma within 14 days</li>
+                        <li><span class="yn-pair" aria-hidden="true"><span class="chk-sq"></span>Y<span class="yn-gap"></span><span class="chk-sq"></span>N</span>Major non-CNS surgery within 10 days</li>
+                        <li><span class="yn-pair" aria-hidden="true"><span class="chk-sq"></span>Y<span class="yn-gap"></span><span class="chk-sq"></span>N</span>GI/GU tract bleeding within 21 days</li>
+                        <li><span class="yn-pair" aria-hidden="true"><span class="chk-sq"></span>Y<span class="yn-gap"></span><span class="chk-sq"></span>N</span>Intracranial arterial dissection</li>
+                        <li><span class="yn-pair" aria-hidden="true"><span class="chk-sq"></span>Y<span class="yn-gap"></span><span class="chk-sq"></span>N</span>Unruptured, untreated intracranial vascular malformation</li>
+                        <li><span class="yn-pair" aria-hidden="true"><span class="chk-sq"></span>Y<span class="yn-gap"></span><span class="chk-sq"></span>N</span>STEMI within 3 months</li>
+                        <li><span class="yn-pair" aria-hidden="true"><span class="chk-sq"></span>Y<span class="yn-gap"></span><span class="chk-sq"></span>N</span>Acute pericarditis</li>
+                        <li><span class="yn-pair" aria-hidden="true"><span class="chk-sq"></span>Y<span class="yn-gap"></span><span class="chk-sq"></span>N</span>Left atrial or ventricular thrombus</li>
+                        <li><span class="yn-pair" aria-hidden="true"><span class="chk-sq"></span>Y<span class="yn-gap"></span><span class="chk-sq"></span>N</span>Systemic active malignancy</li>
+                        <li><span class="yn-pair" aria-hidden="true"><span class="chk-sq"></span>Y<span class="yn-gap"></span><span class="chk-sq"></span>N</span>Pregnancy or post-partum period</li>
+                        <li><span class="yn-pair" aria-hidden="true"><span class="chk-sq"></span>Y<span class="yn-gap"></span><span class="chk-sq"></span>N</span>Lumbar (dural) puncture within 7 days</li>
+                        <li><span class="yn-pair" aria-hidden="true"><span class="chk-sq"></span>Y<span class="yn-gap"></span><span class="chk-sq"></span>N</span>Arterial puncture at a non-compressible site within 7 days</li>
+                        <li><span class="yn-pair" aria-hidden="true"><span class="chk-sq"></span>Y<span class="yn-gap"></span><span class="chk-sq"></span>N</span>Moderate to severe traumatic brain injury, 14 days to 3 months</li>
+                        <li><span class="yn-pair" aria-hidden="true"><span class="chk-sq"></span>Y<span class="yn-gap"></span><span class="chk-sq"></span>N</span>Intracranial or intraspinal surgery, 14 days to 3 months</li>
+                        <li><span class="yn-pair" aria-hidden="true"><span class="chk-sq"></span>Y<span class="yn-gap"></span><span class="chk-sq"></span>N</span>Known &gt; 10 cerebral microbleeds on MRI</li>
+                    </ul>
+
+                    <!-- Benefit generally greater than bleeding risk (AHA/ASA 2026 Table 8) -->
+                    <div class="stroke-section-title">Not exclusions: benefit generally greater than bleeding risk</div>
+                    <p class="stroke-checklist">Extracranial cervical dissection; extra-axial intracranial neoplasm; stroke during or just after angiography; unruptured intracranial aneurysm; remote stable GI/GU bleeding; remote MI; recreational drug use; uncertain diagnosis or stroke mimic; Moya-Moya</p>
+                </div>
+
+                <p style="font-size:9pt; margin: 4px 0 2px 0;">
+                    สรุปผลการประเมิน <span class="chk-sq" aria-hidden="true"></span> ให้ยา rt-PA &nbsp;&nbsp; <span class="chk-sq" aria-hidden="true"></span> ไม่ให้ยา rt-PA เนื่องจาก: <span class="dotted-line" style="min-width:250px;"></span>
+                </p>
+                <p style="font-size:9pt; margin: 2px 0;">
+                    แพทย์ผู้ประเมิน <span class="dotted-line" style="min-width:150px;"></span>
+                    Staff NM <span class="dotted-line" style="min-width:100px;"></span>
+                    วันที่ <span class="sync-order-date dotted-line" style="min-width:80px;"></span>
+                    เวลา <span class="sync-order-time dotted-line" style="min-width:80px;"></span>
+                </p>
+                <div style="display:flex;justify-content:space-between;align-items:flex-end;margin-top:3px;">
+                    <p style="font-size:7pt;margin:0;">Update วันที่ 30 พ.ย. 69 (AHA/ASA 2026)</p>
+                    <div class="stroke-sticker">
+                        <strong>ติดสติกเกอร์ ชื่อ-สกุล</strong><br>อายุ HN: <span class="sync-patient-hn">........</span>, AN ผู้ป่วย
+                    </div>
+                </div>
             </div>
 
-            <p style="font-size:9pt;text-align:center;margin:4px 0;">
-                ให้ผู้ป่วยหรือผู้มีอำนาจกระทำการแทนผู้ป่วยเป็นผู้กรอกข้อความและกาเครื่องหมาย ในช่อง ☐</p>
+            <!-- ==================== STROKE DOCUMENT PAGE 3: Informed Consent ==================== -->
+            <div class="stroke-page page-consent" id="stroke-page-2">
+                <div class="stroke-page-header">
+                    <div class="stroke-page-logo-slot" aria-hidden="true"></div>
+                    <p style="font-size:11pt;"><strong>โรงพยาบาลมหาราชนครราชสีมา</strong></p>
+                    <p style="font-size:11pt;"><strong>หนังสือแสดงความยินยอมฉีดยาละลายลิ่มเลือด (rt-PA) ทางหลอดเลือดดำ</strong></p>
+                    <p style="font-size:10pt;"><strong>ผู้ป่วยโรคหลอดเลือดสมองตีบหรืออุดตันระยะเฉียบพลัน</strong></p>
+                </div>
 
-            <p style="font-size:9pt;">
-                โดยหนังสือฉบับนี้ ข้าพเจ้า นาย/นาง/นางสาว <span class="dotted-line" style="min-width:350px;"></span>
-                อายุ <span class="dotted-line" style="min-width:40px;"></span> ปี
-            </p>
-            <p style="font-size:9pt;">
-                ☐ บัตรประชาชน &nbsp; ☐ บัตรข้าราชการ &nbsp; ☐ บัตรประกันสังคม &nbsp; ☐ บัตรทอง เลขที่ <span
-                    class="dotted-line" style="min-width:150px;"></span>
-            </p>
-            <p style="font-size:9pt;">
-                สังกัด <span class="dotted-line" style="min-width:150px;"></span> ในฐานะเป็น
-                &nbsp; ☐ ผู้ป่วย &nbsp; ☐ ผู้มีอำนาจกระทำการแทนในฐานะ <span class="dotted-line"
-                    style="min-width:150px;"></span> ของผู้ป่วย
-            </p>
+                <p style="font-size:9pt;text-align:center;margin:4px 0;">ให้ผู้ป่วยหรือผู้มีอำนาจกระทำการแทนผู้ป่วยเป็นผู้กรอกข้อความและกาเครื่องหมายในช่อง <span class="chk-sq" aria-hidden="true"></span></p>
 
-            <div class="consent-text">
-                <p>ข้าพเจ้าได้รับทราบ การรักษาโรคหลอดเลือดสมองตีบหรืออุดตันเฉียบพลัน
-                    ด้วยการให้ยาละลายลิ่มเลือดทางหลอดเลือดดำ เป็นการรักษามาตรฐานที่ใช้ในการรักษาผู้ป่วย
-                    โดยมีโอกาสที่จะใช้ได้ภายใน 4.5 ชั่วโมงนับตั้งแต่เริ่มมีอาการจนถึงเริ่มให้ยา
-                    ทางโรงพยาบาลมหาราชนครราชสีมา
-                    ขอชี้แจงประโยชน์และภาวะแทรกซ้อนที่อาจเกิดขึ้นจากการฉีดยาละลายลิ่มเลือดทางหลอดเลือดดำ ดังนี้</p>
+                <p style="font-size:9pt;">
+                    โดยหนังสือฉบับนี้ ข้าพเจ้า นาย/นาง/นางสาว <span class="dotted-line" style="min-width:350px;"></span> อายุ <span class="dotted-line" style="min-width:40px;"></span> ปี
+                </p>
+                <p style="font-size:9pt;">
+                    <span class="chk-sq" aria-hidden="true"></span> บัตรประชาชน &nbsp; <span class="chk-sq" aria-hidden="true"></span> บัตรข้าราชการ &nbsp; <span class="chk-sq" aria-hidden="true"></span> บัตรประกันสังคม &nbsp; <span class="chk-sq" aria-hidden="true"></span> บัตรทอง เลขที่ <span class="dotted-line" style="min-width:150px;"></span>
+                </p>
+                <p style="font-size:9pt;">
+                    สังกัด <span class="dotted-line" style="min-width:150px;"></span> ในฐานะเป็น
+                    &nbsp; <span class="chk-sq" aria-hidden="true"></span> ผู้ป่วย &nbsp; <span class="chk-sq" aria-hidden="true"></span> ผู้มีอำนาจกระทำการแทนในฐานะ <span class="dotted-line" style="min-width:150px;"></span> ของผู้ป่วย
+                </p>
+
+                <div class="consent-text">
+                    <p>ข้าพเจ้าได้รับทราบ การรักษาโรคหลอดเลือดสมองตีบหรืออุดตันเฉียบพลัน ด้วยการให้ยาละลายลิ่มเลือดทางหลอดเลือดดำ เป็นการรักษามาตรฐานที่ใช้ในการรักษาผู้ป่วย โดยมีโอกาสที่จะใช้ได้ภายใน 4.5 ชั่วโมงนับตั้งแต่เริ่มมีอาการจนถึงเริ่มให้ยา ทางโรงพยาบาลมหาราชนครราชสีมา ขอชี้แจงประโยชน์และภาวะแทรกซ้อนที่อาจเกิดขึ้นจากการฉีดยาละลายลิ่มเลือดทางหลอดเลือดดำ ดังนี้</p>
+                </div>
+
+                <p style="font-size:10pt;font-weight:bold;margin:8px 0 4px 0;text-decoration:underline;">ประโยชน์ที่ได้รับ</p>
+                <div class="consent-text">
+                    <p>จากการศึกษาพบว่าผู้ป่วยที่ได้รับยาละลายลิ่มเลือดทางหลอดเลือดดำ 31 - 50 % จะมีอาการดีขึ้นภายหลังได้รับยา 24 ชั่วโมง และมีอาการเกือบเป็นปกติที่เวลา 3 เดือน หลังได้รับยาเทียบกับกลุ่มที่ไม่ได้รับยาจะมีอาการดีขึ้นหลัง 24 ชั่วโมง หรือมีอาการเกือบปกติที่ 3 เดือน 20 - 30 %</p>
+                </div>
+
+                <p style="font-size:10pt;font-weight:bold;margin:8px 0 4px 0;text-decoration:underline;">ภาวะแทรกซ้อนที่อาจเกิดขึ้น</p>
+                <div class="consent-text">
+                    <p>จากการศึกษาพบว่าผู้ป่วยมีโอกาสเกิดภาวะแทรกซ้อนได้แก่ ภาวะเลือดออกในสมองได้ 6.4% รวมถึงภาวะแทรกซ้อนอื่นๆ ได้แก่ ภาวะเลือดออกที่ร่างกายส่วนอื่นๆ การแพ้ยา แต่อย่างไรก็ตามการคัดเลือกสภาวะผู้ป่วยที่เหมาะสมก็จะสามารถช่วยลดโอกาสเกิดภาวะแทรกซ้อนได้</p>
+                </div>
+
+                <p style="font-size:10pt;margin:10px 0 4px 0;">
+                    <span class="chk-sq" aria-hidden="true"></span> <strong>ไม่ยินยอม</strong> ให้ฉีดยาละลายลิ่มเลือดทางหลอดเลือดดำ
+                </p>
+                <p style="font-size:10pt;margin:4px 0;">
+                    <span class="chk-sq" aria-hidden="true"></span> <strong>ยินยอม</strong> ให้ฉีดยาละลายลิ่มเลือดทางหลอดเลือดดำ
+                </p>
+
+                <div class="consent-text" style="text-indent:0;margin-top:8px;">
+                    <p style="text-indent:40px;">หากมีเหตุสุดวิสัยอันเกิดจากภาวะแทรกซ้อน ข้าพเจ้าจะไม่ถือเป็นความผิดของ โรงพยาบาลมหาราชนครราชสีมา และจะไม่เรียกร้องหรือฟ้องร้องเพื่อดำเนินคดีกับบุคลากรและส่วนราชการต้นสังกัดของโรงพยาบาลมหาราชนครราชสีมา แต่อย่างใด</p>
+                    <p style="text-indent:40px;">ข้าพเจ้าได้รับทราบข้อมูลที่เกี่ยวข้องทั้งหมดและเข้าใจแล้ว จึงลงลายมือชื่อ/ลายพิมพ์นิ้วมือไว้เป็นหลักฐาน</p>
+                </div>
+
+                <!-- Signature Section -->
+                <table class="sig-grid" style="margin-top:12px;">
+                    <tr>
+                        <td>ลงชื่อ <span class="dotted-line"></span> ผู้ให้ความยินยอม</td>
+                        <td>ลงชื่อ <span class="dotted-line"></span> พยาน (ญาติ)</td>
+                    </tr>
+                    <tr>
+                        <td>(<span class="dotted-line" style="min-width:180px;"></span>)</td>
+                        <td>(<span class="dotted-line" style="min-width:180px;"></span>)</td>
+                    </tr>
+                    <tr>
+                        <td>เกี่ยวข้องเป็น <span class="dotted-line" style="min-width:100px;"></span> กับผู้ป่วย</td>
+                        <td>เกี่ยวข้องเป็น <span class="dotted-line" style="min-width:100px;"></span> กับผู้ป่วย</td>
+                    </tr>
+                    <tr>
+                        <td>วันที่ <span class="dotted-line" style="min-width:40px;"></span>/<span class="dotted-line" style="min-width:40px;"></span>/<span class="dotted-line" style="min-width:40px;"></span> เวลา <span class="dotted-line" style="min-width:60px;"></span></td>
+                        <td>วันที่ <span class="dotted-line" style="min-width:40px;"></span>/<span class="dotted-line" style="min-width:40px;"></span>/<span class="dotted-line" style="min-width:40px;"></span> เวลา <span class="dotted-line" style="min-width:60px;"></span></td>
+                    </tr>
+                </table>
+                <table class="sig-grid" style="margin-top:10px;">
+                    <tr>
+                        <td>ลงชื่อ <span class="dotted-line"></span> ผู้ให้ข้อมูลทางการแพทย์</td>
+                        <td>ลงชื่อ <span class="dotted-line"></span> พยาน(เจ้าหน้าที่)</td>
+                    </tr>
+                    <tr>
+                        <td>(<span class="dotted-line" style="min-width:180px;"></span>)</td>
+                        <td>(<span class="dotted-line" style="min-width:180px;"></span>)</td>
+                    </tr>
+                    <tr>
+                        <td>ตำแหน่ง <span class="dotted-line" style="min-width:180px;"></span></td>
+                        <td>ตำแหน่ง <span class="dotted-line" style="min-width:180px;"></span></td>
+                    </tr>
+                    <tr>
+                        <td>วันที่ <span class="dotted-line" style="min-width:40px;"></span>/<span class="dotted-line" style="min-width:40px;"></span>/<span class="dotted-line" style="min-width:40px;"></span> เวลา <span class="dotted-line" style="min-width:60px;"></span></td>
+                        <td>วันที่ <span class="dotted-line" style="min-width:40px;"></span>/<span class="dotted-line" style="min-width:40px;"></span>/<span class="dotted-line" style="min-width:40px;"></span> เวลา <span class="dotted-line" style="min-width:60px;"></span></td>
+                    </tr>
+                </table>
+
+                <div class="stroke-footnote">
+                    <p><strong>หมายเหตุ</strong> 1. ให้ชี้แจงกับผู้ป่วย,ญาติทุกครั้งก่อนลงลายมือชื่อในหนังสือฉบับนี้</p>
+                    <p style="padding-left:28px;">2. ผู้ให้คำยินยอมได้แก่ 1) ผู้ป่วย กรณีบรรลุนิติภาวะและมีสติสัมปชัญญะสมบูรณ์ 2) สามี ภรรยา บุพการี ญาติ ผู้สืบสันดานตามกฎหมาย ผู้แทนโดยชอบธรรม 3) ผู้อนุบาลหรือผู้พิทักษ์ตามกฎหมาย กรณี ผู้ป่วยยังไม่บรรลุนิติภาวะหรือมีสติสัมปชัญญะไม่สมบูรณ์ ผู้ป่วยเป็นคนไร้ความสามารถ</p>
+                    <p style="padding-left:28px;">3. กรณีลายพิมพ์นิ้วมือ ต้องระบุว่าเป็นของใครและใช้นิ้วใด</p>
+                    <p style="padding-left:28px;">4. กรณีผู้ป่วยมาคนเดียวให้ระบุ "ผู้ป่วยมาคนเดียว"</p>
+                </div>
+
+                <div style="display:flex;justify-content:space-between;align-items:flex-end;margin-top:6px;">
+                    <div>
+                        <p style="font-size:7pt;margin:0;"><strong>หมายเหตุ</strong> อ้างอิงจากเอกสารสถาบันประสาทวิทยาและ รพ.มหาราชนครราชสีมา</p>
+                        <p style="font-size:7pt;margin:0;">Update วันที่ 7 กุมภาพันธ์ 2563</p>
+                    </div>
+                    <div class="stroke-sticker">
+                        <strong>ติดสติกเกอร์ผู้ป่วย</strong><br>ชื่อ-สกุล อายุ HN: <span class="sync-patient-hn">........</span> AN
+                    </div>
+                </div>
             </div>
 
-            <p style="font-size:10pt;font-weight:bold;margin:8px 0 4px 0;text-decoration:underline;">ประโยชน์ที่ได้รับ
-            </p>
-            <div class="consent-text">
-                <p>จากการศึกษาพบว่าผู้ป่วยที่ได้รับยาละลายลิ่มเลือดทางหลอดเลือดดำ 31 - 50 %
-                    จะมีอาการดีขึ้นภายหลังได้รับยา 24 ชั่วโมง และมีอาการเกือบเป็นปกติที่เวลา 3 เดือน
-                    หลังได้รับยาเทียบกับกลุ่มที่ไม่ได้รับยาจะมีอาการดีขึ้นหลัง 24 ชั่วโมง หรือมีอาการเกือบปกติที่ 3
-                    เดือน 20 - 30 %</p>
-            </div>
+            <!-- ==================== STROKE DOCUMENT PAGE 4: IV rt-PA Timeline Checklist ==================== -->
+            <div class="stroke-page page-timeline" id="stroke-page-3">
+                <div class="stroke-page-header">
+                    <div class="stroke-page-logo-slot" aria-hidden="true"></div>
+                    <h2>Maharat Nakhon Ratchasima Hospital</h2>
+                    <p><strong>Timeline and Pre-evaluation Protocol for IV rt-PA</strong></p>
+                    <p>ตารางเวลาและประเมินก่อนให้ยาละลายลิ่มเลือดทางเส้นเลือดดำ (IV rt-PA)</p>
+                </div>
 
-            <p style="font-size:10pt;font-weight:bold;margin:8px 0 4px 0;text-decoration:underline;">
-                ภาวะแทรกซ้อนที่อาจเกิดขึ้น</p>
-            <div class="consent-text">
-                <p>จากการศึกษาพบว่าผู้ป่วยมีโอกาสเกิดภาวะแทรกซ้อนได้แก่ ภาวะเลือดออกในสมองได้ 6.4%
-                    รวมถึงภาวะแทรกซ้อนอื่นๆ ได้แก่ ภาวะเลือดออกที่ร่างกายส่วนอื่นๆ การแพ้ยา
-                    แต่อย่างไรก็ตามการคัดเลือกสภาวะผู้ป่วยที่เหมาะสมก็จะสามารถช่วยลดโอกาสเกิดภาวะแทรกซ้อนได้</p>
-            </div>
+                <p style="font-size:10pt;text-align:center;margin:4px 0;">วันที่ <span class="sync-order-date dotted-line" style="min-width:200px;"></span></p>
 
-            <p style="font-size:10pt;margin:10px 0 4px 0;">
-                ☐ <strong>ไม่ยินยอม</strong> ให้ฉีดยาละลายลิ่มเลือดทางหลอดเลือดดำ
-            </p>
-            <p style="font-size:10pt;margin:4px 0;">
-                ☐ <strong>ยินยอม</strong> ให้ฉีดยาละลายลิ่มเลือดทางหลอดเลือดดำ
-            </p>
+                <table class="p3-table">
+                    <colgroup>
+                        <col>
+                        <col style="width: 58px;">
+                        <col style="width: 68px;">
+                        <col style="width: 86px;">
+                    </colgroup>
+                    <tr>
+                        <td colspan="2">Resident MED/ER <span class="dotted-line" style="min-width:145px;"></span> Staff NM <span class="dotted-line" style="min-width:145px;"></span></td>
+                        <td class="time-col"><strong>Time</strong></td>
+                        <td class="sig-col"><strong>Signature</strong></td>
+                    </tr>
+                    <tr>
+                        <td>
+                            Symptoms at onset อ่อนแรง ชา ปากเบี้ยว พูดไม่ชัด เดินเซ<br>
+                            ตามัว อื่นๆ <span class="dotted-line" style="min-width:220px;"></span>
+                        </td>
+                        <td class="sub-col">Onset</td>
+                        <td></td>
+                        <td></td>
+                    </tr>
+                    <tr>
+                        <td colspan="2">แรกรับ NIHSS <span class="dotted-line" style="min-width:100px;"></span> BP <span class="dotted-line" style="min-width:100px;"></span></td>
+                        <td></td>
+                        <td></td>
+                    </tr>
+                    <tr><td colspan="2">Time of arrival (Door)</td><td></td><td></td></tr>
+                    <tr><td colspan="2">เวลา Primary doctor ประเมินผู้ป่วย</td><td></td><td></td></tr>
+                    <tr><td colspan="2">เวลาส่งทำ CT Scan Brain</td><td></td><td></td></tr>
+                    <tr><td colspan="2">เวลาผล Lab ออก</td><td></td><td></td></tr>
+                    <tr><td colspan="2">เวลาปรึกษา Staff NM / Staff ER (ไม่ต้องรอ Lab)</td><td></td><td></td></tr>
+                    <tr>
+                        <td colspan="2">
+                            <strong>Inclusion and exclusion criteria checklist</strong> (ต้องประเมินตามใบ checklist ให้ครบก่อนเสมอ)
+                            <br><span class="chk-sq" aria-hidden="true"></span> มี Inclusion criteria ครบทุกข้อ
+                            <br><span class="chk-sq" aria-hidden="true"></span> ไม่มี Absolute exclusion criteria
+                            <br><span class="chk-sq" aria-hidden="true"></span> อื่นๆ (ระบุ) <span class="dotted-line" style="min-width:260px;"></span>
+                            <br><span class="chk-sq" aria-hidden="true"></span> Staff NM/ER ให้ rt-PA <span class="dotted-line" style="min-width:240px;"></span>
+                        </td>
+                        <td></td>
+                        <td></td>
+                    </tr>
+                    <tr>
+                        <td colspan="2">
+                            CT scan result <span class="dotted-line" style="min-width:300px;"></span>
+                            <br>&nbsp;&nbsp;&nbsp;&nbsp;<span class="chk-sq" aria-hidden="true"></span> No evidence of ICH &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; <span class="chk-sq" aria-hidden="true"></span> No edema or brain shifting
+                        </td>
+                        <td></td>
+                        <td></td>
+                    </tr>
+                    <tr>
+                        <td colspan="2">
+                            <strong>Blood test results</strong> ( ถ้าผู้ป่วยไม่มีโรคเลือด/โรคตับ/กินยา anticoagulation
+                            <br><strong><u>ไม่ต้องรอ lab ก่อนให้ rt-PA</u></strong> ให้ติดตามผล lab ทุก 5-10 นาที
+                            <br>ถ้าพบอาการผิดปกติดังนี้ให้หยุด rt-PA ทันที)
+                            <div style="display: grid; grid-template-columns: 195px auto; padding-left: 8px; margin-top: 2px; line-height: 1.4;">
+                                <div><span class="chk-sq" aria-hidden="true"></span> BS &lt; 50, > 400 mg/dl</div>
+                                <div><span class="chk-sq" aria-hidden="true"></span> Plt &lt; 100,000</div>
+                                <div><span class="chk-sq" aria-hidden="true"></span> INR > 1.7</div>
+                                <div><span class="chk-sq" aria-hidden="true"></span> PTT prolonged</div>
+                            </div>
+                        </td>
+                        <td></td>
+                        <td></td>
+                    </tr>
+                    <tr>
+                        <td colspan="2">
+                            <strong>Immediate physical examination before rt-PA infusion</strong>
+                            <br><span class="chk-sq" aria-hidden="true"></span> No rapid spontaneous improvement &nbsp;&nbsp;&nbsp;&nbsp; <span class="chk-sq" aria-hidden="true"></span> SBP &lt;185, DBP &lt; 110 mmHg
+                            <br><span class="chk-sq" aria-hidden="true"></span> Consent form is signed
+                            <br>ก่อนให้ยา NIHSS <span class="dotted-line" style="min-width:45px;"></span> BP <span class="dotted-line" style="min-width:65px;"></span> DOOR TO NEEDLE TIME <span class="dotted-line" style="min-width:45px;"></span> นาที
+                        </td>
+                        <td class="time-col" style="vertical-align: middle;">DTN time</td>
+                        <td></td>
+                    </tr>
+                    <tr><td colspan="2">Rt-PA</td><td></td><td></td></tr>
+                    <tr><td colspan="2">Departure time from ER</td><td></td><td></td></tr>
+                    <tr><td colspan="2">Arrival time to stroke unit</td><td></td><td></td></tr>
+                    <tr>
+                        <td>Total time</td>
+                        <td class="sub-col">Given</td>
+                        <td class="time-col">Y &nbsp;&nbsp;&nbsp;&nbsp; N</td>
+                        <td></td>
+                    </tr>
+                </table>
 
-            <div class="consent-text" style="text-indent:0;margin-top:8px;">
-                <p style="text-indent:40px;">หากมีเหตุสุดวิสัยอันเกิดจากภาวะแทรกซ้อน ข้าพเจ้าจะไม่ถือเป็นความผิดของ
-                    โรงพยาบาลมหาราชนครราชสีมา
-                    และจะไม่เรียกร้องหรือฟ้องร้องเพื่อดำเนินคดีกับบุคลากรและส่วนราชการต้นสังกัดของโรงพยาบาลมหาราชนครราชสีมาแต่อย่างใด</p>
-                <p style="text-indent:40px;">ข้าพเจ้าได้รับทราบข้อมูลที่เกี่ยวข้องทั้งหมดและเข้าใจแล้ว
-                    จึงลงลายมือชื่อ/ลายพิมพ์นิ้วมือไว้เป็นหลักฐาน</p>
-            </div>
+                <p style="font-size:9.5pt;margin:6px 0 2px 0;">
+                    <span class="chk-sq" aria-hidden="true"></span> Thrombolytic is not given <strong>ไม่ให้ยาเนื่องจาก</strong>
+                </p>
+                <p style="font-size:9pt;padding-left:20px;margin:2px 0;">
+                    <span class="chk-circle" aria-hidden="true"></span> Excluded by clinical &nbsp;&nbsp;&nbsp;&nbsp; <span class="chk-circle" aria-hidden="true"></span> Minimal neurological deficit &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; <span class="chk-circle" aria-hidden="true"></span> Excluded by History
+                </p>
+                <p style="font-size:9pt;padding-left:20px;margin:2px 0;">
+                    <span class="chk-circle" aria-hidden="true"></span> Abnormal blood test &nbsp;&nbsp;&nbsp;&nbsp; <span class="chk-circle" aria-hidden="true"></span> Spontaneous improve &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; <span class="chk-circle" aria-hidden="true"></span> Hemorrhagic stroke
+                </p>
+                <p style="font-size:9pt;padding-left:20px;margin:2px 0;">
+                    <span class="chk-circle" aria-hidden="true"></span> Others <span class="dotted-line" style="min-width:400px;"></span>
+                </p>
 
-            <table class="sig-grid" style="margin-top:15px;">
-                <tr>
-                    <td>ลงชื่อ <span class="dotted-line"></span> ผู้ให้ความยินยอม</td>
-                    <td>ลงชื่อ <span class="dotted-line"></span> พยาน (ญาติ)</td>
-                </tr>
-                <tr>
-                    <td>(<span class="dotted-line" style="min-width:180px;"></span>)</td>
-                    <td>(<span class="dotted-line" style="min-width:180px;"></span>)</td>
-                </tr>
-                <tr>
-                    <td>เกี่ยวข้องเป็น <span class="dotted-line" style="min-width:100px;"></span> กับผู้ป่วย</td>
-                    <td>เกี่ยวข้องเป็น <span class="dotted-line" style="min-width:100px;"></span> กับผู้ป่วย</td>
-                </tr>
-                <tr>
-                    <td>วันที่ <span class="dotted-line" style="min-width:40px;"></span>/<span class="dotted-line"
-                            style="min-width:40px;"></span>/<span class="dotted-line" style="min-width:40px;"></span>
-                        เวลา <span class="dotted-line" style="min-width:60px;"></span></td>
-                    <td>วันที่ <span class="dotted-line" style="min-width:40px;"></span>/<span class="dotted-line"
-                            style="min-width:40px;"></span>/<span class="dotted-line" style="min-width:40px;"></span>
-                        เวลา <span class="dotted-line" style="min-width:60px;"></span></td>
-                </tr>
-            </table>
-            <br>
-            <table class="sig-grid">
-                <tr>
-                    <td>ลงชื่อ <span class="dotted-line"></span> ผู้ให้ข้อมูลทางการแพทย์</td>
-                    <td>ลงชื่อ <span class="dotted-line"></span> พยาน(เจ้าหน้าที่)</td>
-                </tr>
-                <tr>
-                    <td>(<span class="dotted-line" style="min-width:100px;"></span> <span class="dotted-line"
-                            style="min-width:80px;"></span>)</td>
-                    <td>(<span class="dotted-line" style="min-width:180px;"></span>)</td>
-                </tr>
-                <tr>
-                    <td>ตำแหน่ง <span class="dotted-line" style="min-width:180px;"></span></td>
-                    <td>ตำแหน่ง <span class="dotted-line" style="min-width:180px;"></span></td>
-                </tr>
-                <tr>
-                    <td>วันที่ <span class="dotted-line" style="min-width:40px;"></span>/<span class="dotted-line"
-                            style="min-width:40px;"></span>/<span class="dotted-line" style="min-width:40px;"></span>
-                        เวลา <span class="dotted-line" style="min-width:60px;"></span></td>
-                    <td>วันที่ <span class="dotted-line" style="min-width:40px;"></span>/<span class="dotted-line"
-                            style="min-width:40px;"></span>/<span class="dotted-line" style="min-width:40px;"></span>
-                        เวลา <span class="dotted-line" style="min-width:60px;"></span></td>
-                </tr>
-            </table>
-
-            <div class="stroke-footnote">
-                <p><strong>หมายเหตุ</strong> 1. ให้ชี้แจงกับผู้ป่วย,ญาติทุกครั้งก่อนลงลายมือชื่อในหนังสือฉบับนี้</p>
-                <p style="padding-left:28px;">2. ผู้ให้คำยินยอมได้แก่ 1) ผู้ป่วย
-                    กรณีบรรลุนิติภาวะและมีสติสัมปชัญญะสมบูรณ์ 2) สามี ภรรยา บุพการี ญาติ ผู้สืบสันดานตามกฎหมาย
-                    ผู้แทนโดยชอบธรรม 3) ผู้อนุบาลหรือผู้พิทักษ์ตามกฎหมาย</p>
-                <p style="padding-left:28px;">3. กรณีลายพิมพ์นิ้วมือ ต้องระบุว่าเป็นของใครและใช้นิ้วใด</p>
-                <p style="padding-left:28px;">4. กรณีผู้ป่วยมาคนเดียวให้ระบุ "ผู้ป่วยมาคนเดียว"</p>
-            </div>
-
-            <div style="display:flex;justify-content:space-between;align-items:flex-end;margin-top:6px;">
-                <div>
-                    <p style="font-size:7pt;margin:0;"><strong>หมายเหตุ</strong> อ้างอิงจากเอกสารสถาบันประสาทวิทยาและ
-                        รพ.มหาราชนครราชสีมา</p>
+                <div style="display:flex;justify-content:space-between;align-items:flex-end;margin-top:8px;">
                     <p style="font-size:7pt;margin:0;">Update วันที่ 7 กุมภาพันธ์ 2563</p>
-                </div>
-                <div class="stroke-sticker">
-                    <strong>ติดสติกเกอร์ผู้ป่วย</strong><br>ชื่อ-สกุล อายุ HN AN
+                    <div class="stroke-sticker">
+                        <strong>ติดสติกเกอร์ ชื่อ-สกุล</strong><br>อายุ HN: <span class="sync-patient-hn">........</span> AN ผู้ป่วย
+                    </div>
                 </div>
             </div>
         </div>
-
-        <!-- ==================== STROKE DOCUMENT PAGE 3 ==================== -->
-        <div class="stroke-page" id="stroke-page-3">
-            <div class="stroke-page-header">
-                <h4>Maharat Nakhon Ratchasima Hospital</h4>
-                <p><strong>Timeline and Pre-evaluation Protocol for IV rt-PA</strong></p>
-                <p>ตารางเวลาและประเมินก่อนให้ยาละลายลิ่มเลือดทางเส้นเลือดดำ (IV rt-PA)</p>
-            </div>
-
-            <p style="font-size:10pt;text-align:center;">วันที่ <span class="dotted-line"
-                    style="min-width:200px;"></span></p>
-
-            <table class="p3-table">
-                <tr>
-                    <td colspan="2">Resident MED/ER <span class="dotted-line" style="min-width:150px;"></span> Staff NM
-                        <span class="dotted-line" style="min-width:150px;"></span></td>
-                    <td class="time-col">Time</td>
-                    <td class="sig-col">Signature</td>
-                </tr>
-                <tr>
-                    <td colspan="2">
-                        Symptoms at onset อ่อนแรง ชา ปากเบี้ยว พูดไม่ชัด เดินเซ<br>
-                        ตามัว อื่นๆ <span class="dotted-line" style="min-width:250px;"></span>
-                    </td>
-                    <td>Onset</td>
-                    <td></td>
-                </tr>
-                <tr>
-                    <td colspan="2">แรกรับ NIHSS <span class="dotted-line" style="min-width:100px;"></span> BP <span
-                            class="dotted-line" style="min-width:100px;"></span></td>
-                    <td></td>
-                    <td></td>
-                </tr>
-                <tr>
-                    <td colspan="2">Time of arrival (Door)</td>
-                    <td></td>
-                    <td></td>
-                </tr>
-                <tr>
-                    <td colspan="2">เวลา Primary doctor ประเมินผู้ป่วย</td>
-                    <td></td>
-                    <td></td>
-                </tr>
-                <tr>
-                    <td colspan="2">เวลาส่งทำ CT Scan Brain</td>
-                    <td></td>
-                    <td></td>
-                </tr>
-                <tr>
-                    <td colspan="2">เวลาผล Lab ออก</td>
-                    <td></td>
-                    <td></td>
-                </tr>
-                <tr>
-                    <td colspan="2">เวลาปรึกษา Staff NM / Staff ER (ไม่ต้องรอ Lab)</td>
-                    <td></td>
-                    <td></td>
-                </tr>
-                <tr>
-                    <td colspan="4">
-                        <strong>Inclusion and exclusion criteria checklist</strong> (ต้องประเมินตามใบ checklist
-                        ให้ครบก่อนเสมอ)
-                        <br>☐ มี Inclusion criteria ครบทุกข้อ
-                        <br>☐ ไม่มี Absolute exclusion criteria
-                        <br>☐ อื่นๆ (ระบุ) <span class="dotted-line" style="min-width:300px;"></span>
-                        <br>☐ Staff NM/ER ให้ rt-PA <span class="dotted-line" style="min-width:280px;"></span>
-                    </td>
-                </tr>
-                <tr>
-                    <td colspan="4">
-                        CT scan result <span class="dotted-line" style="min-width:350px;"></span>
-                        <br>&nbsp;&nbsp;&nbsp;&nbsp;☐ No evidence of ICH
-                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; ☐ No
-                        edema or brain shifting
-                    </td>
-                </tr>
-                <tr>
-                    <td colspan="4">
-                        <strong>Blood test results</strong> ( ถ้าผู้ป่วยไม่มีโรคเลือด/โรคตับ/กินยา anticoagulation
-                        <br><strong><u>ไม่ต้องรอ lab ก่อนให้ rt-PA</u></strong> ให้ติดตามผล lab ทุก 5-10 นาที
-                        <br>ถ้าพบอาการผิดปกติดังนี้ให้หยุด rt-PA ทันที)
-                        <div style="display: grid; grid-template-columns: 195px auto; padding-left: 8px; margin-top: 2px; line-height: 1.4;">
-                            <div>☐ BS &lt; 50, &gt; 400 mg/dl</div>
-                            <div>☐ Plt &lt; 100,000</div>
-                            <div>☐ INR &gt; 1.7</div>
-                            <div>☐ PTT prolonged</div>
-                        </div>
-                    </td>
-                </tr>
-                <tr>
-                    <td colspan="2">
-                        <strong>Immediate physical examination before rt-PA infusion</strong>
-                        <br>☐ No rapid spontaneous improvement &nbsp;&nbsp;&nbsp;&nbsp; ☐ SBP &lt;185, DBP &lt; 110 mmHg
-                        <br>☐ Consent form is signed
-                    </td>
-                    <td colspan="2">DTN time</td>
-                </tr>
-                <tr>
-                    <td colspan="2">ก่อนให้ยา NIHSS <span class="dotted-line" style="min-width:40px;"></span> BP <span
-                            class="dotted-line" style="min-width:60px;"></span> DOOR TO NEEDLE TIME <span
-                            class="dotted-line" style="min-width:40px;"></span> นาที</td>
-                    <td></td>
-                    <td></td>
-                </tr>
-                <tr>
-                    <td colspan="2">Rt-PA</td>
-                    <td></td>
-                    <td></td>
-                </tr>
-                <tr>
-                    <td colspan="2">Departure time from ER</td>
-                    <td></td>
-                    <td></td>
-                </tr>
-                <tr>
-                    <td colspan="2">Arrival time to stroke unit</td>
-                    <td></td>
-                    <td></td>
-                </tr>
-                <tr>
-                    <td>Total time</td>
-                    <td>Given</td>
-                    <td>Y &nbsp;&nbsp;&nbsp;&nbsp; N</td>
-                    <td></td>
-                </tr>
-            </table>
-
-            <p style="font-size:10pt;margin-top:8px;">
-                ☐ Thrombolytic is not given <strong>ไม่ให้ยาเนื่องจาก</strong>
-            </p>
-            <p style="font-size:9pt;padding-left:20px;margin:2px 0;">
-                ○ Excluded by clinical &nbsp;&nbsp;&nbsp;&nbsp; ○ Minimal neurological deficit
-                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; ○
-                Excluded by History
-            </p>
-            <p style="font-size:9pt;padding-left:20px;margin:2px 0;">
-                ○ Abnormal blood test &nbsp;&nbsp;&nbsp;&nbsp; ○ Spontaneous improve
-                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
-                ○ Hemorrhagic stroke
-            </p>
-            <p style="font-size:9pt;padding-left:20px;margin:2px 0;">
-                ○ Others <span class="dotted-line" style="min-width:400px;"></span>
-            </p>
-
-            <div style="display:flex;justify-content:space-between;align-items:flex-end;margin-top:10px;">
-                <p style="font-size:7pt;margin:0;">Update วันที่ 7 กุมภาพันธ์ 2563</p>
-                <div class="stroke-sticker">
-                    <strong>ติดสติกเกอร์ ชื่อ-สกุล</strong><br>อายุ HN AN ผู้ป่วย
-                </div>
-            </div>
+    </div>
         </div>
     </div>
 
     <script src="../shared/components.js"></script>
     <script src="../shared/print-bootstrap.js"></script>
     <script src="../shared/blank-print-engine.js"></script>
-    <script src="../shared/form-validate.js"></script>
     <script src="../shared/stroke-engine.js"></script>
+    <script src="../shared/rtpa-order-app.js"></script>
     <script>
         document.addEventListener('DOMContentLoaded', () => {
-            const form = document.getElementById('rtpa-form');
-            const hnInput = document.getElementById('hn');
-            const weightInput = document.getElementById('weight');
             const doseButtons = Array.from(document.querySelectorAll('.dose-button'));
+            const doseGroup = document.querySelector('.button-dose-group');
             const selectedDoseInput = document.getElementById('selected-dose-value');
             const maxDoseBadge = document.getElementById('max-dose-badge');
+            const liveTotal = document.getElementById('live-total');
+            const livePush = document.getElementById('live-push');
+            const liveDrip = document.getElementById('live-drip');
+            const livePushPct = document.getElementById('live-push-pct');
+            const liveDripPct = document.getElementById('live-drip-pct');
+            const orderCells = {
+                weight: document.getElementById('result-weight'),
+                regimen: document.getElementById('result-regimen'),
+                totalDose: document.getElementById('total-dose'),
+                pushPercent: document.getElementById('push-percent'),
+                pushDose: document.getElementById('push-dose'),
+                dripPercent: document.getElementById('drip-percent'),
+                dripDose: document.getElementById('drip-dose')
+            };
 
             ED_BLANK_PRINT.register([
                 { id: 'result-hn', value: '....................' },
@@ -1355,94 +1187,42 @@
                 { id: 'order-date-cont', html: ED_PRINT_BOOTSTRAP.getBlankDateTimeHTML() },
             ]);
 
-            // Real-time micro-badge calculation for clinical ceiling dose
-            function updateMaxDoseBadge() {
-                const rawWeight = parseFloat(weightInput.value);
-                const selectedDose = parseFloat(selectedDoseInput.value) || 0.9;
-                const maxDose = selectedDose === 0.9 ? 90 : 60;
-                if (maxDoseBadge) {
-                    if (!isNaN(rawWeight) && rawWeight >= 20 && rawWeight <= 250 && (rawWeight * selectedDose) > maxDose) {
-                        maxDoseBadge.classList.add('visible');
-                    } else {
-                        maxDoseBadge.classList.remove('visible');
-                    }
-                }
-            }
-
-            // Minimal Live Dose Calculator Logic
-            const liveTotal = document.getElementById('live-total');
-            const livePush = document.getElementById('live-push');
-            const liveDrip = document.getElementById('live-drip');
-            const livePushPct = document.getElementById('live-push-pct');
-            const liveDripPct = document.getElementById('live-drip-pct');
+            ED_COMPONENTS.injectStrokeHeader('print-header-container', 'Alteplase');
+            ED_COMPONENTS.injectStickerBox('print-sticker-container', '--');
 
             function setLiveVal(el, val) {
-                if (!el) return;
                 if (el.textContent !== val) {
                     el.textContent = val;
                     el.classList.remove('fade-in');
-                    void el.offsetWidth; // Trigger reflow for smooth re-animation
+                    void el.offsetWidth; // restart the fade animation
                     el.classList.add('fade-in');
                 }
             }
 
-            function updateLiveDose() {
-                const rawWeight = parseFloat(weightInput.value);
-                const regimen = parseFloat(selectedDoseInput.value) || 0.9;
-
-                const pushPct = regimen === 0.6 ? 15 : 10;
-                const dripPct = regimen === 0.6 ? 85 : 90;
-                if (livePushPct) livePushPct.textContent = pushPct.toString();
-                if (liveDripPct) liveDripPct.textContent = dripPct.toString();
-
-                if (isNaN(rawWeight) || rawWeight < 20 || rawWeight > 250) {
+            // Dose-specific rendering; HN, date/time, print guards and Pages 2–4 are owned by ED_RTPA_ORDER.
+            function render({ dose, regimenKey }) {
+                const spec = STROKE_ENGINE.REGIMENS[regimenKey] || STROKE_ENGINE.REGIMENS[0.9];
+                livePushPct.textContent = String(spec.pushPercent);
+                liveDripPct.textContent = String(spec.dripPercent);
+                if (dose) {
+                    setLiveVal(liveTotal, dose.formatted.totalDose);
+                    setLiveVal(livePush, dose.formatted.pushDose);
+                    setLiveVal(liveDrip, dose.formatted.dripDose);
+                    Object.entries(orderCells).forEach(([key, el]) => { el.textContent = dose.formatted[key]; });
+                } else {
                     setLiveVal(liveTotal, '—');
                     setLiveVal(livePush, '—');
                     setLiveVal(liveDrip, '—');
-                    return;
+                    Object.values(orderCells).forEach((el) => { el.textContent = '...'; });
                 }
-
-                try {
-                    const weight = Math.round(rawWeight * 100) / 100;
-                    const res = STROKE_ENGINE.calcRtpaDose(weight, regimen);
-                    if (res) {
-                        setLiveVal(liveTotal, res.totalDose.toFixed(2));
-                        setLiveVal(livePush, res.pushDose.toFixed(1));
-                        setLiveVal(liveDrip, res.dripDose.toFixed(2));
-                    } else {
-                        setLiveVal(liveTotal, '—');
-                        setLiveVal(livePush, '—');
-                        setLiveVal(liveDrip, '—');
-                    }
-                } catch (_) {
-                    setLiveVal(liveTotal, '—');
-                    setLiveVal(livePush, '—');
-                    setLiveVal(liveDrip, '—');
-                }
+                maxDoseBadge.classList.toggle('visible', Boolean(dose && dose.isCapped));
             }
 
-            // Invalidate calculated results when input parameters change
-            function invalidateOrderDisplay() {
-                const rc = document.getElementById('results-container');
-                if (rc && !rc.classList.contains('hidden')) {
-                    rc.classList.add('hidden');
-                    ED_COMPONENTS.hideFloatBar();
-                }
-            }
-
-            hnInput.addEventListener('input', invalidateOrderDisplay);
-            weightInput.addEventListener('input', () => {
-                invalidateOrderDisplay();
-                updateMaxDoseBadge();
-                updateLiveDose();
-            });
-            const useTimeCheckbox = document.getElementById('use-current-time');
-            if (useTimeCheckbox) {
-                useTimeCheckbox.addEventListener('change', invalidateOrderDisplay);
-            }
+            let app = null;
 
             // WAI-ARIA roving tabindex & active state updater
             function setActiveDoseButton(button, shouldFocus = false) {
+                const changed = selectedDoseInput.value !== button.getAttribute('data-dose');
                 doseButtons.forEach(btn => {
                     const isActive = btn === button;
                     btn.classList.toggle('active', isActive);
@@ -1450,106 +1230,38 @@
                     btn.setAttribute('tabindex', isActive ? '0' : '-1');
                 });
                 selectedDoseInput.value = button.getAttribute('data-dose');
-                if (shouldFocus) {
-                    button.focus();
-                }
-                invalidateOrderDisplay();
-                updateMaxDoseBadge();
-                updateLiveDose();
+                if (shouldFocus) button.focus();
+                if (app && changed) app.regimenChanged();
             }
 
-            // Handle Dosage Button Clicks & 4-Way Arrow Key Navigation (↑, ↓, ←, →)
-            doseButtons.forEach((button, index) => {
-                button.addEventListener('click', () => {
-                    setActiveDoseButton(button);
-                });
-
-                button.addEventListener('keydown', (e) => {
-                    let targetIndex = -1;
-                    if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
-                        e.preventDefault();
-                        targetIndex = (index + 1) % doseButtons.length;
-                    } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
-                        e.preventDefault();
-                        targetIndex = (index - 1 + doseButtons.length) % doseButtons.length;
-                    }
-
-                    if (targetIndex !== -1) {
-                        setActiveDoseButton(doseButtons[targetIndex], true);
-                    }
-                });
+            // Dosage button clicks & 4-way arrow key navigation (↑, ↓, ←, →)
+            doseButtons.forEach((button) => {
+                button.addEventListener('click', () => setActiveDoseButton(button));
+            });
+            doseGroup.addEventListener('keydown', (e) => {
+                const index = doseButtons.findIndex((btn) => btn.getAttribute('aria-checked') === 'true');
+                let targetIndex = -1;
+                if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
+                    targetIndex = (index + 1) % doseButtons.length;
+                } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
+                    targetIndex = (index - 1 + doseButtons.length) % doseButtons.length;
+                }
+                if (targetIndex !== -1) {
+                    e.preventDefault();
+                    setActiveDoseButton(doseButtons[targetIndex], true);
+                }
             });
 
-            form.addEventListener('submit', (e) => {
-                e.preventDefault();
-                const hn = hnInput.value.trim() || '...';
-                const rawWeight = parseFloat(weightInput.value);
-                const selectedDose = parseFloat(selectedDoseInput.value);
-
-                if (!ED_VALIDATE.range('weight', 20, 250, 'Weight ต้องอยู่ในช่วง 20–250 kg')) return;
-
-                const weight = Math.round(rawWeight * 100) / 100;
-                const dose = STROKE_ENGINE.calcRtpaDose(weight, selectedDose);
-                if (!dose) return;
-                const { totalDose, pushDose, dripDose, pushPercent, dripPercent } = dose;
-
-                document.getElementById('result-hn').textContent = hn;
-                document.getElementById('result-weight').textContent = weight.toFixed(2);
-                document.getElementById('result-regimen').textContent = selectedDose.toString();
-
-                document.getElementById('total-dose').textContent = totalDose.toFixed(2);
-                document.getElementById('push-percent').textContent = pushPercent.toString();
-                document.getElementById('push-dose').textContent = pushDose.toFixed(1);
-                document.getElementById('drip-percent').textContent = dripPercent.toString();
-                document.getElementById('drip-dose').textContent = dripDose.toFixed(2);
-
-                const useTime = document.getElementById('use-current-time').checked;
-                const now = new Date();
-                const dtHtml = ED_PRINT_BOOTSTRAP.getDateTimeHTML(useTime, now);
-                document.getElementById('order-date').innerHTML = dtHtml;
-                document.getElementById('order-date-cont').innerHTML = dtHtml;
-
-                ED_COMPONENTS.injectStrokeHeader('print-header-container', 'Alteplase');
-                ED_COMPONENTS.injectStickerBox('print-sticker-container', hn);
-                ED_PRINT_BOOTSTRAP.showResults();
-            });
-
-            document.getElementById('clear-btn').addEventListener('click', () => {
-                ED_VALIDATE.clearAll();
-                ED_PRINT_BOOTSTRAP.clearResults('rtpa-form', () => {
-                    doseButtons.forEach(btn => {
-                        btn.classList.remove('active');
-                        btn.setAttribute('aria-checked', 'false');
-                        btn.setAttribute('tabindex', '-1');
-                    });
-                    const stdBtn = document.querySelector('.dose-button[data-dose="0.9"]');
-                    if (stdBtn) {
-                        stdBtn.classList.add('active');
-                        stdBtn.setAttribute('aria-checked', 'true');
-                        stdBtn.setAttribute('tabindex', '0');
-                    }
-                    selectedDoseInput.value = "0.9";
-                    updateMaxDoseBadge();
-                    updateLiveDose();
-
-                    // Reset print-area DOM fields to avoid stale PHI on print
-                    ['result-hn', 'result-weight', 'result-regimen', 'total-dose', 'push-percent', 'push-dose', 'drip-percent', 'drip-dose'].forEach(id => {
-                        const el = document.getElementById(id);
-                        if (el) el.textContent = '...';
-                    });
-                    const blankDt = ED_PRINT_BOOTSTRAP.getBlankDateTimeHTML();
-                    const od = document.getElementById('order-date');
-                    if (od) od.innerHTML = blankDt;
-                    const odc = document.getElementById('order-date-cont');
-                    if (odc) odc.innerHTML = blankDt;
-                });
+            app = ED_RTPA_ORDER.init({
+                getRegimenKey: () => selectedDoseInput.value,
+                compute: (weight, regimenKey) => STROKE_ENGINE.calcRtpaDose(weight, regimenKey),
+                render,
+                resetRegimen: () => setActiveDoseButton(document.querySelector('.dose-button[data-dose="0.9"]'))
             });
 
             document.getElementById('print-blank-btn').addEventListener('click', () => {
-                ED_COMPONENTS.injectStrokeHeader('print-header-container', 'Alteplase');
-                ED_COMPONENTS.injectStickerBox('print-sticker-container', '....................');
                 ED_BLANK_PRINT.apply();
-                ED_PRINT_BOOTSTRAP.showResults();
+                app.enterBlankMode();
                 window.print();
             });
 
@@ -1563,9 +1275,14 @@
 
             ED_COMPONENTS.injectNavBar(undefined, '../docs/Logo_of_Maharat_Nakhon_Ratchasima-removebg-preview.png',
                 'rt-PA Stroke FAST TRACK — MNRH-ED Guideline: AHA/ASA 2026, Thai Stroke Society &nbsp;|&nbsp; Version 2.0');
-            ED_COMPONENTS.setupCommonActions();
         });
     </script>
+<script>
+// Shared order action bar: Print order, blank forms and Clear in one place (DESIGN.md, Order Action Bar)
+document.addEventListener('DOMContentLoaded', function () {
+    if (typeof ED_COMPONENTS.injectActionBar === 'function') ED_COMPONENTS.injectActionBar({"mode": "proxy", "primary": "form-print-btn", "secondary": [{"id": "print-blank-btn", "label": "Blank order"}, {"id": "print-nihss-blank-btn", "label": "Blank NIHSS"}], "hide": ["print-btn"], "disabledHint": "Enter HN and weight to print"});
+});
+</script>
 </body>
 
 </html>

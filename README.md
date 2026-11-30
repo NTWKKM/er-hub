@@ -7,7 +7,7 @@ Emergency Department clinical standing order system for **Maharat Nakhon Ratchas
 **Static multi-page site** (vanilla HTML/CSS/JS, no framework, no bundler):
 
 ```
-index.html                       ← Portal hub (Braun × Mid-Century Modern, SW registration)
+index.html                       ← Portal hub (search, recent, V1/V2 links; shared/ui Dose system; SW registration)
 ├── orders/
 │   ├── rtpa.html                ← rt-PA Stroke FAST TRACK (01, V1)
 │   ├── rtpa-v2.html             ← rt-PA Stroke FAST TRACK (01, V2)
@@ -51,7 +51,9 @@ index.html                       ← Portal hub (Braun × Mid-Century Modern, SW
 │   ├── calc-engine.js           ← Drip rate calculation engine
 │   ├── clinical-engine.js       ← GRACE score + eGFR (CKD-EPI 2021)
 │   ├── anticoag-engine.js       ← Heparin dosing/titration
-│   ├── stroke-engine.js         ← Stroke rt-PA thrombolytic dosing engine
+│   ├── stroke-engine.js         ← Stroke rt-PA / TNK dosing engine (integer-exact)
+│   ├── rtpa-order-app.js        ← Live rt-PA order controller (V1/V2)
+│   ├── rtpa-order.css           ← Live preview, print guards, MNRH Pages 2–4
 │   ├── stemi-engine.js          ← STEMI TNK weight-bracket dosing engine
 │   ├── ob-engine.js             ← MgSO4 dosing & pre-eclampsia severity classification engine
 │   ├── abx-engine.js            ← Antimicrobial renal dose adjustment (CrCl / eGFR tiers)
@@ -78,17 +80,22 @@ index.html                       ← Portal hub (Braun × Mid-Century Modern, SW
 │   ├── electrolyte-engine.test.js
 │   ├── empirical-m1-abx-engine.test.js
 │   ├── er-note-retention.test.js
+│   ├── home-med-print.test.js
 │   ├── id-integrity-guard.test.js
-│   ├── index-flip-cards.test.js
+│   ├── index-portal.test.js
 │   ├── input-read-guard.test.js
+│   ├── nstemi-anticoag.test.js
 │   ├── ob-engine.test.js
+│   ├── order-action-bar.test.js
 │   ├── order-safety-guard.test.js
 │   ├── pwa-assets.test.js
 │   ├── resus-timer.test.js
 │   ├── rtpa-remediation.test.js
 │   ├── score-hub.test.js
 │   ├── stemi-engine.test.js
+│   ├── stemi-sk-retract.test.js
 │   ├── stroke-engine.test.js
+│   ├── sw-fetch-strategy.test.js
 │   ├── sw-update-toast.test.js
 │   ├── tb-calculator.test.js
 │   └── v2-worksheets.test.js
@@ -126,4 +133,4 @@ pnpm install
 pnpm test
 ```
 
-Runs 669 tests via Node's built-in `node:test` (DOM tests use `jsdom`). Covers `calc-engine.js` (drip rate), `anticoag-engine.js` (heparin dosing + titration), `stroke-engine.js` (rt-PA dosing), `stemi-engine.js` (TNK dosing), `ob-engine.js` (MgSO4 dosing & toxicity evaluation), `burn-engine.js` (TBSA & fluid formulas), `electrolyte-engine.js` (Adrogué-Madias, FWD, potassium & acid-base math), `clinical-engine.js` (eGFR + GRACE score + Killip lookup + riskLevel boundaries), `drug-data.js` (17-drug catalog validation + absoluteMaxPerHour), `components.js` (date/time formatting), `form-validate.js`, `print-bootstrap.js`, `blank-print-engine.js`, and structural regression guards (dead-css, id-integrity, order-safety, PWA assets, score-hub, TB calculator, NIHSS V2, 3D index flip cards, input-read, accessible-label, and ER NOTE draft-retention guards). Tests are dev-only — they never ship to the browser.
+Runs 715 tests via Node's built-in `node:test` (DOM tests use `jsdom`). Covers `calc-engine.js` (drip rate), `anticoag-engine.js` (heparin dosing + titration), `stroke-engine.js` (rt-PA dosing), `stemi-engine.js` (TNK dosing), `ob-engine.js` (MgSO4 dosing & toxicity evaluation), `burn-engine.js` (TBSA & fluid formulas), `electrolyte-engine.js` (Adrogué-Madias, FWD, potassium & acid-base math), `clinical-engine.js` (eGFR + GRACE score + Killip lookup + riskLevel boundaries), `drug-data.js` (17-drug catalog validation + absoluteMaxPerHour), `components.js` (date/time formatting), `form-validate.js`, `print-bootstrap.js`, `blank-print-engine.js`, and structural regression guards (dead-css, id-integrity, order-safety, PWA assets, score-hub, TB calculator, NIHSS V2, portal register, order action bar, input-read, accessible-label, and ER NOTE draft-retention guards). Tests are dev-only — they never ship to the browser.
