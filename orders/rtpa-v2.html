@@ -838,7 +838,7 @@
                             <li>ห้ามใส่ Foley’s catheter หรือ central line ภายใน 8 hr ถ้าไม่มีเหตุจำเป็นฉุกเฉิน</li>
                             <li>notify แพทย์ if
                                 <ul style="padding-left: 15px;">
-                                    <li>มีอาการแพ้ยา: มีผื่นขึ้น ปากบวม เพื่อพิจารณา stop rt-PA</li>
+                                    <li>มีอาการแพ้ยา: มีผื่นขึ้น ปากบวม<span id="p1-allergy-action"> เพื่อพิจารณา stop rt-PA</span></li>
                                     <li>มีเลือดออก, ปวดศีรษะรุนแรง, GCS drop, อาเจียนรุนแรง</li>
                                 </ul>
                             </li>
@@ -853,7 +853,7 @@
                         <ul class="order-list">
                             <li>NPO</li>
                             <li>Bed rest 24 hr</li>
-                            <li>Record BP ระหว่างให้ rt-PA
+                            <li>Record BP <span id="p1-bp-phase">ระหว่างให้</span> <span class="sync-lytic-name">rt-PA</span>
                                 <ul style="list-style-type: none; padding-left: 10px;">
                                     <li>q 15 min x 2 hr then</li>
                                     <li>q 30 min x 6 hr then</li>
@@ -861,7 +861,7 @@
                                     <li>record as usual</li>
                                 </ul>
                             </li>
-                            <li>Record NIHSS ก่อน/หลังให้ rt-PA<br>Then OD หรือ เมื่อมีอาการเปลี่ยนแปลง</li>
+                            <li>Record NIHSS ก่อน/หลังให้ <span class="sync-lytic-name">rt-PA</span><br>Then OD หรือ เมื่อมีอาการเปลี่ยนแปลง</li>
                             <li>Record other VS, I/O(ml), GCS, Warning sign as usual</li>
                         </ul>
                     </div>
@@ -869,7 +869,7 @@
                     <div class="grid-cell">
                         <div style="font-size: 6.8pt; line-height: 1.3;">
                             <div style="font-weight: bold; font-size: 6.2pt; white-space: nowrap;">- Pharmacist note <span style="font-weight: normal; font-size: 5.8pt;">(กรุณาโทรแจ้งเภสัชกรภายใน 24 ชม.)</span></div>
-                            <div style="font-weight: bold; margin-top: 1px; font-size: 6.2pt; white-space: nowrap;">Monitoring of Fibrinolytic Agent (rt-PA)</div>
+                            <div style="font-weight: bold; margin-top: 1px; font-size: 6.2pt; white-space: nowrap;">Monitoring of Fibrinolytic Agent (<span class="sync-lytic-name">rt-PA</span>)</div>
                             <table style="width: 100%; border-collapse: collapse; font-size: 6.5pt; margin-top: 2px; white-space: nowrap;">
                                 <tr><td style="padding: 1px 0;">1.Anaphylactoid</td><td style="text-align:center; padding: 1px 2px;">N/A</td><td style="text-align:center; padding: 1px 2px;">No</td><td style="padding: 1px 0;">Yes...........</td></tr>
                                 <tr><td style="padding: 1px 0;">2.External bleed</td><td style="text-align:center; padding: 1px 2px;">N/A</td><td style="text-align:center; padding: 1px 2px;">No</td><td style="padding: 1px 0;">Yes...........</td></tr>
@@ -887,7 +887,7 @@
                     <div class="grid-cell">&nbsp;</div>
                     <div class="grid-cell order-cell-flex">
                         <div>
-                            <strong>หลังจากได้ rt-PA และ admit แล้ว</strong>
+                            <strong>หลังจากได้ <span class="sync-lytic-name">rt-PA</span> และ admit แล้ว</strong>
                             <br>
                             <ul class="order-list">
                                 <li>record V/S และ NS ตาม order continuation
@@ -895,7 +895,7 @@
                                         <li>if SBP ≥ 180 mmHg or DBP ≥ 105 mmHg ให้ Notify แพทย์ให้ Nicardipine 20 mg + 5DW up to 100 ml iv drip 25 ml/hr titrate ทีละ 10 ml/hr ทุก 5-15 min (max 75 ml/hr หรือ 15 mg/hr) keep SBP &lt; 180 mmHg and DBP &lt; 105 mmHg</li>
                                     </ul>
                                 </li>
-                                <li>CT Brain NC หลังได้ rt-PA 24 hr</li>
+                                <li>CT Brain NC หลังได้ <span class="sync-lytic-name">rt-PA</span> 24 hr</li>
                                 <li>if GCS drop, ปวดศีรษะมาก, อาเจียน, ชัก, เลือดออกตำแหน่งใดๆ ให้ Notify แพทย์ทันที</li>
                                 <li>Serial DTX q 6 hr keep 140 – 180 mg/dL (treat hypoglycemia &lt; 60 mg/dL promptly)</li>
                                 <li>Blood for FBS HbA1C Lipid profile พรุ่งนี้</li>
@@ -910,7 +910,7 @@
                         <ul class="order-list" style="font-size: 8pt; line-height: 1.25;">
                             <li><strong>Medicine</strong>
                                 <ul style="padding-left: 14px; margin-top: 2px; list-style-type: disc;">
-                                    <li>ห้ามให้ antiplatelet, Anticoagulation หลังให้ rt-PA ภายใน 24 hr</li>
+                                    <li>ห้ามให้ antiplatelet, Anticoagulation หลังให้ <span class="sync-lytic-name">rt-PA</span> ภายใน 24 hr</li>
                                     <li style="margin-top: 2px;">PPI
                                         <ul style="padding-left: 12px; list-style-type: disc;">
                                             <li>Omeprazole 40 mg IV OD</li>
@@ -1314,6 +1314,10 @@
                 if (examDrug) examDrug.textContent = isTnk ? 'TNK bolus' : 'rt-PA infusion';
                 const labAction = document.getElementById('p4-lab-action');
                 if (labAction) labAction.textContent = isTnk ? ' notify แพทย์ทันที' : 'หยุด rt-PA ทันที';
+                // Page 1 names the agent actually given; a TNK bolus has no infusion to monitor or stop.
+                document.getElementById('p1-bp-phase').textContent = isTnk ? 'หลังให้' : 'ระหว่างให้';
+                document.getElementById('p1-allergy-action').textContent = isTnk ? '' : ' เพื่อพิจารณา stop rt-PA';
+                document.querySelectorAll('.sync-lytic-name').forEach((el) => { el.textContent = isTnk ? 'TNK' : 'rt-PA'; });
                 const strong = document.createElement('strong');
                 drugDetails.textContent = '';
                 if (isTnk) {

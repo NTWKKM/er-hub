@@ -186,11 +186,12 @@ describe('rt-PA v1 & v2 Remediation Verification', () => {
     });
 
     test('HTML Spec: Record BP list must have valid <ul> nesting inside <li>', () => {
-        for (const [name, content] of [['v1', rtpaV1Html], ['v2', rtpaV2Html]]) {
-            assert.ok(!content.includes('<li>Record BP ระหว่างให้ rt-PA</li>\n                            <ul style="list-style-type: none;'),
-                `${name} must not have ul directly following closed li`);
-            assert.ok(content.includes('<li>Record BP ระหว่างให้ rt-PA\n                                <ul style="list-style-type: none;'),
-                `${name} must wrap the child ul inside li`);
+        for (const pagePath of ['orders/rtpa.html', 'orders/rtpa-v2.html']) {
+            const doc = loadHtmlDom(pagePath).document;
+            const items = [...doc.querySelectorAll('#print-area .order-list > li')].filter((el) => el.textContent.startsWith('Record BP ระหว่างให้ rt-PA'));
+            assert.equal(items.length, 1, `${pagePath} must have one Record BP item`);
+            assert.ok(items[0].querySelector(':scope > ul'), `${pagePath} must wrap the child ul inside li`);
+            assert.equal(doc.querySelectorAll('#print-area ul > ul').length, 0, `${pagePath} must not have ul directly following closed li`);
         }
     });
 
@@ -1055,6 +1056,44 @@ describe('rt-PA packet: BP boundary and TNK Page 4 wording', () => {
         assert.equal(lab.textContent, 'หยุด rt-PA ทันที', 'alteplase wording returns');
         doc.getElementById('print-blank-btn').click();
         assert.equal(lab.textContent, 'หยุด rt-PA ทันที', 'blank alteplase sheet keeps the stop wording');
+    });
+
+    test('V2 Page 1 names the selected agent, live and blank, and keeps every other word', () => {
+        const win = loadHtmlDom('orders/rtpa-v2.html');
+        const doc = win.document;
+        win.print = () => {};
+        // Everything on Page 1 except the dose block, which has its own tests.
+        const page1 = () => {
+            const copy = doc.querySelector('#print-area .order-grid-5col').cloneNode(true);
+            copy.querySelectorAll('#print-med-container, #result-hn, #result-weight, #order-date, #order-date-cont').forEach((el) => el.remove());
+            return copy.textContent;
+        };
+        const alteplaseText = page1();
+        const tnkText = alteplaseText
+            .replace(' เพื่อพิจารณา stop rt-PA', '')
+            .replace('Record BP ระหว่างให้ rt-PA', 'Record BP หลังให้ TNK')
+            .replaceAll('rt-PA', 'TNK');
+        assert.match(alteplaseText, /ปากบวม เพื่อพิจารณา stop rt-PA/);
+        assert.match(alteplaseText, /Record BP ระหว่างให้ rt-PA/);
+        assert.match(alteplaseText, /หลังจากได้ rt-PA และ admit แล้ว/);
+        assert.match(alteplaseText, /CT Brain NC หลังได้ rt-PA 24 hr/);
+        const pick = (value) => {
+            const radio = doc.querySelector(`input[name="dose-radio"][value="${value}"]`);
+            radio.checked = true;
+            radio.dispatchEvent(new win.Event('change', { bubbles: true }));
+        };
+        pick('tnk');
+        assert.equal(page1(), tnkText);
+        assert.doesNotMatch(page1(), /rt-PA/);
+        doc.getElementById('print-blank-btn').click();
+        assert.equal(page1(), tnkText, 'blank TNK sheet names TNK');
+        pick('0.6');
+        assert.equal(page1(), alteplaseText, 'alteplase wording returns');
+        pick('tnk');
+        doc.getElementById('clear-btn').click();
+        assert.equal(page1(), alteplaseText, 'Clear Form returns to alteplase');
+        doc.getElementById('print-blank-btn').click();
+        assert.equal(page1(), alteplaseText, 'blank alteplase sheet keeps rt-PA');
     });
 
     test('V2 Page 4 exam line names the TNK bolus when TNK is selected, including the blank TNK sheet', () => {

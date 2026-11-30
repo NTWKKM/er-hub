@@ -108,19 +108,19 @@ body { min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: col
 .group--proto .list { background: var(--color-paper-2); box-shadow: none; outline: var(--rule-hair) dashed var(--color-muted); outline-offset: -1px; }
 .group--proto .row:hover { background: var(--color-paper-3); }
 
-/* V1 / V2: two direct links, the remembered one in mint */
+/* V1 / V2: two toggle buttons, the selected one in pale navy; the row opens it */
 .ver { position: relative; z-index: 2; display: inline-flex; border-radius: var(--radius-input); box-shadow: 0 0 0 1px var(--color-rule); background: var(--color-paper); }
-.ver-link {
+.ver-btn {
   display: inline-flex; align-items: center; justify-content: center; min-width: 48px; min-height: 40px; padding: 0 var(--space-sm);
-  font-family: var(--font-outlier); font-size: var(--text-sm); color: var(--color-ink-2); text-decoration: none;
+  font-family: var(--font-outlier); font-size: var(--text-sm); color: var(--color-ink-2); border: 0; background: transparent; cursor: pointer;
   transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
 }
-.ver-link:first-child { border-radius: var(--radius-input) 0 0 var(--radius-input); }
-.ver-link:last-child { border-radius: 0 var(--radius-input) var(--radius-input) 0; border-left: var(--rule-hair) solid var(--color-rule); }
-.ver-link:hover { background: var(--color-paper-2); color: var(--color-ink); }
-.ver-link:active { background: var(--color-paper-3); }
-.ver-link:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
-.ver-link[aria-current="true"] { background: var(--color-accent-soft); color: var(--color-ink); font-weight: 500; }
+.ver-btn:first-child { border-radius: var(--radius-input) 0 0 var(--radius-input); }
+.ver-btn:last-child { border-radius: 0 var(--radius-input) var(--radius-input) 0; border-left: var(--rule-hair) solid var(--color-rule); }
+.ver-btn:hover { background: var(--color-paper-2); color: var(--color-ink); }
+.ver-btn:active { background: var(--color-paper-3); }
+.ver-btn:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+.ver-btn[aria-pressed="true"] { background: var(--color-accent-soft); color: var(--color-ink); font-weight: 500; }
 
 /* Filtered empty state */
 .empty { margin-top: var(--space-xl); padding: var(--space-lg); border-radius: var(--radius-card); background: var(--color-paper-2); }

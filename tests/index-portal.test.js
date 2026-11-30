@@ -54,9 +54,9 @@ function type(win, value) {
 }
 
 describe('Portal register (index.html)', () => {
-    test('every order and tool is reachable in one click, with no collapsed section', () => {
+    test('every order and tool is reachable, with no collapsed section', () => {
         const doc = loadIndexDom().document;
-        const hrefs = new Set([...doc.querySelectorAll('.row a[href]')].map(a => a.getAttribute('href')));
+        const hrefs = new Set([...doc.querySelectorAll('.row a[href], .row .ver-btn')].map(el => el.getAttribute('href') || el.dataset.href));
         EVERY_DESTINATION.forEach(h => assert.ok(hrefs.has(h), `missing link to ${h}`));
         assert.equal(doc.querySelectorAll('main [aria-expanded="false"]').length, 0, 'no section starts collapsed');
         assert.equal(doc.querySelectorAll('.row[hidden], .item[hidden], .group[hidden]').length, 0, 'every row visible at rest');
@@ -85,29 +85,53 @@ describe('Portal register (index.html)', () => {
         assert.ok(proto.querySelector('.group-note').textContent.length > 0, 'prototype caution note');
     });
 
-    test('dual-version items expose V1 and V2 as direct links; the row opens V1 by default', () => {
+    test('dual-version items offer V1 and V2 as toggle buttons; the row opens V1 by default', () => {
         const doc = loadIndexDom().document;
         Object.entries(V1_V2).forEach(([key, [v1, v2]]) => {
             const row = doc.querySelector(`.row[data-key="${key}"]`);
             assert.ok(row, `${key} row`);
-            assert.equal(row.querySelector('.ver-link[data-ver="v1"]').getAttribute('href'), v1);
-            assert.equal(row.querySelector('.ver-link[data-ver="v2"]').getAttribute('href'), v2);
+            assert.equal(row.querySelector('.ver-btn[data-ver="v1"]').dataset.href, v1);
+            assert.equal(row.querySelector('.ver-btn[data-ver="v2"]').dataset.href, v2);
             assert.equal(row.querySelector('.row-link').getAttribute('href'), v1);
-            assert.equal(row.querySelector('.ver-link[data-ver="v1"]').getAttribute('aria-current'), 'true');
-            assert.equal(row.querySelector('.ver-link[data-ver="v2"]').getAttribute('aria-current'), null);
+            assert.equal(row.querySelector('.ver-btn[data-ver="v1"]').getAttribute('aria-pressed'), 'true');
+            assert.equal(row.querySelector('.ver-btn[data-ver="v2"]').getAttribute('aria-pressed'), 'false');
         });
     });
 
-    test('choosing V2 is remembered: the row link and aria-current follow it, and survive a reload', () => {
+    test('choosing V2 is remembered: the row link and aria-pressed follow it, and survive a reload', () => {
         const win = loadIndexDom();
         const row = win.document.querySelector('.row[data-key="nstemi"]');
-        row.querySelector('.ver-link[data-ver="v2"]').click();
+        row.querySelector('.ver-btn[data-ver="v2"]').click();
         assert.equal(win.localStorage.getItem('er-hub-ver-nstemi'), 'v2');
         assert.equal(row.querySelector('.row-link').getAttribute('href'), 'orders/nstemi-v2.html');
-        assert.equal(row.querySelector('.ver-link[data-ver="v2"]').getAttribute('aria-current'), 'true');
+        assert.equal(row.querySelector('.ver-btn[data-ver="v2"]').getAttribute('aria-pressed'), 'true');
 
         const reloaded = loadIndexDom({ storage: { 'er-hub-ver-nstemi': 'v2' } }).document;
         assert.equal(reloaded.querySelector('.row[data-key="nstemi"] .row-link').getAttribute('href'), 'orders/nstemi-v2.html');
+    });
+
+    test('V1/V2 only selects: nothing opens and recent gains no entry until the row is clicked', () => {
+        const win = loadIndexDom();
+        const row = win.document.querySelector('.row[data-key="rtpa"]');
+        const v2 = row.querySelector('.ver-btn[data-ver="v2"]');
+        assert.equal(v2.tagName, 'BUTTON');
+        assert.equal(v2.type, 'button');
+        assert.equal(v2.closest('a'), null, 'no link around the button');
+        v2.click();
+        assert.equal(win.localStorage.getItem('er-hub-recent'), null);
+        assert.equal(win.document.getElementById('recent').hidden, true);
+
+        row.querySelector('.row-link').click();
+        assert.deepEqual(JSON.parse(win.localStorage.getItem('er-hub-recent')), ['rtpa']);
+    });
+
+    test('switching the version updates an existing recent entry at once', () => {
+        const win = loadIndexDom({ storage: { 'er-hub-recent': JSON.stringify(['tb', 'rtpa']) } });
+        const recent = () => win.document.querySelector('.recent-link[data-key="rtpa"]');
+        win.document.querySelector('.row[data-key="rtpa"] .ver-btn[data-ver="v2"]').click();
+        assert.equal(recent().getAttribute('href'), 'orders/rtpa-v2.html');
+        assert.match(recent().textContent, /V2$/);
+        assert.deepEqual(JSON.parse(win.localStorage.getItem('er-hub-recent')), ['tb', 'rtpa'], 'order unchanged');
     });
 
     test('a corrupt stored version is ignored and V1 stays the default', () => {
@@ -236,7 +260,7 @@ describe('Portal register (index.html)', () => {
         const doc = loadIndexDom().document;
         assert.ok(doc.querySelector('label[for="hub-search"]'));
         doc.querySelectorAll('.ver').forEach(g => assert.ok(g.getAttribute('aria-label')));
-        doc.querySelectorAll('.ver-link').forEach(a => assert.ok(a.getAttribute('aria-label')));
+        doc.querySelectorAll('.ver-btn').forEach(a => assert.ok(a.getAttribute('aria-label')));
     });
 
     test('the old 3D flip and tilt machinery is gone', () => {

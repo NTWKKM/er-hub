@@ -7,7 +7,7 @@ Emergency Department clinical standing order system for **Maharat Nakhon Ratchas
 **Static multi-page site** (vanilla HTML/CSS/JS, no framework, no bundler):
 
 ```
-index.html                       ← Portal hub (search, recent, V1/V2 links; shared/ui Dose system; SW registration)
+index.html                       ← Portal hub (search, recent, V1/V2 toggle; shared/ui Dose system; SW registration)
 ├── orders/
 │   ├── rtpa.html                ← rt-PA Stroke FAST TRACK (01, V1)
 │   ├── rtpa-v2.html             ← rt-PA Stroke FAST TRACK (01, V2)
@@ -133,4 +133,4 @@ pnpm install
 pnpm test
 ```
 
-Runs 715 tests via Node's built-in `node:test` (DOM tests use `jsdom`). Covers `calc-engine.js` (drip rate), `anticoag-engine.js` (heparin dosing + titration), `stroke-engine.js` (rt-PA dosing), `stemi-engine.js` (TNK dosing), `ob-engine.js` (MgSO4 dosing & toxicity evaluation), `burn-engine.js` (TBSA & fluid formulas), `electrolyte-engine.js` (Adrogué-Madias, FWD, potassium & acid-base math), `clinical-engine.js` (eGFR + GRACE score + Killip lookup + riskLevel boundaries), `drug-data.js` (17-drug catalog validation + absoluteMaxPerHour), `components.js` (date/time formatting), `form-validate.js`, `print-bootstrap.js`, `blank-print-engine.js`, and structural regression guards (dead-css, id-integrity, order-safety, PWA assets, score-hub, TB calculator, NIHSS V2, portal register, order action bar, input-read, accessible-label, and ER NOTE draft-retention guards). Tests are dev-only — they never ship to the browser.
+Runs 719 tests via Node's built-in `node:test` (DOM tests use `jsdom`). Covers `calc-engine.js` (drip rate), `anticoag-engine.js` (heparin dosing + titration), `stroke-engine.js` (rt-PA dosing), `stemi-engine.js` (TNK dosing), `ob-engine.js` (MgSO4 dosing & toxicity evaluation), `burn-engine.js` (TBSA & fluid formulas), `electrolyte-engine.js` (Adrogué-Madias, FWD, potassium & acid-base math), `clinical-engine.js` (eGFR + GRACE score + Killip lookup + riskLevel boundaries), `drug-data.js` (17-drug catalog validation + absoluteMaxPerHour), `components.js` (date/time formatting), `form-validate.js`, `print-bootstrap.js`, `blank-print-engine.js`, and structural regression guards (dead-css, id-integrity, order-safety, PWA assets, score-hub, TB calculator, NIHSS V2, portal register, order action bar, input-read, accessible-label, and ER NOTE draft-retention guards). Tests are dev-only — they never ship to the browser.

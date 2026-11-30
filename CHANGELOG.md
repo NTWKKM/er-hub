@@ -1,5 +1,11 @@
 # Changelog
 
+## [3.10.3] — 2026-11-30
+
+- **rt-PA V2 Page 1 for TNK:** post-admission heading, 24 h CT, NIHSS, antithrombotic hold and pharmacist monitoring name `TNK` when TNK is selected; BP recording reads `หลังให้ TNK`, and the allergy line drops `เพื่อพิจารณา stop rt-PA` (a bolus has no infusion to stop). Live and blank sheets; alteplase wording, thresholds and doses are unchanged.
+- **Portal V1/V2:** pressing V1 or V2 only selects the version (`button`, `aria-pressed`) and updates the Recent chip; the row opens it. It used to open the page at once.
+- **Tests:** 719 pass. SW cache `er-hub-v133`.
+
 ## [3.10.2] — 2026-11-30
 
 ### rt-PA V1/V2 Hallmark Polish
