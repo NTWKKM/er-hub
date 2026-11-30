@@ -677,7 +677,7 @@
                     <label class="regimen-card" id="card-regimen-tnk">
                         <input type="radio" name="dose-radio" value="tnk">
                         <span class="title">Tenecteplase / TNK (0.25 mg/kg)</span>
-                        <span class="subtitle">AHA/ASA 2026: Max 25 mg<br>(Single IV Bolus in 5–10s, No Drip)</span>
+                        <span class="subtitle">AHA/ASA 2026 weight bands: Max 25 mg<br>(Single IV Bolus in 5–10s, No Drip)</span>
                     </label>
                     <input type="hidden" id="selected-dose-value" name="dose" value="0.9">
                 </div>
@@ -833,7 +833,7 @@
                                     <li id="print-row-drip">- <span id="drip-percent" class="highlight">...</span>% of total dose = <span id="drip-dose" class="highlight">...</span> mg IV drip in 60 min</li>
                                 </ul>
                             </li>
-                            <li>หลังให้ยา if SBP > 180 or DBP > 105 mmHg notify แพทย์ทันที</li>
+                            <li>หลังให้ยา if SBP ≥ 180 or DBP ≥ 105 mmHg notify แพทย์ทันที</li>
                             <li>ห้ามใส่ NG ภายใน 24 hr แรก ถ้าไม่มีเหตุจำเป็นฉุกเฉิน</li>
                             <li>ห้ามใส่ Foley’s catheter หรือ central line ภายใน 8 hr ถ้าไม่มีเหตุจำเป็นฉุกเฉิน</li>
                             <li>notify แพทย์ if
@@ -892,7 +892,7 @@
                             <ul class="order-list">
                                 <li>record V/S และ NS ตาม order continuation
                                     <ul style="padding-left: 15px;">
-                                        <li>if SBP &gt;= 180 mmHg or DBP &gt; 105 mmHg ให้ Notify แพทย์ให้ Nicardipine 20 mg + 5DW up to 100 ml iv drip 25 ml/hr titrate ทีละ 10 ml/hr ทุก 5-15 min (max 75 ml/hr หรือ 15 mg/hr) keep SBP &lt; 180 mmHg and DBP &lt; 105 mmHg</li>
+                                        <li>if SBP ≥ 180 mmHg or DBP ≥ 105 mmHg ให้ Notify แพทย์ให้ Nicardipine 20 mg + 5DW up to 100 ml iv drip 25 ml/hr titrate ทีละ 10 ml/hr ทุก 5-15 min (max 75 ml/hr หรือ 15 mg/hr) keep SBP &lt; 180 mmHg and DBP &lt; 105 mmHg</li>
                                     </ul>
                                 </li>
                                 <li>CT Brain NC หลังได้ rt-PA 24 hr</li>
@@ -1201,7 +1201,7 @@
                         <td colspan="2">
                             <strong>Blood test results</strong> ( ถ้าผู้ป่วยไม่มีโรคเลือด/โรคตับ/กินยา anticoagulation
                             <br><strong><u>ไม่ต้องรอ lab ก่อนให้ rt-PA</u></strong> ให้ติดตามผล lab ทุก 5-10 นาที
-                            <br>ถ้าพบอาการผิดปกติดังนี้ให้หยุด rt-PA ทันที)
+                            <br>ถ้าพบอาการผิดปกติดังนี้ให้<span id="p4-lab-action">หยุด rt-PA ทันที</span>)
                             <div style="display: grid; grid-template-columns: 195px auto; padding-left: 8px; margin-top: 2px; line-height: 1.4;">
                                 <div><span class="chk-sq" aria-hidden="true"></span> BS &lt; 50, > 400 mg/dl</div>
                                 <div><span class="chk-sq" aria-hidden="true"></span> Plt &lt; 100,000</div>
@@ -1321,10 +1321,12 @@
                 // Page 4 exam line follows the regimen: TNK is a single bolus with no infusion.
                 const examDrug = document.getElementById('p4-exam-drug');
                 if (examDrug) examDrug.textContent = isTnk ? 'TNK bolus' : 'rt-PA infusion';
+                const labAction = document.getElementById('p4-lab-action');
+                if (labAction) labAction.textContent = isTnk ? ' notify แพทย์ทันที' : 'หยุด rt-PA ทันที';
                 const strong = document.createElement('strong');
                 drugDetails.textContent = '';
                 if (isTnk) {
-                    strong.append('Tenecteplase / TNK-tPA (dose ', span('0.25 (TNK)', 'result-regimen'), ' mg/kg, max 25 mg)');
+                    strong.append('Tenecteplase / TNK-tPA (dose ', span('0.25 (TNK)', 'result-regimen'), ' mg/kg, max 25 mg' + (dose && !blank ? ', ' + dose.bandLabel : '') + ')');
                     const total = blank ? '..........' : (dose ? dose.formatted.totalDose : '...');
                     const vol = blank ? '..........' : (dose ? dose.formatted.volumeMl : '...');
                     drugDetails.append(
@@ -1399,7 +1401,7 @@
                     hudPushUnit.textContent = unit;
                     hudDrip.textContent = '—';
                     hudDripUnit.textContent = '';
-                    hudPushLabel.textContent = 'Single IV push (5–10s, 5 mg/mL)';
+                    hudPushLabel.textContent = 'Single IV push (5–10s, 5 mg/mL), ' + dose.bandLabel;
                     hudDripLabel.textContent = 'ไม่ต้อง Drip ต่อ (No Drip)';
                 } else {
                     hudTotal.textContent = dose.formatted.totalDose;

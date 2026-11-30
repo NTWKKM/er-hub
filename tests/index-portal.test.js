@@ -134,6 +134,11 @@ describe('Portal register (index.html)', () => {
         assert.deepEqual(JSON.parse(win.localStorage.getItem('er-hub-recent')), ['stemi', 'tb']);
     });
 
+    test('inherited property names in recent are ignored', () => {
+        const doc = loadIndexDom({ storage: { 'er-hub-recent': JSON.stringify(['constructor', '__proto__', 'tb']) } }).document;
+        assert.equal(doc.querySelectorAll('.recent-link').length, 1);
+    });
+
     test('a corrupt recent entry does not break the page', () => {
         const doc = loadIndexDom({ storage: { 'er-hub-recent': '{not json' } }).document;
         assert.equal(doc.getElementById('recent').hidden, true);

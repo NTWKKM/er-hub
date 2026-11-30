@@ -142,20 +142,31 @@ describe('rt-PA Stroke Dosing Engine', () => {
         assert.equal(STROKE_ENGINE.calcTnkStrokeDose(-Infinity), null);
         assert.equal(STROKE_ENGINE.calcTnkStrokeDose(NaN), null);
 
-        // 60 kg: 60 * 0.25 = 15 mg (3 mL of 5 mg/mL)
-        const tnk60 = STROKE_ENGINE.calcTnkStrokeDose(60);
-        assert.ok(tnk60);
-        assert.equal(tnk60.totalDose, 15);
-        assert.equal(tnk60.volumeMl, 3);
-        assert.equal(tnk60.maxCap, 25);
-        assert.equal(tnk60.isCapped, false);
+        // AHA/ASA 2026 Table 7 weight bands, both edges of each
+        for (const [kg, mg, ml] of [
+            [50, 15, 3], [59.99, 15, 3], [60, 17.5, 3.5], [62.5, 17.5, 3.5], [69.99, 17.5, 3.5], [70, 20, 4],
+            [79.99, 20, 4], [80, 22.5, 4.5], [89.99, 22.5, 4.5], [90, 25, 5], [99, 25, 5]
+        ]) {
+            const d = STROKE_ENGINE.calcTnkStrokeDose(kg);
+            assert.equal(d.totalDose, mg, `${kg} kg`);
+            assert.equal(d.volumeMl, ml, `${kg} kg`);
+            assert.equal(d.isCapped, false, `${kg} kg`);
+        }
 
-        // 80 kg: 80 * 0.25 = 20 mg (4 mL)
-        const tnk80 = STROKE_ENGINE.calcTnkStrokeDose(80);
-        assert.ok(tnk80);
-        assert.equal(tnk80.totalDose, 20);
-        assert.equal(tnk80.volumeMl, 4);
-        assert.equal(tnk80.isCapped, false);
+        // Below 50 kg: 1-kg band (completed kg x 0.25 mg), never above 0.25 mg/kg
+        for (const [kg, mg, ml, text] of [[45, 11.25, 2.25, '11.25'], [45.9, 11.25, 2.25, '11.25'], [35, 8.75, 1.75, '8.75'], [49.99, 12.25, 2.45, '12.25'], [40, 10, 2, '10.0']]) {
+            const d = STROKE_ENGINE.calcTnkStrokeDose(kg);
+            assert.equal(d.totalDose, mg, `${kg} kg`);
+            assert.equal(d.volumeMl, ml, `${kg} kg`);
+            assert.equal(d.formatted.totalDose, text);
+        }
+
+        // Printed dose and printed volume name the same amount at every weight
+        for (let cents = 1000; cents <= 25000; cents += 1) {
+            const d = STROKE_ENGINE.calcTnkStrokeDose(cents / 100);
+            assert.equal(Math.round(Number(d.formatted.volumeMl) * 500), Math.round(Number(d.formatted.totalDose) * 100), `${cents / 100} kg`);
+            if (cents < 5000) assert.ok(d.totalDose <= cents / 400 + 1e-9, `${cents / 100} kg stays at or under 0.25 mg/kg`);
+        }
 
         // 100 kg: 100 * 0.25 = 25.0 mg -> unclamped
         const tnk100 = STROKE_ENGINE.calcTnkStrokeDose(100);
@@ -163,7 +174,7 @@ describe('rt-PA Stroke Dosing Engine', () => {
         assert.equal(tnk100.totalDose, 25);
         assert.equal(tnk100.isCapped, false);
 
-        // 100.01 kg: 100.01 * 0.25 = 25.0025 -> 25.0 mg (rounded to 1 decimal, not reduced by cap)
+        // 100.01 kg: 0.25 mg/kg rounds to 25.0 mg, not reduced by cap
         const tnk100_01 = STROKE_ENGINE.calcTnkStrokeDose(100.01);
         assert.ok(tnk100_01);
         assert.equal(tnk100_01.totalDose, 25);
@@ -187,6 +198,15 @@ describe('rt-PA Stroke Dosing Engine', () => {
         assert.equal(tnk120.totalDose, 25);
         assert.equal(tnk120.volumeMl, 5);
         assert.equal(tnk120.isCapped, true);
+    });
+
+    test('Strict weight parse rejects hexadecimal and other non-decimal strings', () => {
+        for (const bad of ['0x20', '0b11', '0o17', 'Infinity', '1e2', '+50', '-50', '50kg', '1_0', '.', '']) {
+            assert.ok(Number.isNaN(STROKE_ENGINE.strictParseNumber(bad)), bad);
+        }
+        assert.equal(STROKE_ENGINE.calcRtpaDose('0x20', '0.9'), null);
+        assert.equal(STROKE_ENGINE.strictParseNumber(' 35.55 '), 35.55);
+        assert.equal(STROKE_ENGINE.strictParseNumber('60.'), 60);
     });
 
     test('rt-PA precision verification: Push Dose + Drip Dose === Total Dose across 10,000 physiological weights', () => {

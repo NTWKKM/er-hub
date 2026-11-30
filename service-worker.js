@@ -2,7 +2,7 @@
 // Caches all static assets for offline access (ED wifi outages during stroke workup)
 // CRITICAL: Always keep in sync with the nav-right version string in index.html
 const CACHE_VERSION = 'er-hub-v132';
-const CACHE_DATE = '29/11/2569';
+const CACHE_DATE = '30/11/2569';
 const ASSETS = [
   './',
   './index.html',

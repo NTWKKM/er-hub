@@ -250,7 +250,7 @@
   var RECENT_KEY = 'er-hub-recent';
   var RECENT_MAX = 4;
   var rows = Array.prototype.slice.call(document.querySelectorAll('.row[data-key]'));
-  var byKey = {};
+  var byKey = Object.create(null);
   rows.forEach(function (row) { byKey[row.dataset.key] = row; });
 
   // 1. Version memory: the row link opens the version last used for that item.

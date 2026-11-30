@@ -234,8 +234,8 @@ const ED_RTPA_ORDER = {
 
         function onEnter(e, fn) {
             if (e.key !== 'Enter') return;
-            e.preventDefault();
             if (e.isComposing || e.keyCode === 229) return;
+            e.preventDefault();
             fn();
         }
 

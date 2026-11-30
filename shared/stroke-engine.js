@@ -19,6 +19,16 @@ const STROKE_WEIGHT_LIMITS = Object.freeze({
     highAdult: 150  // > 150 kg needs explicit confirmation (lbs-vs-kg entry guard)
 });
 
+// AHA/ASA 2026 Table 7 (Stroke. 2026; doi:10.1161/STR.0000000000000513)
+const TNK_STROKE_BANDS = Object.freeze([
+    { label: '<60 kg', max: 60, mg: 15 },
+    { label: '60 to <70 kg', max: 70, mg: 17.5 },
+    { label: '70 to <80 kg', max: 80, mg: 20 },
+    { label: '80 to <90 kg', max: 90, mg: 22.5 },
+    { label: '≥90 kg', max: Infinity, mg: 25 }
+]);
+const TNK_PER_KG_BELOW = 50;
+
 const STROKE_ENGINE = {
     REGIMENS: RTPA_REGIMENS,
     WEIGHT_LIMITS: STROKE_WEIGHT_LIMITS,
@@ -32,7 +42,7 @@ const STROKE_ENGINE = {
         if (val === undefined || val === null) return NaN;
         if (typeof val === 'number') return Number.isFinite(val) ? val : NaN;
         const trimmed = String(val).trim();
-        if (trimmed === '' || /[eE+]/.test(trimmed)) return NaN;
+        if (!/^(\d+\.?\d*|\.\d+)$/.test(trimmed)) return NaN;
         const num = Number(trimmed);
         return Number.isFinite(num) ? num : NaN;
     },
@@ -120,7 +130,8 @@ const STROKE_ENGINE = {
 
     /**
      * Calculates Tenecteplase (TNK) dosing for Acute Ischemic Stroke per AHA/ASA 2026 Guidelines.
-     * 0.25 mg/kg rounded half-up to 0.1 mg, max 25 mg, 5 mg/mL.
+     * Table 7 weight bands (0.25 mg/kg, max 25 mg, 5 mg/mL). Below 50 kg the 1-kg band footnote applies:
+     * 15 mg for every patient < 60 kg would exceed 0.4 mg/kg below 37.5 kg.
      *
      * @param {number|string} rawWeight - Patient weight in kg (10–250)
      * @returns {Object|null} TNK dosing parameters or null if invalid inputs
@@ -129,23 +140,29 @@ const STROKE_ENGINE = {
         const parsed = this.parseWeight(rawWeight);
         if (!parsed) return null;
         const { weight, weightCents } = parsed;
-        // weightCents x 0.25 mg/kg = weightCents x 25 / 1000 tenths-of-mg (exact integer quotient before rounding)
+        const band = TNK_STROKE_BANDS.find((row) => weight < row.max);
+        // Hundredths of a mg. 1-kg band = completed kg x 0.25 mg, so a light patient never exceeds 0.25 mg/kg.
+        const doseHundredths = weight < TNK_PER_KG_BELOW
+            ? Math.floor(weightCents / 100) * 25
+            : band.mg * 100;
+        const totalDose = doseHundredths / 100;
+        const volumeMl = doseHundredths / 500; // 5 mg/mL; exact, so dose and volume name one amount
+        // The cap badge compares plain 0.25 mg/kg (0.1 mg precision) with the ceiling.
         const uncappedTenths = Math.round(weightCents * 25 / 1000);
-        const totalTenths = Math.min(uncappedTenths, 250);
-        const totalDose = totalTenths / 10;
-        const volumeMl = Math.round(totalTenths / 5) / 10; // 5 mg/mL
+        const fmt = (n) => (Number.isInteger(n * 10) ? n.toFixed(1) : n.toFixed(2));
         return {
             weight,
             totalDose,
             volumeMl,
+            bandLabel: weight < TNK_PER_KG_BELOW ? '1-kg band' : band.label,
             maxCap: 25,
             concentration: 5,
             isCapped: uncappedTenths > 250,
             ...this.weightFlags(weight),
             formatted: {
                 weight: weight.toFixed(2),
-                totalDose: totalDose.toFixed(1),
-                volumeMl: volumeMl.toFixed(1)
+                totalDose: fmt(totalDose),
+                volumeMl: fmt(volumeMl)
             }
         };
     },

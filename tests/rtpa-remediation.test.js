@@ -349,6 +349,7 @@ describe('rt-PA v1 & v2 Remediation Verification', () => {
             doc.getElementById('hn').dispatchEvent(new win.Event('input'));
             doc.getElementById('form-print-btn').click();
             assert.equal(prompts.length, 2, `${pagePath}: a new HN needs fresh confirmation`);
+            assert.equal(printed, 3, `${pagePath}: confirmed new HN prints`);
 
             doc.getElementById('weight').value = '9.99';
             doc.getElementById('weight').dispatchEvent(new win.Event('input'));
@@ -357,9 +358,30 @@ describe('rt-PA v1 & v2 Remediation Verification', () => {
         }
     });
 
+    test('IME: a composing Enter keeps its default action and does not print', () => {
+        for (const pagePath of ['orders/rtpa.html', 'orders/rtpa-v2.html']) {
+            const win = loadHtmlDom(pagePath);
+            const doc = win.document;
+            let printed = 0;
+            win.print = () => { printed += 1; };
+            const hn = doc.getElementById('hn');
+            hn.value = '5550004';
+            doc.getElementById('weight').value = '70';
+            const composing = new win.KeyboardEvent('keydown', { key: 'Enter', isComposing: true, bubbles: true, cancelable: true });
+            hn.dispatchEvent(composing);
+            assert.equal(composing.defaultPrevented, false, `${pagePath}: composing Enter is not cancelled`);
+            assert.equal(printed, 0, `${pagePath}: composing Enter does not print`);
+            const plain = new win.KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true });
+            hn.dispatchEvent(plain);
+            assert.equal(plain.defaultPrevented, true, `${pagePath}: plain Enter is handled`);
+            assert.equal(printed, 1, `${pagePath}: plain Enter prints`);
+        }
+    });
+
     test('Print CSS: incomplete / unauthorized orders print only the guard warning, Pages 2–4 live inside results-container', () => {
         const css = fs.readFileSync(path.resolve(__dirname, '..', 'shared/rtpa-order.css'), 'utf8');
         assert.match(css, /\.results-container\.is-order-incomplete #print-area,\s*\.results-container\.is-order-incomplete \.stroke-page/);
+        assert.match(css, /\.results-container\.is-print-unauthorized #print-area,\s*\.results-container\.is-print-unauthorized \.stroke-page\s*\{\s*display:\s*none !important/);
         assert.match(css, /\.results-container\.is-order-incomplete #print-incomplete-warning/);
         assert.match(css, /\.results-container\.is-print-unauthorized:not\(\.is-order-incomplete\) #print-unconfirmed-warning/);
         for (const pagePath of ['orders/rtpa.html', 'orders/rtpa-v2.html']) {
@@ -713,7 +735,7 @@ describe('rt-PA v1 & v2 Remediation Verification', () => {
         tnkRadio.dispatchEvent(new win.Event('change'));
         weightInput.value = '99';
         weightInput.dispatchEvent(new win.Event('input'));
-        assert.ok(!badge.classList.contains('visible'), 'Badge hidden for TNK when 99 * 0.25 = 24.75 < 25');
+        assert.ok(!badge.classList.contains('visible'), 'Badge hidden for TNK at 99 kg: 0.25 mg/kg is under 25 mg');
 
         weightInput.value = '100';
         weightInput.dispatchEvent(new win.Event('input'));
@@ -972,6 +994,16 @@ describe('rt-PA v1 & v2 Remediation Verification', () => {
 
 
 describe('rt-PA packet: BP boundary and TNK Page 4 wording', () => {
+    test('Post-lysis SBP 180 / DBP 105 trigger action (target < 180/105), in both notify and Nicardipine lines', () => {
+        for (const pagePath of ['orders/rtpa.html', 'orders/rtpa-v2.html']) {
+            const html = fs.readFileSync(path.join(__dirname, '..', pagePath), 'utf8');
+            assert.ok(!/SBP\s*(?:>|&gt;)=?\s*180/.test(html), `${pagePath}: no "> 180" or ">= 180" trigger`);
+            assert.ok(!/DBP\s*(?:>|&gt;)=?\s*105/.test(html), `${pagePath}: no "> 105" trigger`);
+            assert.match(html, /SBP ≥ 180 or DBP ≥ 105 mmHg notify/, `${pagePath}: notify line uses ≥`);
+            assert.match(html, /SBP ≥ 180 mmHg or DBP ≥ 105 mmHg ให้ Notify/, `${pagePath}: Nicardipine line uses ≥`);
+        }
+    });
+
     test('SBP 185 / DBP 110 read the same on Pages 1, 2 and 4 (target < 185/110, so 185 is not eligible)', () => {
         for (const pagePath of ['orders/rtpa.html', 'orders/rtpa-v2.html']) {
             const html = fs.readFileSync(path.resolve(__dirname, '..', pagePath), 'utf8');
@@ -980,6 +1012,27 @@ describe('rt-PA packet: BP boundary and TNK Page 4 wording', () => {
             assert.match(html, /SBP ≥ 185 or DBP ≥ 110 mmHg notify/, `${pagePath}: Page 1 escalation uses ≥`);
             assert.match(html, /SBP &lt;185, DBP &lt; 110 mmHg/, `${pagePath}: Page 4 check uses <`);
         }
+    });
+
+    test('V2 Page 4 abnormal-lab line: stop rt-PA for alteplase, notify for TNK, live and blank', () => {
+        const win = loadHtmlDom('orders/rtpa-v2.html');
+        const doc = win.document;
+        win.print = () => {};
+        const lab = doc.getElementById('p4-lab-action');
+        assert.equal(lab.textContent, 'หยุด rt-PA ทันที');
+        const pick = (value) => {
+            const radio = doc.querySelector(`input[name="dose-radio"][value="${value}"]`);
+            radio.checked = true;
+            radio.dispatchEvent(new win.Event('change', { bubbles: true }));
+        };
+        pick('tnk');
+        assert.equal(lab.textContent.trim(), 'notify แพทย์ทันที');
+        doc.getElementById('print-blank-btn').click();
+        assert.equal(lab.textContent.trim(), 'notify แพทย์ทันที', 'blank TNK sheet has no infusion-stop wording');
+        pick('0.9');
+        assert.equal(lab.textContent, 'หยุด rt-PA ทันที', 'alteplase wording returns');
+        doc.getElementById('print-blank-btn').click();
+        assert.equal(lab.textContent, 'หยุด rt-PA ทันที', 'blank alteplase sheet keeps the stop wording');
     });
 
     test('V2 Page 4 exam line names the TNK bolus when TNK is selected, including the blank TNK sheet', () => {

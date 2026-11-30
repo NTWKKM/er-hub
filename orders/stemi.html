@@ -274,6 +274,8 @@ document.addEventListener('DOMContentLoaded', () => {
         if (!ED_VALIDATE.range('weight', 30, 200, 'กรุณากรอกน้ำหนัก (30–200 kg)')) return;
         if (!ED_VALIDATE.range('age', 18, 100, 'กรุณากรอกอายุ (18–100 ปี)')) return;
 
+        ED_VALIDATE.clearWarn(); // A corrected order must not keep an earlier hard-stop banner
+
         // HARD STOP: SK repeat within 6 months (absolute contraindication)
         if (fib === 'sk' && priorSK) {
             ED_VALIDATE.warn('ห้ามให้ Streptokinase ซ้ำภายในเวลา 6 เดือน — ผู้ป่วยรายนี้เคยได้รับ SK มาก่อน กรุณาเปลี่ยนไปเลือก Tenecteplase (TNK) แทน');

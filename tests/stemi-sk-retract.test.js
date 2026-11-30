@@ -38,4 +38,10 @@ test('orders/stemi.html: checking prior SK after an SK order retracts the earlie
     doc.getElementById('prior-sk').checked = true;
     submit();
     assert.equal(rc.classList.contains('hidden'), true, 'repeat-SK rejection hides the earlier SK order');
+    assert.ok(doc.querySelector('.clinical-warning'), 'hard stop shows its banner');
+
+    doc.querySelector('input[name="fibrinolytic"][value="tnk"]').checked = true;
+    submit();
+    assert.equal(rc.classList.contains('hidden'), false, 'corrected TNK order renders');
+    assert.equal(doc.querySelector('.clinical-warning'), null, 'corrected order clears the earlier banner');
 });
