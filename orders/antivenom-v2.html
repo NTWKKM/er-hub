@@ -768,8 +768,10 @@ document.addEventListener('DOMContentLoaded', () => {
         // Build Print Antivenom Options List
         const selectedKey = getSelectedSnakeKey();
         let optHtml = '';
-        Object.entries(SNAKE_DATA).forEach(([k, d]) => {
-            const isChosen = (k === selectedKey) && (indCount > 0);
+        // One line per antivenom: banded krait and unknown neurotoxin share the polyvalent product
+        const antivenomLines = new Map(Object.values(SNAKE_DATA).map(d => [d.antivenom, d]));
+        antivenomLines.forEach(d => {
+            const isChosen = (d.antivenom === SNAKE_DATA[selectedKey]?.antivenom) && (indCount > 0);
             const mark = isChosen ? '☑' : '☐';
             optHtml += `<div class="antivenom-opt ${isChosen ? 'chosen' : ''}">${mark} ${escapeHtml(d.antivenom)} ${d.vials} vials in NSS 100 mL IV drip in ${d.dripMin} min</div>`;
         });

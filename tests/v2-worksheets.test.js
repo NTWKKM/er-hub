@@ -77,7 +77,7 @@ describe('NSTEMI V2 Worksheet (orders/nstemi-v2.html) DOM Execution', () => {
         // Expected score: 58 (age 65) + 9 (hr 80) + 34 (sbp 120) + 7 (cr 1.0) + 20 (Killip II) = 128
         assert.equal(doc.getElementById('screen-grace').textContent, '128');
         assert.equal(doc.getElementById('p-grace').textContent, '128');
-        assert.equal(doc.getElementById('p-killip').textContent, 'Class II');
+        assert.match(doc.getElementById('p-killip').parentElement.textContent, /^Killip: Class II$/);
         assert.equal(doc.getElementById('grace-val-killip').textContent, 'Class II');
         assert.equal(doc.getElementById('screen-risk-label').textContent, 'Low-to-Intermediate Risk');
         assert.equal(doc.getElementById('grace-row-total').style.display, '');
@@ -453,5 +453,86 @@ describe('Antivenom V2 Worksheet (orders/antivenom-v2.html) allergy detail', () 
         doc.getElementById('horse-allergy-detail').value = 'stale';
         doc.getElementById('horse-allergy-detail').dispatchEvent(new win.Event('input', { bubbles: true }));
         assert.equal(doc.getElementById('p-horse-allergy').textContent, 'No');
+    });
+});
+
+describe('Printed order wording', () => {
+    const fire = (win, id, value) => {
+        const el = win.document.getElementById(id);
+        el.value = value;
+        el.dispatchEvent(new win.Event('input', { bubbles: true }));
+        el.dispatchEvent(new win.Event('change', { bubbles: true }));
+    };
+    const pick = (win, name, value) => win.document.querySelector(`input[name="${name}"][value="${value}"]`).click();
+
+    test('Blank NSTEMI V2 leaves Killip unfilled', () => {
+        const win = loadHtmlDom('orders/nstemi-v2.html');
+        win.print = () => {};
+        win.document.getElementById('print-blank-btn').click();
+        assert.equal(win.document.getElementById('p-killip').parentElement.textContent, 'Killip: Class ......');
+    });
+
+    test('Heparin names the ceiling only when it applies', () => {
+        const order = (indication, weight) => {
+            const win = loadHtmlDom('orders/heparin.html');
+            fire(win, 'hn', 'TEST');
+            fire(win, 'weight', String(weight));
+            fire(win, 'indication-select', indication);
+            win.document.querySelector('button[type="submit"]').click();
+            return win.document.getElementById('p-hep-calculation-box').textContent.replace(/\s+/g, ' ');
+        };
+        assert.match(order('dvt_arterial', 60), /4800 units \(80 units\/kg\) - IV drip 1000 units\/hr = 10 mL\/hr \(18 units\/kg\/hr, max 1000 units\/hr\)/);
+        assert.match(order('pe_thrombus', 60), /4800 units \(80 units\/kg\) - IV drip 1080 units\/hr = 10\.8 mL\/hr \(18 units\/kg\/hr\)/);
+        assert.match(order('ami_fibrinolytic', 90), /4000 units \(60 units\/kg, max 4000 units\) - IV drip 1000 units\/hr = 10 mL\/hr \(12 units\/kg\/hr, max 1000 units\/hr\)/);
+    });
+
+    test('Heparin bag, concentration and mL/hr agree for every concentration and indication', () => {
+        const concentrations = [...loadHtmlDom('orders/heparin.html').document.getElementById('concentration-select').options].map((o) => o.value);
+        assert.deepEqual(concentrations, ['100', '50']);
+        for (const conc of concentrations) {
+            for (const indication of ['acs_valve', 'ami_fibrinolytic', 'pe_thrombus', 'dvt_arterial']) {
+                const win = loadHtmlDom('orders/heparin.html');
+                fire(win, 'hn', 'TEST');
+                fire(win, 'weight', '60');
+                fire(win, 'indication-select', indication);
+                fire(win, 'concentration-select', conc);
+                win.document.querySelector('button[type="submit"]').click();
+                const text = win.document.getElementById('p-hep-calculation-box').textContent.replace(/\s+/g, ' ');
+                const m = text.match(/Heparin ([\d,]+) units \+ NSS 100 mL \((\d+) units\/mL\).*IV drip (\d+) units\/hr = ([\d.]+) mL\/hr/);
+                assert.ok(m, text);
+                const bag = Number(m[1].replace(/,/g, ''));
+                assert.equal(m[2], conc);
+                assert.equal(bag / 100, Number(conc), `${indication}: bag holds ${conc} units/mL`);
+                assert.ok(Math.abs(Number(m[4]) * bag / 100 - Number(m[3])) <= 0.05 * Number(conc) + 1e-9, `${indication} ${conc}: rate delivers the ordered units/hr`);
+            }
+        }
+    });
+
+    test('Antivenom V2 prints each antivenom once and ticks the right one for every snake', () => {
+        const cases = {
+            hematotoxin: { green_pit_viper: 'Green pit viper', malayan_pit_viper: 'Malayan pit viper', russell_viper: "Russell's viper", unknown_hemato: 'Hematotoxin' },
+            neurotoxin: { cobra: 'Cobra', king_cobra: 'King cobra', malayan_krait: 'Malayan krait', banded_krait: 'Neurotoxin', unknown_neuro: 'Neurotoxin' }
+        };
+        for (const [venom, snakes] of Object.entries(cases)) {
+            for (const [key, name] of Object.entries(snakes)) {
+                const win = loadHtmlDom('orders/antivenom-v2.html');
+                const doc = win.document;
+                win.print = () => {};
+                win.alert = () => {};
+                fire(win, 'hn', 'TEST'); fire(win, 'weight', '60'); fire(win, 'age', '40');
+                pick(win, 'sex', 'male'); pick(win, 'horse-allergy', 'no'); pick(win, 'penicillin-allergy', 'no');
+                pick(win, 'snake-type', venom);
+                const short = venom === 'hematotoxin' ? 'hemato' : 'neuro';
+                fire(win, `${short}-snake-select`, key);
+                doc.querySelector(`#ind-${short}-block input[type="checkbox"]`).click();
+                doc.getElementById('create-order-btn').click();
+                const lines = [...doc.querySelectorAll('#p-antivenom-options .antivenom-opt')].map((el) => el.textContent);
+                assert.equal(lines.length, 8, `${key}: eight antivenoms`);
+                assert.equal(new Set(lines.map((l) => l.slice(2))).size, 8, `${key}: no repeated line`);
+                const ticked = lines.filter((l) => l.startsWith('☑'));
+                assert.equal(ticked.length, 1, `${key}: one ticked`);
+                assert.ok(ticked[0].startsWith(`☑ ${name} antivenom`), `${key}: ${ticked[0]}`);
+            }
+        }
     });
 });

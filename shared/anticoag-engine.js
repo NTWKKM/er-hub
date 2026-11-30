@@ -65,6 +65,8 @@ function calcHeparinInitialDose(protocolKey, weight, concentration) {
         bolus,
         infusion,
         dripRate,
+        bolusCapped: weight * proto.bolusPerKg > proto.maxBolus,
+        infusionCapped: weight * proto.infPerKg > proto.maxInf,
         maxDoseLimit: 48000 // units/day ceiling
     };
 }

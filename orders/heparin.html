@@ -332,11 +332,15 @@ document.addEventListener('DOMContentLoaded', () => {
             $('p-hep-calculation-box').classList.remove('hidden');
             $('p-individualized-box').classList.add('hidden');
 
-            // Set calculation values
+            // Set calculation values; a capped dose names its ceiling, since it no longer equals units/kg x weight
+            const bolusCap = res.bolusCapped ? `, max ${protocolObj.maxBolus} units` : '';
+            const infCap = res.infusionCapped ? `, max ${protocolObj.maxInf} units/hr` : '';
+            // The 100 mL bag must hold the selected concentration, the one the mL/hr rate is computed from
+            const bagUnits = (conc * 100).toLocaleString('en-US');
             $('p-hep-calculation-box').innerHTML = `
-                ☑ <strong>Heparin 10,000 units + NSS 100 mL</strong> (${conc} units/mL)<br>
-                - IV bolus <strong>${res.bolus} units</strong> (${protocolObj.bolusPerKg} units/kg)<br>
-                - IV drip <strong>${res.infusion} units/hr</strong> = <strong>${res.dripRate} mL/hr</strong> (${protocolObj.infPerKg} units/kg/hr)<br>
+                ☑ <strong>Heparin ${bagUnits} units + NSS 100 mL</strong> (${conc} units/mL)<br>
+                - IV bolus <strong>${res.bolus} units</strong> (${protocolObj.bolusPerKg} units/kg${bolusCap})<br>
+                - IV drip <strong>${res.infusion} units/hr</strong> = <strong>${res.dripRate} mL/hr</strong> (${protocolObj.infPerKg} units/kg/hr${infCap})<br>
                 - flushing with 0.9% NSS 20 cc after infusion stopped
             `;
         }

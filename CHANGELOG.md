@@ -1,5 +1,13 @@
 # Changelog
 
+## [3.10.6] — 2026-11-30
+
+- **Heparin 50 units/mL (dose safety):** the order prints `5,000 units + NSS 100 mL`. It printed `10,000 units` with the 50 units/mL rate, so a bag mixed as written delivered twice the ordered units/hr. The default 100 units/mL was correct.
+- **Heparin:** a dose at its ceiling prints the ceiling beside the per-kg rate, e.g. `1000 units/hr (18 units/kg/hr, max 1000 units/hr)`; the order used to show a rate that did not multiply out. Doses are unchanged.
+- **Antivenom V2:** the polyvalent neurotoxin antivenom prints once (it appeared twice, one ticked and one not, for banded krait).
+- **NSTEMI V2:** `Killip: Class II` instead of `Class Class II`; the blank sheet leaves Killip unfilled, as V1 does (it printed Class I).
+- **Tests:** 726 pass. SW cache `er-hub-v136`.
+
 ## [3.10.5] — 2026-11-30
 
 - **Version numbers:** the cache number lives only in `service-worker.js`; the hard-coded copies in `index.html` and `ARCHITECTURE.md` are gone (the portal badge is empty until the first read). Tests check that `package.json`, the newest changelog entry and the cache number agree. Tests: 722 pass. SW cache `er-hub-v135`.

@@ -1204,7 +1204,7 @@ document.addEventListener('DOMContentLoaded', () => {
         $('p-hr').textContent = !isNaN(hr) ? hr.toString() : '--';
         $('p-sbp').textContent = !isNaN(sbp) ? sbp.toString() : '--';
         $('p-cr').textContent = !isNaN(cr) ? cr.toFixed(2) : '--';
-        $('p-killip').textContent = `Class ${({'1':'I','2':'II','3':'III','4':'IV'})[killip] || 'I'}`;
+        $('p-killip').textContent = ({'1':'I','2':'II','3':'III','4':'IV'})[killip] || 'I';
 
         const binFlagTxt = [
             cardiacArrest ? '☑ Cardiac arrest' : null,
@@ -1366,7 +1366,7 @@ document.addEventListener('DOMContentLoaded', () => {
         { id: 'p-sbp', value: '....................' },
         { id: 'p-cr', value: '....................' },
         { id: 'p-bin-flags', html: '' },
-        { id: 'p-killip', html: 'Class I' },
+        { id: 'p-killip', value: '......' },
         { id: 'p-grace', value: '....................' },
         { id: 'p-strat', html: '○ Very high risk (coro &lt; 2h)<br>○ High risk (coro &lt; 24h)<br>○ Non-high risk (selective coro)' },
         { id: 'p-troponin-values', html: '(ไม่ได้กรอก)' },
