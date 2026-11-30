@@ -48,9 +48,10 @@ const STROKE_ENGINE = {
     },
 
     /**
-     * Parse and bound-check a weight entry, rounded to 0.01 kg.
+     * Parse and bound-check a weight entry. `weightCents` is rounded to the nearest 0.01 kg;
+     * `floorCents` is completed 0.01 kg, so it never crosses a threshold the entered weight has not reached.
      * @param {*} rawWeight
-     * @returns {{weight:number, weightCents:number}|null}
+     * @returns {{weight:number, weightCents:number, floorCents:number}|null}
      */
     parseWeight(rawWeight) {
         const parsed = this.strictParseNumber(rawWeight);
@@ -58,7 +59,9 @@ const STROKE_ENGINE = {
             return null;
         }
         const weightCents = Math.round(parsed * 100);
-        return { weight: weightCents / 100, weightCents };
+        // Not Math.floor(parsed * 100): 35.55 * 100 = 3554.9999999999995 would lose 0.01 kg.
+        const floorCents = weightCents / 100 > parsed ? weightCents - 1 : weightCents;
+        return { weight: weightCents / 100, weightCents, floorCents };
     },
 
     /**
@@ -133,6 +136,8 @@ const STROKE_ENGINE = {
      * Table 7 weight bands (0.25 mg/kg, max 25 mg, 5 mg/mL). Below 50 kg the 1-kg band footnote applies:
      * 15 mg for every patient < 60 kg would exceed 0.4 mg/kg below 37.5 kg. The footnote limits 1-kg bands to
      * accurate weights; using them for estimated weights too is a local safety rule (ADR-40).
+     * Entries finer than 0.01 kg are cut, not rounded up, for band, dose and printed weight alike:
+     * 49.999 kg is 49.99 kg (12.25 mg), never the 50 kg band (15 mg).
      *
      * @param {number|string} rawWeight - Patient weight in kg (10–250)
      * @returns {Object|null} TNK dosing parameters or null if invalid inputs
@@ -140,7 +145,8 @@ const STROKE_ENGINE = {
     calcTnkStrokeDose(rawWeight) {
         const parsed = this.parseWeight(rawWeight);
         if (!parsed) return null;
-        const { weight, weightCents } = parsed;
+        const weightCents = parsed.floorCents;
+        const weight = weightCents / 100;
         const band = TNK_STROKE_BANDS.find((row) => weight < row.max);
         // Hundredths of a mg. 1-kg band = completed kg x 0.25 mg, so a light patient never exceeds 0.25 mg/kg.
         const doseHundredths = weight < TNK_PER_KG_BELOW

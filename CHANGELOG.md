@@ -9,13 +9,13 @@
 - **Shared sheet:** `shared/rtpa-order.css` carries the Hallmark stamp; spacing on the 4px scale; Live Preview toggle gains a visible hover and a pressed state; headings balance.
 - **V1 phone fit:** HN and weight fields take the full row below 900px (they had shrunk to 77px, cutting the placeholder).
 - **Kept:** printed A4 output and clinical wording (except the changes below), all fields and script hooks (kept check 4/4 fields, 42/42 hooks).
-- **Stroke TNK dose:** follows AHA/ASA 2026 Table 7 weight bands (`<60` 15 mg, `60 to <70` 17.5 mg, `70 to <80` 20 mg, `80 to <90` 22.5 mg, `≥90` 25 mg), was 0.25 mg/kg to 0.1 mg. Below 50 kg the 1-kg band applies (completed kg × 0.25 mg) to measured and estimated weights alike; for estimated weights this is a local safety rule, not the Table 7 footnote. No dose reaches 0.4 mg/kg of the entered weight. Dose and volume name one amount at every weight; the order prints the band.
+- **Stroke TNK dose:** follows AHA/ASA 2026 Table 7 weight bands (`<60` 15 mg, `60 to <70` 17.5 mg, `70 to <80` 20 mg, `80 to <90` 22.5 mg, `≥90` 25 mg), was 0.25 mg/kg to 0.1 mg. Below 50 kg the 1-kg band applies (completed kg × 0.25 mg) to measured and estimated weights alike; for estimated weights this is a local safety rule, not the Table 7 footnote. No dose reaches 0.4 mg/kg of the entered weight. Dose and volume name one amount at every weight; the order prints the band. Entries finer than 0.01 kg are cut, not rounded up, so 49.999 kg gets 12.25 mg, not the 50 kg band's 15 mg.
 - **rt-PA Page 2 (V1 and V2):** inclusion and exclusion criteria follow AHA/ASA 2026 Table 8 and section 4.6.1, replacing the 2018 MNRH list and its 3 to 4.5 h extra list. BP is an inclusion target (`SBP < 185 and DBP < 110 before IVT`), no longer an exclusion. Prior ICH, DOAC within 48 h, GI/GU bleeding within 21 days and CNS trauma or surgery at 14 days to 3 months move from absolute to relative. Active internal bleeding, LMWH within 24 h and suspected subarachnoid hemorrhage are not in Table 8 and were removed by protocol owner request.
 - **rt-PA V2 TNK Page 4 labs:** abnormal results read `ให้ notify แพทย์ทันที` when TNK is selected, on live and blank sheets; alteplase keeps `ให้หยุด rt-PA ทันที`.
 - **CodeRabbit (PR 22):** inherited names in the recent list are ignored; STEMI clears an earlier hard-stop banner; a composing Enter keeps its default action; weight strings must be decimal; Home Medication checkboxes keep their natural width; two print-guard tests tightened.
 - **rt-PA post-lysis BP:** the notify line (was `SBP > 180 or DBP > 105`) and the Nicardipine line (was `SBP >= 180 or DBP > 105`) both read `SBP ≥ 180 or DBP ≥ 105`, matching the packet's target `< 180/105` (AHA/ASA 2026 section 4.3, recommendation 7).
 - **Home Medication print:** the guideline drawer (`.no-print`) no longer prints; it had spilled onto a near-empty second page.
-- **Sloplint:** 153 FAIL to 0 (render tier included). Tests: 715 pass. SW cache `er-hub-v132`.
+- **Sloplint:** 153 FAIL to 0 (render tier included). Tests: 716 pass. SW cache `er-hub-v132`.
 
 ## [3.10.1] — 2026-11-30
 

@@ -210,6 +210,30 @@ describe('rt-PA Stroke Dosing Engine', () => {
         assert.equal(STROKE_ENGINE.calcTnkStrokeDose(38).totalDose, 9.5);
     });
 
+    test('TNK band follows the entered weight: entries finer than 0.01 kg never round up into a heavier band', () => {
+        for (const raw of ['49.994', '49.995', '49.999', '49.9999999999', 49.999]) {
+            const d = STROKE_ENGINE.calcTnkStrokeDose(raw);
+            assert.equal(d.totalDose, 12.25, `${raw} kg`);
+            assert.equal(d.volumeMl, 2.45, `${raw} kg`);
+            assert.equal(d.bandLabel, '1-kg band', `${raw} kg`);
+            assert.equal(d.formatted.weight, '49.99', `${raw} kg prints the weight its band was chosen from`);
+        }
+        for (const [raw, mg, text] of [
+            ['50', 15, '50.00'], ['50.001', 15, '50.00'], ['59.999', 15, '59.99'], ['69.999', 17.5, '69.99'],
+            ['79.999', 20, '79.99'], ['89.999', 22.5, '89.99'], ['39.999', 9.75, '39.99']
+        ]) {
+            const d = STROKE_ENGINE.calcTnkStrokeDose(raw);
+            assert.equal(d.totalDose, mg, `${raw} kg`);
+            assert.equal(d.formatted.weight, text, `${raw} kg`);
+        }
+        assert.equal(STROKE_ENGINE.calcTnkStrokeDose('34.999').isLowAdultWeight, true);
+        // An entry already at 0.01 kg keeps its exact value (no float loss from the cut)
+        for (let cents = 1000; cents <= 25000; cents += 1) {
+            const text = (cents / 100).toFixed(2);
+            assert.equal(STROKE_ENGINE.calcTnkStrokeDose(text).formatted.weight, text);
+        }
+    });
+
     test('Strict weight parse rejects hexadecimal and other non-decimal strings', () => {
         for (const bad of ['0x20', '0b11', '0o17', 'Infinity', '1e2', '+50', '-50', '50kg', '1_0', '.', '']) {
             assert.ok(Number.isNaN(STROKE_ENGINE.strictParseNumber(bad)), bad);
