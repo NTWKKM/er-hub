@@ -1,3 +1,12 @@
+/* Hallmark · checked: 2026-11-30 · genre: modern-minimal (inferred) · scope: orders/rtpa.html, orders/rtpa-v2.html and this shared sheet
+ * floor: page colours on --clin-* and --rtpa-* tokens; the body canvas, white card, #print-area paper and V2 dose-line colours stay literal because tests/rtpa-remediation.test.js pins those declarations (48, 7a) · fixed: 48, 24b, 26b, 39a, F3 · copy: verbatim
+ * dismissed 30a · the Blank Order and Blank NIHSS printer labels are pinned by tests/rtpa-remediation.test.js
+ * waive 7b · print ink and paper are black on white so the A4 standing order photocopies and faxes cleanly
+ * dismissed F2 · "..." is the empty-field placeholder on the printed order, not prose
+ * dismissed 41 · .regimen-card.active sets its text colour on .title and .desc inside it
+ * dismissed 49, 49a · V1 dose labels keep the full clinical text and wrap to two lines inside a full-width button below 360px; nowrap would overflow at 320px
+ * dismissed F4 · the page's legacy buttons are hidden on screen by the shared order action bar; it is the one primary
+ * built: the project · redesign: polish · v2.0.0 */
 /**
  * shared/rtpa-order.css
  * Live standing-order chrome and MNRH print fidelity shared by orders/rtpa.html and orders/rtpa-v2.html.
@@ -51,9 +60,9 @@
 /* ── Print Order + Clear Form row ── */
 .action-button-row {
     display: flex;
-    gap: 10px;
+    gap: var(--space-xs);
     align-items: stretch;
-    margin-bottom: 10px;
+    margin-bottom: var(--space-xs);
 }
 
 .action-button-row .btn {
@@ -122,12 +131,16 @@
     font-weight: 700;
     white-space: nowrap;
     cursor: pointer;
-    transition: background-color 0.15s ease, border-color 0.15s ease;
+    transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
 }
 
 .preview-toggle-btn:hover {
-    background-color: var(--color-paper-2);
-    border-color: var(--color-rule);
+    background-color: var(--color-paper-3);
+    border-color: var(--color-muted);
+}
+
+.preview-toggle-btn:active {
+    transform: translateY(1px);
 }
 
 .preview-toggle-btn:focus-visible {
@@ -178,7 +191,7 @@
     background-color: color-mix(in oklch, var(--color-surface) 96%, transparent);
     border-top: 1px solid var(--color-rule);
     box-shadow: 0 -4px 16px color-mix(in oklch, var(--color-ink) 8%, transparent);
-    padding: 10px max(var(--space-md), env(safe-area-inset-right, 0px)) max(10px, env(safe-area-inset-bottom, 0px)) max(var(--space-md), env(safe-area-inset-left, 0px));
+    padding: var(--space-xs) max(var(--space-md), env(safe-area-inset-right, 0px)) max(var(--space-xs), env(safe-area-inset-bottom, 0px)) max(var(--space-md), env(safe-area-inset-left, 0px));
 }
 
 .sticky-print-inner {
@@ -312,6 +325,7 @@ body.theme-stroke {
 .stroke-page-header h2 {
     margin: 0;
     font-size: 12pt;
+    text-wrap: balance;
     color: var(--color-print-ink);
     border: none;
 }

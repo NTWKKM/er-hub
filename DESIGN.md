@@ -78,7 +78,8 @@ Plus `--color-surface` (card white, faintly tinted), `--color-on-fill` (text on 
 - **Field edges:** every text field, select and textarea on a `base.css` page draws its edge in `--color-muted` (3:1), except error and invalid states.
 - **ER NOTE** keeps its own copies of these tokens in `er-note.css` (Asset Isolation Rule), plus `--anat-*` for the wound illustration's skin layers. Home Medication uses them through `er-note.css`. NIHSS (print sheet) links `shared/ui/tokens.css` and keeps its cream and `--font-sheet`.
 - **Spacing:** padding, margin and gap values equal to a `--space-*` step use the token.
-- **Kept as literals, pinned by tests:** rt-PA V1 and V2 page styles (`#ECECEE`, `#FEF08A`, `#C9C6B8` and the rest) and ABX `--surface-card: #ffffff`.
+- **rt-PA V1 and V2 (2026-11-30 polish):** page colours use `--clin-*` and page-level `--rtpa-*` tokens (`--rtpa-dose-edge #C9C6B8`, `--rtpa-dose-ink #55524B`, and on V1 `--rtpa-total-bg #FEF08A`, `--rtpa-push #0066CC`, `--rtpa-drip #1C8930`), declared in each page's `:root` with the exact test-pinned values. `shared/rtpa-order.css` carries the Hallmark stamp.
+- **Kept as literals, pinned by tests:** the rt-PA body canvas `#ECECEE`, the white `.container` and `#print-area` with their `#D8D8DC` borders, the V2 dose-line declarations (`background-color: #FEF08A;`, `color: #0066CC;`, `color: #1C8930;`), the `🖨️ Blank Order` / `Blank NIHSS` labels, and ABX `--surface-card: #ffffff`.
 - **Heparin:** the bleeding-risk checklist shows every item (no inner scroll box hiding contraindications).
 
 ## 1. Design Tokens

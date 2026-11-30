@@ -1,5 +1,15 @@
 # Changelog
 
+## [3.10.2] — 2026-11-30
+
+### rt-PA V1/V2 Hallmark Polish
+
+- **Colour tokens:** 131 colour literals in the two rt-PA worksheets use `--clin-*` tokens or page `--rtpa-*` tokens that hold the exact test-pinned values; only the declarations tests pin verbatim stay literal (canvas, white card, `#print-area` paper and borders, V2 dose-line colours).
+- **Shared sheet:** `shared/rtpa-order.css` carries the Hallmark stamp; spacing on the 4px scale; Live Preview toggle gains a visible hover and a pressed state; headings balance.
+- **V1 phone fit:** HN and weight fields take the full row below 900px (they had shrunk to 77px, cutting the placeholder).
+- **Kept:** printed A4 output, wording, the `🖨️` blank labels (test-pinned), all fields and script hooks (kept check 4/4 fields, 42/42 hooks).
+- **Sloplint:** 153 FAIL to 21, every remaining one a test-pinned declaration or label. Tests: 707 pass. SW cache `er-hub-v132`.
+
 ## [3.10.1] — 2026-11-30
 
 ### CodeRabbit Review Fixes (base `main`, 17 findings)

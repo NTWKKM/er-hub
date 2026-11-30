@@ -1,5 +1,23 @@
 [
  {
+  "shape": "polish",
+  "theme": "project",
+  "entry": "orders/rtpa.html, orders/rtpa-v2.html, shared/rtpa-order.css",
+  "prompt": "polish rtpa v1 v2",
+  "waived": [
+   "7b"
+  ],
+  "sections": [
+   "input",
+   "dose HUD",
+   "live preview",
+   "printed packet"
+  ],
+  "signature": "live dose line",
+  "date": "2026-11-30",
+  "mode": "build"
+ },
+ {
   "mode": "redesign",
   "depth": "polish",
   "scope": "app",

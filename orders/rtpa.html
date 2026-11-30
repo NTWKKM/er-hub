@@ -15,6 +15,14 @@
     <link rel="stylesheet" href="../shared/rtpa-order.css">
 
     <style>
+        :root {
+            /* rt-PA worksheet tones (test-pinned values, kept exact) */
+            --rtpa-dose-edge: #C9C6B8;
+            --rtpa-dose-ink: #55524B;
+            --rtpa-total-bg: #FEF08A;
+            --rtpa-push: #0066CC;
+            --rtpa-drip: #1C8930;
+        }
         /* ══ Design Theme & Palette (Modern Apple / iPadOS Slate: Neutral Cool Gray Canvas & Elevated White Card) ══ */
         body {
             background-color: #ECECEE;
@@ -24,7 +32,7 @@
             background-color: #FFFFFF;
             border-radius: 12px;
             border: 1px solid #D8D8DC;
-            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.07), 0 1px 3px rgba(0, 0, 0, 0.04);
+            box-shadow: 0 4px 20px color-mix(in oklch, var(--color-ink) 7%, transparent), 0 1px 3px color-mix(in oklch, var(--color-ink) 4%, transparent);
         }
 
         /* Realistic Order Sheet with elevated white paper styling on screen */
@@ -32,7 +40,7 @@
             background: #ffffff;
             border: 1px solid #D8D8DC;
             border-radius: 8px;
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08), 0 2px 8px rgba(0, 0, 0, 0.04);
+            box-shadow: 0 10px 30px color-mix(in oklch, var(--color-ink) 8%, transparent), 0 2px 8px color-mix(in oklch, var(--color-ink) 4%, transparent);
             padding: var(--space-lg);
             margin: var(--space-md) auto;
             box-sizing: border-box;
@@ -63,8 +71,8 @@
         }
 
         .reference-card {
-            background: #FAF9F6 !important;
-            border: 1px solid #E8E6DC !important;
+            background: var(--color-paper) !important;
+            border: 1px solid var(--color-paper-3) !important;
         }
 
 
@@ -108,9 +116,9 @@
             font-size: 11.5px;
             font-weight: 600;
             border-radius: 12px;
-            background-color: #fff3cd;
-            color: #856404;
-            border: 1px solid #ffeeba;
+            background-color: var(--clin-warn-bg);
+            color: var(--clin-warn);
+            border: 1px solid var(--clin-warn-bg);
             opacity: 0;
             visibility: hidden;
             transition: opacity 0.2s ease-in-out, visibility 0.2s ease-in-out;
@@ -148,14 +156,14 @@
             justify-content: center;
             flex-wrap: wrap;
             gap: var(--space-xs) 14px;
-            background-color: #F4F7FB;
-            border: 1px solid #D0DBE5;
+            background-color: var(--color-paper);
+            border: 1px solid var(--color-accent-soft);
             border-radius: 6px;
             padding: var(--space-xs) 14px;
             margin-top: var(--space-2xs);
             margin-bottom: var(--space-sm);
             font-size: 14.5px;
-            color: #333333;
+            color: var(--color-ink-2);
             font-variant-numeric: tabular-nums;
             animation: fadeInBadge 0.15s ease-out;
         }
@@ -172,22 +180,22 @@
         }
         .live-dose-eq {
             margin: 0 var(--space-3xs);
-            color: #4B5563;
+            color: var(--color-muted);
             font-weight: 500;
         }
         .live-dose-unit {
             font-size: 13.5px;
-            color: #55524B;
+            color: var(--rtpa-dose-ink);
             font-weight: normal;
         }
         .live-dose-sep {
-            color: #C0C8D0;
+            color: var(--color-rule);
             font-weight: 300;
             margin: 0 var(--space-2xs);
         }
         .live-dose-total-label {
             font-weight: 600;
-            color: #1d1d1f;
+            color: var(--color-ink);
         }
         .live-dose-push-label {
             font-weight: 600;
@@ -195,7 +203,7 @@
         }
         .live-dose-drip-label {
             font-weight: 600;
-            color: #157A28;
+            color: var(--clin-ok);
         }
         .live-dose-val {
             font-weight: 800;
@@ -207,17 +215,17 @@
             transition: opacity 0.15s ease-out;
         }
         .live-dose-val.total {
-            color: #111827;
-            background-color: #FEF08A;
-            border: 1px solid #FDE047;
+            color: var(--color-ink);
+            background-color: var(--rtpa-total-bg);
+            border: 1px solid var(--clin-warn-tint);
             padding: 1px 5px;
             border-radius: 4px;
         }
         .live-dose-val.push {
-            color: #0066CC;
+            color: var(--rtpa-push);
         }
         .live-dose-val.drip {
-            color: #1C8930;
+            color: var(--rtpa-drip);
         }
         .live-dose-val.fade-in {
             animation: fadeInBadge 0.15s ease-out;
@@ -242,10 +250,16 @@
             flex: 1;
             height: 44px;
             padding: var(--space-xs) var(--space-sm);
-            border: 1px solid #ccc;
+            border: 1px solid var(--color-rule);
             border-radius: 6px;
             font-size: 15px;
             box-sizing: border-box;
+        }
+
+        /* base.css stacks the label over the field below 900px; the field takes the full row. */
+        @media (max-width: 899px) {
+            .inline-input-group { align-items: stretch; }
+            .inline-input-group label { width: auto; text-align: left; padding-right: 0; }
         }
 
         .inline-input-group input:focus {
@@ -266,10 +280,10 @@
             padding: 0 var(--space-md);
             display: flex;
             align-items: center;
-            border: 2px solid #C9C6B8;
+            border: 2px solid var(--rtpa-dose-edge);
             border-radius: 8px;
-            background-color: #ffffff;
-            color: #55524B;
+            background-color: var(--color-surface);
+            color: var(--rtpa-dose-ink);
             font-size: 15px;
             font-weight: bold;
             cursor: pointer;
@@ -286,20 +300,20 @@
         }
 
         .dose-button:hover {
-            border-color: #a8a495;
-            background-color: #f7f6f2;
+            border-color: var(--color-rule);
+            background-color: var(--color-paper);
         }
 
         .dose-button.active {
             background-color: var(--stroke-primary);
-            color: #ffffff;
+            color: var(--color-on-fill);
             border: 2px solid var(--stroke-primary);
             box-shadow: 0 4px 12px color-mix(in oklab, var(--color-accent) 25%, transparent);
             outline: none;
         }
 
         .dose-button.active:hover {
-            background-color: #0069d9;
+            background-color: var(--color-accent-mid);
         }
 
         .btn-calculate {
@@ -309,7 +323,7 @@
             font-weight: bold;
             margin-bottom: 10px;
             background-color: var(--stroke-primary);
-            color: #ffffff;
+            color: var(--color-on-fill);
             border: none;
             border-radius: 8px;
             cursor: pointer;
@@ -318,7 +332,7 @@
         }
 
         .btn-calculate:hover {
-            background-color: #0069d9;
+            background-color: var(--color-accent-mid);
             box-shadow: 0 4px 12px color-mix(in oklab, var(--color-accent) 30%, transparent);
         }
 
@@ -335,7 +349,7 @@
             font-size: 15px;
             font-weight: bold;
             background-color: var(--color-accent) !important;
-            color: #ffffff !important;
+            color: var(--color-on-fill) !important;
             border: none !important;
             border-radius: 8px;
             cursor: pointer;
@@ -355,8 +369,8 @@
             height: 44px;
             font-size: 14px;
             font-weight: bold;
-            background-color: #0e7490 !important;
-            color: #ffffff !important;
+            background-color: var(--color-accent-mid) !important;
+            color: var(--color-on-fill) !important;
             border: none !important;
             border-radius: 8px;
             cursor: pointer;
@@ -369,7 +383,7 @@
         }
 
         .btn-blank-nihss:hover {
-            background-color: #0c647c !important;
+            background-color: var(--color-focus) !important;
         }
 
         .btn-clear-red {
@@ -377,9 +391,9 @@
             height: 44px;
             font-size: 15px;
             font-weight: bold;
-            background-color: #ffffff !important;
-            color: #b02a37 !important;
-            border: 1.5px solid #b02a37 !important;
+            background-color: var(--color-surface) !important;
+            color: var(--clin-danger) !important;
+            border: 1.5px solid var(--clin-danger) !important;
             border-radius: 8px;
             cursor: pointer;
             margin-top: 0 !important;
@@ -391,7 +405,7 @@
         }
 
         .btn-clear-red:hover {
-            background-color: #c82333 !important;
+            background-color: var(--clin-danger) !important;
         }
 
         @media (max-width: 768px) {
@@ -491,17 +505,17 @@
 
         /* Post-thrombolysis rescue tips */
         .rescue-tips { margin-top: var(--space-sm); }
-        .btn-rescue-tips { width: 100%; min-height: 40px; padding: var(--space-xs) var(--space-sm); border: 1px solid #d8d4c8; border-radius: 8px; background: #f8f7f4; color: #1a1a1a; font-size: 14px; font-weight: 600; text-align: left; cursor: pointer; white-space: nowrap; transition: background-color 0.15s ease, border-color 0.15s ease; }
-        .btn-rescue-tips:hover { background: #efece4; border-color: #4a4a4a; }
-        .btn-rescue-tips:focus-visible, .btn-rescue-close:focus-visible { outline: 2px solid #1a1a1a; outline-offset: 2px; }
-        .rescue-tips-pop { width: calc(100% - 32px); max-width: 560px; max-height: min(80vh, 720px); overflow-y: auto; margin: auto; padding: var(--space-md) 20px; border: 1px solid #d8d4c8; border-radius: 8px; background: #ffffff; color: #1a1a1a; font-size: 14px; line-height: 1.5; }
+        .btn-rescue-tips { width: 100%; min-height: 40px; padding: var(--space-xs) var(--space-sm); border: 1px solid var(--color-rule); border-radius: 8px; background: var(--color-paper); color: var(--color-ink); font-size: 14px; font-weight: 600; text-align: left; cursor: pointer; white-space: nowrap; transition: background-color 0.15s ease, border-color 0.15s ease; }
+        .btn-rescue-tips:hover { background: var(--color-paper-2); border-color: var(--color-muted); }
+        .btn-rescue-tips:focus-visible, .btn-rescue-close:focus-visible { outline: 2px solid var(--color-ink); outline-offset: 2px; }
+        .rescue-tips-pop { width: calc(100% - 32px); max-width: 560px; max-height: min(80vh, 720px); overflow-y: auto; margin: auto; padding: var(--space-md) 20px; border: 1px solid var(--color-rule); border-radius: 8px; background: var(--color-surface); color: var(--color-ink); font-size: 14px; line-height: 1.5; }
         .rescue-tips-head { display: flex; justify-content: space-between; align-items: center; gap: var(--space-sm); margin-bottom: var(--space-xs); }
-        .rescue-tips-pop h2 { font-size: 18px; margin: 0; }
+        .rescue-tips-pop h2 { font-size: 18px; margin: 0; text-wrap: balance; }
         .rescue-tips-pop h3 { font-size: 15px; margin: var(--space-sm) 0 var(--space-2xs); }
         .rescue-tips-pop ol { margin: 0; padding-left: 20px; display: grid; gap: var(--space-2xs); }
-        .rescue-tips-src { margin-top: var(--space-sm); font-size: 12px; color: #4a4a4a; }
-        .btn-rescue-close { min-height: 32px; padding: var(--space-2xs) var(--space-sm); border: 1px solid #d8d4c8; border-radius: 6px; background: #ffffff; cursor: pointer; font-weight: 600; }
-        .btn-rescue-close:hover { border-color: #4a4a4a; }
+        .rescue-tips-src { margin-top: var(--space-sm); font-size: 12px; color: var(--color-muted); }
+        .btn-rescue-close { min-height: 32px; padding: var(--space-2xs) var(--space-sm); border: 1px solid var(--color-rule); border-radius: 6px; background: var(--color-surface); cursor: pointer; font-weight: 600; }
+        .btn-rescue-close:hover { border-color: var(--color-muted); }
         @media print { .rescue-tips { display: none !important; } }
     </style>
 </head>
@@ -624,13 +638,13 @@
                 </div>
 
                 <!-- Clinical Evidence & Guidelines Drawer -->
-                <div class="reference-card" style="margin-top:16px; padding:12px 16px; background:#f8f7f4; border:1px solid #d8d4c8; border-radius:8px; font-size:12.5px; color:#4a4a4a;">
+                <div class="reference-card" style="margin-top:16px; padding:12px 16px; background:var(--color-paper); border:1px solid var(--color-rule); border-radius:8px; font-size:12.5px; color:var(--color-muted);">
                     <details>
-                        <summary style="font-weight:700; cursor:pointer; color:#1a1a1a; display:flex; align-items:center; justify-content:space-between;">
+                        <summary style="font-weight:700; cursor:pointer; color:var(--color-ink); display:flex; align-items:center; justify-content:space-between;">
                             <span>ข้อมูลอ้างอิงและแนวทางเวชปฏิบัติ (Clinical Guidelines &amp; Evidence)</span>
-                            <span style="font-size:11px; color:#737373;">AHA/ASA 2026 / ESO 2023 / Thai Stroke Society</span>
+                            <span style="font-size:11px; color:var(--color-muted);">AHA/ASA 2026 / ESO 2023 / Thai Stroke Society</span>
                         </summary>
-                        <div style="margin-top:10px; padding-top:8px; border-top:1px dashed #d8d4c8; line-height:1.6;">
+                        <div style="margin-top:10px; padding-top:8px; border-top:1px dashed var(--color-rule); line-height:1.6;">
                             <ul style="margin:0; padding-left:18px;">
                                 <li><strong>AHA/ASA AIS 2026:</strong> 2026 Guideline for the Early Management of Patients With Acute Ischemic Stroke (Stroke. 2026; doi:10.1161/STR.0000000000000513): Class 1 recommendation for alteplase 0.9 mg/kg (max 90 mg) within 4.5 hours of onset.</li>
                                 <li><strong>BP Safety Thresholds:</strong> Keep SBP &lt; 185 and DBP &lt; 110 mmHg prior to thrombolysis; keep &lt; 180/105 mmHg for ≥24h post-lysis. First-line IV Labetalol 10-20 mg or Nicardipine infusion 5-15 mg/hr.</li>
