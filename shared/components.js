@@ -214,7 +214,10 @@ const ED_COMPONENTS = {
     buildVersionSwitch: function(versions) {
         let touched = false;
         ['input', 'change'].forEach(type => document.addEventListener(type, () => { touched = true; }, true));
-        const hasEntries = () => touched && Array.from(document.querySelectorAll('input, select, textarea')).some(el => {
+        // Custom radios (the rt-PA V1 dose buttons) fire no input event: compare with how they loaded.
+        const customRadios = Array.from(document.querySelectorAll('[role="radio"]'))
+            .map(el => ({ el, checked: el.getAttribute('aria-checked') }));
+        const fieldChanged = () => Array.from(document.querySelectorAll('input, select, textarea')).some(el => {
             if (el.type === 'checkbox' || el.type === 'radio') return el.checked !== el.defaultChecked;
             if (el.tagName === 'SELECT') {
                 const opts = Array.from(el.options);
@@ -222,6 +225,7 @@ const ED_COMPONENTS = {
             }
             return el.value !== el.defaultValue;
         });
+        const hasEntries = () => customRadios.some(r => r.el.getAttribute('aria-checked') !== r.checked) || (touched && fieldChanged());
 
         const group = document.createElement('nav');
         group.className = 'nav-switch';
@@ -386,6 +390,9 @@ const ED_COMPONENTS = {
                 .skip-link:focus {
                     top: 0;
                 }
+                #main-content:focus {
+                    outline: none;
+                }
                 @media print {
                     .skip-link {
                         display: none !important;
@@ -399,8 +406,15 @@ const ED_COMPONENTS = {
             }
         }
 
+        // Most pages have no #main-content: the link then targets the page's content block.
+        const target = document.getElementById('main-content') || document.querySelector('main, .container, .sheet');
+        if (target) {
+            if (!target.id) target.id = 'main-content';
+            if (!target.hasAttribute('tabindex')) target.setAttribute('tabindex', '-1');
+        }
+
         const skipLink = document.createElement('a');
-        skipLink.href = '#main-content';
+        skipLink.href = '#' + (target ? target.id : 'main-content');
         skipLink.className = 'skip-link';
         skipLink.textContent = 'Skip to content';
         document.body.insertBefore(skipLink, document.body.firstChild);

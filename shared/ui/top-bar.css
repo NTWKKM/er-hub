@@ -57,6 +57,8 @@
 @media (max-width: 900px) {
   .nav-hub, .nav-title-full, .nav-detail { display: none; }
   .nav-title-short { display: inline; }
+  /* pages whose own heading showed the source at every width */
+  [data-bar-source] .nav-detail { display: block; }
 }
 @media (max-width: 40rem) {
   .nav-inner { gap: var(--space-xs); }

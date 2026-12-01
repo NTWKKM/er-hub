@@ -67,8 +67,8 @@
         
         .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
 
-        /* the top bar is the heading on screen */
-        @media screen { .print-heading { display: none; } }
+        /* the top bar is the heading on screen; kept for screen readers (h1, h2, h3) */
+        @media screen { .print-heading { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } }
         @media print {
             @page { size: A4 portrait; margin: 10mm; }
             body { width: 100%; display: block !important; font-size: 12px; }

@@ -5,10 +5,11 @@
 - **Top bar:** every order and tool takes the portal's bar (paper, hairline, logo and `MNRH-ED Hub` as the home link) in place of the navy one, from one stylesheet, `shared/ui/top-bar.css`. The page name is the `h1`, named as on the portal; guideline and version sit under it.
 - **Repeated headings removed on screen:** MgSO4, Burn, Antimicrobial Renal Dosing, Resus Timer, RSI, Score Hub, NIHSS V1/V2, Home Medication and the ER NOTE hub. Where the bar does not print, the sheet keeps its printed heading.
 - **V1/V2 switch in the top bar** on rt-PA, NSTEMI, Antivenom and NIHSS; the portal remembers the choice. It asks first when data has been entered, since the two forms share none.
+- **Skip to content** now has a target on every order and tool.
 - **Portal:** rows stay white; only the V1/V2 switch takes the version's colour.
 - **Electrolyte, NIHSS V1/V2 and ER NOTE** drop their own navs for the shared bar (ER NOTE through its own stylesheet). The Electrolyte `2026 Consensus Synced` badge is gone.
 - **RSI:** `Copy Drugs` sits in the drugs card; it was positioned under the top bar, out of reach.
-- **Tests:** 733 pass. SW cache `er-hub-v138`.
+- **Tests:** 737 pass. SW cache `er-hub-v138`.
 
 ## [3.10.7] — 2026-11-30
 

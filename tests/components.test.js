@@ -154,7 +154,7 @@ describe('ED_COMPONENTS.injectNavBar', () => {
 describe('Top bar V1/V2 switch', () => {
   function open(url, title, confirmResult) {
     const { JSDOM } = require('jsdom');
-    const dom = new JSDOM('<!DOCTYPE html><html><body><input id="hn"><input type="checkbox" id="c" checked></body></html>', { url });
+    const dom = new JSDOM('<!DOCTYPE html><html><body><input id="hn"><input type="checkbox" id="c" checked><div class="container"><button role="radio" aria-checked="true" id="r1"></button><button role="radio" aria-checked="false" id="r2"></button></div></body></html>', { url });
     const store = {};
     const asked = [];
     global.document = dom.window.document;
@@ -205,6 +205,43 @@ describe('Top bar V1/V2 switch', () => {
     assert.equal(p.store['er-hub-ver-rtpa'], undefined);
     p.doc.getElementById('hn').value = '';
     assert.equal(p.click('v2'), false, 'cleared form switches without asking');
+  });
+
+  test('a custom radio (rt-PA V1 dose button) counts as entered data until it is reset', () => {
+    const p = open('http://localhost/orders/rtpa.html', 'rt-PA', false);
+    const set = (a, b) => ['r1', 'r2'].forEach((id, i) => p.doc.getElementById(id).setAttribute('aria-checked', String([a, b][i])));
+    set(false, true);
+    assert.equal(p.click('v2'), true);
+    set(true, false);
+    assert.equal(p.click('v2'), false);
+  });
+});
+
+describe('Top bar details', () => {
+  const fs = require('node:fs');
+  const path = require('node:path');
+  const read = (...p) => fs.readFileSync(path.join(__dirname, '..', ...p), 'utf8');
+
+  test('the skip link has a focusable target on a page without #main-content', () => {
+    const { JSDOM } = require('jsdom');
+    const dom = new JSDOM('<!DOCTYPE html><html><body><div class="sheet"></div></body></html>', { url: 'http://localhost/tools/nihss.html' });
+    global.document = dom.window.document;
+    global.window = dom.window;
+    global.localStorage = { getItem: () => null, setItem: () => {} };
+    ED_COMPONENTS.injectNavBar(undefined, undefined, 'NIHSS');
+    const target = document.querySelector(document.querySelector('.skip-link').getAttribute('href'));
+    assert.ok(target.classList.contains('sheet'));
+    assert.equal(target.getAttribute('tabindex'), '-1');
+  });
+
+  test('every page with the injected bar has a skip target', () => {
+    ['orders', 'tools'].forEach(dir => fs.readdirSync(path.join(__dirname, '..', dir)).filter(f => f.endsWith('.html')).forEach(f =>
+      assert.match(read(dir, f), /id="main-content"|<main|class="(container|sheet)[ "]/, `${dir}/${f}`)));
+  });
+
+  test('the guideline source stays on narrow screens where the page heading used to show it', () => {
+    ['mgso4-calculator', 'burn-manager', 'abx-renal-dosing', 'resus-timer'].forEach(f => assert.match(read('tools', f + '.html'), /<body[^>]* data-bar-source>/, f));
+    assert.ok(read('shared', 'ui', 'top-bar.css').includes('[data-bar-source] .nav-detail { display: block; }'));
   });
 });
 
