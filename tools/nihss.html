@@ -7,7 +7,8 @@
     <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self';">
     <meta name="referrer" content="no-referrer">
   <title>NIHSS - National Institutes of Health Stroke Scale</title>
-  <link rel="stylesheet" href="../shared/ui/tokens.css">
+  <link rel="stylesheet" href="../shared/ui/fonts.css" media="screen">
+  <link rel="stylesheet" href="../shared/ui/top-bar.css">
   <style>
     html, body { overflow-x: clip; }
     :root {
@@ -26,6 +27,8 @@
       font-family: var(--font-sheet);
       background: var(--cream);
       margin: 0;
+      --page-pad: var(--space-lg);
+      --bar-max: 900px;
       padding: var(--space-lg);
       color: var(--color-ink);
     }
@@ -42,6 +45,9 @@
       padding: 14px 18px;
       text-align: center;
     }
+
+    /* the top bar replaces the heading and home link on screen; they stay if components.js did not load */
+    @media screen { body:has(> .top-nav) :is(.title-bar, .toolbar-left) { display: none; } }
 
     .title-bar h1 {
       margin: 0;
@@ -155,6 +161,7 @@
       }
 
       .no-print,
+      .top-nav,
       .toolbar {
         display: none !important;
       }
@@ -240,24 +247,13 @@
       justify-content: space-between;
     }
 
-    .toolbar-left {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-
     .toolbar-left a {
-      font-size: 22px;
-      text-decoration: none;
+      font-size: 14px;
       color: var(--color-ink);
-      line-height: 1;
-    }
-
-    .toolbar-left a:hover {
-      opacity: .6;
     }
 
     .toolbar-right {
+      margin-left: auto;
       display: flex;
       gap: 6px;
     }
@@ -285,7 +281,7 @@
 
   <div class="toolbar no-print">
     <div class="toolbar-left">
-      <a href="../index.html" title="Back to home">&#8592;</a>
+      <a href="../index.html">MNRH-ED Hub</a>
     </div>
     <div class="toolbar-right">
       <button onclick="printWithData()">Print with data</button>
@@ -582,7 +578,11 @@
     </div>
   </div>
 
+  <script src="../shared/components.js"></script>
   <script>
+    if (typeof ED_COMPONENTS !== 'undefined' && typeof ED_COMPONENTS.injectNavBar === 'function') {
+      ED_COMPONENTS.injectNavBar(undefined, undefined, 'NIHSS Score Sheet', 'NIHSS');
+    }
     // Auto-sum totals for each of the 3 assessment columns (1-3)
     const rowKeys = ["1a", "1b", "1c", "2", "3", "4", "5a", "5b", "6a", "6b", "7", "8", "9", "10", "11"];
 

@@ -17,17 +17,15 @@
         .ladder > li::before { color: var(--color-error); }
     </style>
 </head>
-<body class="tool-screen" data-screen="ob">
+<body class="tool-screen" data-screen="ob" data-bar-source>
 
 <main class="screen">
 
-    <header class="screen-head">
-        <div>
-            <h1>Severe preeclampsia: MgSO4 and BP orders</h1>
+    <!-- Print only: on screen the top bar carries the name and source -->
+    <div class="screen-head">
+            <h2>Severe preeclampsia: MgSO4 and BP orders</h2>
             <p class="source" id="so-source">MNRH Standing Order 2569, RTCOG CPG OB 69-046 (Update 2569)</p>
-        </div>
-        <span class="tag is-accent">Prophylaxis and treatment</span>
-    </header>
+    </div>
 
     <!-- Contraindication -->
     <section class="callout is-danger" id="safety-alert-container" aria-labelledby="mg-ci-title">
@@ -242,7 +240,8 @@
     'use strict';
 
     if (typeof ED_COMPONENTS !== 'undefined' && ED_COMPONENTS.injectNavBar) {
-        ED_COMPONENTS.injectNavBar(undefined, undefined, 'MgSO4 Calculator (Pre-eclampsia/Eclampsia)');
+        ED_COMPONENTS.injectNavBar(undefined, undefined,
+            'MgSO4 Calculator (Pre-eclampsia/Eclampsia) — MNRH Standing Order 2569, RTCOG CPG OB 69-046 (Update 2569)', 'MgSO4 Calculator');
     }
     if (typeof MNRH_SEVERE_PE_SO === 'undefined') return;
 

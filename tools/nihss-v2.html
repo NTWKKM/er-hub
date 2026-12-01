@@ -22,7 +22,9 @@
       font-family: var(--font-ui), "Sarabun", sans-serif;
       background: var(--paper);
       margin: 0;
-      padding: 20px var(--space-md) 60px;
+      --page-pad: var(--space-md);
+      --bar-max: 960px;
+      padding: var(--space-md) var(--space-md) 60px;
       color: var(--ink);
     }
 
@@ -42,6 +44,9 @@
       text-align: center;
       background: var(--color-paper);
     }
+
+    /* the top bar replaces the heading and home link on screen; they stay if components.js did not load */
+    @media screen { body:has(> .top-nav) :is(.title-bar, .toolbar-left) { display: none; } }
 
     .title-bar h1 {
       margin: 0;
@@ -182,23 +187,11 @@
 
     .toolbar-left a {
       font-size: 14px;
-      font-weight: 600;
-      text-decoration: none;
-      color: var(--ink);
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 6px var(--space-sm);
-      background: var(--color-surface);
-      border: 1px solid var(--rule);
-      border-radius: 6px;
-    }
-
-    .toolbar-left a:hover {
-      background: var(--color-paper-2);
+      color: var(--color-ink);
     }
 
     .toolbar-right {
+      margin-left: auto;
       display: flex;
       gap: var(--space-xs);
     }
@@ -241,7 +234,7 @@
         font-size: 9pt;
       }
 
-      .no-print, .toolbar {
+      .no-print, .top-nav, .toolbar {
         display: none !important;
       }
 
@@ -288,7 +281,7 @@
 
   <div class="toolbar no-print">
     <div class="toolbar-left">
-      <a href="../index.html" title="Back to home">← กลับหน้าหลัก</a>
+      <a href="../index.html">MNRH-ED Hub</a>
     </div>
     <div class="toolbar-right">
       <button class="btn-primary" onclick="printWithData()">Print with data</button>
@@ -969,7 +962,11 @@
     </div>
   </div>
 
+  <script src="../shared/components.js"></script>
   <script>
+    if (typeof ED_COMPONENTS !== 'undefined' && typeof ED_COMPONENTS.injectNavBar === 'function') {
+      ED_COMPONENTS.injectNavBar(undefined, undefined, 'NIHSS Score Sheet V2', 'NIHSS');
+    }
     const rowKeys = ["1a", "1b", "1c", "2", "3", "4", "5a", "5b", "6a", "6b", "7", "8", "9", "10", "11"];
     const itemMax = {
       "1a": 3, "1b": 2, "1c": 2, "2": 2, "3": 3, "4": 3,

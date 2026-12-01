@@ -53,9 +53,6 @@
         .drug-card.warning .drug-calc { color: var(--clin-urgent); }
 
         .copy-btn {
-            position: absolute;
-            top: 15px;
-            right: 15px;
             background: var(--color-ink-2);
             color: var(--color-on-fill);
             border: none;
@@ -70,6 +67,8 @@
         
         .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
 
+        /* the top bar is the heading on screen; kept for screen readers (h1, h2, h3) */
+        @media screen { .print-heading { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } }
         @media print {
             @page { size: A4 portrait; margin: 10mm; }
             body { width: 100%; display: block !important; font-size: 12px; }
@@ -83,8 +82,8 @@
 <body class="theme-neutral">
     <div class="container">
         <div class="form-container">
-            <div style="display: flex; justify-content: space-between; align-items: center;">
-                <h2>RSI Checklist & Calculator</h2>
+            <div style="display: flex; justify-content: flex-end; align-items: center;">
+                <h2 class="print-heading">RSI Checklist & Calculator</h2>
                 <button class="no-print" onclick="window.print()" style="padding: 8px 16px; background: var(--color-ink-2); color: var(--color-on-fill); border: none; border-radius: 4px; cursor: pointer;">Print</button>
             </div>
 

@@ -15,6 +15,7 @@
   --color-rule: oklch(87% 0.014 250);
   --color-accent: oklch(36% 0.1 262); --color-accent-deep: oklch(29% 0.085 264); --color-accent-soft: oklch(90% 0.04 255); --color-accent-ink: oklch(99% 0.004 255);
   --color-focus: oklch(42% 0.13 262);
+  --color-ver1: oklch(86% 0.065 245); --color-ver2: oklch(86% 0.065 322); /* selected V1 / V2, no clinical meaning */
   --p-mon: oklch(85% 0.052 22); --p-tue: oklch(87.5% 0.058 64); --p-wed: oklch(91.5% 0.064 98); --p-thu: oklch(86.5% 0.075 160);
   --p-fri: oklch(87% 0.048 210); --p-sat: oklch(84% 0.045 270); --p-sun: oklch(84% 0.048 322);
   --light: oklch(99.4% 0.016 84); --glint: oklch(100% 0 0);

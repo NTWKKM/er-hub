@@ -134,13 +134,13 @@ describe('Portal register (index.html)', () => {
         assert.deepEqual(JSON.parse(win.localStorage.getItem('er-hub-recent')), ['tb', 'rtpa'], 'order unchanged');
     });
 
-    test('the card colour follows the selected version and differs between V1 and V2', () => {
-        const css = fs.readFileSync(path.join(__dirname, '..', 'shared', 'ui', 'portal.css'), 'utf8');
-        ['bg', 'hover', 'on'].forEach(step => {
-            const value = v => css.match(new RegExp(`--ver${v}-${step}: ([^;]+);`))[1];
-            assert.notEqual(value(1), value(2), `${step} differs`);
-        });
-        [1, 2].forEach(v => assert.ok(css.includes(`.row:has(.ver-btn[data-ver="v${v}"][aria-pressed="true"]) { --row-bg: var(--ver${v}-bg);`)));
+    test('only the V1/V2 switch is coloured: the card stays white and V1 and V2 differ', () => {
+        const read = f => fs.readFileSync(path.join(__dirname, '..', 'shared', 'ui', f), 'utf8');
+        const css = read('portal.css');
+        const value = v => read('tokens.css').match(new RegExp(`--color-ver${v}: ([^;]+);`))[1];
+        assert.notEqual(value(1), value(2));
+        [1, 2].forEach(v => assert.ok(css.includes(`.ver-btn[data-ver="v${v}"][aria-pressed="true"] { background: var(--color-ver${v}); }`)));
+        assert.equal(/\.row:has\(\.ver-btn/.test(css), false, 'no row colour');
     });
 
     test('a corrupt stored version is ignored and V1 stays the default', () => {

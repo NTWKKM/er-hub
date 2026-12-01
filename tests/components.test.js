@@ -88,8 +88,22 @@ describe('ED_COMPONENTS.parseTitle', () => {
   });
 });
 
+describe('ED_COMPONENTS.splitTitle', () => {
+  test('name and source line, without the MNRH-ED prefix or pipes', () => {
+    assert.deepEqual(
+      ED_COMPONENTS.splitTitle('NSTEMI Standing Order — MNRH-ED Guideline: ESC 2023 NSTEMI Guidelines \u00A0|\u00A0 eGFR: CKD-EPI 2021 \u00A0|\u00A0 Version 2.1.2'),
+      { name: 'NSTEMI Standing Order', detail: 'ESC 2023 NSTEMI Guidelines, eGFR: CKD-EPI 2021, Version 2.1.2' });
+    assert.deepEqual(ED_COMPONENTS.splitTitle('Urgent Clinic Home Medication — MNRH-ED | v1.0'), { name: 'Urgent Clinic Home Medication', detail: 'v1.0' });
+    assert.deepEqual(ED_COMPONENTS.splitTitle('Clinical Score & Risk Hub'), { name: 'Clinical Score & Risk Hub', detail: '' });
+  });
+
+  test('a V2 order does not repeat its version in the short title', () => {
+    assert.equal(ED_COMPONENTS.parseTitle('NSTEMI Standing Order V2 — ACC/AHA ACS 2025 | Version 2.1.2').titleShort, 'NSTEMI V2');
+  });
+});
+
 describe('ED_COMPONENTS.injectNavBar', () => {
-  test('injects top-nav, logo, title, and nav-ver-display with online indicator and white text', () => {
+  test('injects top-nav, logo, title, and nav-ver-display with online indicator', () => {
     const { JSDOM } = require('jsdom');
     const dom = new JSDOM('<!DOCTYPE html><html><body><div id="main-content"></div></body></html>');
     global.document = dom.window.document;
@@ -100,7 +114,7 @@ describe('ED_COMPONENTS.injectNavBar', () => {
 
     ED_COMPONENTS.injectNavBar('../index.html', '../docs/logo.png', 'Test Title — Detail | Version 1.0', 'Test V1.0');
 
-    const nav = document.querySelector('nav.top-nav');
+    const nav = document.querySelector('header.top-nav');
     assert.ok(nav, 'Top nav element should be injected');
 
     const homeLink = nav.querySelector('.nav-home');
@@ -108,7 +122,13 @@ describe('ED_COMPONENTS.injectNavBar', () => {
 
     const verDisplay = nav.querySelector('#nav-ver-display');
     assert.ok(verDisplay, '#nav-ver-display should exist');
-    assert.match(verDisplay.style.cssText, /color:\s*var\(--nav-ink/, 'version text follows the nav ink token');
+    assert.equal(verDisplay.getAttribute('style'), null, 'the bar is styled by shared/ui/top-bar.css, not inline');
+
+    assert.equal(homeLink.textContent, 'MNRH-ED Hub');
+    assert.equal(nav.querySelectorAll('h1').length, 1, 'the page name is the h1');
+    assert.equal(nav.querySelector('.nav-title-full').textContent, 'Test Title');
+    assert.equal(nav.querySelector('.nav-title-short').textContent, 'Test V1.0');
+    assert.equal(nav.querySelector('.nav-detail').textContent, 'Detail, Version 1.0');
 
     const verText = nav.querySelector('#nav-ver-text');
     assert.ok(verText, '#nav-ver-text should exist');
@@ -128,6 +148,108 @@ describe('ED_COMPONENTS.injectNavBar', () => {
     assert.ok(skipStyle, '#ed-skip-link-style should exist');
     assert.ok(skipStyle.textContent.includes('position: absolute'), 'skip-link style should have absolute positioning');
     assert.ok(skipStyle.textContent.includes('@media print'), 'skip-link style should include @media print');
+  });
+});
+
+describe('Top bar V1/V2 switch', () => {
+  function open(url, title, confirmResult) {
+    const { JSDOM } = require('jsdom');
+    const dom = new JSDOM('<!DOCTYPE html><html><body><input id="hn"><input type="checkbox" id="c" checked><div class="container"><button role="radio" aria-checked="true" id="r1"></button><button role="radio" aria-checked="false" id="r2"></button></div></body></html>', { url });
+    const store = {};
+    const asked = [];
+    global.document = dom.window.document;
+    global.window = dom.window;
+    global.localStorage = { getItem: () => null, setItem: (k, v) => { store[k] = v; } };
+    dom.window.confirm = (m) => { asked.push(m); return confirmResult; };
+    ED_COMPONENTS.injectNavBar(undefined, undefined, title);
+    const click = (ver) => {
+      const ev = new dom.window.MouseEvent('click', { bubbles: true, cancelable: true });
+      const a = dom.window.document.querySelector(`.nav-switch-link[data-ver="${ver}"]`);
+      a.addEventListener('click', e => { ev.blocked = e.defaultPrevented; e.preventDefault(); }, { once: true });
+      a.dispatchEvent(ev);
+      return ev.blocked;
+    };
+    return { dom, doc: dom.window.document, store, asked, click };
+  }
+
+  test('all eight V1/V2 pages get the switch, others do not', () => {
+    const fs = require('node:fs');
+    const path = require('node:path');
+    const links = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8').match(/data-href="[^"]+"/g).map(s => s.slice(11, -1));
+    assert.equal(links.length, 8);
+    links.forEach(h => assert.equal(ED_COMPONENTS.pageVersions('/' + h).current, h.includes('-v2') ? 'v2' : 'v1', h));
+    ['/orders/stemi.html', '/orders/pe.html', '/tools/tb-calculator.html', '/index.html'].forEach(h => assert.equal(ED_COMPONENTS.pageVersions(h), null));
+  });
+
+  test('marks the open version, links the other, and drops V2 from the name', () => {
+    const { doc } = open('http://localhost/orders/nstemi-v2.html', 'NSTEMI Standing Order V2 — ACC/AHA ACS 2025 | Version 2.1.2');
+    assert.equal(doc.querySelector('.nav-switch [aria-current]').textContent, 'V2');
+    assert.equal(doc.querySelector('.nav-switch-link[data-ver="v1"]').getAttribute('href'), 'nstemi.html');
+    assert.equal(doc.querySelector('.nav-title-full').textContent, 'NSTEMI Standing Order');
+    assert.equal(doc.querySelector('.nav-title-short').textContent, 'NSTEMI');
+  });
+
+  test('an untouched form switches at once and the portal remembers it', () => {
+    const p = open('http://localhost/orders/rtpa.html', 'rt-PA', false);
+    assert.equal(p.click('v2'), false);
+    assert.deepEqual(p.asked, []);
+    assert.equal(p.store['er-hub-ver-rtpa'], 'v2');
+  });
+
+  test('entered data asks first; cancelling stays and remembers nothing', () => {
+    const p = open('http://localhost/orders/rtpa.html', 'rt-PA', false);
+    p.doc.getElementById('hn').value = '123';
+    p.doc.getElementById('hn').dispatchEvent(new p.dom.window.Event('input', { bubbles: true }));
+    assert.equal(p.click('v2'), true);
+    assert.equal(p.asked.length, 1);
+    assert.equal(p.store['er-hub-ver-rtpa'], undefined);
+    p.doc.getElementById('hn').value = '';
+    assert.equal(p.click('v2'), false, 'cleared form switches without asking');
+  });
+
+  test('a custom radio (rt-PA V1 dose button) counts as entered data until it is reset', () => {
+    const p = open('http://localhost/orders/rtpa.html', 'rt-PA', false);
+    const set = (a, b) => ['r1', 'r2'].forEach((id, i) => p.doc.getElementById(id).setAttribute('aria-checked', String([a, b][i])));
+    set(false, true);
+    assert.equal(p.click('v2'), true);
+    set(true, false);
+    assert.equal(p.click('v2'), false);
+  });
+});
+
+describe('Top bar details', () => {
+  const fs = require('node:fs');
+  const path = require('node:path');
+  const read = (...p) => fs.readFileSync(path.join(__dirname, '..', ...p), 'utf8');
+
+  test('the skip link has a focusable target on a page without #main-content', () => {
+    const { JSDOM } = require('jsdom');
+    const dom = new JSDOM('<!DOCTYPE html><html><body><div class="sheet"></div></body></html>', { url: 'http://localhost/tools/nihss.html' });
+    global.document = dom.window.document;
+    global.window = dom.window;
+    global.localStorage = { getItem: () => null, setItem: () => {} };
+    ED_COMPONENTS.injectNavBar(undefined, undefined, 'NIHSS');
+    const target = document.querySelector(document.querySelector('.skip-link').getAttribute('href'));
+    assert.ok(target.classList.contains('sheet'));
+    assert.equal(target.getAttribute('tabindex'), '-1');
+  });
+
+  test('NIHSS keeps its heading and home link when the bar is not inserted', () => {
+    ['nihss', 'nihss-v2'].forEach(f => {
+      const html = read('tools', f + '.html');
+      assert.match(html, /@media screen \{ body:has\(> \.top-nav\) :is\(\.title-bar, \.toolbar-left\) \{ display: none; \} \}/, f);
+      assert.match(html, /<div class="toolbar-left">\s*<a href="\.\.\/index\.html">/, f);
+    });
+  });
+
+  test('every page with the injected bar has a skip target', () => {
+    ['orders', 'tools'].forEach(dir => fs.readdirSync(path.join(__dirname, '..', dir)).filter(f => f.endsWith('.html')).forEach(f =>
+      assert.match(read(dir, f), /id="main-content"|<main|class="(container|sheet)[ "]/, `${dir}/${f}`)));
+  });
+
+  test('the guideline source stays on narrow screens where the page heading used to show it', () => {
+    ['mgso4-calculator', 'burn-manager', 'abx-renal-dosing', 'resus-timer'].forEach(f => assert.match(read('tools', f + '.html'), /<body[^>]* data-bar-source>/, f));
+    assert.ok(read('shared', 'ui', 'top-bar.css').includes('[data-bar-source] .nav-detail { display: block; }'));
   });
 });
 
