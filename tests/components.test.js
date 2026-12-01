@@ -234,6 +234,14 @@ describe('Top bar details', () => {
     assert.equal(target.getAttribute('tabindex'), '-1');
   });
 
+  test('NIHSS keeps its heading and home link when the bar is not inserted', () => {
+    ['nihss', 'nihss-v2'].forEach(f => {
+      const html = read('tools', f + '.html');
+      assert.match(html, /@media screen \{ body:has\(> \.top-nav\) :is\(\.title-bar, \.toolbar-left\) \{ display: none; \} \}/, f);
+      assert.match(html, /<div class="toolbar-left">\s*<a href="\.\.\/index\.html">/, f);
+    });
+  });
+
   test('every page with the injected bar has a skip target', () => {
     ['orders', 'tools'].forEach(dir => fs.readdirSync(path.join(__dirname, '..', dir)).filter(f => f.endsWith('.html')).forEach(f =>
       assert.match(read(dir, f), /id="main-content"|<main|class="(container|sheet)[ "]/, `${dir}/${f}`)));

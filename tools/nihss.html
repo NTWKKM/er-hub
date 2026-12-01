@@ -46,8 +46,8 @@
       text-align: center;
     }
 
-    /* the top bar is the heading on screen; the printed sheet keeps its own */
-    @media screen { .title-bar { display: none; } }
+    /* the top bar replaces the heading and home link on screen; they stay if components.js did not load */
+    @media screen { body:has(> .top-nav) :is(.title-bar, .toolbar-left) { display: none; } }
 
     .title-bar h1 {
       margin: 0;
@@ -244,10 +244,16 @@
       margin: 0 auto var(--space-sm);
       display: flex;
       align-items: center;
-      justify-content: flex-end;
+      justify-content: space-between;
+    }
+
+    .toolbar-left a {
+      font-size: 14px;
+      color: var(--color-ink);
     }
 
     .toolbar-right {
+      margin-left: auto;
       display: flex;
       gap: 6px;
     }
@@ -274,6 +280,9 @@
 <body>
 
   <div class="toolbar no-print">
+    <div class="toolbar-left">
+      <a href="../index.html">MNRH-ED Hub</a>
+    </div>
     <div class="toolbar-right">
       <button onclick="printWithData()">Print with data</button>
       <button onclick="printBlank()">Print blank NIHSS</button>

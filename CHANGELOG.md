@@ -9,7 +9,7 @@
 - **Portal:** rows stay white; only the V1/V2 switch takes the version's colour.
 - **Electrolyte, NIHSS V1/V2 and ER NOTE** drop their own navs for the shared bar (ER NOTE through its own stylesheet). The Electrolyte `2026 Consensus Synced` badge is gone.
 - **RSI:** `Copy Drugs` sits in the drugs card; it was positioned under the top bar, out of reach.
-- **Tests:** 737 pass. SW cache `er-hub-v138`.
+- **Tests:** 738 pass. SW cache `er-hub-v138`.
 
 ## [3.10.7] — 2026-11-30
 

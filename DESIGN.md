@@ -212,7 +212,7 @@ Screen-only button (`.btn-rescue-tips`, outline, full width) below the Blank Ord
 
 ## 5. NIHSS Score Tool Visual Language
 
-The NIHSS tool (`tools/nihss.html`) is a standalone stroke severity scoring worksheet. It uses the cream/paper design system (not the dark glassmorphism of ER NOTE), through inline `<style>`. V1 and V2 load `shared/components.js` for the top bar only; V1 has no `shared/base.css`, neither has `shared/form-validate.js`. The sheet's `.title-bar` prints and is hidden on screen.
+The NIHSS tool (`tools/nihss.html`) is a standalone stroke severity scoring worksheet. It uses the cream/paper design system (not the dark glassmorphism of ER NOTE), through inline `<style>`. V1 and V2 load `shared/components.js` for the top bar only; V1 has no `shared/base.css`, neither has `shared/form-validate.js`. The sheet's `.title-bar` prints; on screen it and the toolbar's home link show only when the top bar was not inserted.
 
 ### Design Tokens (NIHSS)
 
