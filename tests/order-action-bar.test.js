@@ -73,13 +73,14 @@ describe('Shared order action bar (ED_COMPONENTS.injectActionBar)', () => {
     test('the page buttons and the wrappers left empty are hidden on screen, never removed', () => {
         const { win, doc } = mount(`
             <div class="action-button-row"><button id="form-print-btn">Print</button><button id="clear-btn">Clear</button></div>
-            <div class="sticky"><button id="print-btn">Print</button></div>`);
+            <div class="sticky"><div class="sticky-inner"><button id="print-btn">Print</button></div></div>`);
         win.ED_COMPONENTS.injectActionBar({ mode: 'proxy', primary: 'form-print-btn', hide: ['print-btn'] });
         ['form-print-btn', 'clear-btn', 'print-btn'].forEach((id) => {
             assert.ok(doc.getElementById(id), `${id} still in the DOM`);
             assert.ok(doc.getElementById(id).classList.contains('oab-source'), `${id} hidden on screen`);
         });
         assert.ok(doc.querySelector('.action-button-row').classList.contains('oab-source'));
+        assert.ok(doc.querySelector('.sticky-inner').classList.contains('oab-source'));
         assert.ok(doc.querySelector('.sticky').classList.contains('oab-source'));
         assert.ok(doc.body.classList.contains('has-action-bar'));
     });

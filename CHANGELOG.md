@@ -1,5 +1,10 @@
 # Changelog
 
+## [3.11.3] — 2026-12-01
+
+- **rt-PA (V1/V2):** opening Live Preview no longer draws a line across the action bar and cuts off its buttons. The old sticky print strip was left on screen, empty, above the bar; `injectActionBar` now hides emptied wrappers at every level.
+- **Tests:** 738 pass. SW cache `er-hub-v141`.
+
 ## [3.11.2] — 2026-12-01
 
 - **Top bar:** the logo sits directly on the navy bar; the white plate is gone on the portal, every order and tool, and ER NOTE. It is a new file, `docs/logo-top-bar.png`, cropped to the mark with the cross filled white. Favicon and printed logos keep the original.

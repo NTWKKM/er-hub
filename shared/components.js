@@ -538,13 +538,14 @@ const ED_COMPONENTS = {
         inner.appendChild(primary);
         hideOnScreen(source);
         (cfg.hide || []).forEach((id) => hideOnScreen(byId(id)));
-        // A wrapper left holding only hidden buttons (a button row, a sticky print strip) goes too.
-        hidden.slice().forEach((el) => {
+        // A wrapper left holding only hidden buttons (a button row, a sticky print strip) goes too, at every level:
+        // hideOnScreen() appends to `hidden`, and for...of reaches what it appends.
+        for (const el of hidden) {
             const parent = el.parentElement;
-            if (!parent || parent === doc.body || parent.tagName === 'FORM') return;
+            if (!parent || parent === doc.body || parent.tagName === 'FORM') continue;
             const kids = Array.prototype.filter.call(parent.children, (c) => c.tagName !== 'SCRIPT');
             if (kids.length && kids.every((c) => c.classList.contains('oab-source'))) hideOnScreen(parent);
-        });
+        }
 
         // Submit mode: a second click prints once the order is on screen and a hold is showing.
         let ready = false;
