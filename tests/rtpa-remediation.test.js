@@ -810,7 +810,7 @@ describe('rt-PA v1 & v2 Remediation Verification', () => {
         // Verify CSS styling rules
         assert.ok(v1Content.includes('#FEF08A'), 'v1 must style total badge with #FEF08A highlighter');
         assert.ok(v1Content.includes('#0066CC'), 'v1 must style push value with #0066CC clinical blue');
-        assert.ok(v1Content.includes('#1C8930'), 'v1 must style drip value with #1C8930 clinical green');
+        assert.ok(v1Content.includes('#187C2B'), 'v1 must style drip value with #187C2B clinical green');
         assert.ok(v1Content.includes('padding-left: 55px'), 'v1 must include padding-left: 55px on header for mobile');
         assert.match(v1Content, /grid-template-columns:\s*repeat\(3,\s*1fr\)/i, 'v1 must use 3-column dashboard grid on mobile');
 
@@ -895,11 +895,11 @@ describe('rt-PA v1 & v2 Remediation Verification', () => {
     test('Clinical UI & Mobile Layout: rtpa-v2.html unified live dose micro-dashboard and mobile grid', () => {
         const v2Content = fs.readFileSync(RTPA_V2_PATH, 'utf8');
 
-        // Verify unified live-dose-line styling with Soft Yellow badge (#FEF08A), Push (#0066CC), Drip (#1C8930)
+        // Verify unified live-dose-line styling with Soft Yellow badge (#FEF08A), Push (#0066CC), Drip (#187C2B)
         assert.ok(v2Content.includes('.live-dose-line'), 'v2 must include .live-dose-line single-line bar');
         assert.match(v2Content, /--rtpa-total-bg:\s*#FEF08A;/, 'v2 must define the Soft Yellow #FEF08A total badge token');
         assert.match(v2Content, /--rtpa-push:\s*#0066CC;/, 'v2 must define the clinical blue #0066CC push token');
-        assert.match(v2Content, /--rtpa-drip:\s*#1C8930;/, 'v2 must define the clinical green #1C8930 drip token');
+        assert.match(v2Content, /--rtpa-drip:\s*#187C2B;/, 'v2 must define the clinical green #187C2B drip token');
         assert.ok(v2Content.includes('background-color: var(--rtpa-total-bg);'), 'v2 must style total dose with the --rtpa-total-bg badge');
         assert.ok(v2Content.includes('color: var(--rtpa-push);'), 'v2 must style push dose with --rtpa-push');
         assert.ok(v2Content.includes('color: var(--rtpa-drip);'), 'v2 must style drip dose with --rtpa-drip');

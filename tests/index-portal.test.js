@@ -62,13 +62,13 @@ describe('Portal register (index.html)', () => {
         assert.equal(doc.querySelectorAll('.row[hidden], .item[hidden], .group[hidden]').length, 0, 'every row visible at rest');
     });
 
-    test('active time-critical pathways lead the page', () => {
+    test('active orders and tools lead the page as one list, in the set order', () => {
         const doc = loadIndexDom().document;
         const firstGroup = doc.querySelector('.group');
-        assert.equal(firstGroup.getAttribute('aria-labelledby'), 'g-critical');
-        const keys = [...firstGroup.querySelectorAll('.row')].map(r => r.dataset.key);
-        assert.deepEqual(keys, ['rtpa', 'mgso4', 'burn', 'electrolyte']);
-        assert.equal(firstGroup.querySelector('.group-count').textContent, '4');
+        assert.equal(firstGroup.getAttribute('aria-labelledby'), 'g-active');
+        const codes = [...firstGroup.querySelectorAll('.row-code')].map(c => c.textContent);
+        assert.deepEqual(codes, ['01', '02', 'T1', 'T2', 'T5', 'T3', 'T4', 'T6', 'T7', 'T8']);
+        assert.equal(firstGroup.querySelector('.group-count').textContent, '10');
     });
 
     test('unfinished work sits apart in an always-open Prototype section at the foot', () => {
@@ -183,7 +183,7 @@ describe('Portal register (index.html)', () => {
         const doc = win.document;
         type(win, 'งู');
         assert.deepEqual(visibleTitles(doc), ['Antivenom Standing Order']);
-        assert.equal(doc.querySelector('[aria-labelledby="g-critical"]').hidden, true);
+        assert.equal(doc.querySelector('[aria-labelledby="g-active"]').hidden, true);
         assert.equal(doc.querySelector('[aria-labelledby="g-proto"]').hidden, false);
 
         type(win, 't3');

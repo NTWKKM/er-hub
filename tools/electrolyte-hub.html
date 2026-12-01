@@ -118,7 +118,7 @@
             display: flex;
             align-items: center;
             gap: 10px;
-            background: var(--color-rule);
+            background: var(--color-surface);
             padding: var(--space-2xs) 10px;
             border-radius: 5px;
             font-size: 11px;
@@ -385,7 +385,7 @@
         }
 
         .tab-btn {
-            background: var(--color-rule);
+            background: var(--color-paper-3);
             border: 1px solid var(--rule);
             border-bottom: none;
             border-radius: 6px 6px 0 0;
@@ -446,7 +446,7 @@
         .partition-hypo {
             background: var(--color-paper-2);
             color: var(--color-focus);
-            border: 1px solid var(--color-accent-soft);
+            border: 1px solid var(--color-rule-soft);
             border-left: 5px solid var(--signal-blue);
         }
 
@@ -536,7 +536,7 @@
 
         .alert-info {
             background: var(--color-paper-2);
-            border: 1px solid var(--color-paper-3);
+            border: 1px solid var(--color-rule-soft);
             color: var(--color-focus);
         }
 
@@ -562,14 +562,14 @@
         .stat-label {
             font-size: 12px;
             font-weight: 600;
-            color: var(--color-rule);
+            color:var(--color-on-dark);
         }
 
         .stat-value {
             font-family: var(--font-mono);
             font-size: 1.45rem;
             font-weight: 700;
-            color: var(--color-accent-edge);
+            color:var(--color-on-dark);
             font-variant-numeric: tabular-nums;
             text-align: right;
             white-space: nowrap;
@@ -577,7 +577,7 @@
 
         .stat-unit {
             font-size: 12px;
-            color: var(--color-muted);
+            color: var(--color-on-dark);
             font-family: var(--font-ui);
             margin-left: var(--space-2xs);
         }
@@ -685,7 +685,7 @@
         }
 
         .btn-secondary {
-            background: var(--color-rule);
+            background: var(--color-paper-3);
             color: var(--ink);
             border-color: var(--rule-dark);
         }
@@ -1181,7 +1181,7 @@
                 <div class="stat-banner">
                     <div>
                         <div class="stat-label">Expected ΔNa⁺ per 1L Fluid</div>
-                        <div class="stat-label" style="font-size:10px; color:var(--color-rule);">(Infusate Na - Serum Na) / (TBW + 1)</div>
+                        <div class="stat-label" style="font-size:10px; color:var(--color-on-dark);">(Infusate Na - Serum Na) / (TBW + 1)</div>
                     </div>
                     <div id="disp-delta-na-liter" class="stat-value">-- <span class="stat-unit">mEq/L</span></div>
                 </div>
@@ -1218,9 +1218,9 @@
                     <div class="stat-banner" style="background:var(--color-accent);">
                         <div>
                             <div class="stat-label">Total Free Water Deficit</div>
-                            <div style="font-size:11px; color:var(--color-accent-edge);">TBW × [(Na / 140) - 1]</div>
+                            <div style="font-size:11px; color:var(--color-on-dark);">TBW × [(Na / 140) - 1]</div>
                         </div>
-                        <div id="disp-fwd-liters" class="stat-value" style="color:var(--color-accent-edge);">-- <span class="stat-unit" style="color:var(--color-accent-edge);">L</span></div>
+                        <div id="disp-fwd-liters" class="stat-value" style="color:var(--color-on-dark);">-- <span class="stat-unit" style="color:var(--color-on-dark);">L</span></div>
                     </div>
                 </div>
             </div>
@@ -1322,7 +1322,7 @@
                 <div class="stat-banner">
                     <div>
                         <div class="stat-label">Estimated Total Body Deficit</div>
-                        <div id="disp-hypok-severity" style="font-size:11px; color:var(--color-rule);">--</div>
+                        <div id="disp-hypok-severity" style="font-size:11px; color:var(--color-on-dark);">--</div>
                     </div>
                     <div id="disp-hypok-deficit" class="stat-value">-- <span class="stat-unit">mEq</span></div>
                 </div>
@@ -1380,12 +1380,12 @@
                         <input type="number" id="k-iv-rate-input" class="input-control-sm" value="100" min="10" max="300" style="width:80px; height:36px;">
                     </div>
                 </div>
-                <div class="stat-banner" style="background:var(--color-accent-mid);">
+                <div class="stat-banner" style="background:var(--color-accent);">
                     <div>
                         <div class="stat-label">Delivered K⁺ Rate &amp; Duration</div>
                         <div id="disp-k-duration" style="font-size:11px; color:var(--color-paper-2);">10.0 hours per 1,000 mL bottle</div>
                     </div>
-                    <div id="disp-k-delivery-rate" class="stat-value" style="color:var(--color-accent-edge);">4.0 <span class="stat-unit" style="color:var(--color-accent-edge);">mEq/hr</span></div>
+                    <div id="disp-k-delivery-rate" class="stat-value" style="color:var(--color-on-dark);">4.0 <span class="stat-unit" style="color:var(--color-on-dark);">mEq/hr</span></div>
                 </div>
                 <div id="k-safety-alert" class="alert-box alert-success" style="margin-top:6px;">
                     <span>✓ Parameters within safe clinical limits for Peripheral line.</span>
@@ -1442,7 +1442,7 @@
                 <div class="stat-banner" style="margin-top:12px;">
                     <div>
                         <div class="stat-label">Calculated Total Body Deficit</div>
-                        <div id="disp-bicarb-half" style="font-size:11px; color:var(--color-rule);">--</div>
+                        <div id="disp-bicarb-half" style="font-size:11px; color:var(--color-on-dark);">--</div>
                     </div>
                     <div id="disp-bicarb-total" class="stat-value">-- <span class="stat-unit">mEq</span></div>
                 </div>
@@ -1605,9 +1605,9 @@
                 <div class="stat-banner" style="margin-top:12px; min-height:48px;">
                     <div>
                         <div class="stat-label">Calcium Status</div>
-                        <div id="disp-ca-status-desc" style="font-size:11px; color:var(--color-rule);">Enter lab values</div>
+                        <div id="disp-ca-status-desc" style="font-size:11px; color:var(--color-on-dark);">Enter lab values</div>
                     </div>
-                    <div id="disp-ca-status" class="stat-value" style="color:var(--color-muted); font-size:1.15rem;">--</div>
+                    <div id="disp-ca-status" class="stat-value" style="color:var(--color-on-dark); font-size:1.15rem;">--</div>
                 </div>
 
                 <div id="disp-ca-treatment-box" class="card-sub" style="font-size:12px;">
@@ -1639,12 +1639,12 @@
                     </label>
                 </div>
 
-                <div class="stat-banner" style="margin-top:12px; background:var(--color-accent-mid); min-height:48px;">
+                <div class="stat-banner" style="margin-top:12px; background:var(--color-accent-deep); min-height:48px;">
                     <div>
                         <div class="stat-label">Magnesium Status</div>
                         <div id="disp-mg-status-desc" style="font-size:11px; color:var(--color-paper-2);">Enter lab values</div>
                     </div>
-                    <div id="disp-mg-status" class="stat-value" style="color:var(--color-muted); font-size:1.15rem;">--</div>
+                    <div id="disp-mg-status" class="stat-value" style="color:var(--color-on-dark); font-size:1.15rem;">--</div>
                 </div>
 
                 <div id="disp-mg-treatment-box" class="card-sub" style="font-size:12px;">
@@ -1670,12 +1670,12 @@
                     </div>
                 </div>
                 
-                <div class="stat-banner" style="margin-top:12px; background:var(--clin-neuro-deep); min-height:48px;">
+                <div class="stat-banner" style="margin-top:12px; background:var(--clin-neuro-dark); min-height:48px;">
                     <div>
                         <div class="stat-label">Phosphate Status</div>
                         <div id="disp-po4-status-desc" style="font-size:11px; color:var(--clin-neuro-tint);">Enter lab values</div>
                     </div>
-                    <div id="disp-po4-status" class="stat-value" style="color:var(--color-muted); font-size:1.15rem;">--</div>
+                    <div id="disp-po4-status" class="stat-value" style="color:var(--color-on-dark); font-size:1.15rem;">--</div>
                 </div>
 
                 <div id="disp-po4-treatment-box" class="card-sub" style="font-size:12px;">
@@ -1720,7 +1720,7 @@
                 <div class="stat-banner" style="margin-top:12px;">
                     <div>
                         <div class="stat-label">Albumin-Corrected Anion Gap</div>
-                        <div id="disp-gap-interp" style="font-size:11px; color:var(--color-rule);">--</div>
+                        <div id="disp-gap-interp" style="font-size:11px; color:var(--color-on-dark);">--</div>
                     </div>
                     <div id="disp-gap-corr" class="stat-value">-- <span class="stat-unit">mEq/L</span></div>
                 </div>
@@ -1761,9 +1761,9 @@
                 <div class="stat-banner" style="background:var(--color-accent); margin-top:10px;">
                     <div>
                         <div class="stat-label">Serum Osmolar Gap</div>
-                        <div style="font-size:10px; color:var(--color-accent-edge);">Normal ≤ 10 mOsm/kg</div>
+                        <div style="font-size:10px; color:var(--color-on-dark);">Normal ≤ 10 mOsm/kg</div>
                     </div>
-                    <div id="disp-osm-gap" class="stat-value" style="color:var(--color-accent-edge);">-- <span class="stat-unit" style="color:var(--color-accent-edge);">mOsm</span></div>
+                    <div id="disp-osm-gap" class="stat-value" style="color:var(--color-on-dark);">-- <span class="stat-unit" style="color:var(--color-on-dark);">mOsm</span></div>
                 </div>
                 <div class="card-sub">
                     <strong style="font-size:12px;">Urine Anion Gap (UAG = U_Na + U_K - U_Cl):</strong>
@@ -2906,7 +2906,7 @@
             }
         } else {
             caStatEl.textContent = '--';
-            caStatEl.style.color = '#94a3b8';
+            caStatEl.style.color = 'var(--color-on-dark)';
             caDescEl.textContent = 'Enter lab values';
             caTreatBox.innerHTML = `<strong>Clinical Action:</strong><p style="margin:4px 0 0; color:var(--graphite);">Enter Direct Ionized Calcium or Total Calcium to see real-time protocol.</p>`;
         }
@@ -2941,7 +2941,7 @@
             }
         } else {
             mgStatEl.textContent = '--';
-            mgStatEl.style.color = '#94a3b8';
+            mgStatEl.style.color = 'var(--color-on-dark)';
             mgDescEl.textContent = 'Enter lab values';
             mgTreatBox.innerHTML = `<strong>Clinical Action:</strong><p style="margin:4px 0 0; color:var(--graphite);">Enter Serum Magnesium to calculate infusion rate and dosing.</p>`;
         }
@@ -2985,7 +2985,7 @@
             }
         } else {
             po4StatEl.textContent = '--';
-            po4StatEl.style.color = '#94a3b8';
+            po4StatEl.style.color = 'var(--color-on-dark)';
             po4DescEl.textContent = 'Enter lab values';
             caPo4ProdEl.textContent = 'Ca × PO₄ = --';
             caPo4ProdEl.style.color = 'var(--signal-emerald)';

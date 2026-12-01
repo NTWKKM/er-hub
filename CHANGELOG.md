@@ -1,5 +1,15 @@
 # Changelog
 
+## [3.11.1] — 2026-12-01
+
+- **Top bar:** solid deep navy (`--bar-*` tokens) with white text on the portal, every order and tool, and ER NOTE. The logo sits on a white plate, and page text no longer shows through the bar or the action bar.
+- **Portal order:** the Time-critical group merges into one list: 01, 02, T1, T2, T5, T3, T4, T6, T7, T8.
+- **Surfaces and edges:** darker page paper, hairlines, muted text and clinical box edges on screen, so cards, panels and fields separate; card shadows are navy instead of green. Print media keeps the former values.
+- **Electrolyte:** K, Mg and PO4 result panels are darker; their red, amber and green status text was hard to read on mid blue.
+- **Resus Timer:** disabled buttons are one readable dashed grey instead of a 35% fade; white text leaves the pale ROSC gradient and bright red cycle banner.
+- **Also under 4.5:1 before:** placeholders, rt-PA drip dose (`#1C8930` to `#187C2B`), `ดู Order`, low-lab fields, drug tags.
+- **Tests:** 738 pass. SW cache `er-hub-v139`.
+
 ## [3.11.0] — 2026-12-01
 
 - **Top bar:** every order and tool takes the portal's bar (paper, hairline, logo and `MNRH-ED Hub` as the home link) in place of the navy one, from one stylesheet, `shared/ui/top-bar.css`. The page name is the `h1`, named as on the portal; guideline and version sit under it.

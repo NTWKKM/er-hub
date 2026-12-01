@@ -13,7 +13,7 @@
 
 .order-action-bar {
   position: fixed; left: 0; right: 0; bottom: 0; z-index: var(--z-toast);
-  background: color-mix(in oklab, var(--color-paper) 96%, transparent);
+  background: var(--color-surface);
   border-top: var(--rule-hair) solid var(--color-rule);
   box-shadow: 0 -8px 24px -16px color-mix(in oklab, var(--color-ink) 30%, transparent);
   padding-bottom: env(safe-area-inset-bottom, 0px);

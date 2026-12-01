@@ -10,9 +10,12 @@
   --color-error: oklch(52% 0.19 27); --color-success: oklch(50% 0.12 150);
   --container: 1440px; --gutter: 64px; --gap-columns: 32px; --section-gap-s: 120px; --section-gap: 144px; --section-gap-l: 176px;
   --z-base: 1; --z-raised: 10; --z-dropdown: 100; --z-sticky: 200; --z-sticky-nav: 300; --z-modal: 400; --z-toast: 500; --z-tooltip: 600;
-  --color-paper: oklch(97.6% 0.008 85); --color-paper-2: oklch(96% 0.012 255); --color-paper-3: oklch(92.5% 0.022 255);
-  --color-ink: oklch(21% 0.03 260); --color-ink-2: oklch(31% 0.03 260); --color-muted: oklch(48% 0.025 258);
-  --color-rule: oklch(87% 0.014 250);
+  --color-paper: oklch(95% 0.007 88); --color-paper-2: oklch(94.5% 0.018 255); --color-paper-3: oklch(90% 0.028 255);
+  --color-ink: oklch(21% 0.03 260); --color-ink-2: oklch(31% 0.03 260); --color-muted: oklch(43% 0.03 258);
+  --color-rule: oklch(77% 0.022 252); --color-rule-soft: oklch(84% 0.024 254); /* inner dividers and quiet card edges */
+  /* top bar: solid navy, deeper than the accent so it never reads as a button */
+  --bar-bg: oklch(29% 0.085 264); --bar-hover: oklch(38% 0.085 263); --bar-active: oklch(44% 0.085 263); --bar-rule: oklch(50% 0.07 262);
+  --bar-ink: oklch(99% 0.004 255); --bar-ink-2: oklch(93% 0.015 255); --bar-muted: oklch(85% 0.03 255); --bar-focus: oklch(88% 0.1 90);
   --color-accent: oklch(36% 0.1 262); --color-accent-deep: oklch(29% 0.085 264); --color-accent-soft: oklch(90% 0.04 255); --color-accent-ink: oklch(99% 0.004 255);
   --color-focus: oklch(42% 0.13 262);
   --color-ver1: oklch(86% 0.065 245); --color-ver2: oklch(86% 0.065 322); /* selected V1 / V2, no clinical meaning */
@@ -22,8 +25,8 @@
   --font-display: "Inter Tight", Sarabun, ui-sans-serif, sans-serif; --font-body: Sarabun, ui-sans-serif, sans-serif;
   --font-outlier: "JetBrains Mono", ui-monospace, monospace;
   --radius-card: 14px; --radius-input: 10px; --radius-pill: 999px; --rule-hair: 1px;
-  --shadow-card: 0 1px 2px oklch(30% 0.03 165 / 0.08), 0 24px 48px -24px oklch(40% 0.08 165 / 0.35);
-  --shadow-lift: 0 1px 1px oklch(30% 0.03 165 / 0.10), 8px 18px 28px -14px oklch(36% 0.06 165 / 0.32), 18px 40px 60px -30px oklch(40% 0.08 165 / 0.30);
+  --shadow-card: 0 1px 2px oklch(30% 0.03 262 / 0.12), 0 24px 48px -24px oklch(36% 0.06 262 / 0.35);
+  --shadow-lift: 0 1px 1px oklch(30% 0.03 262 / 0.10), 8px 18px 28px -14px oklch(36% 0.06 262 / 0.32), 18px 40px 60px -30px oklch(40% 0.08 262 / 0.30);
   --tracking-display: -0.03em; --display-weight: 700;
 }
 
@@ -31,30 +34,44 @@
  * Meaning, not decoration: danger = contraindication, stop, critical;
  * urgent = time-critical, burn; warn = caution, check; ok = safe, recommended;
  * neuro = neurotoxin and neurology; highlight = the dose summary banner.
- * Steps by lightness: bg 97, tint 93, edge 85, fill (vivid), base 52, deep 40, dark 30.
+ * Steps by lightness: bg 97, tint 93, edge 75, fill (vivid), base 52, deep 40, dark 30.
  * base and deep pass 4.5:1 on paper and surface; fill carries on-fill text only when dark enough. */
 :root {
   --color-surface: oklch(99.6% 0.003 255);
   --color-on-fill: oklch(99% 0.004 255);
-  --color-accent-mid: oklch(55% 0.12 260);
-  --color-accent-edge: oklch(82% 0.05 258);
+  --color-accent-mid: oklch(49% 0.12 260);
+  --color-accent-edge: oklch(72% 0.07 258);
+  --color-on-dark: oklch(90% 0.025 255); /* secondary text on navy and dark panels */
   --color-print-ink: #000;
   --color-print-paper: #fff;
 
-  --clin-danger-bg: oklch(97% 0.016 25); --clin-danger-tint: oklch(93% 0.04 25); --clin-danger-edge: oklch(85% 0.08 25);
+  --clin-danger-bg: oklch(97% 0.016 25); --clin-danger-tint: oklch(93% 0.04 25); --clin-danger-edge: oklch(74% 0.12 25); --clin-danger-band: oklch(85% 0.08 25);
   --clin-danger-fill: oklch(62% 0.2 27); --clin-danger: oklch(52% 0.19 27); --clin-danger-deep: oklch(42% 0.15 27); --clin-danger-dark: oklch(32% 0.11 27);
 
-  --clin-urgent-bg: oklch(97.5% 0.018 60); --clin-urgent-tint: oklch(93.5% 0.045 60); --clin-urgent-edge: oklch(86% 0.09 58);
+  --clin-urgent-bg: oklch(97.5% 0.018 60); --clin-urgent-tint: oklch(93.5% 0.045 60); --clin-urgent-edge: oklch(76% 0.12 55);
   --clin-urgent-fill: oklch(68% 0.18 48); --clin-urgent: oklch(54% 0.16 45); --clin-urgent-deep: oklch(44% 0.13 42); --clin-urgent-dark: oklch(34% 0.09 40);
 
-  --clin-warn-bg: oklch(98% 0.022 90); --clin-warn-tint: oklch(94.5% 0.06 92); --clin-warn-edge: oklch(87% 0.1 85);
+  --clin-warn-bg: oklch(98% 0.022 90); --clin-warn-tint: oklch(94.5% 0.06 92); --clin-warn-edge: oklch(77% 0.12 82);
   --clin-warn-fill: oklch(78% 0.15 75); --clin-warn: oklch(52% 0.11 65); --clin-warn-deep: oklch(43% 0.09 60); --clin-warn-dark: oklch(33% 0.065 58);
 
-  --clin-ok-bg: oklch(97.5% 0.02 155); --clin-ok-tint: oklch(93.5% 0.045 155); --clin-ok-edge: oklch(86% 0.08 155);
+  --clin-ok-bg: oklch(97.5% 0.02 155); --clin-ok-tint: oklch(93.5% 0.045 155); --clin-ok-edge: oklch(74% 0.1 155);
   --clin-ok-fill: oklch(66% 0.15 152); --clin-ok: oklch(50% 0.12 150); --clin-ok-deep: oklch(41% 0.1 150); --clin-ok-dark: oklch(31% 0.07 152);
 
-  --clin-neuro-bg: oklch(97% 0.016 305); --clin-neuro-tint: oklch(93% 0.04 305); --clin-neuro-edge: oklch(85% 0.07 305);
+  --clin-neuro-bg: oklch(97% 0.016 305); --clin-neuro-tint: oklch(93% 0.04 305); --clin-neuro-edge: oklch(74% 0.1 305);
   --clin-neuro-fill: oklch(60% 0.17 303); --clin-neuro: oklch(50% 0.17 303); --clin-neuro-deep: oklch(41% 0.14 303); --clin-neuro-dark: oklch(31% 0.1 303);
 
   --clin-highlight: oklch(93% 0.09 95);
+}
+
+/* Print keeps the lighter values and a paper bar: the A4 output does not follow the screen's contrast. */
+@media print {
+  :root {
+    --color-paper: oklch(97.6% 0.008 85); --color-paper-2: oklch(96% 0.012 255); --color-paper-3: oklch(92.5% 0.022 255);
+    --color-muted: oklch(48% 0.025 258); --color-rule: oklch(87% 0.014 250); --color-rule-soft: oklch(92.5% 0.022 255);
+    --color-accent-mid: oklch(55% 0.12 260); --color-accent-edge: oklch(82% 0.05 258);
+    --clin-danger-edge: oklch(85% 0.08 25); --clin-urgent-edge: oklch(86% 0.09 58); --clin-warn-edge: oklch(87% 0.1 85);
+    --clin-ok-edge: oklch(86% 0.08 155); --clin-neuro-edge: oklch(85% 0.07 305);
+    --bar-bg: var(--color-paper); --bar-rule: var(--color-rule);
+    --bar-ink: var(--color-ink); --bar-ink-2: var(--color-ink-2); --bar-muted: var(--color-muted);
+  }
 }

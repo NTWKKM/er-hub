@@ -48,7 +48,7 @@
             border-radius: 3px;
         }
         .sub-vh  { background: var(--clin-warn-tint); }
-        .sub-h1  { background: var(--clin-danger-edge); }
+        .sub-h1  { background: var(--clin-danger-band); }
 
 
 
@@ -63,7 +63,7 @@
             align-items: center;
             gap: var(--space-xs);
             padding: 6px var(--space-sm);
-            border: 1px solid var(--color-paper-3);
+            border: 1px solid var(--color-rule-soft);
             border-radius: 4px;
             cursor: pointer;
             transition: background-color 0.2s, border-color 0.2s, color 0.2s, box-shadow 0.2s;
@@ -631,14 +631,14 @@
         <div class="dapt-anticoag-row">
 
             <!-- Left: DAPT Panel -->
-            <div id="dapt-panel" style="background: var(--color-surface); border: 1px solid var(--color-paper-3); border-radius: 6px; padding: 12px; position: relative;">
+            <div id="dapt-panel" style="background: var(--color-surface); border: 1px solid var(--color-rule-soft); border-radius: 6px; padding: 12px; position: relative;">
                 <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
                     <strong style="font-size:11px;color:var(--color-muted);margin:0;">Antiplatelet Loading (DAPT)</strong>
                     <button type="button" id="reset-dapt-btn" style="font-size: 10px; padding: 2px 6px; cursor: pointer; background: var(--clin-danger-tint); border: 1px solid var(--clin-danger-edge); border-radius: 4px; color: var(--clin-danger-deep); border-style: solid; font-weight: bold;">ล้างตัวเลือก</button>
                 </div>
                 <div style="font-size:12px; display: flex; flex-direction: column; gap: 8px;">
                     <!-- ASA Selection -->
-                    <div style="padding-bottom: 6px; border-bottom: 1px solid var(--color-paper-2);">
+                    <div style="padding-bottom: 6px; border-bottom: 1px solid var(--color-rule-soft);">
                         <label class="ac-radio-label" style="margin: 0; display: flex; align-items: center; gap: 6px;">
                             <input type="checkbox" id="dapt-asa" style="margin:0;">
                             <div>
@@ -659,7 +659,7 @@
                                 </div>
                             </label>
                         </div>
-                        <div style="border-top: 1px solid var(--color-paper-2); padding-top: 6px;">
+                        <div style="border-top: 1px solid var(--color-rule-soft); padding-top: 6px;">
                             <label class="ac-radio-label" style="margin: 0;">
                                 <input type="radio" name="dapt-p2y12" value="clopi300" style="margin-top:2px;">
                                 <div>
@@ -668,7 +668,7 @@
                                 </div>
                             </label>
                         </div>
-                        <div style="border-top: 1px solid var(--color-paper-2); padding-top: 6px;">
+                        <div style="border-top: 1px solid var(--color-rule-soft); padding-top: 6px;">
                             <label class="ac-radio-label" style="margin: 0;">
                                 <input type="radio" name="dapt-p2y12" value="clopi600" style="margin-top:2px;">
                                 <div>
@@ -677,7 +677,7 @@
                                 </div>
                             </label>
                         </div>
-                        <div style="border-top: 1px solid var(--color-paper-2); padding-top: 6px;">
+                        <div style="border-top: 1px solid var(--color-rule-soft); padding-top: 6px;">
                             <label class="ac-radio-label" style="margin: 0;">
                                 <input type="radio" name="dapt-p2y12" value="tiga180" style="margin-top:2px;">
                                 <div>
@@ -686,7 +686,7 @@
                                 </div>
                             </label>
                         </div>
-                        <div style="border-top: 1px solid var(--color-paper-2); padding-top: 6px;">
+                        <div style="border-top: 1px solid var(--color-rule-soft); padding-top: 6px;">
                             <label class="ac-radio-label" style="margin: 0;">
                                 <input type="radio" name="dapt-p2y12" value="prasa60" style="margin-top:2px;">
                                 <div>
@@ -705,7 +705,7 @@
             <!-- Right: Anticoagulant Selection + Recommendation -->
             <div style="display: flex; flex-direction: column; gap: 12px;">
 
-                <div id="anticoag-panel" style="background: var(--color-surface); border: 1px solid var(--color-paper-3); border-radius: 6px; padding: 12px; position: relative;">
+                <div id="anticoag-panel" style="background: var(--color-surface); border: 1px solid var(--color-rule-soft); border-radius: 6px; padding: 12px; position: relative;">
                     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
                         <strong style="font-size:11px;color:var(--color-muted);margin:0;">Anticoagulant Selection</strong>
                         <button type="button" id="reset-anticoag-btn" style="font-size: 10px; padding: 2px 6px; cursor: pointer; background: var(--clin-danger-tint); border: 1px solid var(--clin-danger-edge); border-radius: 4px; color: var(--clin-danger-deep); border-style: solid; font-weight: bold;">ล้างตัวเลือก</button>
@@ -723,7 +723,7 @@
                                 </div>
                             </label>
                         </div>
-                        <div style="border-top: 1px solid var(--color-paper-2); padding-top: 6px;">
+                        <div style="border-top: 1px solid var(--color-rule-soft); padding-top: 6px;">
                             <label id="ac-label-enox" class="ac-radio-label" style="margin: 0;">
                                 <input type="radio" id="ac-radio-enox" name="anticoag-choice" value="enox" style="margin-top:2px;">
                                 <div>
@@ -745,7 +745,7 @@
                                 </div>
                             </label>
                         </div>
-                        <div style="border-top: 1px solid var(--color-paper-2); padding-top: 6px;">
+                        <div style="border-top: 1px solid var(--color-rule-soft); padding-top: 6px;">
                             <label id="ac-label-hep" class="ac-radio-label" style="margin: 0;">
                                 <input type="radio" id="ac-radio-hep" name="anticoag-choice" value="hep" style="margin-top:2px;">
                                 <div>

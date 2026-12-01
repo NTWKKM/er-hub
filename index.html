@@ -9,7 +9,7 @@
     <meta name="description" content="Standing orders, calculators and tools for the Emergency Department, Maharat Nakhon Ratchasima Hospital. Works offline.">
     <link rel="icon" type="image/png" href="docs/Logo_of_Maharat_Nakhon_Ratchasima-removebg-preview.png">
     <link rel="manifest" href="manifest.json">
-    <meta name="theme-color" content="#f9f6ef">
+    <meta name="theme-color" content="#0f2154">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
     <link rel="apple-touch-icon" href="docs/icon-512x512.png">
@@ -114,10 +114,10 @@
 
     <nav class="recent" id="recent" aria-label="Recently used" hidden></nav>
 
-    <section class="group" aria-labelledby="g-critical">
+    <section class="group" aria-labelledby="g-active">
         <div class="group-head">
-            <h2 id="g-critical">Time-critical</h2>
-            <span class="group-count">4</span>
+            <h2 id="g-active">Orders and tools</h2>
+            <span class="group-count">10</span>
         </div>
         <ol class="list">
             <li class="item"><div class="row" data-key="rtpa" data-k="stroke อัมพาต tpa alteplase tenecteplase tnk fast track neurology">
@@ -125,27 +125,6 @@
                 <div class="row-main"><a class="row-link" href="orders/rtpa.html">rt-PA Stroke FAST TRACK</a><span class="row-cat">Neurology</span></div>
                 <div class="row-side"><span class="ver" role="group" aria-label="rt-PA version"><button class="ver-btn" type="button" data-ver="v1" data-href="orders/rtpa.html" aria-label="rt-PA Stroke FAST TRACK V1" aria-pressed="true">V1</button><button class="ver-btn" type="button" data-ver="v2" data-href="orders/rtpa-v2.html" aria-label="rt-PA Stroke FAST TRACK V2" aria-pressed="false">V2</button></span></div>
             </div></li>
-            <li class="item"><div class="row" data-key="mgso4" data-k="magnesium preeclampsia eclampsia ครรภ์เป็นพิษ ob obstetric ชัก">
-                <span class="row-code">T6</span>
-                <div class="row-main"><a class="row-link" href="tools/mgso4-calculator.html">MgSO4 Calculator (Pre-eclampsia/Eclampsia)</a><span class="row-cat">Obstetric</span></div>
-            </div></li>
-            <li class="item"><div class="row" data-key="burn" data-k="แผลไหม้ น้ำร้อนลวก parkland tbsa fluid trauma">
-                <span class="row-code">T4</span>
-                <div class="row-main"><a class="row-link" href="tools/burn-manager.html">Burn Management &amp; Resuscitation Hub</a><span class="row-cat">Trauma / Burns</span></div>
-            </div></li>
-            <li class="item"><div class="row" data-key="electrolyte" data-k="potassium sodium calcium hyperkalemia hypokalemia hyponatremia เกลือแร่ dka abg acid base">
-                <span class="row-code">T3</span>
-                <div class="row-main"><a class="row-link" href="tools/electrolyte-hub.html">Electrolyte &amp; Acid-Base Hub</a><span class="row-cat">Nephrology / Critical Care</span></div>
-            </div></li>
-        </ol>
-    </section>
-
-    <section class="group" aria-labelledby="g-active">
-        <div class="group-head">
-            <h2 id="g-active">Orders and tools</h2>
-            <span class="group-count">6</span>
-        </div>
-        <ol class="list">
             <li class="item"><div class="row" data-key="nstemi" data-k="acs grace หัวใจ troponin dapt cardiac">
                 <span class="row-code">02</span>
                 <div class="row-main"><a class="row-link" href="orders/nstemi.html">NSTEMI Standing Order</a><span class="row-cat">Cardiac</span></div>
@@ -163,6 +142,18 @@
             <li class="item"><div class="row" data-key="tb" data-k="วัณโรค tuberculosis rifampicin isoniazid ethambutol pyrazinamide calculator">
                 <span class="row-code">T5</span>
                 <div class="row-main"><a class="row-link" href="tools/tb-calculator.html">TB Weight-Based Dosing Calculator</a><span class="row-cat">Calculator</span></div>
+            </div></li>
+            <li class="item"><div class="row" data-key="electrolyte" data-k="potassium sodium calcium hyperkalemia hypokalemia hyponatremia เกลือแร่ dka abg acid base">
+                <span class="row-code">T3</span>
+                <div class="row-main"><a class="row-link" href="tools/electrolyte-hub.html">Electrolyte &amp; Acid-Base Hub</a><span class="row-cat">Nephrology / Critical Care</span></div>
+            </div></li>
+            <li class="item"><div class="row" data-key="burn" data-k="แผลไหม้ น้ำร้อนลวก parkland tbsa fluid trauma">
+                <span class="row-code">T4</span>
+                <div class="row-main"><a class="row-link" href="tools/burn-manager.html">Burn Management &amp; Resuscitation Hub</a><span class="row-cat">Trauma / Burns</span></div>
+            </div></li>
+            <li class="item"><div class="row" data-key="mgso4" data-k="magnesium preeclampsia eclampsia ครรภ์เป็นพิษ ob obstetric ชัก">
+                <span class="row-code">T6</span>
+                <div class="row-main"><a class="row-link" href="tools/mgso4-calculator.html">MgSO4 Calculator (Pre-eclampsia/Eclampsia)</a><span class="row-cat">Obstetric</span></div>
             </div></li>
             <li class="item"><div class="row" data-key="homemed" data-k="ยากลับบ้าน home medication urgent clinic prescription documentation">
                 <span class="row-code">T7</span>

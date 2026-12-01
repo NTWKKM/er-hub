@@ -13,7 +13,7 @@
             --brand-navy: var(--color-accent);
             --brand-navy-dark: var(--color-accent-deep);
             --surface-bg: var(--color-paper);
-            --card-border: var(--color-paper-3);
+            --card-border: var(--color-rule-soft);
             --text-main: var(--color-ink);
             --text-muted: var(--color-muted);
             --alert-amber-bg: var(--clin-warn-bg);
@@ -106,7 +106,7 @@
         /* Ergonomic Weight Control */
         .weight-control-box {
             background: var(--color-paper);
-            border: 1px solid var(--color-paper-3);
+            border: 1px solid var(--color-rule-soft);
             border-radius: 8px;
             padding: var(--space-sm) 14px;
         }
@@ -238,7 +238,7 @@
         .result-box {
             background: transparent;
             border: none;
-            border-top: 1px solid var(--color-paper-3);
+            border-top: 1px solid var(--color-rule-soft);
             border-radius: 0;
             padding: var(--space-lg) 0 0 0;
             margin-top: 20px;
@@ -335,14 +335,14 @@
             color: var(--color-muted);
             font-weight: 700;
             padding: 10px 14px;
-            border-bottom: 2px solid var(--color-paper-3);
+            border-bottom: 2px solid var(--color-rule-soft);
             font-size: 13px;
             letter-spacing: 0.03em;
         }
 
         .clinical-table td {
             padding: var(--space-sm) 14px;
-            border-bottom: 1px solid var(--color-paper-3);
+            border-bottom: 1px solid var(--color-rule-soft);
             vertical-align: top;
         }
 
@@ -403,7 +403,7 @@
         .emr-section {
             margin-top: 28px;
             padding-top: var(--space-lg);
-            border-top: 1px solid var(--color-paper-3);
+            border-top: 1px solid var(--color-rule-soft);
             background: transparent;
             border-radius: 0;
         }
@@ -425,7 +425,7 @@
 
         .note-preview {
             background: var(--color-paper);
-            border: 1px solid var(--color-paper-3);
+            border: 1px solid var(--color-rule-soft);
             border-radius: 8px;
             padding: 14px var(--space-md);
             font-family: var(--font-outlier);
@@ -812,20 +812,20 @@
                 <div id="mdr-rule-status" style="padding:8px 12px;font-weight:600;margin-bottom:12px;border-radius:6px;background:var(--color-paper-2);color:var(--color-ink-2);"></div>
                 
                 <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(220px, 1fr));gap:12px;margin-bottom:16px;">
-                    <div class="drug-group-section" style="background:var(--color-paper);padding:10px;border-radius:6px;border:1px solid var(--color-paper-3);">
-                        <h3 style="font-size:0.95em;margin:0 0 8px 0;color:var(--color-ink);border-bottom:1px solid var(--color-paper-3);padding-bottom:4px;">Group A (เลือกให้ครบ 3 ถ้าเป็นไปได้)</h3>
+                    <div class="drug-group-section" style="background:var(--color-paper);padding:10px;border-radius:6px;border:1px solid var(--color-rule-soft);">
+                        <h3 style="font-size:0.95em;margin:0 0 8px 0;color:var(--color-ink);border-bottom:1px solid var(--color-rule-soft);padding-bottom:4px;">Group A (เลือกให้ครบ 3 ถ้าเป็นไปได้)</h3>
                         <label style="display:block;margin-bottom:6px;cursor:pointer;"><input type="checkbox" class="mdr-drug" value="lfx"> Levofloxacin</label>
                         <label style="display:block;margin-bottom:6px;cursor:pointer;"><input type="checkbox" class="mdr-drug" value="mfx"> Moxifloxacin</label>
                         <label style="display:block;margin-bottom:6px;cursor:pointer;"><input type="checkbox" class="mdr-drug" value="bdq"> Bedaquiline</label>
                         <label style="display:block;margin-bottom:6px;cursor:pointer;"><input type="checkbox" class="mdr-drug" value="lzd"> Linezolid</label>
                     </div>
-                    <div class="drug-group-section" style="background:var(--color-paper);padding:10px;border-radius:6px;border:1px solid var(--color-paper-3);">
-                        <h3 style="font-size:0.95em;margin:0 0 8px 0;color:var(--color-ink);border-bottom:1px solid var(--color-paper-3);padding-bottom:4px;">Group B</h3>
+                    <div class="drug-group-section" style="background:var(--color-paper);padding:10px;border-radius:6px;border:1px solid var(--color-rule-soft);">
+                        <h3 style="font-size:0.95em;margin:0 0 8px 0;color:var(--color-ink);border-bottom:1px solid var(--color-rule-soft);padding-bottom:4px;">Group B</h3>
                         <label style="display:block;margin-bottom:6px;cursor:pointer;"><input type="checkbox" class="mdr-drug" value="cfz"> Clofazimine</label>
                         <label style="display:block;margin-bottom:6px;cursor:pointer;"><input type="checkbox" class="mdr-drug" value="cs"> Cycloserine/Terizidone</label>
                     </div>
-                    <div class="drug-group-section" style="background:var(--color-paper);padding:10px;border-radius:6px;border:1px solid var(--color-paper-3);">
-                        <h3 style="font-size:0.95em;margin:0 0 8px 0;color:var(--color-ink);border-bottom:1px solid var(--color-paper-3);padding-bottom:4px;">Group C</h3>
+                    <div class="drug-group-section" style="background:var(--color-paper);padding:10px;border-radius:6px;border:1px solid var(--color-rule-soft);">
+                        <h3 style="font-size:0.95em;margin:0 0 8px 0;color:var(--color-ink);border-bottom:1px solid var(--color-rule-soft);padding-bottom:4px;">Group C</h3>
                         <label style="display:block;margin-bottom:6px;cursor:pointer;"><input type="checkbox" class="mdr-drug" value="e"> Ethambutol</label>
                         <label style="display:block;margin-bottom:6px;cursor:pointer;"><input type="checkbox" class="mdr-drug" value="dlm"> Delamanid</label>
                         <label style="display:block;margin-bottom:6px;cursor:pointer;"><input type="checkbox" class="mdr-drug" value="z"> Pyrazinamide</label>

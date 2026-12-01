@@ -53,7 +53,7 @@
             --accent-cyan: var(--color-accent);
             --accent-cyan-bright: var(--color-accent-mid);
             --accent-cyan-bg: var(--color-paper-2);
-            --accent-cyan-border: var(--color-paper-3);
+            --accent-cyan-border: var(--color-rule-soft);
 
         }
 
@@ -251,7 +251,7 @@
 
         /* Cycle Alert Banner */
         .cycle-alert-banner {
-            background: var(--accent-red-bright);
+            background: var(--clin-danger);
             color: var(--color-on-fill);
             padding: var(--space-sm) 18px;
             border-radius: 8px;
@@ -292,11 +292,15 @@
             transition: color 0.15s ease, background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease, opacity 0.15s ease;
             box-shadow: 0 2px 6px color-mix(in oklch, var(--color-ink) 6%, transparent);
         }
+        /* disabled: one flat, readable grey, never a faded version of a live colour */
+        :is(.btn-ctrl, .btn-rhythm, .btn-shock-fire, .btn-med, .btn-quick-med):disabled {
+            background: var(--color-paper-3); border: 1px dashed var(--color-muted); color: var(--color-muted); box-shadow: none;
+        }
+        :is(.btn-ctrl, .btn-rhythm, .btn-shock-fire, .btn-med, .btn-quick-med):disabled * { color: inherit; }
         .btn-ctrl:active:not(:disabled) {
             transform: translateY(1px);
         }
         .btn-ctrl:disabled {
-            opacity: 0.35;
             cursor: not-allowed;
             box-shadow: none;
         }
@@ -319,14 +323,14 @@
             background: var(--clin-urgent);
         }
         .btn-rosc-code {
-            background: linear-gradient(135deg, var(--clin-ok-fill) 0%, var(--color-accent-mid) 100%);
+            background: var(--clin-ok);
             color: var(--color-on-fill);
             flex: 2;
             min-width: 170px;
             box-shadow: 0 4px 14px color-mix(in oklch, var(--color-accent-mid) 25%, transparent);
         }
         .btn-rosc-code:hover:not(:disabled) {
-            background: linear-gradient(135deg, var(--clin-ok) 0%, var(--color-accent-mid) 100%);
+            background: var(--clin-ok-deep);
         }
         .btn-reset-code {
             background: var(--surface-sub);
@@ -406,7 +410,7 @@
             transition: color 0.15s ease, background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease, opacity 0.15s ease;
             text-align: center;
         }
-        .btn-rhythm:disabled { opacity: 0.35; cursor: not-allowed; }
+        .btn-rhythm:disabled { cursor: not-allowed; }
         .btn-rhythm-shockable {
             background: var(--clin-danger-bg);
             color: var(--clin-danger);
@@ -420,7 +424,7 @@
         .btn-rhythm-nonshockable {
             background: var(--color-paper-2);
             color: var(--color-focus);
-            border-color: var(--color-accent-soft);
+            border-color: var(--color-rule-soft);
         }
         .btn-rhythm-nonshockable:hover:not(:disabled) {
             background: var(--color-paper-3);
@@ -466,7 +470,6 @@
             background: var(--clin-danger-deep);
         }
         .btn-shock-fire:disabled {
-            opacity: 0.35;
             cursor: not-allowed;
             box-shadow: none;
         }
@@ -507,7 +510,7 @@
             justify-content: space-between;
             box-shadow: 0 1px 3px color-mix(in oklch, var(--color-ink) 4%, transparent);
         }
-        .btn-med:disabled { opacity: 0.35; cursor: not-allowed; box-shadow: none; }
+        .btn-med:disabled { cursor: not-allowed; box-shadow: none; }
         .btn-med-epi {
             background: var(--clin-neuro-bg);
             color: var(--clin-neuro-deep);
@@ -520,16 +523,16 @@
         .btn-med-amio {
             background: var(--color-paper-2);
             color: var(--color-accent-mid);
-            border-color: var(--color-paper-3);
+            border-color: var(--color-rule-soft);
         }
         .btn-med-amio:hover:not(:disabled) {
             background: var(--color-paper-2);
-            border-color: var(--color-accent-soft);
+            border-color: var(--color-rule-soft);
         }
         .btn-med-lido {
             background: var(--color-paper-2);
             color: var(--color-accent-mid);
-            border-color: var(--color-accent-soft);
+            border-color: var(--color-rule-soft);
             font-size: 12.5px;
         }
         .btn-med-lido:hover:not(:disabled) {
@@ -586,7 +589,7 @@
             background: var(--surface-hover);
             border-color: var(--rule-dark);
         }
-        .btn-quick-med:disabled { opacity: 0.35; cursor: not-allowed; }
+        .btn-quick-med:disabled { cursor: not-allowed; }
         .btn-quick-med span.dose-sub { font-size: 10.5px; color: var(--graphite); font-weight: normal; margin-top: 3px; }
 
         /* Accordion Collapsible Sections */
@@ -789,7 +792,7 @@
             align-items: baseline;
             gap: var(--space-sm);
             padding: 7px 0;
-            border-bottom: 1px solid var(--rule-light);
+            border-bottom: 1px solid var(--color-rule-soft);
             font-size: 13.5px;
             color: var(--ink);
         }
