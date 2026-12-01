@@ -146,7 +146,7 @@ const ED_COMPONENTS = {
     },
 
     /**
-     * Inject a sticky top navigation bar with home link and auto-detected title.
+     * Short title for narrow screens, from a "Name — guideline | Version x.y" title.
      */
     parseTitle: function(title) {
         let titleFull = title;
@@ -180,11 +180,77 @@ const ED_COMPONENTS = {
                 versionStr = `V${verMatch[1]}`;
             }
             
-            titleShort = `${coreName} ${versionStr}`.trim();
+            // "NSTEMI V2" already says which version it is
+            titleShort = (/\bV\d+$/.test(coreName) ? coreName : `${coreName} ${versionStr}`).trim();
         }
         return { titleFull, titleShort };
     },
 
+    /**
+     * Split a "Name — guideline | Version x.y" title into the bar's name and source line.
+     * "MNRH-ED" is dropped from the source line: the bar's home link already says it.
+     */
+    splitTitle: function(title) {
+        const parts = (title || '').replace(/\u00A0/g, ' ').split('—');
+        const detail = parts.slice(1).join('—')
+            .replace(/^\s*MNRH-ED(\s+(Guideline:|Clinical Tool))?\s*\|?/, '')
+            .replace(/\s*\|\s*/g, ', ')
+            .trim();
+        return { name: parts[0].trim(), detail };
+    },
+
+    /**
+     * The item key and version of a page that exists as V1 and V2, or null. Keys match the portal rows.
+     */
+    pageVersions: function(pathname) {
+        const m = /\/(rtpa|nstemi|antivenom|nihss)(-v2)?(?:\.html)?$/.exec(pathname || '');
+        return m ? { key: m[1], current: m[2] ? 'v2' : 'v1' } : null;
+    },
+
+    /**
+     * V1/V2 links for the top bar. A switch is remembered for the portal (er-hub-ver-<key>).
+     * The two forms share no data, so it asks first when the user has entered something.
+     */
+    buildVersionSwitch: function(versions) {
+        let touched = false;
+        ['input', 'change'].forEach(type => document.addEventListener(type, () => { touched = true; }, true));
+        const hasEntries = () => touched && Array.from(document.querySelectorAll('input, select, textarea')).some(el => {
+            if (el.type === 'checkbox' || el.type === 'radio') return el.checked !== el.defaultChecked;
+            if (el.tagName === 'SELECT') {
+                const opts = Array.from(el.options);
+                return el.selectedIndex !== Math.max(0, opts.findIndex(o => o.defaultSelected));
+            }
+            return el.value !== el.defaultValue;
+        });
+
+        const group = document.createElement('nav');
+        group.className = 'nav-switch';
+        group.setAttribute('aria-label', 'Version');
+        ['v1', 'v2'].forEach(ver => {
+            const a = document.createElement('a');
+            a.className = 'nav-switch-link';
+            a.dataset.ver = ver;
+            a.href = `${versions.key}${ver === 'v2' ? '-v2' : ''}.html`;
+            a.textContent = ver.toUpperCase();
+            if (ver === versions.current) a.setAttribute('aria-current', 'page');
+            a.addEventListener('click', (e) => {
+                if (ver === versions.current) { e.preventDefault(); return; }
+                if (e.metaKey || e.ctrlKey || e.shiftKey) return;
+                if (hasEntries() && !window.confirm(`Switch to ${ver.toUpperCase()}? Data entered on this page will be lost.`)) {
+                    e.preventDefault();
+                    return;
+                }
+                try { localStorage.setItem(`er-hub-ver-${versions.key}`, ver); } catch (_) {}
+            });
+            group.appendChild(a);
+        });
+        return group;
+    },
+
+    /**
+     * Inject the sticky top bar (shared/ui/top-bar.css): home link, page name (the page's h1),
+     * guideline and version under it, app version and connection.
+     */
     injectNavBar: function(homeHref, logoSrc, pageTitle, shortTitle) {
         if (typeof document !== 'undefined' && document.querySelector('.top-nav')) {
             return;
@@ -201,60 +267,58 @@ const ED_COMPONENTS = {
             title = title.replace(/&nbsp;/g, '\u00A0');
         }
         
-        const titleFull = title;
-        const titleShort = shortTitle || this.parseTitle(title).titleShort;
-        
-        const nav = document.createElement('nav');
-        nav.className = 'top-nav';
-        nav.setAttribute('role', 'navigation');
-
-        if (logoSrc) {
-            const img = document.createElement('img');
-            img.src = logoSrc;
-            img.className = 'nav-logo';
-            img.alt = 'Maharat Nakhon Ratchasima Hospital';
-            nav.appendChild(img);
+        let titleShort = shortTitle || this.parseTitle(title).titleShort;
+        let { name, detail } = this.splitTitle(title);
+        const versions = this.pageVersions(window.location.pathname);
+        if (versions) {
+            // the V1/V2 switch says which version this is
+            name = name.replace(/ V2$/, '');
+            titleShort = titleShort.replace(/ V\d+(\.\d+)*$/, '');
         }
 
-        const homeLink = document.createElement('a');
+        const make = (tag, cls, text) => {
+            const el = document.createElement(tag);
+            el.className = cls;
+            if (text) el.textContent = text;
+            return el;
+        };
+
+        const nav = make('header', 'top-nav');
+        const inner = make('div', 'nav-inner');
+        nav.appendChild(inner);
+
+        const homeLink = make('a', 'nav-home');
         homeLink.href = href;
-        homeLink.className = 'nav-home';
-        homeLink.setAttribute('aria-label', 'Home');
-        homeLink.textContent = 'Home';
-        nav.appendChild(homeLink);
+        homeLink.setAttribute('aria-label', 'MNRH-ED Hub, home');
+        homeLink.innerHTML = '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+        const img = make('img', 'nav-logo');
+        img.src = logoSrc || '../docs/Logo_of_Maharat_Nakhon_Ratchasima-removebg-preview.png';
+        img.alt = '';
+        homeLink.appendChild(img);
+        homeLink.appendChild(make('span', 'nav-hub', 'MNRH-ED Hub'));
+        inner.appendChild(homeLink);
 
         if (title) {
-            if (titleFull !== titleShort) {
-                const fullSpan = document.createElement('span');
-                fullSpan.className = 'nav-title nav-title-full';
-                fullSpan.setAttribute('aria-label', titleFull);
-                fullSpan.textContent = titleFull;
-
-                const shortSpan = document.createElement('span');
-                shortSpan.className = 'nav-title nav-title-short';
-                shortSpan.setAttribute('aria-label', titleShort);
-                shortSpan.textContent = titleShort;
-
-                nav.appendChild(fullSpan);
-                nav.appendChild(shortSpan);
-            } else {
-                const titleSpan = document.createElement('span');
-                titleSpan.className = 'nav-title';
-                titleSpan.setAttribute('aria-label', title);
-                titleSpan.textContent = title;
-                nav.appendChild(titleSpan);
-            }
+            const heading = make('div', 'nav-heading');
+            const h1 = make('h1', 'nav-title');
+            h1.appendChild(make('span', 'nav-title-full', name));
+            h1.appendChild(make('span', 'nav-title-short', titleShort));
+            heading.appendChild(h1);
+            if (detail) heading.appendChild(make('p', 'nav-detail', detail));
+            inner.appendChild(heading);
         }
+
+        if (versions) inner.appendChild(this.buildVersionSwitch(versions));
 
         // Right-aligned dynamic version badge automatically fetched from service-worker.js
         const verBadge = document.createElement('div');
         verBadge.className = 'nav-right';
         verBadge.id = 'nav-ver-display';
-        verBadge.style.cssText = 'margin-left: auto; font-size: 11px; opacity: 0.85; font-family: var(--font-mono, monospace); padding-right: 4px; display: flex; align-items: center; gap: 8px; color: var(--nav-ink, #F0EDE5);';
-        nav.appendChild(verBadge);
+        inner.appendChild(verBadge);
 
         const verText = document.createElement('span');
         verText.id = 'nav-ver-text';
+        verText.className = 'nav-ver';
         try {
             const cachedVer = localStorage.getItem('er-hub-cached-version');
             if (cachedVer) verText.textContent = cachedVer;
@@ -264,14 +328,12 @@ const ED_COMPONENTS = {
         const statusDot = document.createElement('span');
         statusDot.id = 'online-status';
         statusDot.className = 'nav-status';
-        statusDot.style.cssText = 'font-family: var(--font-body, sans-serif); font-size: 12px; flex-shrink: 0;';
         statusDot.setAttribute('role', 'status');
         // Connection as a word, matching the portal bar (no coloured dot).
         const paintStatus = (on) => {
             statusDot.textContent = on ? 'Online' : 'Offline';
             statusDot.dataset.state = on ? 'online' : 'offline';
             statusDot.setAttribute('aria-label', on ? 'Online' : 'Offline');
-            statusDot.style.fontWeight = on ? '400' : '700';
         };
         const isOnline = (typeof window !== 'undefined' && window.navigator && typeof window.navigator.onLine === 'boolean') ? window.navigator.onLine : (typeof navigator !== 'undefined' ? Boolean(navigator.onLine) : true);
         paintStatus(isOnline);

@@ -10,6 +10,7 @@
  * built: the project · redesign: polish · v2.0.0 */
 /* Shared Dose/navy tokens (same file as the portal); the vars below map the legacy names onto them. */
 @import url("./ui/tokens.css");
+@import url("./ui/top-bar.css");
 
 /* ===== Self-Hosted Fonts (Thai + Latin WOFF2 Subsets) ===== */
 /* Sarabun — Thai + Latin (400, 700) */
@@ -192,9 +193,6 @@
     --neutral-hover: var(--color-ink-2);
 
     /* Nav bar */
-    --nav-bg: var(--color-accent);
-    --nav-ink: var(--color-accent-ink);
-    --nav-rule: color-mix(in oklab, var(--color-accent-ink) 30%, transparent);
 
     /* Safety Tiers */
     --safety-safe-bg: var(--clin-ok-bg);
@@ -445,71 +443,7 @@ input[type="checkbox"] {
     display: none;
 }
 
-/* ===== Sticky Top Nav Bar ===== */
-.top-nav {
-    position: sticky;
-    top: 0;
-    z-index: 100;
-    width: calc(100% + (var(--page-pad) * 2));
-    margin-top: calc(var(--page-pad) * -1);
-    margin-left: calc(var(--page-pad) * -1);
-    margin-right: calc(var(--page-pad) * -1);
-    margin-bottom: 20px;
-    flex-shrink: 0;
-    display: flex;
-    align-items: center;
-    gap: var(--space-sm);
-    background: var(--nav-bg);
-    padding: 0 var(--space-lg);
-    height: 56px;
-    box-sizing: border-box;
-    color: var(--nav-ink);
-}
-
-/* the global ring is navy; on the navy bar it draws in the bar ink */
-.top-nav a:focus-visible,
-.top-nav button:focus-visible {
-    outline: 2px solid var(--nav-ink);
-    outline-offset: 2px;
-}
-
-.nav-logo {
-    height: 32px;
-    width: auto;
-    flex-shrink: 0;
-    border-radius: 4px;
-}
-
-.nav-home {
-    color: var(--nav-ink);
-    text-decoration: none;
-    font-weight: 700;
-    display: flex;
-    align-items: center;
-    gap: 6px;
-}
-
-.nav-title {
-    color: var(--nav-ink);
-    font-size: 14px;
-    border-left: 1px solid var(--nav-rule);
-    padding-left: var(--space-md);
-}
-
-.nav-title-short {
-    display: none;
-}
-
-.nav-right {
-    margin-left: auto;
-    font-size: 11px;
-    color: var(--nav-ink);
-    display: flex;
-    align-items: center;
-    font-family: var(--font-mono, monospace);
-    opacity: 0.85;
-    padding-right: var(--space-2xs);
-}
+/* The top bar lives in ui/top-bar.css (imported above). */
 
 /* ===== Buttons ===== */
 .btn {
@@ -692,18 +626,6 @@ input[type="checkbox"] {
     .inline-input-group label {
         width: 110px;
         text-align: left;
-    }
-    .nav-title-full {
-        display: none;
-    }
-    .nav-title-short {
-        display: inline;
-    }
-}
-
-@media (max-width: 768px) {
-    .top-nav {
-        padding: 0 var(--space-md);
     }
 }
 

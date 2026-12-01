@@ -55,12 +55,13 @@
             --accent-cyan-bg: var(--color-paper-2);
             --accent-cyan-border: var(--color-paper-3);
 
-            --page-pad: 0px;
         }
 
         * { box-sizing: border-box; }
 
         body {
+            --page-pad: 0px; /* body has no padding for the top bar to break out of */
+            --bar-max: 1072px;
             background-color: var(--paper);
             color: var(--ink);
             font-family: var(--font-ui);
@@ -85,62 +86,14 @@
             border-radius: 0;
         }
 
-        /* Sticky Top Nav overrides to match index.html Braun aesthetic */
-        .top-nav {
-            background: var(--color-accent) !important;
-            border-bottom: none !important;
-            box-shadow: none !important;
-            height: 64px;
-            box-sizing: border-box;
-            padding: 0 var(--space-lg) !important;
-            display: flex !important;
-            align-items: center !important;
-            justify-content: space-between !important;
-            margin-bottom: var(--space-md) !important;
-            width: 100% !important;
-            margin-left: 0 !important;
-            margin-right: 0 !important;
-            margin-top: 0 !important;
-        }
-
         /* Top Header & Toolbar */
         .resus-header {
             display: flex;
-            justify-content: space-between;
+            justify-content: flex-end;
             align-items: center;
-            padding: var(--space-2xs) 0 14px;
-            border-bottom: 2px solid var(--ink);
             flex-wrap: wrap;
             gap: var(--space-sm);
             margin-bottom: var(--space-md);
-        }
-
-        .resus-title-block {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-        }
-
-        .resus-badge {
-            background: var(--clin-urgent-deep);
-            color: var(--braun-white);
-            font-size: 11px;
-            font-weight: 800;
-            padding: var(--space-2xs) var(--space-xs);
-            border-radius: 4px;
-            font-family: var(--font-ui);
-        }
-
-        .resus-title {
-            font-size: 19px;
-            font-weight: 700;
-            margin: 0;
-            color: var(--ink);
-            display: flex;
-            align-items: center;
-            gap: var(--space-xs);
-            font-family: var(--font-ui);
-            letter-spacing: -0.01em;
         }
 
         .header-tools {
@@ -960,12 +913,8 @@
     <div id="nav-container" class="no-print"></div>
 
     <div class="container">
-        <!-- Resuscitation Header Bar -->
+        <!-- Patient mode, metronome and sound -->
         <header class="resus-header no-print">
-            <div class="resus-title-block">
-                <span class="resus-badge">ACLS 2026</span>
-                <h1 class="resus-title">Resuscitation Assistant & Timer</h1>
-            </div>
             <div class="header-tools">
                 <select aria-label="Patient mode (adult or pediatric)" id="patient-mode" class="tool-btn" onchange="updatePatientModeGuidance()" title="Patient Mode">
                     <option value="adult">Adult (≥ Puberty)</option>
@@ -1363,7 +1312,7 @@
     <script>
         document.addEventListener("DOMContentLoaded", () => {
             if (window.ED_COMPONENTS) {
-                ED_COMPONENTS.injectNavBar('../index.html', '../docs/Logo_of_Maharat_Nakhon_Ratchasima-removebg-preview.png');
+                ED_COMPONENTS.injectNavBar('../index.html', undefined, 'Resuscitation Timer — ACLS 2026');
             }
             initAudioSettings();
             initPrintHeaderMeta();

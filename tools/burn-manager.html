@@ -166,12 +166,11 @@
 <body class="tool-screen" data-screen="burn">
 
 <main class="screen burn-container">
-    <header class="screen-head">
-        <div>
-            <h1>Burn resuscitation</h1>
+    <!-- Print only: on screen the top bar carries the name and source -->
+    <div class="screen-head">
+            <h2>Burn resuscitation</h2>
             <p class="source">ATLS 11th edition, ABA 2023, Tintinalli 9th</p>
-        </div>
-    </header>
+    </div>
     <div class="burn-layout">
     <aside class="burn-summary" aria-label="Patient and TBSA summary">
 
@@ -1739,7 +1738,7 @@
     // ═══════════════════════════════════════════════
     if (typeof ED_COMPONENTS !== 'undefined' && ED_COMPONENTS.injectNavBar) {
         ED_COMPONENTS.injectNavBar(undefined, '../docs/Logo_of_Maharat_Nakhon_Ratchasima-removebg-preview.png',
-            'Burn Management & Resuscitation Hub', 'Burn Hub (ATLS 11th)');
+            'Burn Management & Resuscitation Hub — ATLS 11th edition, ABA 2023, Tintinalli 9th', 'Burn Hub');
     }
     recalculateAll(false);
 })();

@@ -134,7 +134,7 @@ Domain model and ubiquitous language for the ER Standing Order Hub — MNRH Emer
 | NSTEMI use-current-time | Defaults unchecked (blank dotted lines) |
 | Other 4 pages use-current-time | Default checked (auto-fill current time) |
 | A4 page | `@page { size: A4 portrait; margin: 0 }`, `page-break-inside: avoid` |
-| Nav in print | Hidden via `@media print` |
+| Nav in print | Hidden via `@media print` on orders, worksheets and ER NOTE; Score Hub, ABX, TB and Drip print the bar as their heading |
 | Home Medication print | Formats input values as dotted underlines, converting checkbox inputs into custom printed boxes with checks (✓) or blank squares. Features a "Print Blank Order" mode which saves, clears, and restores user inputs dynamically. |
 
 ## Asset Isolation Rule
@@ -351,7 +351,7 @@ Similarly, standalone tools in `tools/` (like `nihss.html` and `Urgent-Clinic-Ho
 - **Decision**:
   1. Full Hallmark redesign of `index.html` on the Dose theme (deal 3/3) through a new `shared/ui/` system; Braun stays for order pages and tools until they are redesigned. Fonts stay self-hosted (Inter Tight, Sarabun, JetBrains Mono).
   2. Every row visible at rest, grouped by urgency (Time-critical first). Prototype becomes a tag on the row. Supersedes the collapsible Prototype section.
-  3. V1 and V2 are two direct links; the last choice per item is remembered and becomes the row link. Supersedes ADR-28 (3D flip cards). Tilt removed. Amended 2026-11-30 (v3.10.3, by request): V1 and V2 are toggle buttons that only select; the row opens the selected version. v3.10.4, by request: the row takes the selected version's colour (V1 blue, V2 orchid).
+  3. V1 and V2 are two direct links; the last choice per item is remembered and becomes the row link. Supersedes ADR-28 (3D flip cards). Tilt removed. Amended 2026-11-30 (v3.10.3, by request): V1 and V2 are toggle buttons that only select; the row opens the selected version. v3.10.4, by request: the row takes the selected version's colour (V1 blue, V2 orchid). Row colour dropped in v3.11.0 (ADR-45).
   4. Type-to-filter search behind a top-bar magnifier, opened by the button or any keystroke, matching English names and Thai and English keywords; Enter opens the first match. An unlabelled recent row of up to four items.
   6. Follow-up the same day, by request: navy replaces the theme's green accent, the page heading and search hints are removed, and all UI text is English (`lang="en"`).
   7. Prototype work is set apart again, by request: an always-open Prototype section at the foot of the portal, below the active groups (not collapsed, so it stays one click away).
@@ -378,3 +378,13 @@ Similarly, standalone tools in `tools/` (like `nihss.html` and `Urgent-Clinic-Ho
   4. Known blue and nav literals in pages are replaced with tokens; local overrides of legacy names are removed so pages inherit the shared values. `tools/screen/tokens.css` mirrors the shared values.
   5. Tests that pinned old literals (`#007BFF`, `#24963e`, `--paper: #f8fafc`, nav `rgb(240, 237, 229)`, green status dot) now assert the tokens. SW cache `er-hub-v128`.
 - **Not changed**: ER NOTE's dark system, printed output, page layouts, clinical colour semantics.
+
+## ADR-45: The Portal's Top Bar on Every Page (2026-12-01)
+
+- **Context**: Orders and tools carried a navy bar unlike the portal's, five pages had their own variants, and ten repeated the bar's name in a heading below it.
+- **Decision**:
+  1. One bar, the portal's look, in `shared/ui/top-bar.css`, built by `injectNavBar`. Supersedes item 2 of ADR-44.
+  2. The bar holds the page's only on-screen heading (`h1`) and its guideline source. In-page titles are removed, or kept for print where the bar does not print.
+  3. Items with V1 and V2 carry the switch in the bar (`pageVersions`, `buildVersionSwitch`). Entered data is not carried over (no PHI between pages), so switching a filled form asks first. The portal row is no longer coloured, only its switch.
+  4. NIHSS V1/V2 load `shared/components.js` for the bar only. ER NOTE repeats the rules in `er-note.css` (Asset Isolation Rule).
+- **Not changed**: clinical content, doses, order and worksheet printouts.

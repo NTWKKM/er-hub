@@ -50,6 +50,7 @@
             font-family: var(--font-ui), "Sarabun", -apple-system, BlinkMacSystemFont, sans-serif;
             margin: 0;
             padding: 0;
+            --bar-max: 1408px;
             --page-pad: 0px; /* .top-nav breaks out by this amount; body has no padding here */
             min-height: 100vh;
             -webkit-font-smoothing: antialiased;
@@ -70,55 +71,6 @@
             padding: var(--space-sm) var(--space-md) var(--space-xl);
             box-sizing: border-box;
             overflow-x: hidden;
-        }
-
-        /* Page Header - Minimal & Clean */
-        .page-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            flex-wrap: wrap;
-            gap: var(--space-xs);
-            margin-bottom: var(--space-sm);
-            padding-bottom: 10px;
-            border-bottom: 1px solid var(--rule);
-        }
-        .page-header-title {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-        }
-        .page-header h1 {
-            margin: 0;
-            font-size: 1.35rem;
-            color: var(--brand-green);
-            font-weight: 800;
-            letter-spacing: -0.01em;
-        }
-        .page-header-subtitle {
-            margin: var(--space-3xs) 0 0 0;
-            font-size: 0.8rem;
-            color: var(--text-muted);
-        }
-        .btn-back {
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            padding: 6px var(--space-sm);
-            border-radius: 6px;
-            border: 1px solid var(--card-border);
-            background: var(--surface-card);
-            color: var(--text-main);
-            text-decoration: none;
-            font-weight: 600;
-            font-size: 0.82rem;
-            min-height: 40px;
-            box-sizing: border-box;
-            transition: color 150ms ease, background-color 150ms ease, border-color 150ms ease, box-shadow 150ms ease, transform 150ms ease, opacity 150ms ease;
-        }
-        .btn-back:hover {
-            background: var(--surface-hover);
-            border-color: var(--brand-green);
         }
 
         /* Horizontal 2-Module Layout */
@@ -1128,24 +1080,6 @@
 <body class="theme-neutral">
 
     <div class="portal-wrapper" id="main-content">
-        <!-- Top Title Header -->
-        <header class="page-header" role="banner">
-            <div class="page-header-title">
-                <div>
-                    <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
-                        <h1>Antimicrobial Renal Dosing</h1>
-                        <span class="badge-class" style="background: var(--clin-warn-bg); color: var(--clin-urgent); border-color: var(--clin-warn-fill); font-weight: 800; font-size: 0.75rem; padding: 3px 8px; border-radius: 4px;">Prototype</span>
-                    </div>
-                    <p class="page-header-subtitle">Stanford Antimicrobial Safety Protocol (2026) · Dual CrCl &amp; eGFR Clearance Table</p>
-                </div>
-            </div>
-            <div>
-                <a href="../index.html" class="btn-back" aria-label="Back to ER Portal">
-                    ← Home Portal
-                </a>
-            </div>
-        </header>
-
         <div class="layout-horizontal">
             <!-- ==============================================================
                  MODULE 1: Patient Parameters & Renal Clearance (Collapsible)
@@ -1490,8 +1424,8 @@ Please calculate parameters and select an antimicrobial to view clinical prescri
                 ED_COMPONENTS.injectNavBar(
                     '../index.html',
                     '../docs/Logo_of_Maharat_Nakhon_Ratchasima-removebg-preview.png',
-                    'Antimicrobial Renal Dosing Guide',
-                    'Abx Renal Dosing'
+                    'Antimicrobial Renal Dosing Guide (CrCl & eGFR) — Prototype, Stanford Antimicrobial Safety Protocol (2026)',
+                    'Abx Renal Dosing (Prototype)'
                 );
             }
 

@@ -29,23 +29,6 @@
             border-radius: 8px;
         }
 
-        .score-hub-header {
-            margin-bottom: 20px;
-            padding-bottom: var(--space-sm);
-            border-bottom: 2px solid var(--rule);
-        }
-        .score-hub-header h2 {
-            margin: 0;
-            font-size: 1.4em;
-            color: var(--ink);
-            font-family: var(--font-ui), sans-serif;
-            letter-spacing: -0.01em;
-        }
-        .score-hub-header p {
-            margin: var(--space-2xs) 0 0;
-            color: var(--graphite);
-            font-size: 0.9em;
-        }
         /* Search Bar & Instant Filter */
         .search-container {
             margin-bottom: 20px;
@@ -432,11 +415,6 @@
 
 <div class="container">
     <div class="form-container">
-        <div class="score-hub-header">
-            <h2>Clinical Score & Risk Hub — ED MNRH</h2>
-            <p>ระบบรวมเครื่องมือคำนวณและประเมินความเสี่ยงทางการแพทย์ฉุกเฉิน</p>
-        </div>
-
         <!-- Instant Score Search Bar -->
         <div class="search-container" role="search">
             <div class="search-input-wrap">
@@ -1262,7 +1240,7 @@
     // Initialize sticky top navigation bar
     document.addEventListener('DOMContentLoaded', () => {
         if (window.ED_COMPONENTS && ED_COMPONENTS.injectNavBar) {
-            ED_COMPONENTS.injectNavBar();
+            ED_COMPONENTS.injectNavBar(undefined, undefined, 'Clinical Score & Risk Hub');
         }
         // Run initial calculations for default states
         calcAWS();

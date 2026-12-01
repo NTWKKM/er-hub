@@ -15,6 +15,7 @@
 /* shared/base.css lays the nav out from --page-pad; drive it from the gutter */
 body.tool-screen {
   --page-pad: var(--gutter);
+  --bar-max: var(--container);
   display: block;
   padding: var(--page-pad) var(--page-pad) var(--space-2xl);
   background: var(--color-paper);
@@ -25,9 +26,10 @@ body.tool-screen {
 
 .screen { width: 100%; max-width: var(--container); margin: var(--space-lg) auto 0; display: grid; gap: var(--space-lg); }
 
-/* ── Header ─────────────────────────────────────────────────── */
-.screen-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: var(--space-sm) var(--space-lg); padding-bottom: var(--space-md); border-bottom: var(--rule-hair) solid var(--color-rule-2); }
-.screen-head h1 { font-size: var(--text-2xl); line-height: 1.15; max-width: 28ch; }
+/* ── Printed heading (the top bar is the heading on screen) ─── */
+@media screen { .screen-head { display: none; } }
+.screen-head { padding-bottom: var(--space-md); border-bottom: var(--rule-hair) solid var(--color-rule-2); }
+.screen-head h2 { font-size: var(--text-2xl); line-height: 1.15; max-width: none; }
 .screen-head .source { color: var(--color-muted); font-size: var(--text-sm); margin-top: var(--space-2xs); }
 
 /* ── Panels ─────────────────────────────────────────────────── */

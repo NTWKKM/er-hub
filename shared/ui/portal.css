@@ -11,8 +11,6 @@
 
 :root {
   --color-surface: var(--glint);
-  --ver1-bg: oklch(95% 0.028 245); --ver1-hover: oklch(92.5% 0.04 245); --ver1-on: oklch(86% 0.065 245);
-  --ver2-bg: oklch(95% 0.028 322); --ver2-hover: oklch(92.5% 0.04 322); --ver2-on: oklch(86% 0.065 322);
   --container: 960px;
   --row-min: 60px;
 }
@@ -110,7 +108,7 @@ body { min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: col
 .group--proto .list { background: var(--color-paper-2); box-shadow: none; outline: var(--rule-hair) dashed var(--color-muted); outline-offset: -1px; }
 .group--proto .row:hover { background: var(--color-paper-3); }
 
-/* V1 / V2: two toggle buttons, the row opens the selected one and takes its colour (V1 blue, V2 orchid) */
+/* V1 / V2: two toggle buttons, the row opens the selected one; only the pressed button is coloured (V1 blue, V2 orchid) */
 .ver { position: relative; z-index: 2; display: inline-flex; border-radius: var(--radius-input); box-shadow: 0 0 0 1px var(--color-rule); background: var(--color-paper); }
 .ver-btn {
   display: inline-flex; align-items: center; justify-content: center; min-width: 48px; min-height: 40px; padding: 0 var(--space-sm);
@@ -122,12 +120,9 @@ body { min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: col
 .ver-btn:hover { background: var(--color-paper-2); color: var(--color-ink); }
 .ver-btn:active { background: var(--color-paper-3); }
 .ver-btn:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
-.row:has(.ver-btn[data-ver="v1"][aria-pressed="true"]) { --row-bg: var(--ver1-bg); --row-hover: var(--ver1-hover); --row-on: var(--ver1-on); }
-.row:has(.ver-btn[data-ver="v2"][aria-pressed="true"]) { --row-bg: var(--ver2-bg); --row-hover: var(--ver2-hover); --row-on: var(--ver2-on); }
-.row:has(.ver-btn[aria-pressed="true"]) { background: var(--row-bg); }
-.row:has(.ver-btn[aria-pressed="true"]):hover { background: var(--row-hover); }
-.row:has(.ver-btn[aria-pressed="true"]):has(.row-link:active) { background: var(--row-on); }
-.ver-btn[aria-pressed="true"] { background: var(--row-on); color: var(--color-ink); font-weight: 500; }
+.ver-btn[aria-pressed="true"] { color: var(--color-ink); font-weight: 500; }
+.ver-btn[data-ver="v1"][aria-pressed="true"] { background: var(--color-ver1); }
+.ver-btn[data-ver="v2"][aria-pressed="true"] { background: var(--color-ver2); }
 
 /* Filtered empty state */
 .empty { margin-top: var(--space-xl); padding: var(--space-lg); border-radius: var(--radius-card); background: var(--color-paper-2); }
