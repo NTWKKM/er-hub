@@ -1,5 +1,10 @@
 # Changelog
 
+## [3.11.2] — 2026-12-01
+
+- **Top bar:** the logo sits directly on the navy bar; the white plate is gone on the portal, every order and tool, and ER NOTE. It is a new file, `docs/logo-top-bar.png`, cropped to the mark with the cross filled white. Favicon and printed logos keep the original.
+- **Tests:** 738 pass. SW cache `er-hub-v140`.
+
 ## [3.11.1] — 2026-12-01
 
 - **Top bar:** solid deep navy (`--bar-*` tokens) with white text on the portal, every order and tool, and ER NOTE. The logo sits on a white plate, and page text no longer shows through the bar or the action bar.

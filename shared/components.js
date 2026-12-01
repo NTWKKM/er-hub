@@ -296,7 +296,7 @@ const ED_COMPONENTS = {
         homeLink.setAttribute('aria-label', 'MNRH-ED Hub, home');
         homeLink.innerHTML = '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
         const img = make('img', 'nav-logo');
-        img.src = logoSrc || '../docs/Logo_of_Maharat_Nakhon_Ratchasima-removebg-preview.png';
+        img.src = logoSrc || '../docs/logo-top-bar.png';
         img.alt = '';
         homeLink.appendChild(img);
         homeLink.appendChild(make('span', 'nav-hub', 'MNRH-ED Hub'));

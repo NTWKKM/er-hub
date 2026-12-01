@@ -27,7 +27,7 @@
 .nav-home:hover { background: var(--bar-hover); }
 .nav-home:active { transform: translateY(1px); background: var(--bar-active); }
 .top-nav a:focus-visible { outline: 2px solid var(--bar-focus); outline-offset: 2px; }
-.nav-logo { display: block; height: 36px; width: auto; box-sizing: border-box; padding: var(--space-3xs); border-radius: var(--space-xs); background: var(--glint); }
+.nav-logo { display: block; height: 36px; width: auto; }
 .nav-hub { font-weight: 400; font-size: var(--text-md); letter-spacing: -0.01em; white-space: nowrap; }
 .nav-heading { flex: 1; min-width: 0; padding-left: var(--space-md); border-left: var(--rule-hair) solid var(--bar-rule); }
 .top-nav .nav-title {
