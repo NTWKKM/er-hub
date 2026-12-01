@@ -2,11 +2,11 @@
  * dismissed 67 · ER NOTE is the wordmark; NSTEMI, GCS / E V M and MEWS AVPU are clinical acronyms typed as written
  * built: the project · redesign: polish · v2.0.0 */
 :root{
-  --paper:#f4f2ec;
-  --paper-2:#ebe7df;
+  --paper:#ebe8e0;
+  --paper-2:#dfdacf;
   --ink:#1a1a1a;
-  --muted:#6e6b63;
-  --line:#d9d5cb;
+  --muted:#57544c;
+  --line:#b5afa2;
   --accent:#5E6AD2;
   --accent-2:#49628d;
   --danger:var(--clin-danger);
@@ -17,8 +17,8 @@
   --on-fill:oklch(99% 0.004 255);
   --accent-deep:oklch(38% 0.13 275);
   --accent-soft:oklch(93% 0.035 275);
-  --bar-paper:oklch(97.6% 0.008 85); --bar-hover:oklch(92.5% 0.022 255); --bar-rule:oklch(87% 0.014 250);
-  --bar-ink:oklch(21% 0.03 260); --bar-ink-2:oklch(31% 0.03 260); --bar-muted:oklch(48% 0.025 258); --bar-focus:oklch(42% 0.13 262);
+  --bar-bg:oklch(29% 0.085 264); --bar-hover:oklch(38% 0.085 263); --bar-active:oklch(44% 0.085 263); --bar-rule:oklch(50% 0.07 262);
+  --bar-ink:oklch(99% 0.004 255); --bar-ink-2:oklch(93% 0.015 255); --bar-muted:oklch(85% 0.03 255); --bar-focus:oklch(88% 0.1 90);
   --bar-max:1048px; --font-outlier:"JetBrains Mono", ui-monospace, monospace;
   --text-xs:0.75rem; --text-sm:0.875rem; --text-md:1rem; --text-lg:1.2rem;
   --radius-input:10px; --rule-hair:1px; --z-dropdown:100; --dur-micro:120ms; --ease-out:cubic-bezier(0.16, 1, 0.3, 1);
@@ -40,24 +40,31 @@
   --anat-wound:#c0392b;
   --anat-wound-edge:#8b2818;
   --anat-saliva:#7eb8e8;
-  --clin-danger-bg: oklch(97% 0.016 25); --clin-danger-tint: oklch(93% 0.04 25); --clin-danger-edge: oklch(85% 0.08 25);
+  --clin-danger-bg: oklch(97% 0.016 25); --clin-danger-tint: oklch(93% 0.04 25); --clin-danger-edge: oklch(74% 0.12 25);
   --clin-danger-fill: oklch(62% 0.2 27); --clin-danger: oklch(52% 0.19 27); --clin-danger-deep: oklch(42% 0.15 27); --clin-danger-dark: oklch(32% 0.11 27);
 
-  --clin-urgent-bg: oklch(97.5% 0.018 60); --clin-urgent-tint: oklch(93.5% 0.045 60); --clin-urgent-edge: oklch(86% 0.09 58);
+  --clin-urgent-bg: oklch(97.5% 0.018 60); --clin-urgent-tint: oklch(93.5% 0.045 60); --clin-urgent-edge: oklch(76% 0.12 55);
   --clin-urgent-fill: oklch(68% 0.18 48); --clin-urgent: oklch(54% 0.16 45); --clin-urgent-deep: oklch(44% 0.13 42); --clin-urgent-dark: oklch(34% 0.09 40);
 
-  --clin-warn-bg: oklch(98% 0.022 90); --clin-warn-tint: oklch(94.5% 0.06 92); --clin-warn-edge: oklch(87% 0.1 85);
+  --clin-warn-bg: oklch(98% 0.022 90); --clin-warn-tint: oklch(94.5% 0.06 92); --clin-warn-edge: oklch(77% 0.12 82);
   --clin-warn-fill: oklch(78% 0.15 75); --clin-warn: oklch(52% 0.11 65); --clin-warn-deep: oklch(43% 0.09 60); --clin-warn-dark: oklch(33% 0.065 58);
 
-  --clin-ok-bg: oklch(97.5% 0.02 155); --clin-ok-tint: oklch(93.5% 0.045 155); --clin-ok-edge: oklch(86% 0.08 155);
+  --clin-ok-bg: oklch(97.5% 0.02 155); --clin-ok-tint: oklch(93.5% 0.045 155); --clin-ok-edge: oklch(74% 0.1 155);
   --clin-ok-fill: oklch(66% 0.15 152); --clin-ok: oklch(50% 0.12 150); --clin-ok-deep: oklch(41% 0.1 150); --clin-ok-dark: oklch(31% 0.07 152);
 
-  --clin-neuro-bg: oklch(97% 0.016 305); --clin-neuro-tint: oklch(93% 0.04 305); --clin-neuro-edge: oklch(85% 0.07 305);
+  --clin-neuro-bg: oklch(97% 0.016 305); --clin-neuro-tint: oklch(93% 0.04 305); --clin-neuro-edge: oklch(74% 0.1 305);
   --clin-neuro-fill: oklch(60% 0.17 303); --clin-neuro: oklch(50% 0.17 303); --clin-neuro-deep: oklch(41% 0.14 303); --clin-neuro-dark: oklch(31% 0.1 303);
 
   --clin-highlight: oklch(93% 0.09 95);
 }
+/* Print keeps the lighter values: the A4 output does not follow the screen's contrast. */
+@media print { :root {
+  --paper:#f4f2ec; --paper-2:#ebe7df; --muted:#6e6b63; --line:#d9d5cb;
+  --clin-danger-edge: oklch(85% 0.08 25); --clin-urgent-edge: oklch(86% 0.09 58); --clin-warn-edge: oklch(87% 0.1 85);
+  --clin-ok-edge: oklch(86% 0.08 155); --clin-neuro-edge: oklch(85% 0.07 305);
+} }
 * { box-sizing:border-box; }
+::placeholder { color:var(--muted); opacity:1; }
 html,body { margin:0; padding:0; overflow-x:clip; background:var(--paper); color:var(--ink); font-family:var(--font-ui); font-size:15px; line-height:1.45; }
 body { --page-pad:16px; padding:0; min-height:100vh; display:flex; flex-direction:column; }
 a { color:var(--accent-2); text-decoration:none; }
@@ -67,9 +74,8 @@ a { color:var(--accent-2); text-decoration:none; }
   position: sticky; top: 0; z-index: var(--z-dropdown); flex-shrink: 0; box-sizing: border-box;
   width: 100%;
   margin: 0;
-  background: color-mix(in oklab, var(--bar-paper) 94%, transparent);
+  background: var(--bar-bg);
   border-bottom: var(--rule-hair) solid var(--bar-rule);
-  backdrop-filter: saturate(1.2);
   color: var(--bar-ink); font-family: var(--font-ui); line-height: 1.3;
 }
 .nav-inner {
@@ -84,9 +90,9 @@ a { color:var(--accent-2); text-decoration:none; }
   transition: background-color var(--dur-micro) var(--ease-out), transform var(--dur-micro) var(--ease-out);
 }
 .nav-home:hover { background: var(--bar-hover); }
-.nav-home:active { transform: translateY(1px); background: var(--bar-rule); }
+.nav-home:active { transform: translateY(1px); background: var(--bar-active); }
 .top-nav a:focus-visible { outline: 2px solid var(--bar-focus); outline-offset: 2px; }
-.nav-logo { display: block; height: 32px; width: auto; }
+.nav-logo { display: block; height: 36px; width: auto; box-sizing: border-box; padding: var(--space-3xs); border-radius: var(--space-xs); background: var(--surface); }
 .nav-hub { font-weight: 400; font-size: var(--text-md); letter-spacing: -0.01em; white-space: nowrap; }
 .nav-heading { flex: 1; min-width: 0; padding-left: var(--space-md); border-left: var(--rule-hair) solid var(--bar-rule); }
 .top-nav .nav-title {

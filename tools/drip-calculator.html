@@ -153,7 +153,7 @@
             background: var(--color-paper);
             padding: 3px;
             border-radius: 6px;
-            border: 1px solid var(--color-paper-3);
+            border: 1px solid var(--color-rule-soft);
         }
 
         .drop-factor-btn {
@@ -197,7 +197,7 @@
                 bottom: 0;
                 background: var(--color-surface);
                 box-shadow: 0 -4px 12px color-mix(in oklch, var(--color-ink) 10%, transparent);
-                border-top: 1px solid var(--color-paper-3);
+                border-top: 1px solid var(--color-rule-soft);
                 z-index: 100;
                 margin-left: -15px;
                 margin-right: -15px;
@@ -319,7 +319,7 @@
                             <button type="button" class="drop-factor-btn" id="factor-btn-15" data-factor="15">Blood (15 gtt/mL)</button>
                         </div>
                     </div>
-                    <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 14px; background: var(--color-paper); padding: 10px 14px; border-radius: 6px; border: 1px solid var(--color-paper-3);">
+                    <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 14px; background: var(--color-paper); padding: 10px 14px; border-radius: 6px; border: 1px solid var(--color-rule-soft);">
                         <div style="display: flex; align-items: baseline; gap: 8px;">
                             <span id="res-drop-rate" style="font-size: 2em; font-weight: 800; font-family: var(--font-mono, monospace); color: var(--color-accent);">--</span>
                             <span style="font-size: 14px; font-weight: 700; color: var(--color-accent);">gtt/min (หยด/นาที)</span>
@@ -516,8 +516,8 @@
                 
                 // Add visual cue for disabled state
                 if (!isWeightBased) {
-                    weightInput.style.backgroundColor = '#f0f0f0';
-                    weightInput.style.color = '#888';
+                    weightInput.style.backgroundColor = 'var(--color-paper-3)';
+                    weightInput.style.color = 'var(--color-ink-2)';
                     weightSlider.style.opacity = '0.4';
                 } else {
                     weightInput.style.backgroundColor = '';

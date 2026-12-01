@@ -30,7 +30,7 @@ Domain model and ubiquitous language for the ER Standing Order Hub — MNRH Emer
 | **NIHSS** | National Institutes of Health Stroke Scale. 11-item neurological deficit score (0–42). Standalone scoring worksheet (`tools/nihss.html`), linked from rtpa.html toolbar via "NIHSS เปล่า" popup button. |
 | **Blank Print** | Pre-formatted standing order sheet with all calculated fields as dotted lines and all checkboxes as ☐. Four pathways: PDF open (4 pages: stemi, pe, heparin, sedation), HTML blank via `ED_BLANK_PRINT.apply()` (rtpa/nstemi/antivenom), popup print via `tools/nihss.html?print-blank-direct=true` (NIHSS), or non-destructive print blank button (Home Medication). |
 | **Urgent Clinic Home Medication** | Standalone home medication and emergency immunization checklist worksheet (`tools/Urgent-Clinic-Home-Medication.html`) for discharge clinical documentation, with auto-save, plain-text clipboard copy, and A4 print blank support. |
-| **Active / Prototype Release States** | Classification of portal hub items. Active releases (01 rt-PA, 02 NSTEMI, T1 Drip Calc, T2 NIHSS, T3 Electrolyte Hub, T4 Burn Hub, T5 TB Calc, T6 MgSO4, T7 Home Meds, T8 Score Hub) are production-ready (since ADR-42 the portal lists both kinds in urgency groups, with Prototype as a tag on the row). Prototypes (03 STEMI, 04 PE, 05 Heparin, 06 Antivenom, 07 Sedation, 08 Anaphylaxis, T9 ER Note, T10 RSI, T11 Resus Timer) are under evaluation (in the collapsible Prototype section). |
+| **Active / Prototype Release States** | Classification of portal hub items. Active releases (01 rt-PA, 02 NSTEMI, T1 Drip Calc, T2 NIHSS, T3 Electrolyte Hub, T4 Burn Hub, T5 TB Calc, T6 MgSO4, T7 Home Meds, T8 Score Hub) are production-ready (one portal list, ADR-47). Prototypes (03 STEMI, 04 PE, 05 Heparin, 06 Antivenom, 07 Sedation, 08 Anaphylaxis, T9 ER Note, T10 RSI, T11 Resus Timer) are under evaluation (in the always-open Prototype section). |
 | **Anaphylaxis** | Life-threatening systemic hypersensitivity reaction. First-line therapy is immediate Epinephrine IM (1:1000) 0.01 mg/kg (adult 0.3–0.5 mg, peds max 0.3 mg) into mid-outer thigh. |
 | **RSI (Rapid Sequence Intubation)** | High-risk emergency airway management procedure utilizing simultaneous administration of an induction agent and neuromuscular blocking paralytic to rapidly secure the airway while minimizing aspiration risk. |
 | **SOAP-ME** | Standardized pre-intubation safety checklist acronym: Suction, Oxygen, Airway, Pharmacy/Positioning, Monitoring, Equipment. |
@@ -388,3 +388,17 @@ Similarly, standalone tools in `tools/` (like `nihss.html` and `Urgent-Clinic-Ho
   3. Items with V1 and V2 carry the switch in the bar (`pageVersions`, `buildVersionSwitch`). Entered data is not carried over (no PHI between pages), so switching a filled form asks first. The portal row is no longer coloured, only its switch.
   4. NIHSS V1/V2 load `shared/components.js` for the bar only. ER NOTE repeats the rules in `er-note.css` (Asset Isolation Rule).
 - **Not changed**: clinical content, doses, order and worksheet printouts.
+
+## ADR-46: Navy Top Bar and Stronger Screen Contrast (2026-12-01)
+
+- **Context**: The paper bar, paper page and white cards were nearly one colour, hairlines were faint, and text scrolled visibly through the 94% bar. Text mostly passed 4.5:1; the surfaces did not separate.
+- **Decision**:
+  1. The one bar of ADR-45 is solid navy (`--bar-*`). Supersedes its colour only; structure and the version switch stay.
+  2. Contrast is raised in the shared tokens, not page by page. Values in DESIGN.md, Contrast Steps.
+  3. Print media restores the former token values, so A4 output does not follow screen contrast changes.
+- **Not changed**: clinical content, doses, clinical colour meaning, ER NOTE's indigo accent, rt-PA canvas `#ECECEE`.
+
+## ADR-47: One Active List on the Portal (2026-12-01)
+
+- **Context**: Active items were split into Time-critical and Orders and tools, so the codes ran out of sequence.
+- **Decision**: One list, Orders and tools: 01, 02, T1, T2, T5, T3, T4, T6, T7, T8, by request. Supersedes the urgency grouping in item 2 of ADR-42. Prototype stays at the foot.

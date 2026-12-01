@@ -244,7 +244,7 @@ Offline antimicrobial dose-adjustment tool powered by `shared/abx-engine.js`. Co
 ### Portal Hub (`index.html`)
 
 Main entry point, styled by `shared/ui/portal.css` (Hallmark Dose system, see DESIGN.md § 0).
-A magnifier in the top bar opens the search field (`#hub-search`; any keystroke on the page opens it, Enter opens the first match), above an unlabelled recent row (`localStorage` `er-hub-recent`) and always-open groups: Time-critical and Orders and tools (active), then Prototype. Every destination is one click.
+A magnifier in the top bar opens the search field (`#hub-search`; any keystroke on the page opens it, Enter opens the first match), above an unlabelled recent row (`localStorage` `er-hub-recent`) and two always-open groups: Orders and tools (active), then Prototype. Every destination is one click.
 Prototypes sit apart in their own always-open section at the foot. Dual-version items (rt-PA, NSTEMI, NIHSS, Antivenom) show V1 and V2 as direct links; the last choice is stored in `localStorage` (`er-hub-ver-<key>`) and becomes the row's target. A classic inline script owns search, recent and version memory; it degrades to plain V1 links without script.
 Registers service worker for offline PWA support with dynamic reload notification.
 Redirect script validates `order` slug against allow-list.
@@ -337,7 +337,7 @@ node --test tests/*.test.js
 
 ### 2. System & Architectural Guards (6 Files)
 - [`components.test.js`](file:///Users/ntwkkm/er-hub/tests/components.test.js): Thai Buddhist Era date formatting (`fmtDate`), 24h Thai time (`fmtTime`), standing order title parsing (`parseTitle`), dynamic navbar DOM injection (`injectNavBar`), version badge (`#nav-ver-display`, `#nav-ver-text`), and network status (`#online-status`).
-- [`index-portal.test.js`](file:///Users/ntwkkm/er-hub/tests/index-portal.test.js): Portal register: every destination one click with nothing collapsed, active time-critical group first, Prototype section apart at the foot, V1/V2 select-only buttons and remembered version (including corrupt storage), recent list, top-bar search (button, typing anywhere, Enter, Esc), English-only UI, accessible names.
+- [`index-portal.test.js`](file:///Users/ntwkkm/er-hub/tests/index-portal.test.js): Portal register: every destination one click with nothing collapsed, active list first in its set order, Prototype section apart at the foot, V1/V2 select-only buttons and remembered version (including corrupt storage), recent list, top-bar search (button, typing anywhere, Enter, Esc), English-only UI, accessible names.
 - [`order-action-bar.test.js`](file:///Users/ntwkkm/er-hub/tests/order-action-bar.test.js): `injectActionBar` proxy and submit modes, disabled mirroring with reason, one-click print, no print and no stale order on invalid input, warning hold and re-arm, Clear, hidden-not-removed sources, float-bar suppression, HN focus, and a per-page check that all 11 orders link the stylesheet and name ids that exist.
 - [`rtpa-remediation.test.js`](file:///Users/ntwkkm/er-hub/tests/rtpa-remediation.test.js): rt-PA V1/V2 live order: print guards, unusual-weight reprint, colour token names and values, one BP boundary across the packet, TNK Page 4 exam line, TNK wording on Page 1.
 - [`stemi-sk-retract.test.js`](file:///Users/ntwkkm/er-hub/tests/stemi-sk-retract.test.js): The repeat-SK hard stop retracts an earlier SK order.

@@ -1,5 +1,5 @@
 /* Hallmark · shape: app screen · genre: modern-minimal · theme: Dose, accent recoloured navy by request (deal 3/3, seed emergency-department-standing-order-hub-f56c·7bae3cd4·2026-11-29·r0) · redesign: full
- * nav: top bar, logo, hub name, search behind a magnifier, version and connection as words · signature: one filterable register of every order and tool, time-critical first, V1 and V2 as direct links · states: full, filtered-empty, offline, update-waiting · dose: white, accent navy (hue 262) by request
+ * nav: top bar, logo, hub name, search behind a magnifier, version and connection as words · signature: one filterable register of every order and tool, one active list, V1 and V2 as direct links · states: full, filtered-empty, offline, update-waiting · dose: white, accent navy (hue 262) by request
  * axes: light/grotesk-sans/cool · posture: committed · contrast: pass · v2.0.0 */
 /* Hallmark · pre-emit critique: P4 H4 E3 S4 R4 V3 · weakest: E, the register is plain rows on purpose; search lives behind the top-bar magnifier and opens on any keystroke, so the register starts at the top of the screen */
 /* Hallmark · waive 49b · long clinical titles (MgSO4, TB) wrap to two lines only at 320px · a drug or protocol name is never truncated or ellipsised */
@@ -20,30 +20,29 @@ body { min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: col
 /* ---------- Top bar ---------- */
 .bar {
   position: sticky; top: 0; z-index: var(--z-sticky-nav);
-  background: color-mix(in oklab, var(--color-paper) 94%, transparent);
-  border-bottom: var(--rule-hair) solid var(--color-rule);
-  backdrop-filter: saturate(1.2);
+  background: var(--bar-bg); color: var(--bar-ink);
+  border-bottom: var(--rule-hair) solid var(--bar-rule);
 }
 .bar-inner {
   max-width: var(--container); margin-inline: auto; padding: var(--space-xs) var(--space-lg);
   display: flex; align-items: center; gap: var(--space-sm); min-height: 56px;
 }
-.bar-logo { height: 32px; width: auto; }
+.bar-logo { height: 36px; width: auto; padding: var(--space-3xs); border-radius: var(--space-xs); background: var(--glint); }
 .bar-name { font-family: var(--font-display); font-weight: 700; font-size: var(--text-lg); letter-spacing: -0.01em; margin-right: auto; }
-.bar-meta { display: flex; align-items: center; gap: var(--space-sm); font-size: var(--text-sm); color: var(--color-muted); }
+.bar-meta { display: flex; align-items: center; gap: var(--space-sm); font-size: var(--text-sm); color: var(--bar-muted); }
 .bar-ver { font-family: var(--font-outlier); font-variant-numeric: tabular-nums; font-size: var(--text-xs); }
-.bar-status[data-state="offline"] { color: var(--color-ink); font-weight: 700; }
+.bar-status[data-state="offline"] { color: var(--bar-ink); font-weight: 700; }
 
 /* ---------- Search in the top bar ---------- */
 .bar-search {
   display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; padding: 0;
-  border: 0; border-radius: var(--radius-input); background: transparent; color: var(--color-ink); cursor: pointer;
+  border: 0; border-radius: var(--radius-input); background: transparent; color: var(--bar-ink); cursor: pointer;
   transition: background-color var(--dur-micro) var(--ease-out), transform var(--dur-micro) var(--ease-out);
 }
-.bar-search:hover { background: var(--color-paper-3); }
-.bar-search:active { transform: translateY(1px); background: var(--color-rule); }
-.bar-search:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
-.bar-search[aria-expanded="true"] { background: var(--color-accent); color: var(--color-accent-ink); }
+.bar-search:hover { background: var(--bar-hover); }
+.bar-search:active { transform: translateY(1px); background: var(--bar-active); }
+.bar-search:focus-visible { outline: 2px solid var(--bar-focus); outline-offset: 2px; }
+.bar-search[aria-expanded="true"] { background: var(--bar-ink); color: var(--bar-bg); }
 .bar.is-searching .bar-name { margin-right: 0; }
 .find { flex: 1; min-width: 0; }
 .find-input {
@@ -54,7 +53,7 @@ body { min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: col
 }
 .find-input::placeholder { color: var(--color-muted); opacity: 1; }
 .find-input:hover { border-color: var(--color-ink-2); }
-.find-input:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; border-color: var(--color-accent); }
+.find-input:focus-visible { outline: 2px solid var(--bar-focus); outline-offset: 2px; border-color: var(--color-accent); }
 
 /* ---------- Page ---------- */
 .hub { flex: 1; width: 100%; max-width: var(--container); margin-inline: auto; padding: var(--space-lg) var(--space-lg) var(--space-2xl); }
@@ -109,14 +108,14 @@ body { min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: col
 .group--proto .row:hover { background: var(--color-paper-3); }
 
 /* V1 / V2: two toggle buttons, the row opens the selected one; only the pressed button is coloured (V1 blue, V2 orchid) */
-.ver { position: relative; z-index: 2; display: inline-flex; border-radius: var(--radius-input); box-shadow: 0 0 0 1px var(--color-rule); background: var(--color-paper); }
+.ver { position: relative; z-index: 2; display: inline-flex; border-radius: var(--radius-input); box-shadow: 0 0 0 1px var(--color-muted); background: var(--color-surface); }
 .ver-btn {
   display: inline-flex; align-items: center; justify-content: center; min-width: 48px; min-height: 40px; padding: 0 var(--space-sm);
   font-family: var(--font-outlier); font-size: var(--text-sm); color: var(--color-ink-2); border: 0; background: transparent; cursor: pointer;
   transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
 }
 .ver-btn:first-child { border-radius: var(--radius-input) 0 0 var(--radius-input); }
-.ver-btn:last-child { border-radius: 0 var(--radius-input) var(--radius-input) 0; border-left: var(--rule-hair) solid var(--color-rule); }
+.ver-btn:last-child { border-radius: 0 var(--radius-input) var(--radius-input) 0; border-left: var(--rule-hair) solid var(--color-muted); }
 .ver-btn:hover { background: var(--color-paper-2); color: var(--color-ink); }
 .ver-btn:active { background: var(--color-paper-3); }
 .ver-btn:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }

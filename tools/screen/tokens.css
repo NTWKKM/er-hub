@@ -8,16 +8,24 @@
   --container: 1120px; --gutter: 24px; --gap-columns: 32px; --section-gap-s: 120px; --section-gap: 144px; --section-gap-l: 176px;
   --z-base: 1; --z-raised: 10; --z-dropdown: 100; --z-sticky: 200; --z-sticky-nav: 300; --z-modal: 400; --z-toast: 500; --z-tooltip: 600;
   /* Aligned with the portal's Dose/navy system (shared/ui/tokens.css), 2026-11-29 */
-  --color-paper: oklch(97.6% 0.008 85); --color-paper-2: oklch(100% 0 0); --color-paper-3: oklch(96% 0.012 255);
-  --color-ink: oklch(21% 0.03 260); --color-ink-2: oklch(31% 0.03 260); --color-muted: oklch(48% 0.025 258);
-  --color-rule: oklch(87% 0.014 250); --color-rule-2: oklch(80% 0.02 250);
+  --color-paper: oklch(95% 0.007 88); --color-paper-2: oklch(100% 0 0); --color-paper-3: oklch(94.5% 0.018 255);
+  --color-ink: oklch(21% 0.03 260); --color-ink-2: oklch(31% 0.03 260); --color-muted: oklch(43% 0.03 258);
+  --color-rule: oklch(77% 0.022 252); --color-rule-2: oklch(68% 0.025 252);
   --color-accent: oklch(36% 0.1 262); --color-accent-ink: oklch(99% 0.004 255); --color-focus: oklch(42% 0.13 262);
   --color-accent-soft: oklch(90% 0.04 255); --color-warn: oklch(48% 0.12 70); --color-warn-soft: oklch(96% 0.04 85);
   --color-error-soft: oklch(96% 0.025 27); --color-success-soft: oklch(96% 0.03 150);
-  --color-error-line: oklch(82% 0.08 27); --color-success-line: oklch(84% 0.08 150); --color-warn-line: oklch(86% 0.09 85);
+  --color-error-line: oklch(74% 0.12 27); --color-success-line: oklch(74% 0.1 150); --color-warn-line: oklch(77% 0.12 82);
   --color-deg1: oklch(93% 0.13 100); --color-deg2: oklch(76% 0.15 55); --color-deg3: oklch(55% 0.2 27); --color-accent-ob: oklch(36% 0.1 262); --color-accent-ob-soft: oklch(94% 0.025 255); --color-accent-burn: oklch(36% 0.1 262); --color-accent-burn-soft: oklch(94% 0.025 255);
   --color-panel: oklch(29% 0.085 264); --color-panel-ink: oklch(95% 0.008 85); --color-panel-muted: oklch(78% 0.01 255);
   --font-display: "Inter Tight", Sarabun, ui-sans-serif, sans-serif; --font-body: Sarabun, ui-sans-serif, sans-serif; --font-outlier: var(--font-body);
   --radius-card: 14px; --radius-input: 10px; --radius-pill: 999px; --rule-hair: 1px; --shadow-card: 0 1px 2px oklch(30% 0.03 260 / 0.08), 0 24px 48px -24px oklch(40% 0.06 260 / 0.30);
   --tracking-display: -0.02em;
+}
+/* Print keeps the lighter values: the A4 output does not follow the screen's contrast. */
+@media print {
+  :root {
+    --color-paper: oklch(97.6% 0.008 85); --color-paper-3: oklch(96% 0.012 255); --color-muted: oklch(48% 0.025 258);
+    --color-rule: oklch(87% 0.014 250); --color-rule-2: oklch(80% 0.02 250);
+    --color-error-line: oklch(82% 0.08 27); --color-success-line: oklch(84% 0.08 150); --color-warn-line: oklch(86% 0.09 85);
+  }
 }
