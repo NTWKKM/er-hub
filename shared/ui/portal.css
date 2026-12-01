@@ -27,7 +27,7 @@ body { min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: col
   max-width: var(--container); margin-inline: auto; padding: var(--space-xs) var(--space-lg);
   display: flex; align-items: center; gap: var(--space-sm); min-height: 56px;
 }
-.bar-logo { height: 36px; width: auto; padding: var(--space-3xs); border-radius: var(--space-xs); background: var(--glint); }
+.bar-logo { height: 36px; width: auto; }
 .bar-name { font-family: var(--font-display); font-weight: 700; font-size: var(--text-lg); letter-spacing: -0.01em; margin-right: auto; }
 .bar-meta { display: flex; align-items: center; gap: var(--space-sm); font-size: var(--text-sm); color: var(--bar-muted); }
 .bar-ver { font-family: var(--font-outlier); font-variant-numeric: tabular-nums; font-size: var(--text-xs); }
