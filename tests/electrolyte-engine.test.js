@@ -73,15 +73,6 @@ describe('ELECTROLYTE_ENGINE: Potassium & Acidosis Modules', () => {
         assert.equal(ELECTROLYTE_ENGINE.calcPotassiumDeficit(2.3).severity, 'Life-Threatening (<2.5)');
     });
 
-    test('Spot UK/UCr ratio assessment (replaces TTKG)', () => {
-        const hypokalemicRenal = ELECTROLYTE_ENGINE.calcSpotUKCr(30, 10, 'mmol_mmol'); // ratio = 3.0 > 1.5
-        assert.equal(hypokalemicRenal.ratio, 3.0);
-        assert.ok(hypokalemicRenal.interpretationHypo.includes('Inappropriate renal K+ wasting'));
-
-        const hypokalemicExtra = ELECTROLYTE_ENGINE.calcSpotUKCr(10, 10, 'mmol_mmol'); // ratio = 1.0 < 1.5
-        assert.ok(hypokalemicExtra.interpretationHypo.includes('Appropriate renal conservation'));
-    });
-
     test('Potassium safety limits enforcement', () => {
         // Peripheral line > 20 mEq/hr -> Blocked
         const unsafePeripheral = ELECTROLYTE_ENGINE.evaluatePotassiumSafety(25, 40, false);

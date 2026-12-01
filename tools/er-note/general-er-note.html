@@ -179,6 +179,7 @@ function appendChipToTarget(chip){
     const sep = target.value.length > 0 && !target.value.match(/[.\s]$/) ? '. ' : '';
     target.value += sep + text + ' ';
   }
+  target.dispatchEvent(new Event('input', { bubbles: true })); // saves the draft
 }
 document.querySelectorAll('.chip').forEach(chip=>{
   chip.addEventListener('click', () => appendChipToTarget(chip));

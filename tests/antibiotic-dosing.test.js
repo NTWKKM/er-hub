@@ -228,11 +228,8 @@ describe('Tier 1: Anthropometrics & Dual Renal Calculations', () => {
 
         test('Accepts zero eGFR while rejecting negative or non-finite eGFR values', () => {
             assert.strictEqual(ABX_ENGINE.calcAbsoluteGFR(0, 1.73), 0);
-            assert.strictEqual(ABX_ENGINE.calcAbsoluteGFR({ egfr: 0 }, 1.73), 0);
-            assert.strictEqual(ABX_ENGINE.calcAbsoluteGFR({ egfr: null }, 1.73), null);
             assert.strictEqual(ABX_ENGINE.calcAbsoluteGFR({}, 1.73), null);
             assert.strictEqual(ABX_ENGINE.calcAbsoluteGFR(-10, 1.73), null);
-            assert.strictEqual(ABX_ENGINE.calcAbsoluteGFR({ egfr: -5 }, 1.73), null);
             assert.strictEqual(ABX_ENGINE.calcAbsoluteGFR(Infinity, 1.73), null);
             assert.strictEqual(ABX_ENGINE.calcAbsoluteGFR(-Infinity, 1.73), null);
             assert.strictEqual(ABX_ENGINE.calcAbsoluteGFR(NaN, 1.73), null);

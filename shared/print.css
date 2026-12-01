@@ -243,7 +243,6 @@
     form,
     .top-nav,
     .skip-link,
-    .float-print-bar,
     a[href*="index.html"] {
         display: none !important;
     }
@@ -543,7 +542,6 @@
         font-size: 8pt;
     }
 
-    .killip-group,
     .killip-group-vertical {
         display: none !important;
     }

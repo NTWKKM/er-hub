@@ -1094,7 +1094,8 @@
         svgEl.addEventListener('pointermove', function (e) {
             if (isPointerDragging && document.elementFromPoint) {
                 const target = document.elementFromPoint(e.clientX, e.clientY);
-                if (target && target.classList && target.classList.contains('body-part')) {
+                // The part pressed was already toggled; a one-pixel move must not paint it back
+                if (target && target !== pointerHandledTarget && target.classList && target.classList.contains('body-part')) {
                     paintBodyPart(target, activeDegree);
                     recalculateAll(false);
                 }
@@ -1312,8 +1313,11 @@
     // ═══════════════════════════════════════════════
     function recalculateAll(isDirectEntry) {
         isDirectEntry = isDirectEntry || false;
-        const age = Number(inputAge.value) || 25;
-        const weight = Number(inputWeight.value) || 70;
+        // Age 0 is an infant, so only a blank field falls back to adult; a blank weight stays unknown.
+        const hasAge = inputAge.value.trim() !== '' && Number(inputAge.value) >= 0;
+        const age = hasAge ? Number(inputAge.value) : 25;
+        const hasWeight = Number(inputWeight.value) > 0;
+        const weight = hasWeight ? Number(inputWeight.value) : 0;
         const elapsed = Number(inputElapsed.value) || 0;
         const prehospital = Number(inputPrehospital.value) || 0;
         const isElectrical = selectMechanism.value === 'electrical';
@@ -1322,7 +1326,7 @@
         // 1. Lund-Browder Column & Pediatric Model
         const col = BurnEngine.getLundBrowderAgeColumn(age);
         const colNames = { '0': '<1y (Infant)', '1': '1-4y (Toddler)', '5': '5-9y (Child)', '10': '10-14y', '15': '15-17y (Adolescent)', 'adult': 'Adult (≥18y)' };
-        lundColumnBadge.textContent = `Lund-Browder Bracket: ${colNames[col] || col}`;
+        lundColumnBadge.textContent = `Lund-Browder Bracket: ${colNames[col] || col}${hasAge ? '' : ' — ยังไม่ได้ระบุอายุ'}`;
         updateBodyModelAndLabels(col);
 
         // Sync Lund-Browder Reference Card
@@ -1465,6 +1469,11 @@
             if (valParklandTimeDesc) valParklandTimeDesc.textContent = elapsed >= 8.0 ? 'อัตราชดเชยเวลาที่เหลือใน 24 ชม.' : 'เวลาที่เหลือใน 8 ชม. แรก (หักลบก่อนถึง รพ.)';
         }
 
+        // Catch-up ceiling: say what the formula asked for, so the cap is never silent
+        const capNote = (formulaRate) => `<br><strong style="color: var(--color-error);">จำกัดไว้ไม่เกิน 2 เท่าของอัตราตามแผน (สูตรคำนวณได้ ${formulaRate.toLocaleString()} mL/hr) ห้ามเร่งชดเชย ให้ titrate ตาม urine output</strong>`;
+        if (valTimeRemainingDesc && fluid.isFirst8hRateCapped) valTimeRemainingDesc.insertAdjacentHTML('beforeend', capNote(fluid.first8hFormulaRate));
+        if (valParklandTimeDesc && fluid.isParklandFirst8hRateCapped) valParklandTimeDesc.insertAdjacentHTML('beforeend', capNote(fluid.parklandFirst8hFormulaRate));
+
         // Prehospital Initial Rate
         const valPrehospitalRate = document.getElementById('val-prehospital-rate');
         if (valPrehospitalRate) valPrehospitalRate.textContent = `${fluid.prehospitalInitialRateMlHr} mL/hr`;
@@ -1481,6 +1490,7 @@
         const targetUO = BurnEngine.getTargetUrineOutput(weight, age, isElectrical, hasPigmenturia);
         valTargetUoText.textContent = `${targetUO.targetMlKgHr} mL/kg/hr (${targetUO.targetMlHrMin}${targetUO.targetMlHrMin !== targetUO.targetMlHrMax ? '-' + targetUO.targetMlHrMax : ''} mL/hr)`;
 
+        const hasUO = inputMeasuredUo.value.trim() !== '';
         const measuredUO = Number(inputMeasuredUo.value) || 0;
         const titration = BurnEngine.getUrineOutputTitration(fluid.baselineFirst8hRate, measuredUO, targetUO, isHypo, weight, selectedBolusMlKg);
 
@@ -1494,6 +1504,22 @@
         } else {
             titrationStatusTitle.textContent = titration.message;
             titrationStatusDesc.textContent = `${titration.bolusAdvice} | อัตราสารน้ำที่แนะนำ: ${titration.suggestedRate} mL/hr (ช่วงปรับ ${titration.adjustedRateMin}-${titration.adjustedRateMax} mL/hr)`;
+        }
+
+        // Not measured is not zero: give no titration advice (shock advice does not depend on urine)
+        if (!hasUO && !isHypo) {
+            titrationAdviceBox.className = 'titration-box';
+            titrationStatusTitle.textContent = 'ยังไม่ได้กรอกปริมาณปัสสาวะ';
+            titrationStatusDesc.textContent = 'กรอกปริมาณปัสสาวะ 1 ชม. ล่าสุดเพื่อรับคำแนะนำปรับอัตราสารน้ำ';
+        }
+
+        // No weight: no weight-based number may stand, whatever the branches above wrote
+        if (!hasWeight) {
+            [valFirst8hRate, valTotal24h, valFirst8hTarget, valNext16hRate, valParklandFirst8hRate, valParklandTotal,
+                valParklandFirst8hTarget, valParklandNext16hRate, valTargetUoText, valShockBolusVol].forEach(el => { if (el) el.textContent = '--'; });
+            titrationAdviceBox.className = 'titration-box alert-under';
+            titrationStatusTitle.textContent = 'กรุณาใส่น้ำหนักผู้ป่วย';
+            titrationStatusDesc.textContent = 'ยังคำนวณอัตราสารน้ำ, bolus และเป้าหมายปัสสาวะไม่ได้';
         }
 
         // 5. Inhalation Injury Triage
@@ -1607,7 +1633,7 @@
                 enclosedSpace: inhalChecklist.enclosedSpace,
                 alteredConsciousnessOrCPR: inhalChecklist.impairedReflexes || (chkHboSyncope && chkHboSyncope.checked),
                 persistentHypotension: isHypo,
-                lactateGte10: lactateVal >= 8.0,
+                lactateGte10: lactateVal >= 10.0,
                 cohbGt10: cohb > 10
             });
 

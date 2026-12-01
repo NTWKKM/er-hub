@@ -87,13 +87,14 @@
             <h3>3. เลือกยาเพิ่มเติม (Adjunctive Treatments)</h3>
             <div class="treatment-section" style="background:var(--color-paper); border-color:var(--color-rule-soft);">
                 <label class="flag-label"><input type="checkbox" id="chk-ivf" checked> <strong>IV Fluid Resuscitation:</strong> 0.9% NSS <span id="lbl-ivf-vol">1000 mL</span> IV rapid (ในเด็ก 20 mL/kg)</label>
-                <label class="flag-label"><input type="checkbox" id="chk-h1" checked> <strong>H1 Antagonist:</strong> Chlorpheniramine 10 mg IV</label>
-                <label class="flag-label"><input type="checkbox" id="chk-h2" checked> <strong>H2 Antagonist:</strong> Ranitidine 50 mg IV หรือ Famotidine 20 mg IV</label>
-                <label class="flag-label"><input type="checkbox" id="chk-steroid" checked> <strong>Corticosteroid:</strong> Hydrocortisone 200 mg IV หรือ Dexamethasone 8 mg IV</label>
-                <label class="flag-label"><input type="checkbox" id="chk-neb"> <strong>Bronchodilator:</strong> Salbutamol NB 2.5-5 mg (ถ้ามี Bronchospasm)</label>
+                <p style="margin:4px 0; font-size:13px; color:var(--color-muted);">Antihistamine และ Corticosteroid ไม่ใช่การรักษาฉุกเฉินเริ่มต้น เลือกเมื่อให้ Epinephrine และอาการคงที่แล้ว (Corticosteroid: refractory anaphylaxis หรือหอบหืดที่คุมไม่ได้)</p>
+                <label class="flag-label"><input type="checkbox" id="chk-h1"> <strong>H1 Antagonist:</strong> <span id="lbl-h1">Chlorpheniramine 10 mg IV</span></label>
+                <label class="flag-label"><input type="checkbox" id="chk-h2"> <strong>H2 Antagonist:</strong> <span id="lbl-h2">Ranitidine 50 mg IV หรือ Famotidine 20 mg IV</span></label>
+                <label class="flag-label"><input type="checkbox" id="chk-steroid"> <strong>Corticosteroid:</strong> <span id="lbl-steroid">Hydrocortisone 200 mg IV หรือ Dexamethasone 8 mg IV</span></label>
+                <label class="flag-label"><input type="checkbox" id="chk-neb"> <strong>Bronchodilator:</strong> <span id="lbl-neb">Salbutamol NB 2.5 mg</span> (ถ้ามี Bronchospasm)</label>
                 
                 <div id="glucagon-section" class="glucagon-box" style="margin-top:8px; padding-top:8px; border-top:1px dashed var(--color-rule);">
-                    <label class="flag-label"><input type="checkbox" id="chk-glucagon"> <strong>Glucagon (สำหรับผู้ป่วยใช้ Beta-blocker):</strong> 1-5 mg IV</label>
+                    <label class="flag-label"><input type="checkbox" id="chk-glucagon"> <strong>Glucagon (สำหรับผู้ป่วยใช้ Beta-blocker):</strong> <span id="lbl-glucagon">1-5 mg IV ช้าๆ ใน 5 นาที</span></label>
                 </div>
             </div>
             
@@ -117,7 +118,8 @@
                         <ul style="margin:0; padding-left:18px;">
                             <li><strong>EAACI 2024 / WAO 2020:</strong> Epinephrine IM (1:1000) 0.01 mg/kg (Adults: 0.5 mg, Children: 0.01 mg/kg max 0.3-0.5 mg) into anterolateral mid-thigh is the <em>only first-line life-saving medication</em>. Repeat q5-15 min if needed.</li>
                             <li><strong>Steroid &amp; Antihistamine Downgrade:</strong> Systemic corticosteroids and H1/H2 antihistamines are systematically downgraded to second/third-line. Meta-analyses (Cochrane CD007596) show corticosteroids <em>do not prevent biphasic anaphylaxis</em> and must never delay epinephrine or aggressive crystalloid boluses.</li>
-                            <li><strong>Beta-Blocker Refractory Anaphylaxis:</strong> If patient fails to respond to multiple IM epinephrine doses due to beta-blockade, give IV Glucagon 1-5 mg over 5 min followed by infusion 5-15 mcg/min.</li>
+                            <li><strong>Beta-Blocker Refractory Anaphylaxis:</strong> If patient fails to respond to multiple IM epinephrine doses due to beta-blockade, give IV Glucagon 1-5 mg over 5 min (children 20-30 mcg/kg, max 1 mg) followed by infusion 5-15 mcg/min.</li>
+                            <li><strong>Pediatric adjunct doses (age &lt; 12):</strong> Chlorpheniramine and Hydrocortisone by age band, Salbutamol by age (Resuscitation Council UK table; UK MOD CGO, reviewed Oct 2026). Famotidine 0.25 mg/kg IV (max 20 mg) and Dexamethasone 0.6 mg/kg (max 8 mg) (CHOP Anaphylaxis Pathway).</li>
                         </ul>
                     </div>
                 </details>
@@ -201,23 +203,23 @@
                     </div>
                     
                     <div id="p-box-h1" class="fib-order-box">
-                        <span id="p-chk-h1">☐</span> <strong>Chlorpheniramine 10 mg</strong> IV stat
+                        <span id="p-chk-h1">☐</span> <strong id="p-h1-dose">Chlorpheniramine 10 mg IV</strong>
                     </div>
                     
                     <div id="p-box-h2" class="fib-order-box">
-                        <span id="p-chk-h2">☐</span> <strong>Ranitidine 50 mg</strong> IV stat (หรือ Famotidine 20 mg IV stat)
+                        <span id="p-chk-h2">☐</span> <strong id="p-h2-dose">Ranitidine 50 mg IV หรือ Famotidine 20 mg IV</strong>
                     </div>
                     
                     <div id="p-box-steroid" class="fib-order-box">
-                        <span id="p-chk-steroid">☐</span> <strong>Hydrocortisone 200 mg</strong> IV stat (หรือ Dexamethasone 8 mg IV stat)
+                        <span id="p-chk-steroid">☐</span> <strong id="p-steroid-dose">Hydrocortisone 200 mg IV หรือ Dexamethasone 8 mg IV</strong>
                     </div>
                     
                     <div id="p-box-neb" class="fib-order-box" style="display:none;">
-                        <span id="p-chk-neb">☐</span> <strong>Salbutamol NB</strong> 1 neb (2.5 mg) stat
+                        <span id="p-chk-neb">☐</span> <strong id="p-neb-dose">Salbutamol NB 2.5 mg</strong> stat
                     </div>
                     
                     <div id="p-box-glucagon" class="fib-order-box" style="display:none; border-color:var(--clin-warn-edge); background:var(--clin-warn-bg);">
-                        <span id="p-chk-glucagon">☐</span> <strong>Glucagon 1-5 mg</strong> IV stat (เนื่องจากมีประวัติใช้ Beta-blocker)
+                        <span id="p-chk-glucagon">☐</span> <strong>Glucagon <span id="p-glucagon-dose">1-5 mg IV ช้าๆ ใน 5 นาที</span></strong> (เนื่องจากมีประวัติใช้ Beta-blocker)
                     </div>
 
                     <div class="divider"></div>
@@ -282,21 +284,36 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     });
 
-    $('weight').addEventListener('input', (e) => {
-        const wt = parseFloat(e.target.value);
-        if (!isNaN(wt) && wt > 0) {
-            const isPeds = parseFloat($('age').value || 12) < 12 || wt < 40;
-            $('lbl-ivf-vol').textContent = isPeds ? `${(wt * 20).toFixed(0)} mL (20 mL/kg)` : '1000 mL';
-        }
-    });
+    // Adjunct doses. Chlorpheniramine, hydrocortisone and salbutamol go by age band; the rest by weight.
+    function adjunctDoses(age, weight) {
+        if (!(age < 12)) return {
+            h1: 'Chlorpheniramine 10 mg IV',
+            h2: 'Ranitidine 50 mg IV หรือ Famotidine 20 mg IV',
+            steroid: 'Hydrocortisone 200 mg IV หรือ Dexamethasone 8 mg IV',
+            neb: 'Salbutamol NB 2.5 mg',
+            glucagon: '1-5 mg IV ช้าๆ ใน 5 นาที'
+        };
+        const young = age < 6;
+        const mg = (perKg, max) => weight > 0 ? `${Math.min(Math.round(weight * perKg * 10) / 10, max)} mg` : '-- mg';
+        return {
+            h1: `Chlorpheniramine ${young ? '2.5' : '5'} mg IV ช้าๆ`,
+            h2: `Famotidine ${mg(0.25, 20)} IV (0.25 mg/kg)`,
+            steroid: `Hydrocortisone ${young ? '50' : '100'} mg IV ช้าๆ หรือ Dexamethasone ${mg(0.6, 8)} IV (0.6 mg/kg)`,
+            neb: `Salbutamol NB ${young ? '2.5' : '5'} mg`,
+            glucagon: `${weight > 0 ? `${(Math.min(weight * 0.02, 1)).toFixed(2)}-${(Math.min(weight * 0.03, 1)).toFixed(2)}` : '--'} mg IV ช้าๆ ใน 5 นาที (20-30 mcg/kg, max 1 mg)`
+        };
+    }
 
-    $('age').addEventListener('input', (e) => {
+    function updateDoseLabels() {
         const wt = parseFloat($('weight').value);
-        if (!isNaN(wt) && wt > 0) {
-            const isPeds = parseFloat(e.target.value) < 12 || wt < 40;
-            $('lbl-ivf-vol').textContent = isPeds ? `${(wt * 20).toFixed(0)} mL (20 mL/kg)` : '1000 mL';
-        }
-    });
+        const age = parseFloat($('age').value);
+        const isPeds = age < 12 || wt < 40;
+        $('lbl-ivf-vol').textContent = isPeds && wt > 0 ? `${(wt * 20).toFixed(0)} mL (20 mL/kg)` : '1000 mL';
+        const dose = adjunctDoses(age, wt);
+        Object.keys(dose).forEach(k => { $(`lbl-${k}`).textContent = dose[k]; });
+    }
+    $('weight').addEventListener('input', updateDoseLabels);
+    $('age').addEventListener('input', updateDoseLabels);
 
     $('ana-form').addEventListener('submit', (e) => {
         e.preventDefault();
@@ -315,8 +332,6 @@ document.addEventListener('DOMContentLoaded', () => {
         let maxDose = isPeds ? 0.3 : 0.5;
         let calcDose = weight * 0.01;
         
-        // Round to nearest 0.05 mg for practical drawing, or limit decimals
-        // Actually, just limit by max and round to 2 decimals
         calcDose = Math.min(calcDose, maxDose);
         // Round to 2 decimals, e.g. 0.35, 0.40
         calcDose = Math.round(calcDose * 100) / 100;
@@ -353,7 +368,9 @@ document.addEventListener('DOMContentLoaded', () => {
         $('p-epi-max').textContent = maxDose.toFixed(1);
 
         // Optional adjunctive checkmarks
-        const updateBox = (id, isChecked, pedsVol = '') => {
+        const dose = adjunctDoses(age, weight);
+        Object.keys(dose).forEach(k => { $(`p-${k}-dose`).textContent = dose[k]; });
+        const updateBox = (id, isChecked) => {
             const box = $(`p-box-${id}`);
             const chk = $(`p-chk-${id}`);
             if (box && chk) {
@@ -382,14 +399,13 @@ document.addEventListener('DOMContentLoaded', () => {
         ED_COMPONENTS.injectStickerBox('sticker-target', hn);
 
         ED_PRINT_BOOTSTRAP.showResults();
-        ED_COMPONENTS.showFloatBar();
     });
 
     $('clear-btn').addEventListener('click', () => {
         ED_VALIDATE.clearAll();
         ED_PRINT_BOOTSTRAP.clearResults('ana-form');
         $('glucagon-section').style.display = 'none';
-        $('lbl-ivf-vol').textContent = '1000 mL';
+        updateDoseLabels();
         $('screen-bb-alert').style.display = 'none';
     });
 

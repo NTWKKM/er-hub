@@ -788,13 +788,11 @@ document.getElementById('home-med-weight').addEventListener('input', function() 
         erigWeight.value = val;
     }
     // Auto-calculate ERIG (40 IU/kg, max 3000 IU) and HRIG (20 IU/kg, max 1500 IU)
+    // No weight clears them: the last patient's dose must not stay behind.
     var bw = parseFloat(val);
-    if (!isNaN(bw) && bw > 0) {
-        var erigUnit = document.getElementById('home-med-erig-unit');
-        if (erigUnit) erigUnit.value = Math.min(Math.round(bw * 40), 3000);
-        var hrigUnit = document.getElementById('home-med-hrig-unit');
-        if (hrigUnit) hrigUnit.value = Math.min(Math.round(bw * 20), 1500);
-    }
+    var hasWeight = bw > 0;
+    document.getElementById('home-med-erig-unit').value = hasWeight ? Math.min(Math.round(bw * 40), 3000) : '';
+    document.getElementById('home-med-hrig-unit').value = hasWeight ? Math.min(Math.round(bw * 20), 1500) : '';
     saveDraft();
 });
 
@@ -884,6 +882,14 @@ window.copyNote = function() {
     }
   }
 
+  // Helper to add a pediatric syrup: teaspoons per dose and number of bottles
+  function addSyrup(id, name, sig) {
+    if (!document.getElementById(id).checked) return;
+    var tsp = document.getElementById(id + '-tsp').value.trim();
+    var qty = document.getElementById(id + '-qty').value.trim();
+    lines.push('- ' + name + ' sig: ' + (tsp || '___') + ' ' + sig + ' (' + (qty || '___') + ' ขวด) [Pediatric]');
+  }
+
   // Helper to add checkbox with details
   function addCheckDetail(id, text, detailId) {
     var el = document.getElementById(id);
@@ -902,48 +908,20 @@ window.copyNote = function() {
   addCheck('home-med-clinda-300', '+ Clindamycin (300mg) 1x3 po pc (15 cap) [Adult]');
   
   // Pediatric สัตว์/คนกัด
-  if (document.getElementById('home-med-amox-syr') && document.getElementById('home-med-amox-syr').checked) {
-    var tsp = document.getElementById('home-med-amox-syr-tsp').value.trim();
-    var qty = document.getElementById('home-med-amox-syr-qty').value.trim();
-    lines.push('- Amoxicillin syrup (250 mg/5 mL) sig: ' + (tsp || '___') + ' tsp tid po pc (' + (qty || '___') + ' ขวด) [Pediatric]');
-  }
-  if (document.getElementById('home-med-coamox-syr') && document.getElementById('home-med-coamox-syr').checked) {
-    var tsp = document.getElementById('home-med-coamox-syr-tsp').value.trim();
-    var qty = document.getElementById('home-med-coamox-syr-qty').value.trim();
-    lines.push('- Co-amoxiclav syrup (400+57mg/5 mL) sig: ' + (tsp || '___') + ' tsp bid po pc (' + (qty || '___') + ' ขวด) [Pediatric]');
-  }
-  if (document.getElementById('home-med-cotri-susp') && document.getElementById('home-med-cotri-susp').checked) {
-    var tsp = document.getElementById('home-med-cotri-susp-tsp').value.trim();
-    var qty = document.getElementById('home-med-cotri-susp-qty').value.trim();
-    lines.push('- Cotrimoxazole susp. (40+200/5mL) sig: ' + (tsp || '___') + ' tsp bid po pc (' + (qty || '___') + ' ขวด) [Pediatric]');
-  }
-  if (document.getElementById('home-med-metro-susp') && document.getElementById('home-med-metro-susp').checked) {
-    var tsp = document.getElementById('home-med-metro-susp-tsp').value.trim();
-    var qty = document.getElementById('home-med-metro-susp-qty').value.trim();
-    lines.push('- + Metronidazole susp. (200mg/5mL) 60 ml sig: ' + (tsp || '___') + ' tsp tid po pc (' + (qty || '___') + ' ขวด) [Pediatric]');
-  }
+  addSyrup('home-med-amox-syr', 'Amoxicillin syrup (250 mg/5 mL)', 'tsp tid po pc');
+  addSyrup('home-med-coamox-syr', 'Co-amoxiclav syrup (400+57mg/5 mL)', 'tsp bid po pc');
+  addSyrup('home-med-cotri-susp', 'Cotrimoxazole susp. (40+200/5mL)', 'tsp bid po pc');
+  addSyrup('home-med-metro-susp', '+ Metronidazole susp. (200mg/5mL) 60 ml', 'tsp tid po pc');
 
   // 2. บาดแผล/แผลสด
   addCheck('home-med-diclox-500', 'Dicloxacillin (500mg) 1x4 po ac hs (8 cap) [Adult]');
   addCheck('home-med-cepha-250', 'Cephalexin (250mg) 2x3 po ac (12 cap) [Adult]');
   addCheck('home-med-clinda-300-wound', 'Clindamycin (300 mg) 1x3 po pc (6 cap) [Adult]');
   
-  if (document.getElementById('home-med-diclox-syr') && document.getElementById('home-med-diclox-syr').checked) {
-    var tsp = document.getElementById('home-med-diclox-syr-tsp').value.trim();
-    var qty = document.getElementById('home-med-diclox-syr-qty').value.trim();
-    lines.push('- Dicloxacillin syrup (125 mg/5mL) sig: ' + (tsp || '___') + ' tsp qid po ac hs (' + (qty || '___') + ' ขวด) [Pediatric]');
-  }
-  if (document.getElementById('home-med-cepha-syr') && document.getElementById('home-med-cepha-syr').checked) {
-    var tsp = document.getElementById('home-med-cepha-syr-tsp').value.trim();
-    var qty = document.getElementById('home-med-cepha-syr-qty').value.trim();
-    lines.push('- Cephalexin syrup (125 mg/5mL) sig: ' + (tsp || '___') + ' tsp po tid ac (' + (qty || '___') + ' ขวด) [Pediatric]');
-  }
+  addSyrup('home-med-diclox-syr', 'Dicloxacillin syrup (125 mg/5mL)', 'tsp qid po ac hs');
+  addSyrup('home-med-cepha-syr', 'Cephalexin syrup (125 mg/5mL)', 'tsp po tid ac');
   addCheck('home-med-diclox-250-cap', 'Dicloxacillin (250mg) capsule 1x4 po ac hs (8 cap) [Pediatric]');
-  if (document.getElementById('home-med-eryth-syr') && document.getElementById('home-med-eryth-syr').checked) {
-    var tsp = document.getElementById('home-med-eryth-syr-tsp').value.trim();
-    var qty = document.getElementById('home-med-eryth-syr-qty').value.trim();
-    lines.push('- Erythromycin syrup (125 mg/5mL) sig: ' + (tsp || '___') + ' tsp po qid ac (' + (qty || '___') + ' ขวด) [Pediatric]');
-  }
+  addSyrup('home-med-eryth-syr', 'Erythromycin syrup (125 mg/5mL)', 'tsp po qid ac');
 
   // 3. Analgesics
   addCheckQty('home-med-para-500-1tab', 'Paracetamol (500 mg) 1 tab po prn q 6 hr', 'home-med-para-500-1tab-qty', 'tab');
@@ -954,17 +932,9 @@ window.copyNote = function() {
   addCheckQty('home-med-vine', 'ยาเถาวัลย์เปรียง 2x3 po pc', 'home-med-vine-qty', 'cap');
   addCheckQty('home-med-tramadol-50', 'Tramadol (50 mg) 1 cap po prn q 8 hr', 'home-med-tramadol-50-qty', 'cap');
   
-  if (document.getElementById('home-med-para-syr') && document.getElementById('home-med-para-syr').checked) {
-    var tsp = document.getElementById('home-med-para-syr-tsp').value.trim();
-    var qty = document.getElementById('home-med-para-syr-qty').value.trim();
-    lines.push('- Paracetamol syrup (120mg/5mL) sig: ' + (tsp || '___') + ' tsp po prn q 6 hr (' + (qty || '___') + ' ขวด) [Pediatric]');
-  }
+  addSyrup('home-med-para-syr', 'Paracetamol syrup (120mg/5mL)', 'tsp po prn q 6 hr');
   addCheckQty('home-med-para-325', 'Paracetamol (325mg) 1 tab po prn q6hr', 'home-med-para-325-qty', 'tab');
-  if (document.getElementById('home-med-ibu-syr') && document.getElementById('home-med-ibu-syr').checked) {
-    var tsp = document.getElementById('home-med-ibu-syr-tsp').value.trim();
-    var qty = document.getElementById('home-med-ibu-syr-qty').value.trim();
-    lines.push('- Ibuprofen syrup (100 mg/5mL) sig: ' + (tsp || '___') + ' tsp po prn q 6 hr (' + (qty || '___') + ' ขวด) [Pediatric]');
-  }
+  addSyrup('home-med-ibu-syr', 'Ibuprofen syrup (100 mg/5mL)', 'tsp po prn q 6 hr');
   addCheckQty('home-med-ibu-200-child', 'Ibuprofen (200 mg) 1x3 po pc', 'home-med-ibu-200-child-qty', 'tab');
 
   // 4. ยาอื่นๆ

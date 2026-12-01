@@ -21,8 +21,6 @@
 const MGSO4_CONC_50PCT = 500;  // mg/mL
 const MGSO4_CONC_10PCT = 100;  // mg/mL
 const MGSO4_AMP_VOL_ML = 10;   // standard ampule volume
-const MGSO4_AMP_DOSE_G = 5;    // grams per ampule (50% × 10 mL)
-
 /**
  * MNRH Standing Order — Severe Preeclampsia (2569), aligned with RTCOG OB 69-046.
  * This is the primary order set shown on the MgSO4 screen; the legacy formulas
@@ -188,48 +186,6 @@ const BP_PROTOCOLS = {
         title: 'Absolute Contraindications in Pregnancy',
         drugs: 'ACE inhibitors, ARBs, Direct Renin Inhibitors, Sodium Nitroprusside',
         reason: 'มีพิษร้ายแรงต่อทารกในครรภ์ (Teratogenic / Fetal renal failure / Oligohydramnios)'
-    }
-};
-
-/**
- * Labour Room Care & Monitoring Orders.
- */
-const NURSING_CARE_ORDERS = {
-    location: 'Admit ห้องคลอด (Labour Room)',
-    activity: 'Absolute bed rest',
-    catheter: 'Retain Foley’s catheter',
-    monitoring: [
-        'Record Vital signs & Urine output ทุก 1 ชม.',
-        'Record Deep tendon reflexes (DTR) ทุก 2 ชม.'
-    ],
-    toxicityTriggers: [
-        'RR < 14/min (หรือ < 12/min)',
-        'DTR หายไป (Absent DTR)',
-        'Urine output < 30 mL/hr (หรือ < 25 mL/hr)'
-    ],
-    labs: [
-        'CBC & Platelet count',
-        'Coagulogram (PT/INR, aPTT)',
-        'LFT (AST/ALT)',
-        'Uric acid & LDH',
-        'Creatinine & Urine protein/albumin ratio',
-        'Serum Magnesium (หาก Cr > 1.0 mg/dL หรือมีสัญญาณพิษ)'
-    ]
-};
-
-/**
- * MgSO4 Contraindications and Safety Warnings.
- */
-const MGSO4_CONTRAINDICATIONS = {
-    myastheniaGravis: {
-        title: 'Myasthenia Gravis (Absolute Contraindication)',
-        text: 'ห้ามใช้ MgSO4 เด็ดขาด! แมกนีเซียมยับยั้ง Pre-synaptic Acetylcholine release ที่ Neuromuscular junction ทำให้กล้ามเนื้ออ่อนแรงรุนแรงจนเกิด Respiratory failure เฉียบพลัน',
-        action: 'ใช้ Alternative Anticonvulsant แทนทันที (Lorazepam / Diazepam / Phenytoin / Levetiracetam)'
-    },
-    renalImpairment: {
-        title: 'Severe Renal Impairment (Dose Adjustment Required)',
-        text: 'MgSO4 ขับออกทางไต 100% หากมี Renal insufficiency / oliguria ยาจะสะสมเกิดพิษร้ายแรง',
-        action: 'Loading 4 g ตามปกติ แล้วให้ maintenance 1 g/h และตรวจ serum Mg q 4 h (Cr > 1.1 mg/dL หรือ UO < 0.5 mL/kg/h); IM regimen ลด maintenance 50%'
     }
 };
 
@@ -454,109 +410,6 @@ function checkMgSO4Toxicity({ rr, dtrAbsent, urineOutput }) {
     };
 }
 
-/**
- * Classifies blood pressure severity for obstetric emergencies.
- *
- * @param {number} sbp - Systolic blood pressure
- * @param {number} dbp - Diastolic blood pressure
- * @returns {Object} Classification result
- */
-function classifyBPSeverity(sbp, dbp) {
-    if (sbp == null || dbp == null) return { isSevere: false, label: '', category: '' };
-
-    if (sbp >= 160 || dbp >= 110) {
-        return {
-            isSevere: true,
-            label: 'Severe range',
-            category: 'severe',
-            target: 'เป้าหมาย: 140-150 / 90-100 mmHg',
-            urgency: 'ต้องรักษาภายใน 30-60 นาที'
-        };
-    }
-    if (sbp >= 140 || dbp >= 90) {
-        return {
-            isSevere: false,
-            label: 'Non-severe (Mild)',
-            category: 'mild',
-            target: 'เป้าหมาย: <140/90 mmHg',
-            urgency: ''
-        };
-    }
-    return {
-        isSevere: false,
-        label: 'Normal',
-        category: 'normal',
-        target: '',
-        urgency: ''
-    };
-}
-
-/**
- * Evaluates severe features checklist and returns count + list of positive criteria.
- *
- * @param {Object} features - Map of feature ID → boolean
- * @returns {Object} Evaluation result
- */
-function evalSevereFeatures(features) {
-    if (!features || typeof features !== 'object') {
-        return { count: 0, positive: [], hasSevereFeature: false };
-    }
-
-    const allCriteria = DIAGNOSTIC_CRITERIA.severePreeclampsia.criteria;
-    const positive = allCriteria.filter(c => features[c.id] === true);
-
-    return {
-        count: positive.length,
-        positive: positive.map(c => ({ id: c.id, text: c.text, category: c.category })),
-        hasSevereFeature: positive.length > 0
-    };
-}
-
-/**
- * Comprehensive MgSO4 safety check combining toxicity monitoring,
- * contraindications (e.g. Myasthenia Gravis), and renal adjustments.
- *
- * @param {Object} params
- * @param {boolean} [params.hasMyasthenia] - Patient has Myasthenia Gravis?
- * @param {boolean} [params.isRenalImpaired] - Severe renal impairment (Cr > 1.1 or CrCl < 30)?
- * @param {number|null} [params.rr] - Respiratory rate
- * @param {boolean} [params.dtrAbsent] - DTR absent?
- * @param {number|null} [params.urineOutput] - Urine output in mL/hr
- * @returns {Object} Comprehensive safety result
- */
-function checkMgSO4Safety({ hasMyasthenia, isRenalImpaired, rr, dtrAbsent, urineOutput } = {}) {
-    const tox = checkMgSO4Toxicity({ rr, dtrAbsent, urineOutput });
-    const warnings = [...tox.flags];
-    let isContraindicated = false;
-
-    if (hasMyasthenia === true) {
-        isContraindicated = true;
-        warnings.unshift({
-            id: 'myasthenia',
-            text: 'MYASTHENIA GRAVIS — ห้ามใช้ MgSO4 เด็ดขาด! (เสี่ยง Respiratory failure รุนแรง)',
-            severity: 'critical'
-        });
-    }
-
-    if (isRenalImpaired === true) {
-        warnings.push({
-            id: 'renal',
-            text: 'Renal impairment — Loading 4 g ตามปกติ, maintenance 1 g/h, ตรวจ serum Mg q 4 h',
-            severity: 'warning'
-        });
-    }
-
-    return {
-        isSafe: !isContraindicated && !tox.isToxic,
-        isContraindicated,
-        isToxic: tox.isToxic,
-        warnings,
-        antidoteNote: tox.antidoteNote,
-        serumMgNote: tox.serumMgNote,
-        alternatives: ALTERNATIVE_ANTICONVULSANTS
-    };
-}
-
 // ─── Exports ─────────────────────────────────────────────────────────────────
 
 // Export for Node testing environment
@@ -567,20 +420,15 @@ if (typeof module !== 'undefined' && module.exports) {
         calcMgSO4IM,
         calcMgSO4RecurrentBolus,
         checkMgSO4Toxicity,
-        checkMgSO4Safety,
-        classifyBPSeverity,
-        evalSevereFeatures,
         MAINTENANCE_FORMULAS,
         MNRH_SEVERE_PE_SO,
         SERUM_MG_LEVELS,
         BP_SECOND_LINE,
         BP_PROTOCOLS,
         DIAGNOSTIC_CRITERIA,
-        MGSO4_CONTRAINDICATIONS,
         ALTERNATIVE_ANTICONVULSANTS,
         CALCIUM_ANTIDOTES,
         TEXTBOOK_VARIATIONS,
-        NURSING_CARE_ORDERS,
         MGSO4_CONC_50PCT,
         MGSO4_CONC_10PCT
     };

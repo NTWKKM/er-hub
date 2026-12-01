@@ -47,9 +47,11 @@ index.html                       ← Portal hub (search, recent, V1/V2 toggle; s
 ├── shared/
 │   ├── base.css                 ← Design system, CSS variables, responsive layout
 │   ├── print.css                ← A4 print constraints (@page, grid, font sizes)
-│   ├── components.js            ← UI injection (sticky nav, print header, sticker box, float bar)
+│   ├── components.js            ← UI injection (sticky nav, print header, sticker box, action bar)
 │   ├── calc-engine.js           ← Drip rate calculation engine
 │   ├── clinical-engine.js       ← GRACE score + eGFR (CKD-EPI 2021)
+│   ├── nstemi-anticoag.js       ← NSTEMI anticoagulant order text (V1/V2)
+│   ├── antivenom-data.js        ← Snake, antivenom and tetanus data (V1/V2)
 │   ├── anticoag-engine.js       ← Heparin dosing/titration
 │   ├── stroke-engine.js         ← Stroke rt-PA / TNK dosing engine (integer-exact)
 │   ├── rtpa-order-app.js        ← Live rt-PA order controller (V1/V2)
@@ -65,6 +67,7 @@ index.html                       ← Portal hub (search, recent, V1/V2 toggle; s
 │   └── form-validate.js         ← Non-blocking validation (replaces alert())
 ├── tests/                       ← Unit + DOM tests (node:test; jsdom dev dependency)
 │   ├── a11y-label-guard.test.js
+│   ├── active-page-safety.test.js
 │   ├── abx-engine.test.js
 │   ├── adversarial-abx-fuzz.test.js
 │   ├── adversarial-abx-ui.test.js
@@ -88,6 +91,7 @@ index.html                       ← Portal hub (search, recent, V1/V2 toggle; s
 │   ├── ob-engine.test.js
 │   ├── order-action-bar.test.js
 │   ├── order-safety-guard.test.js
+│   ├── prototype-and-minor-safety.test.js
 │   ├── pwa-assets.test.js
 │   ├── resus-timer.test.js
 │   ├── rtpa-remediation.test.js
@@ -133,4 +137,4 @@ pnpm install
 pnpm test
 ```
 
-Runs 738 tests via Node's built-in `node:test` (DOM tests use `jsdom`). Covers `calc-engine.js` (drip rate), `anticoag-engine.js` (heparin dosing + titration), `stroke-engine.js` (rt-PA dosing), `stemi-engine.js` (TNK dosing), `ob-engine.js` (MgSO4 dosing & toxicity evaluation), `burn-engine.js` (TBSA & fluid formulas), `electrolyte-engine.js` (Adrogué-Madias, FWD, potassium & acid-base math), `clinical-engine.js` (eGFR + GRACE score + Killip lookup + riskLevel boundaries), `drug-data.js` (17-drug catalog validation + absoluteMaxPerHour), `components.js` (date/time formatting), `form-validate.js`, `print-bootstrap.js`, `blank-print-engine.js`, and structural regression guards (dead-css, id-integrity, order-safety, PWA assets, score-hub, TB calculator, NIHSS V2, portal register, order action bar, input-read, accessible-label, and ER NOTE draft-retention guards). Tests are dev-only — they never ship to the browser.
+Runs 801 tests via Node's built-in `node:test` (DOM tests use `jsdom`). Covers `calc-engine.js` (drip rate), `anticoag-engine.js` (heparin dosing + titration), `stroke-engine.js` (rt-PA dosing), `stemi-engine.js` (TNK dosing), `ob-engine.js` (MgSO4 dosing & toxicity evaluation), `burn-engine.js` (TBSA & fluid formulas), `electrolyte-engine.js` (Adrogué-Madias, FWD, potassium & acid-base math), `clinical-engine.js` (eGFR + GRACE score + Killip lookup + riskLevel boundaries), `drug-data.js` (17-drug catalog validation + absoluteMaxPerHour), `components.js` (date/time formatting), `form-validate.js`, `print-bootstrap.js`, `blank-print-engine.js`, and structural regression guards (dead-css, id-integrity, order-safety, PWA assets, score-hub, TB calculator, NIHSS V2, portal register, order action bar, input-read, accessible-label, and ER NOTE draft-retention guards). Tests are dev-only — they never ship to the browser.

@@ -225,6 +225,13 @@
         else { if (d[el.id || el.name] != null) el.value = d[el.id || el.name]; }
       });
     } catch(e){}
+    refreshTemplate();
+  }
+
+  // Values set by script fire no input or change event, so scores would keep their old totals.
+  // Templates listen for this and recompute from the fields.
+  function refreshTemplate(){
+    document.dispatchEvent(new Event('ernote:refresh'));
   }
 
   function draftInRegistry(template, id){
@@ -289,7 +296,7 @@
     }
     var el = row.querySelector('input,textarea,select');
     if (!el) return null;
-    var val2 = '';
+    var val2;
     if (el.tagName === 'SELECT'){ val2 = el.value ? (el.options[el.selectedIndex] ? el.options[el.selectedIndex].text : '').trim() : ''; }
     else { val2 = el.value.trim(); }
     if (!val2) return null;
@@ -310,7 +317,7 @@
       if (!title) return;
       var section = title.textContent.replace(/^\s*\d+\s*/, '').trim();
       var out = [];
-      card.querySelectorAll('.field-row, .score-line').forEach(function(row){
+      card.querySelectorAll('.field-row, .vit, .score-line').forEach(function(row){
         var line = extractRow(row);
         if (line) out.push(line);
       });
@@ -326,6 +333,7 @@
   window.clearNote = function(){
     if (!confirm('ล้างร่างทั้งหมด?')) return;
     if (form) form.reset();
+    refreshTemplate();
     if (currentDraftId){
       deleteDraft(templateName, currentDraftId);
       currentDraftId = null;

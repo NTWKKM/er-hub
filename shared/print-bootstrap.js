@@ -46,18 +46,17 @@ const ED_PRINT_BOOTSTRAP = {
     },
 
     /**
-     * Show results container, float bar, and scroll to bottom.
+     * Show results container and scroll to bottom.
      * Called after both generate and blank-print.
      */
     showResults() {
         const rc = document.getElementById('results-container');
         if (rc) rc.classList.remove('hidden');
-        ED_COMPONENTS.showFloatBar();
         window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
     },
 
     /**
-     * Hide results, hide float bar, focus HN input.
+     * Hide results, focus HN input.
      * Called by clear button on all order pages.
      * @param {string} formId - form element ID to reset
      * @param {function} [extraClearFn] - optional extra cleanup (e.g. reset card selections)
@@ -67,7 +66,6 @@ const ED_PRINT_BOOTSTRAP = {
         if (form) form.reset();
         const rc = document.getElementById('results-container');
         if (rc) rc.classList.add('hidden');
-        ED_COMPONENTS.hideFloatBar();
         if (typeof extraClearFn === 'function') extraClearFn();
         const hn = document.getElementById('hn');
         if (hn) hn.focus();
@@ -113,7 +111,7 @@ const ED_PRINT_BOOTSTRAP = {
         if (phn) phn.textContent = hn;
         
         const pweight = document.getElementById('p-weight');
-        if (pweight) pweight.textContent = typeof weight === 'number' ? weight.toFixed(1) : weight;
+        if (pweight) pweight.textContent = typeof weight !== 'number' ? weight : Number.isFinite(weight) ? weight.toFixed(1) : '--';
         
         const dt1 = document.getElementById('p-dt-1');
         if (dt1) dt1.innerHTML = dtHtml;

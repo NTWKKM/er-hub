@@ -1630,24 +1630,33 @@
 
     // 5. GRACE Score (Pure tool calling CLINICAL_ENGINE.calcGRACE)
     function calcGRACEPure() {
-        if (!window.CLINICAL_ENGINE || !CLINICAL_ENGINE.calcGRACE) return;
+        // A top-level const is not a window property, so test the binding itself.
+        if (typeof CLINICAL_ENGINE === 'undefined') return;
 
-        const age = parseFloat(document.getElementById('grace-age').value) || 0;
-        const hr = parseFloat(document.getElementById('grace-hr').value) || 0;
-        const sbp = parseFloat(document.getElementById('grace-sbp').value) || 0;
-        const cr = parseFloat(document.getElementById('grace-cr').value) || 0;
+        const age = parseFloat(document.getElementById('grace-age').value);
+        const hr = parseFloat(document.getElementById('grace-hr').value);
+        const sbp = parseFloat(document.getElementById('grace-sbp').value);
+        const cr = parseFloat(document.getElementById('grace-cr').value);
         const killip = document.getElementById('grace-killip').value;
         const cardArr = document.getElementById('grace-arrest').checked;
         const stDev = document.getElementById('grace-st').checked;
         const elevMk = document.getElementById('grace-enzyme').checked;
 
-        const res = CLINICAL_ENGINE.calcGRACE({ age, hr, sbp, cr, cardArr, stDev, elevMk, killip });
-        const score = res.score;
-
-        document.getElementById('grace-score-val').textContent = score;
-
         const badge = document.getElementById('grace-risk-badge');
         const guide = document.getElementById('grace-guidance');
+
+        // A blank field must not score as zero (SBP 0 alone would add 58 points).
+        if (![age, hr, sbp, cr].every(v => v > 0)) {
+            document.getElementById('grace-score-val').textContent = '--';
+            badge.className = 'risk-badge';
+            badge.textContent = '--';
+            guide.textContent = 'กรอก Age, HR, SBP และ Creatinine ให้ครบเพื่อคำนวณ GRACE Score';
+            return;
+        }
+
+        const score = CLINICAL_ENGINE.calcGRACE({ age, hr, sbp, cr, cardArr, stDev, elevMk, killip }).score;
+
+        document.getElementById('grace-score-val').textContent = score;
 
         if (score > 140) {
             badge.className = 'risk-badge risk-vhigh';

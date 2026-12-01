@@ -924,26 +924,17 @@
 
 <script src="../shared/components.js"></script>
 <script src="../shared/clinical-engine.js"></script>
+<script src="../shared/nstemi-anticoag.js"></script>
 <script src="../shared/print-bootstrap.js"></script>
 <script src="../shared/blank-print-engine.js"></script>
 <script src="../shared/form-validate.js"></script>
 <script>
 document.addEventListener('DOMContentLoaded', () => {
-    const FONDA_MIN_EGFR = 30;   // Avoid fondaparinux when eGFR < 30 (product label CrCl < 30; physician decision, ADR-40)
-    const ENOX_OD_EGFR   = 30;
-    // Guard against HTML/engine version skew while an older service worker still serves
-    // a cached clinical-engine.js: fall back to the same rules inline.
-    const ENOX_ENGINE = (typeof CLINICAL_ENGINE.calcEnoxaparinACS === 'function') ? CLINICAL_ENGINE : {
-        ENOX_OD_EGFR: 30,
-        enoxFreqForEgfr: e => (e === null || e === undefined || !Number.isFinite(Number(e))) ? null : (Number(e) < 30 ? 'q24h' : 'q12h'),
-        calcEnoxaparinACS: ({ weight, freq }) => {
-            const f = freq === 'q24h' ? 'q24h' : 'q12h';
-            return { mgPerKg: 1, dose: weight > 0 ? Math.round(weight) : null, freq: f };
-        }
-    };
+    const { FONDA_MIN_EGFR, ENOX_MIN_EGFR } = NSTEMI_ANTICOAG;
+    const { ENOX_OD_EGFR } = CLINICAL_ENGINE;
+    const acOverride = { fonda: false, enox: false };  // contraindicated choice confirmed by a second click
     let lastEnoxBand = null;     // eGFR band that last auto-set the enoxaparin frequency
-    const enoxFor = (weight, freq) => ENOX_ENGINE.calcEnoxaparinACS({ weight, freq });
-    const ENOX_MIN_EGFR  = 15;
+    const enoxFor = (weight, freq) => CLINICAL_ENGINE.calcEnoxaparinACS({ weight, freq });
     const MIN_AGE = 18;
     const $ = id => document.getElementById(id);
 
@@ -951,121 +942,13 @@ document.addEventListener('DOMContentLoaded', () => {
     ED_COMPONENTS.injectPrintHeader('print-header-container');
     ED_COMPONENTS.injectStickerBox('print-sticker-container', '....................');
 
-    // Real-time eGFR → update Anticoag hints (Task C)
-    function getSelectedAnticoagPrintHTML() {
-        const choice = document.querySelector('input[name="anticoag-choice"]:checked')?.value;
-        const weight = parseFloat($('weight').value) || 0;
-        const egfrLive = parseFloat($('screen-egfr').textContent) || null;
-        
-        const chk = val => (choice === val) ? '☑' : '☐';
-        
-        // Fondaparinux
-        const fondaSelected = choice === 'fonda';
-        const fondaNA       = egfrLive !== null && egfrLive < FONDA_MIN_EGFR;
-        const fondaOvr      = fondaSelected && fondaNA;
-        const fondaRecClass = fondaSelected ? 'recommended' : '';
-        
-        let fondaWarning = '&nbsp;<small>(Preferred)</small>';
-        if (fondaOvr) {
-            fondaWarning = `&nbsp;<span style="color:var(--clin-danger);font-weight:bold;font-size:9px;">ใช้นอกGuideline ไม่ควรให้เมื่อ eGFR &lt; ${FONDA_MIN_EGFR}</span>`;
-        } else if (fondaNA) {
-            fondaWarning = `&nbsp;<span style="color:var(--clin-danger);font-size:9px;">GFR&lt;${FONDA_MIN_EGFR} — ห้ามให้</span>`;
-        }
-        
-        let html = `
-        <div class="ac-opt ${fondaRecClass} ${fondaNA ? 'na' : ''}">
-            <strong>${chk('fonda')} Fondaparinux</strong>
-            ${fondaWarning}<br>
-            2.5 mg SC OD × 5 Days<br>
-            <span style="font-size:9px;color:var(--color-muted);">(CI: eGFR &lt;${FONDA_MIN_EGFR} mL/min)<br>(— ถ้าทำ PCI ต้องเพิ่ม UFH bolus)</span>
-        </div>`;
-
-        // Enoxaparin
-        const enoxSelected = choice === 'enox';
-        const enoxNA       = egfrLive !== null && egfrLive < ENOX_MIN_EGFR;
-        const enoxOvr      = enoxSelected && enoxNA;
-        const enoxRecClass = enoxSelected ? 'recommended' : '';
-
-        if (!enoxNA || enoxOvr) {
-            const freq = document.querySelector('input[name="enox-freq"]:checked')?.value || 'q12h';
-            const enox = enoxFor(weight, freq);
-            const enoxDose = enox.dose || 0;
-
-            const chkEnox = chk('enox');
-            const chk40 = (choice === 'enox' && enoxDose < 50) ? '☑' : '☐';
-            const chk60 = (choice === 'enox' && enoxDose >= 50) ? '☑' : '☐';
-            const chkQ12 = (choice === 'enox' && freq === 'q12h') ? '☑' : '☐';
-            const chkOD = (choice === 'enox' && freq === 'q24h') ? '☑' : '☐';
-            
-            let enoxWarning = '';
-            if (enoxOvr) {
-                enoxWarning = `&nbsp;<span style="color:var(--clin-danger);font-weight:bold;font-size:9px;">ใช้นอกGuideline ไม่ควรให้เมื่อ eGFR &lt; ${ENOX_MIN_EGFR}</span>`;
-            }
-            
-            html += `
-            <div class="ac-opt ${enoxRecClass} ${enoxNA ? 'na' : ''}">
-                <strong>${chkEnox} Enoxaparin</strong>${enoxWarning}<br>
-                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<strong>${chk40} 0.4 ml</strong> &nbsp;<strong>${chk60} 0.6 ml</strong><br>
-                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;SC &nbsp;<strong>${chkQ12} q 12 hr</strong> &nbsp;<strong>${chkOD} OD</strong> × 5 Days<br>
-                <span style="font-size:9px;color:var(--color-muted);">(${enox.mgPerKg} mg/kg = ${weight > 0 ? enoxDose + ' mg' : '............ mg'} — GFR &lt; ${ENOX_OD_EGFR} → 1 mg/kg once daily)<br>
-                (CI: eGFR &lt;${ENOX_MIN_EGFR} mL/min)<br>
-                (0.4 ml = 40 mg, 0.6 ml = 60 mg)</span>
-            </div>`;
-        } else {
-            html += `
-            <div class="ac-opt na">
-                <strong>☐ Enoxaparin</strong>
-                &nbsp;<span style="font-size:9px;color:var(--clin-danger);">GFR&lt;${ENOX_MIN_EGFR} — ไม่แนะนำ</span><br>
-                <span style="font-size:9px;color:var(--color-muted);">(CI: eGFR &lt;${ENOX_MIN_EGFR} mL/min)</span>
-            </div>`;
-        }
-
-        // Heparin IV
-        const hepRec = choice === 'hep';
-        let hepBody = '';
-        if (hepRec) {
-            const hepBolus = Math.min(Math.round(weight * 60), 4000);
-            const hepInf = Math.min(Math.round(weight * 12), 1000);
-            const hepRate = (hepInf / 100).toFixed(1);
-            hepBody = `<strong>${hepBolus} u</strong> (60u/kg) IV bolus<br>
-                       then Heparin 10,000u + NSS 100ml<br>
-                       IV drip <strong>${hepInf} u/hr</strong> (12u/kg/hr) = ${hepRate} ml/hr<br>
-                       MAX 1,000 u/hr × 2 Days`;
-        } else {
-            hepBody = `<span style="font-size:9px;">(กรณี GFR &lt; ${ENOX_MIN_EGFR} เท่านั้น)</span>`;
-        }
-        
-        html += `
-        <div class="ac-opt ${hepRec ? 'recommended' : 'na'}">
-            <strong>${chk('hep')} Heparin IV</strong>
-            &nbsp;<small>(eGFR &lt;${ENOX_MIN_EGFR} mL/min)</small><br>
-            ${hepBody}
-        </div>`;
-
-        return html;
-    }
-
-    function getSelectedAnticoagScreenLabel() {
-        const choice = document.querySelector('input[name="anticoag-choice"]:checked')?.value;
-        const weight = parseFloat($('weight').value) || 0;
-        if (!choice) return '--';
-        
-        if (choice === 'fonda') {
-            return 'Fondaparinux 2.5 mg SC OD × 5d';
-        }
-        if (choice === 'enox') {
-            const freq = document.querySelector('input[name="enox-freq"]:checked')?.value || 'q12h';
-            const enoxDose = enoxFor(weight, freq).dose;
-            const doseStr = enoxDose == null ? '--' : enoxDose;   // no weight yet: never "null mg"
-            const routeStr = freq === 'q12h' ? 'SC q12h' : 'SC q24h';
-            return `Enoxaparin ${doseStr} mg ${routeStr} × 5d`;
-        }
-        if (choice === 'hep') {
-            const hepBolus = Math.min(Math.round(weight * 60), 4000);
-            const hepInf = Math.min(Math.round(weight * 12), 1000);
-            return `Heparin IV — Bolus ${hepBolus}u → ${hepInf}u/hr`;
-        }
-        return '--';
+    function getAnticoagOrder() {
+        return {
+            choice: document.querySelector('input[name="anticoag-choice"]:checked')?.value,
+            weight: parseFloat($('weight').value) || 0,
+            egfr: calcEGFR(),
+            freq: document.querySelector('input[name="enox-freq"]:checked')?.value || 'q12h'
+        };
     }
 
     function updateAnticoagOutput() {
@@ -1074,10 +957,10 @@ document.addEventListener('DOMContentLoaded', () => {
         if (freqContainer) {
             freqContainer.style.display = (choice === 'enox') ? 'flex' : 'none';
         }
-        $('screen-anticoag').textContent = getSelectedAnticoagScreenLabel();
+        $('screen-anticoag').textContent = NSTEMI_ANTICOAG.screenLabel(getAnticoagOrder());
         const pAnticoag = $('p-anticoag');
         if (pAnticoag) {
-            pAnticoag.innerHTML = getSelectedAnticoagPrintHTML();
+            pAnticoag.innerHTML = NSTEMI_ANTICOAG.printHTML(getAnticoagOrder());
         }
     }
 
@@ -1133,6 +1016,10 @@ document.addEventListener('DOMContentLoaded', () => {
         const ovrDiv = $(`ac-${drug}-override-msg`);
         if (!radio || !label || !badge) return;
 
+        // A choice made before eGFR became a contraindication was never confirmed: withdraw it.
+        if (isCI && radio.checked && !acOverride[drug]) radio.checked = false;
+        if (!isCI || !radio.checked) acOverride[drug] = false;
+
         if (isCI) {
             if (radio.checked) {
                 // Overridden state! Keep it selected and enabled, show override message
@@ -1150,10 +1037,6 @@ document.addEventListener('DOMContentLoaded', () => {
                     ovrDiv.style.display = 'block';
                 }
             } else {
-                // Uncheck if currently selected and NOT in override-pending
-                if (radio.checked && !label.classList.contains('ac-override-pending')) {
-                    radio.checked = false;
-                }
                 label.classList.add('ac-disabled');
                 label.classList.remove('ac-override-pending');
                 // Show CI badge
@@ -1181,6 +1064,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     ED_BLANK_PRINT.register([
         { id: 'p-hn', value: '............' },
+        { id: 'sticker-hn-text', value: 'HN: ....................' },
         { id: 'p-weight', value: '........' },
         { id: 'p-egfr', value: '........' },
         { id: 'p-age', value: '......' },
@@ -1194,6 +1078,7 @@ document.addEventListener('DOMContentLoaded', () => {
         { id: 'p-strat', html: `○ Very high risk (coro &lt; 2h)<br>\
              ○ High risk (coro &lt; 24h)<br>\
              ○ Non-high risk (selective coro)` },
+        { id: 'p-troponin-values', html: '(ไม่ได้กรอก)' },
         { id: 'p-rphch-note', value: '' },
         { id: 'p-troponin-lab', html: '☐ hs-troponin I Hr.0 and 3' },
         { id: 'p-asa-stat', html: '☐ ASA (300) 1 tab chew stat' },
@@ -1213,24 +1098,7 @@ document.addEventListener('DOMContentLoaded', () => {
         { id: 'p-isdn-cont', html: '☐ ISDN (5) 1 tab SL prn chest pain' },
         { id: 'p-regular-diet', html: '☐ Regular diet' },
         { id: 'p-record-vs', html: '☐ Record V/S, I/O' },
-        { id: 'p-anticoag', html: `\
-        <div class="ac-opt">\
-            <strong>☐ Fondaparinux</strong> &nbsp;<small>(Preferred)</small><br>\
-            2.5 mg SC OD × 5 Days<br>\
-            <span style="font-size:9px;color:var(--color-muted);">(CI: eGFR &lt;${FONDA_MIN_EGFR} mL/min)<br>(— ถ้าทำ PCI ต้องเพิ่ม UFH bolus)</span>\
-        </div>\
-        <div class="ac-opt">\
-            <strong>☐ Enoxaparin</strong><br>\
-            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<strong>☐ 0.4 ml</strong> &nbsp;<strong>☐ 0.6 ml</strong><br>\
-            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;SC &nbsp;<strong>☐ q 12 hr</strong> &nbsp;<strong>☐ OD</strong> × 5 Days<br>\
-            <span style="font-size:9px;color:var(--color-muted);">(1 mg/kg q12h ทุกอายุ = ............ mg — GFR &lt; 30 → 1 mg/kg once daily)<br>\
-            (CI: eGFR &lt;15 mL/min)<br>\
-            (0.4 ml = 40 mg, 0.6 ml = 60 mg)</span>\
-        </div>\
-        <div class="ac-opt">\
-            <strong>☐ Heparin IV</strong> &nbsp;<small>(eGFR &lt;15 mL/min)</small><br>\
-            Bolus <strong>.................... u</strong> IV bolus then IV drip <strong>.................... u/hr</strong> = ............ ml/hr\
-        </div>` },
+        { id: 'p-anticoag', html: NSTEMI_ANTICOAG.blankHTML() },
         { id: 'p-dt-1', html: ED_PRINT_BOOTSTRAP.getBlankDateTimeHTML() },
         { id: 'p-dt-2', html: ED_PRINT_BOOTSTRAP.getBlankDateTimeHTML() },
     ]);
@@ -1305,7 +1173,7 @@ document.addEventListener('DOMContentLoaded', () => {
         
         return graceScore !== null
             ? CLINICAL_ENGINE.riskLevel(graceScore, anyVH, anyH1)
-            : (anyVH ? 'very-high' : anyH1 ? 'high' : 'non-high');
+            : (anyVH ? 'very-high' : anyH1 ? 'high' : null);  // no score, no flag: not stratified
     }
 
     function updateScreenBadges(graceScore, risk, bd, age, hr, sbp, cr, killip, cardArr, stDev, elevMk) {
@@ -1330,9 +1198,11 @@ document.addEventListener('DOMContentLoaded', () => {
         } else if (risk === 'high') {
             rb.classList.add('risk-high');
             rl.textContent = `HIGH RISK — coro < 24h${mortalityText}`;
-        } else {
+        } else if (risk === 'non-high') {
             rb.classList.add('risk-non-high');
-            rl.textContent = graceScore !== null ? `NON-HIGH RISK — selective coro${mortalityText}` : '--';
+            rl.textContent = `NON-HIGH RISK — selective coro${mortalityText}`;
+        } else {
+            rl.textContent = '--';
         }
 
         const killipRoman = ({ '1': 'Class I', '2': 'Class II', '3': 'Class III', '4': 'Class IV' })[killip] || ('Class ' + killip);
@@ -1378,7 +1248,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
-    function updatePrintArea(hn, weight, egfr, age, hr, sbp, cr, killip, graceScore, risk, cardArr, stDev, elevMk, tropValH0, tropValH1, tropValH3, risingH1, risingH3, fromRpc, asaAlrg, now, p2y12Val) {
+    function updatePrintArea(hn, weight, egfr, age, hr, sbp, cr, killip, graceScore, risk, cardArr, stDev, elevMk, tropValH0, tropValH1, tropValH3, risingH1, risingH3, fromRpc, asaAlrg, p2y12Val) {
         const useTime = $('use-current-time')?.checked;
         const printNow = ED_PRINT_BOOTSTRAP.generateCommonPrintFields(hn, weight, useTime);
 
@@ -1387,12 +1257,11 @@ document.addEventListener('DOMContentLoaded', () => {
         $('p-dt-2').innerHTML = dtHtml;
 
         const ageOK = !isNaN(age) && age >= 18;
-        const hasGraceVars = ageOK && !isNaN(hr) && !isNaN(sbp) && !isNaN(cr);
         $('p-egfr').textContent   = egfr !== null ? egfr.toFixed(0) : '--';
         $('p-age').textContent    = ageOK ? age : '--';
-        $('p-hr').textContent     = hasGraceVars ? hr : '--';
-        $('p-sbp').textContent    = hasGraceVars ? sbp : '--';
-        $('p-cr').textContent     = hasGraceVars ? cr : '--';
+        $('p-hr').textContent     = !isNaN(hr) ? hr : '--';
+        $('p-sbp').textContent    = !isNaN(sbp) ? sbp : '--';
+        $('p-cr').textContent     = !isNaN(cr) ? cr : '--';
         $('p-asa').innerHTML      = asaAlrg ? '<strong style="color:var(--clin-danger);">YES </strong>' : 'No';
         $('p-killip').textContent = ({ '1': 'I', '2': 'II', '3': 'III', '4': 'IV' })[killip] || killip;
         $('p-grace').textContent  = graceScore !== null ? graceScore : '--';
@@ -1410,16 +1279,17 @@ document.addEventListener('DOMContentLoaded', () => {
              ${bul('high')}      High risk (coro &lt; 24h)<br>
              ${bul('non-high')}  Non-high risk (selective coro)`;
 
+        const pct = v => `${Number(v) >= 0 ? '+' : ''}${v}%`;
         const tropDisplay = [];
         if (!isNaN(tropValH0)) tropDisplay.push(`H0: ${tropValH0}`);
         if (!isNaN(tropValH1)) {
             let h1Line = `H1: ${tropValH1}`;
-            if (risingH1 !== null) h1Line += ` → +${risingH1}%`;
+            if (risingH1 !== null) h1Line += ` → ${pct(risingH1)}`;
             tropDisplay.push(h1Line);
         }
         if (!isNaN(tropValH3)) {
             let h3Line = `H3: ${tropValH3}`;
-            if (risingH3 !== null) h3Line += ` → +${risingH3}%`;
+            if (risingH3 !== null) h3Line += ` → ${pct(risingH3)}`;
             tropDisplay.push(h3Line);
         }
         $('p-troponin-values').innerHTML = tropDisplay.join('<br>') || '(ไม่ได้กรอก)';
@@ -1462,7 +1332,6 @@ document.addEventListener('DOMContentLoaded', () => {
         const cr      = parseFloat($('creatinine').value);
         const hr      = parseFloat($('hr').value);
         const sbp     = parseFloat($('sbp').value);
-        const sex     = document.querySelector('input[name="sex"]:checked')?.value;
         const asaAlrg = document.querySelector('input[name="asa-allergy"]:checked')?.value === 'yes';
         const cardArr = $('cardiac-arrest').checked;
         const stDev   = $('st-deviation').checked;
@@ -1511,7 +1380,7 @@ document.addEventListener('DOMContentLoaded', () => {
             let hintHtml = '';
             if (risk === 'very-high' || risk === 'high') {
                 hintHtml += `<div style="color: var(--clin-danger); font-weight: bold; margin-bottom: 4px;">ผู้ป่วยมีความเสี่ยงสูง (Early Invasive &lt; 24 ชม.) แนะนำ Hold P2Y12 ไปโหลดในห้องสวนหัวใจ (Cath Lab)</div>`;
-            } else {
+            } else if (risk === 'non-high') {
                 hintHtml += `<div style="color: var(--clin-ok); font-weight: bold; margin-bottom: 4px;">Upstream Treatment (คิว Cath &gt; 24 ชม. หรือรักษาทางยา) แนะนำโหลด Ticagrelor 180 mg หรือ Clopidogrel 300-600 mg</div>`;
             }
 
@@ -1520,7 +1389,7 @@ document.addEventListener('DOMContentLoaded', () => {
             }
 
             daptHintBox.innerHTML = hintHtml;
-            daptHintBox.style.display = 'block';
+            daptHintBox.style.display = hintHtml ? 'block' : 'none';
         }
 
         if (asaAlrg) {
@@ -1534,7 +1403,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         // Auto-select the enoxaparin frequency only when the eGFR band changes,
         // so a clinician's manual override survives later re-renders.
-        const band = ENOX_ENGINE.enoxFreqForEgfr(egfr);
+        const band = CLINICAL_ENGINE.enoxFreqForEgfr(egfr);
         if (band && band !== lastEnoxBand) {
             const freqRad = document.querySelector(`input[name="enox-freq"][value="${band}"]`);
             if (freqRad) freqRad.checked = true;
@@ -1543,8 +1412,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         updateAcHints();
 
-        const now = new Date();
-        updatePrintArea(hn, weight, egfr, age, hr, sbp, cr, killip, graceScore, risk, cardArr, stDev, elevMk, tropValH0, tropValH1, tropValH3, risingH1, risingH3, fromRpc, asaAlrg, now, p2y12Val);
+        updatePrintArea(hn, weight, egfr, age, hr, sbp, cr, killip, graceScore, risk, cardArr, stDev, elevMk, tropValH0, tropValH1, tropValH3, risingH1, risingH3, fromRpc, asaAlrg, p2y12Val);
     }
 
     // Wire ALL inputs to calculateAndRender (real-time)
@@ -1562,14 +1430,11 @@ document.addEventListener('DOMContentLoaded', () => {
     // ── create-order-btn: print
     $('create-order-btn').addEventListener('click', () => {
         // Strict blocking validation on print
-        const weight = parseFloat($('weight').value);
-        const age = parseFloat($('age').value);
-        const cr = parseFloat($('creatinine').value);
-
         if (!ED_VALIDATE.range('weight', 30, 200, 'Weight ต้องอยู่ในช่วง 30–200 kg')) return;
         if (!ED_VALIDATE.range('age', MIN_AGE, 120, 'Age ต้องอยู่ในช่วง 18–120 ปี')) return;
         if (!ED_VALIDATE.range('creatinine', 0.1, 20, 'Creatinine ต้องอยู่ในช่วง 0.1–20 mg/dL')) return;
 
+        calculateAndRender();  // a blank print may have left the sheet empty
         window.print();
     });
 
@@ -1593,6 +1458,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 } else {
                     // Second click: allow selection, remove pending
                     label.classList.remove('ac-disabled', 'ac-override-pending');
+                    acOverride[this.value] = true;
                     this.checked = true;
                     const ovrDiv = label.querySelector('[id$="-override-msg"]');
                     if (ovrDiv) {
@@ -1671,6 +1537,7 @@ document.addEventListener('DOMContentLoaded', () => {
             r.checked = false;
         });
         $('dapt-asa').checked = false;
+        document.querySelectorAll('input[name="enox-freq"]').forEach(r => { r.checked = r.defaultChecked; });
         const daptHintBox = $('dapt-hint-box');
         if (daptHintBox) daptHintBox.style.display = 'none';
         
@@ -1694,6 +1561,7 @@ document.addEventListener('DOMContentLoaded', () => {
         applyBlankTemplate();
         window.print();
     });
+    window.addEventListener('afterprint', calculateAndRender);  // bring the filled order back after a blank print
 
     // Auto-run print-blank-direct from home page portal OR auto-blank on cold load
     const didPrintBlankDirect = ED_PRINT_BOOTSTRAP.handlePrintBlankDirect(() => $('print-blank-btn').click());
@@ -1703,7 +1571,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // Initial render on page load (real-time preview, no button press needed)
     calculateAndRender();
-    ED_COMPONENTS.showFloatBar();
 
     ED_COMPONENTS.injectNavBar(undefined, '../docs/logo-top-bar.png',
         'NSTEMI Standing Order — MNRH-ED Guideline: ESC 2023 NSTEMI Guidelines &nbsp;|&nbsp; Anticoag: 2025 ACC/AHA ACS &nbsp;|&nbsp; eGFR: CKD-EPI 2021 &nbsp;|&nbsp; Version 2.1.2');

@@ -267,7 +267,7 @@ test('TB Weight-Based Dosing Calculator Clinical Verification', async (t) => {
         domHMono.window.calculateTBDoses();
 
         const hmonoWarnHTML = docHMono.getElementById('inline-warn-hmono').innerHTML;
-        assert.ok(hmonoWarnHTML.includes('Z/E ในสูตรนี้ต้องปรับเป็น 3 วัน/สัปดาห์'), 'H-mono inline warning should list Z/E renal adjustment');
+        assert.ok(hmonoWarnHTML.includes('Z/E/LFX ในสูตรนี้ต้องปรับเป็น 3 วัน/สัปดาห์'), 'H-mono inline warning should list Z/E renal adjustment');
         assert.ok(hmonoWarnHTML.includes('ในสูตรนี้มีผลต่อตับ'), 'H-mono inline warning should list liver risk');
 
         // Test 2b: Verify H-mono table dosage cells & rxNote lines display 3 วัน/สัปดาห์ when renal === ckd-severe
@@ -279,8 +279,8 @@ test('TB Weight-Based Dosing Calculator Clinical Verification', async (t) => {
         assert.ok(hmonoZVal.includes('3 วัน/สัปดาห์'), 'H-mono Z table cell should state 3 วัน/สัปดาห์ when renal === ckd-severe');
         assert.ok(hmonoEVal.includes('3 วัน/สัปดาห์'), 'H-mono E table cell should state 3 วัน/สัปดาห์ when renal === ckd-severe');
         assert.ok(hmonoZWarnText.includes('ปรับกิน 3 วัน/สัปดาห์'), 'H-mono Z dose warn badge should display short warning');
-        assert.ok(hmonoNote.includes('- PZA (1500mg) [3 วัน/สัปดาห์]:'), 'H-mono rxNote PZA line should specify [3 วัน/สัปดาห์]');
-        assert.ok(hmonoNote.includes('- EMB (1000mg) [3 วัน/สัปดาห์]:'), 'H-mono rxNote EMB line should specify [3 วัน/สัปดาห์]');
+        assert.ok(hmonoNote.includes('- PZA (1250mg) [3 วัน/สัปดาห์]:'), 'H-mono rxNote PZA line should specify [3 วัน/สัปดาห์]');
+        assert.ok(hmonoNote.includes('- EMB (750mg) [3 วัน/สัปดาห์]:'), 'H-mono rxNote EMB line should specify [3 วัน/สัปดาห์]');
 
         // Test 3: MDR-longer dynamic checkbox update
         const domLonger = new JSDOM(html, { runScripts: 'dangerously' });
@@ -290,8 +290,8 @@ test('TB Weight-Based Dosing Calculator Clinical Verification', async (t) => {
         docLonger.getElementById('tb-renal').value = 'ckd-severe';
         domLonger.window.calculateTBDoses();
 
-        // Check Lfx & Bdq only (no renal-adjusted drugs)
-        docLonger.querySelector('.mdr-drug[value="lfx"]').checked = true;
+        // Check Cfz & Bdq only (no renal-adjusted drugs; Lfx goes to 3x/week since v3.12.0)
+        docLonger.querySelector('.mdr-drug[value="cfz"]').checked = true;
         docLonger.querySelector('.mdr-drug[value="bdq"]').checked = true;
         domLonger.window.updateMdrLongerRegimen();
 

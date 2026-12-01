@@ -1,8 +1,8 @@
 // service-worker.js — Offline PWA cache for ER Standing Order Hub
 // Caches all static assets for offline access (ED wifi outages during stroke workup)
 // CACHE_VERSION is the only copy of the cache number; pages read it from this file at runtime
-const CACHE_VERSION = 'er-hub-v141';
-const CACHE_DATE = '1/12/2569';
+const CACHE_VERSION = 'er-hub-v144';
+const CACHE_DATE = '2/12/2569';
 const ASSETS = [
   './',
   './index.html',
@@ -53,6 +53,8 @@ const ASSETS = [
   './shared/components.js',
   './shared/calc-engine.js',
   './shared/clinical-engine.js',
+  './shared/nstemi-anticoag.js',
+  './shared/antivenom-data.js',
   './shared/anticoag-engine.js',
   './shared/stroke-engine.js',
   './shared/rtpa-order-app.js',
@@ -177,9 +179,10 @@ self.addEventListener('install', (event) => {
 
 self.addEventListener('activate', (event) => {
   event.waitUntil((async () => {
-    // Enable Navigation Preload — parallel network fetch during SW wake-up (saves ~300ms)
+    // Navigation Preload is off: its request goes through the HTTP cache, so a page could load
+    // stale HTML beside fresh engines. Older versions enabled it; that setting outlives them.
     if (self.registration.navigationPreload) {
-      await self.registration.navigationPreload.enable();
+      await self.registration.navigationPreload.disable();
     }
     // Atomic cache cleanup — delete all caches except the current version
     const keys = await caches.keys();
@@ -228,13 +231,11 @@ function withTimeout(promise, ms) {
   });
 }
 
-async function networkFirst(request, preloadPromise, waitUntil) {
+async function networkFirst(request, waitUntil) {
   // 'no-cache' revalidates with the server (cheap 304) instead of trusting the HTTP cache.
   // The timeout covers only the network request; the cache write runs outside it (kept
   // alive by waitUntil) so a slow write cannot turn a successful fetch into a fallback.
-  const network = Promise.resolve(preloadPromise || null)
-    .catch(() => null)
-    .then((preloaded) => preloaded || fetch(request, { cache: 'no-cache' }))
+  const network = fetch(request, { cache: 'no-cache' })
     .then((response) => {
       if (response && response.ok && response.type === 'basic') {
         const write = putInCache(request, response.clone());
@@ -276,9 +277,7 @@ async function cacheFirst(request) {
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
   if (isCodeRequest(event.request)) {
-    // Navigation Preload starts the network request in parallel with SW wake-up
-    const preload = event.request.mode === 'navigate' ? event.preloadResponse : null;
-    event.respondWith(networkFirst(event.request, preload, (p) => event.waitUntil(p)));
+    event.respondWith(networkFirst(event.request, (p) => event.waitUntil(p)));
   } else {
     event.respondWith(cacheFirst(event.request));
   }

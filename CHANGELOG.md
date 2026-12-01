@@ -1,5 +1,37 @@
 # Changelog
 
+## [3.12.0] — 2026-12-02
+
+Second half of the audit (ADR-49): prototype pages, minor defects, dead code and duplication.
+
+- **Anaphylaxis:** antihistamines and steroid are no longer ticked by default. Children under 12 get chlorpheniramine and hydrocortisone by age band, famotidine 0.25 mg/kg, dexamethasone 0.6 mg/kg, salbutamol by age and glucagon 20–30 mcg/kg (max 1 mg); they were ordered adult doses.
+- **TB:** in severe renal impairment screen and note show one dose, Z 25 and E 15 mg/kg three days a week (NTP 2021 Table 5.9); levofloxacin also goes to three days a week. Preventive therapy in children splits at age 10 and 1HP starts at 13 years (Table 9.2); no 3HP for an adult under 30 kg.
+- **Antimicrobial dosing:** on HD or CRRT the note and the cards give the RRT dose; they gave the clearance dose. Rejected inputs give no dose and no prescription.
+- **ER NOTE:** scores recompute when a draft opens or clears; sepsis vital signs keep driving the scores and reach the copied note; the bite risk box follows the plan (it stayed LOW for Category III and read "NO RIG" as RIG); trauma gives no TIG after 3 doses, needs all three GCS parts, and 15 is Awake. MEWS medium starts at 2, as in the Score Hub. Chips save the draft.
+- **RSI:** age 0 is an infant, a blank field gives no dose, a child is ventilated by weight, and volumes under 1 mL keep two decimals.
+- **Resus Timer:** Undo takes the dose off the totals; child and infant modes log mg/kg and J/kg; typed notes are text; Reset clears checklists and status.
+- **Orders:** Antivenom V1 ticks nothing without an indication. Editing STEMI, PE, Heparin, Sedation or Anaphylaxis takes the stale order off the page. No `NaN` weight. Blank Antivenom leaves paracetamol unticked. NSTEMI: V2 hint follows GRACE, Clear removes errors, one sign on a falling troponin, HR, SBP and Cr print on their own.
+- **Tools:** Home Medication clears ERIG and HRIG with the weight. Burn: cyanide lactate threshold 10 as stated, no titration advice without a urine output, a click un-paints even if the pointer moves. Electrolyte: FE urea 35–50% is indeterminate, K 5.1–5.4 prints as mild hyperkalemia, Reset returns every control.
+- **Lactic acidosis:** NaHCO3 at pH ≤ 7.15, or 7.16–7.20 with AKI stage 2–3. AKI stage starts as "Not stated" (it was preset to stage 2–3) and Clear resets it. The hypercapnia caution is shown and printed; it was computed and never displayed.
+- **Service worker:** Navigation Preload is off. Its HTML could come from the HTTP cache, stale beside fresh engines.
+- **Portal:** the legacy redirect forwards no query, which could hold the HN.
+- **Shared instead of copied:** `shared/antivenom-data.js` and `shared/nstemi-anticoag.js` serve V1 and V2; eGFR has one implementation (`calcEGFRExact`); one copy of the print logo. The NSTEMI V2 blank form now has V1's dotted heparin lines.
+- **Removed:** the float print bar, unused engine functions and their tests, the NSTEMI enoxaparin fallback, unused CSS, variables and parameters.
+- **Tests:** 806 pass (`tests/prototype-and-minor-safety.test.js`, 46 new). SW cache `er-hub-v144`.
+
+## [3.11.4] — 2026-12-01
+
+Safety fixes from the audit of the active pages (ADR-48).
+
+- **Score Hub:** GRACE recalculates again; it was frozen at 122 because the page looked for `window.CLINICAL_ENGINE`. Blank fields show no score.
+- **NSTEMI (V1/V2):** Clear resets the DAPT and anticoagulant panels, so no drug choice reaches the next patient. No risk level is marked without GRACE inputs or a flag (V1). Fondaparinux or enoxaparin chosen before eGFR contraindicates it is withdrawn until the override is confirmed. The V2 blank form leaves ASA allergy unanswered.
+- **NSTEMI and Antivenom (V1/V2):** `Print order` after a blank print prints the filled order, and the blank sheet carries no HN or troponin from the patient on screen.
+- **TB:** weight bands use completed kg, so no weight falls between bands (wrong 3HP dose, adult regimen for a child, `undefinedmg`). 3HP gives no dose below 10 kg. Preventive therapy in children uses pediatric mg/kg. The renal note keeps pediatric doses and the PZA 2,000 mg and EMB 1,200 mg ceilings.
+- **Electrolyte:** the print sheet and HIS note follow the decision on screen for KCl, NaHCO3, Ca, Mg and PO4. Hypermagnesemia blocks MgSO4 with or without arrhythmia. No pH, HN, eGFR or weight is assumed; weight-based rates wait for a weight. Age 0 is a child. A high anion gap is called acidosis only with reduced HCO3, and delta-delta needs a raised gap. The normal template uses Cl 106.
+- **Burn:** age 0 is an infant, a blank weight gives no rate, and the catch-up rate stops at twice the scheduled rate with the formula value shown.
+- **Drip:** a weight outside 30–250 kg gives no result; it was silently dosed as 30 or 250 kg.
+- **Tests:** 780 pass (`tests/active-page-safety.test.js`, 42 new). SW cache `er-hub-v142`.
+
 ## [3.11.3] — 2026-12-01
 
 - **rt-PA (V1/V2):** opening Live Preview no longer draws a line across the action bar and cuts off its buttons. The old sticky print strip was left on screen, empty, above the bar; `injectActionBar` now hides emptied wrappers at every level.

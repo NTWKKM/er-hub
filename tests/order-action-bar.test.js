@@ -163,12 +163,10 @@ describe('Shared order action bar (ED_COMPONENTS.injectActionBar)', () => {
         assert.equal(doc.getElementById('results-container').classList.contains('hidden'), true);
     });
 
-    test('the bar replaces the float bar and focuses an empty HN only on a fine pointer', () => {
+    test('the bar focuses an empty HN only on a fine pointer', () => {
         const touch = mount(`<input id="hn"><button id="create-order-btn">Go</button>`);
         touch.win.ED_COMPONENTS.injectActionBar({ mode: 'proxy', primary: 'create-order-btn' });
         assert.notEqual(touch.doc.activeElement, touch.doc.getElementById('hn'));
-        touch.win.ED_COMPONENTS.showFloatBar();
-        assert.equal(touch.doc.getElementById('float-print-bar'), null, 'float bar suppressed');
 
         const desk = mount(`<input id="hn"><button id="create-order-btn">Go</button>`, { pointerFine: true });
         desk.win.ED_COMPONENTS.injectActionBar({ mode: 'proxy', primary: 'create-order-btn' });

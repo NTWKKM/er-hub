@@ -386,52 +386,28 @@ function getRadioVal(name){
  * Tetanus: None = low, Booster = medium, Td+TIG = high
  * Overall = highest of the two
  */
+// Set by updateRabies() and updateTetanus(); the box never parses the plan text ("NO RIG" contains "RIG").
+let rabiesStatus = { risk: 'low', short: '—' };
+let tetanusStatus = { risk: 'low', short: '—' };
+
 function updateBiteFloatStatus(){
-  const box = document.getElementById('bite-float-status');
-  const riskText = document.getElementById('bite-fs-risk-text');
-  const rabiesEl = document.getElementById('bite-fs-rabies');
-  const tetanusEl = document.getElementById('bite-fs-tetanus');
-  const catEl = document.getElementById('bite-fs-category');
   const category = getRadioVal('bite-category');
-  const rabiesPlan = document.getElementById('rabies-plan').textContent;
-  const tetanusPlan = document.getElementById('tet-plan').textContent;
+  document.getElementById('bite-fs-category').querySelector('.fs-score-val').textContent = category ? category.split(' ')[0] : '—';
 
-  // Category display
-  let catShort = '—';
-  if (category){
-    if (category.startsWith('I —')) catShort = 'I';
-    else if (category.startsWith('II —')) catShort = 'II';
-    else if (category.startsWith('III')) catShort = 'III';
+  function setRow(id, status){
+    const el = document.getElementById(id);
+    el.querySelector('.fs-score-val').textContent = status.short;
+    el.classList.remove('s-risk-low','s-risk-low-medium','s-risk-medium','s-risk-high');
+    el.classList.add('s-risk-' + status.risk);
   }
-  catEl.querySelector('.fs-score-val').textContent = catShort;
-
-  // Rabies urgency
-  let rabiesRisk = 'low';
-  let rabiesShort = 'No PEP';
-  if (rabiesPlan.includes('RIG')) { rabiesRisk = 'high'; rabiesShort = 'RIG+Vax'; }
-  else if (rabiesPlan.includes('Vaccine Essen') || rabiesPlan.includes('Vaccine days 0 + 3')) { rabiesRisk = 'medium'; rabiesShort = 'Vax'; }
-  else if (rabiesPlan.includes('not determined') || rabiesPlan.includes('select')) { rabiesRisk = 'low'; rabiesShort = '—'; }
-  else if (rabiesPlan.includes('No PEP') || rabiesPlan.includes('No rabies')) { rabiesRisk = 'low'; rabiesShort = 'No PEP'; }
-  rabiesEl.querySelector('.fs-score-val').textContent = rabiesShort;
-  rabiesEl.classList.remove('s-risk-low','s-risk-low-medium','s-risk-medium','s-risk-high');
-  rabiesEl.classList.add('s-risk-' + rabiesRisk);
-
-  // Tetanus urgency
-  let tetRisk = 'low';
-  let tetShort = 'None';
-  if (tetanusPlan.includes('TIG')) { tetRisk = 'high'; tetShort = 'Td+TIG'; }
-  else if (tetanusPlan.includes('booster')) { tetRisk = 'medium'; tetShort = 'Booster'; }
-  else if (tetanusPlan.includes('No Td')) { tetRisk = 'low'; tetShort = 'None'; }
-  else if (tetanusPlan.includes('select') || tetanusPlan.includes('assessed')) { tetRisk = 'low'; tetShort = '—'; }
-  tetanusEl.querySelector('.fs-score-val').textContent = tetShort;
-  tetanusEl.classList.remove('s-risk-low','s-risk-low-medium','s-risk-medium','s-risk-high');
-  tetanusEl.classList.add('s-risk-' + tetRisk);
+  setRow('bite-fs-rabies', rabiesStatus);
+  setRow('bite-fs-tetanus', tetanusStatus);
 
   // Overall = highest
-  let overall = 'low';
-  if (rabiesRisk === 'high' || tetRisk === 'high') overall = 'high';
-  else if (rabiesRisk === 'medium' || tetRisk === 'medium') overall = 'medium';
-  riskText.textContent = overall.toUpperCase();
+  const risks = [rabiesStatus.risk, tetanusStatus.risk];
+  const overall = risks.includes('high') ? 'high' : risks.includes('medium') ? 'medium' : 'low';
+  const box = document.getElementById('bite-float-status');
+  document.getElementById('bite-fs-risk-text').textContent = overall.toUpperCase();
   box.classList.remove('risk-low','risk-medium','risk-high');
   box.classList.add('risk-' + overall);
 }
@@ -457,80 +433,52 @@ function updateRabies(){
   const category = getRadioVal('bite-category');
   const prior = getRadioVal('rabies-prior');
   const animal = getRadioVal('bite-animal');
-  const planEl = document.getElementById('rabies-plan');
-  const lineEl = document.getElementById('rabies-line');
 
-  if (!animal || !category || !prior){
-    planEl.textContent = '— select animal, category, prior immunization —';
-    lineEl.setAttribute('data-copy','Rabies PEP: not determined');
-    return;
+  function show(plan, copy, risk, short){
+    document.getElementById('rabies-plan').textContent = plan;
+    document.getElementById('rabies-line').setAttribute('data-copy', 'Rabies PEP: ' + copy);
+    rabiesStatus = { risk: risk, short: short };
+    updateBiteFloatStatus();
   }
 
+  if (!animal || !category || !prior)
+    return show('— select animal, category, prior immunization —', 'not determined', 'low', '—');
   // Non-reservoir species — no rabies PEP
-  const nonReservoir = ['Rat / rodent', 'Human'];
-  if (nonReservoir.includes(animal)){
-    planEl.textContent = 'No rabies PEP indicated (' + animal + ' — non-reservoir species)';
-    lineEl.setAttribute('data-copy','Rabies PEP: not indicated (' + animal + ')');
-    return;
-  }
-
+  if (animal === 'Rat / rodent' || animal === 'Human')
+    return show('No rabies PEP indicated (' + animal + ' — non-reservoir species)', 'not indicated (' + animal + ')', 'low', 'No PEP');
   // Category I — lick on intact skin, no PEP
-  if (category.startsWith('I —')){
-    planEl.textContent = 'No PEP (Category I — intact skin only)';
-    lineEl.setAttribute('data-copy','Rabies PEP: not indicated (Cat I)');
-    return;
-  }
+  if (category.startsWith('I —'))
+    return show('No PEP (Category I — intact skin only)', 'not indicated (Cat I)', 'low', 'No PEP');
 
   // Reservoir species + Cat II/III
   const isIII = category.startsWith('III');
-  const isII = category.startsWith('II');
-
-  if (isII || isIII){
-    if (prior === 'Previously vaccinated'){
-      if (isIII){
-        planEl.textContent = 'Vaccine days 0 + 3 only; NO RIG (previously vaccinated)';
-        lineEl.setAttribute('data-copy','Rabies PEP: vaccine days 0,3; no RIG (previously vaccinated)');
-      } else {
-        planEl.textContent = 'Vaccine days 0 + 3; NO RIG (previously vaccinated)';
-        lineEl.setAttribute('data-copy','Rabies PEP: vaccine days 0,3; no RIG');
-      }
-    } else {
-      // Naive
-      if (isIII){
-        planEl.textContent = 'RIG wound infiltration + vaccine Essen days 0,3,7,14,28';
-        lineEl.setAttribute('data-copy','Rabies PEP: RIG wound infiltration + vaccine days 0,3,7,14,28');
-      } else {
-        // Cat II naive — vaccine without RIG
-        planEl.textContent = 'Vaccine Essen days 0,3,7,14,28; NO RIG (Cat II)';
-        lineEl.setAttribute('data-copy','Rabies PEP: vaccine days 0,3,7,14,28; no RIG (Cat II)');
-      }
-    }
-    return;
-  }
-
-  planEl.textContent = '— select category —';
-  lineEl.setAttribute('data-copy','Rabies PEP: not determined');
-  updateBiteFloatStatus();
+  if (prior === 'Previously vaccinated')
+    return show('Vaccine days 0 + 3 only; NO RIG (previously vaccinated)', 'vaccine days 0,3; no RIG (previously vaccinated)', 'medium', 'Vax');
+  if (isIII)
+    return show('RIG wound infiltration + vaccine Essen days 0,3,7,14,28', 'RIG wound infiltration + vaccine days 0,3,7,14,28', 'high', 'RIG+Vax');
+  return show('Vaccine Essen days 0,3,7,14,28; NO RIG (Cat II)', 'vaccine days 0,3,7,14,28; no RIG (Cat II)', 'medium', 'Vax');
 }
 
 function updateTetanus(){
   const wound = getRadioVal('tet-wound');
-  const hist = getRadioVal('tet-history');
-  const planEl = document.getElementById('tet-plan');
-  const lineEl = document.getElementById('tet-line');
-  if (!wound || !hist){ planEl.textContent = '— select wound type + history —'; lineEl.setAttribute('data-copy','Tetanus: not assessed'); return; }
+  const doses = getRadioVal('tet-history');
+
+  function show(plan, copy, risk, short){
+    document.getElementById('tet-plan').textContent = plan;
+    document.getElementById('tet-line').setAttribute('data-copy', copy);
+    tetanusStatus = { risk: risk, short: short };
+    updateBiteFloatStatus();
+  }
+  const prophylaxis = (plan, risk, short) => show(plan, 'Tetanus prophylaxis: ' + plan, risk, short);
+
+  if (!wound || !doses) return show('— select wound type + history —', 'Tetanus: not assessed', 'low', '—');
   const isDirty = wound === 'dirty / major';
-  const doses = hist;
-  let plan = '';
   // CDC 2024 ACIP: ≥3 doses → Tdap/Td booster only, NO TIG, regardless of wound type
-  if (doses.includes('last ≤10 yr')) plan = 'No Td/TIG needed';
-  else if (doses.includes('last >10 yr')) plan = 'Td/Tdap booster only';
-  else if (isDirty && doses.includes('last >5 yr (dirty)')) plan = 'Td/Tdap booster only';
-  else if (doses.includes('<3 doses or unknown')) plan = isDirty ? 'Td/Tdap + TIG 250 U IM' : 'Td/Tdap booster only';
-  else plan = 'Review tetanus history';
-  planEl.textContent = plan;
-  lineEl.setAttribute('data-copy','Tetanus prophylaxis: '+plan);
-  updateBiteFloatStatus();
+  if (doses.includes('last ≤10 yr')) return prophylaxis('No Td/TIG needed', 'low', 'None');
+  if (doses.includes('<3 doses or unknown') && isDirty) return prophylaxis('Td/Tdap + TIG 250 U IM', 'high', 'Td+TIG');
+  if (doses.includes('last >10 yr') || doses.includes('<3 doses or unknown') || isDirty)
+    return prophylaxis('Td/Tdap booster only', 'medium', 'Booster');
+  return prophylaxis('Review tetanus history', 'low', '—');
 }
 
 document.querySelectorAll('input[name="bite-animal"], input[name="bite-category"], input[name="rabies-prior"], input[name="bite-status"]').forEach(function(el){
@@ -539,9 +487,9 @@ document.querySelectorAll('input[name="bite-animal"], input[name="bite-category"
 document.querySelectorAll('input[name="tet-wound"], input[name="tet-history"]').forEach(function(el){
   el.addEventListener('change', updateTetanus);
 });
+document.addEventListener('ernote:refresh', () => { updateRabies(); updateTetanus(); });
 updateRabies();
 updateTetanus();
-updateBiteFloatStatus();
 
 </script>
 </body>

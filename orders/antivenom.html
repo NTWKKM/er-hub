@@ -639,6 +639,7 @@
 </div><!-- end .container -->
 
 <script src="../shared/components.js"></script>
+<script src="../shared/antivenom-data.js"></script>
 <script src="../shared/print-bootstrap.js"></script>
 <script src="../shared/blank-print-engine.js"></script>
 <script src="../shared/form-validate.js"></script>
@@ -653,32 +654,6 @@ document.addEventListener('DOMContentLoaded', () => {
     // ════════════════════════════════════════
     //  ANTIVENOM DATA TABLE
     // ════════════════════════════════════════
-    const SNAKE_DATA = {
-        // Hematotoxin
-        green_pit_viper:    { name: 'งูเขียวหางไหม้',     venom: 'hematotoxin', antivenom: 'Green pit viper antivenom',     vials: 3,  dripMin: 30, label: 'เซรุ่มงูเขียวหางไหม้' },
-        malayan_pit_viper:  { name: 'งูกะปะ (MVP)',         venom: 'hematotoxin', antivenom: 'Malayan pit viper antivenom',   vials: 5,  dripMin: 30, label: 'เซรุ่มงูกะปะ' },
-        russell_viper:      { name: 'งูแมวเซา (RV)',         venom: 'hematotoxin', antivenom: "Russell's viper antivenom",       vials: 5,  dripMin: 30, label: 'เซรุ่มงูแมวเซา' },
-        unknown_hemato:     { name: 'พิษระบบโลหิตไม่ทราบชนิด (Unknown)', venom: 'hematotoxin', antivenom: 'Hematotoxin antivenom (polyvalent)', vials: 5, dripMin: 30, label: 'เซรุ่มรวมพิษต่อระบบโลหิต' },
-        // Neurotoxin
-        cobra:              { name: 'งูเห่า (Cobra)',         venom: 'neurotoxin',  antivenom: 'Cobra antivenom',               vials: 10, dripMin: 60, label: 'เซรุ่มงูเห่า' },
-        king_cobra:         { name: 'งูจงอาง (King Cobra)',    venom: 'neurotoxin',  antivenom: 'King cobra antivenom',          vials: 10, dripMin: 60, label: 'เซรุ่มงูจงอาง' },
-        malayan_krait:      { name: 'งูทับสมิงคลา (Malayan Krait)', venom: 'neurotoxin', antivenom: 'Malayan krait antivenom',  vials: 5,  dripMin: 30, label: 'เซรุ่มงูทับสมิงคลา' },
-        banded_krait:       { name: 'งูสามเหลี่ยม (Banded Krait)', venom: 'neurotoxin', antivenom: 'Neurotoxin antivenom (polyvalent)', vials: 10, dripMin: 60, label: 'เซรุ่มรวมพิษระบบประสาท' },
-        unknown_neuro:      { name: 'พิษระบบประสาทไม่ทราบชนิด (Unknown)', venom: 'neurotoxin', antivenom: 'Neurotoxin antivenom (polyvalent)', vials: 10, dripMin: 60, label: 'เซรุ่มรวมพิษต่อระบบประสาท' },
-    };
-
-    const TETANUS_TEXT = {
-        complete_5y:   'ครบ 3 เข็ม ภายใน 5 ปี<br><span style="font-size:8pt;color:var(--color-ink-2);">(ไม่ต้องฉีดเพิ่ม)</span>',
-        complete_gt5y: 'ครบ 3 เข็ม &gt; 5 ปี<br><span style="font-size:8pt;color:var(--color-ink-2);">(พิจารณาฉีด Td 1 เข็ม)</span>',
-        incomplete:    'ไม่ได้รับ / ไม่ครบ 3 เข็ม<br><span style="font-size:8pt;color:var(--color-ink-2);">(พิจารณา Td + Tetagam)</span>',
-    };
-
-    const TETANUS_ORDER = {
-        complete_5y:   '☑ ไม่ต้องฉีดวัคซีนบาดทะยักเพิ่ม (ครบ 3 เข็ม ภายใน 5 ปี)',
-        complete_gt5y: '☑ Tetanus toxoid (Td) 1 เข็ม IM',
-        incomplete:    '☑ Tetanus vaccine + Tetagam 250 u IM',
-    };
-
     // ════════════════════════════════════════
     //  STATIC DOM INJECTIONS ON LOAD
     // ════════════════════════════════════════
@@ -690,6 +665,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // ════════════════════════════════════════
     ED_BLANK_PRINT.register([
         { id: 'p-hn', value: '............' },
+        { id: 'sticker-hn-text', value: 'HN: ....................' },
         { id: 'p-weight', value: '........' },
         { id: 'p-age', value: '......' },
         { id: 'p-sex', html: '........' },
@@ -701,22 +677,13 @@ document.addEventListener('DOMContentLoaded', () => {
         { id: 'p-indications', html: '' },
         { id: 'p-neuro-labs', style: { display: 'none' } },
         { id: 'p-obs-neuro', style: { display: 'none' } },
-        { id: 'p-antivenom-options', html: ''
-            + '<div class="antivenom-opt">☐ Green pit viper antivenom .... vials in NSS 100 mL IV drip in .... min</div>'
-            + '<div class="antivenom-opt">☐ Malayan pit viper antivenom .... vials in NSS 100 mL IV drip in .... min</div>'
-            + '<div class="antivenom-opt">☐ Russell\'s viper antivenom .... vials in NSS 100 mL IV drip in .... min</div>'
-            + '<div class="antivenom-opt">☐ Hematotoxin antivenom (polyvalent) .... vials in NSS 100 mL IV drip in .... min</div>'
-            + '<div class="antivenom-opt">☐ Cobra antivenom .... vials in NSS 100 mL IV drip in .... min</div>'
-            + '<div class="antivenom-opt">☐ King cobra antivenom .... vials in NSS 100 mL IV drip in .... min</div>'
-            + '<div class="antivenom-opt">☐ Malayan krait antivenom .... vials in NSS 100 mL IV drip in .... min</div>'
-            + '<div class="antivenom-opt">☐ Neurotoxin antivenom (polyvalent) .... vials in NSS 100 mL IV drip in .... min</div>'
-        },
+        { id: 'p-antivenom-options', html: ANTIVENOM.blankOptionsHTML() },
         { id: 'p-dt-1', html: ED_PRINT_BOOTSTRAP.getBlankDateTimeHTML() },
         { id: 'p-dt-2', html: ED_PRINT_BOOTSTRAP.getBlankDateTimeHTML() },
         { id: 'p-npo', html: '☐ NPO' },
         { id: 'p-record-vs', html: '☐ Record vital signs' },
         { id: 'p-augmentin', html: '☐ Augmentin 1.2 g IV q 8 hr OR Augmentin (1g) 1x2 po pc' },
-        { id: 'p-paracetamol', html: '☑ Paracetamol (500) 1-2 tab po prn q 4-6 hr' },
+        { id: 'p-paracetamol', value: `☐ ${ANTIVENOM.PARACETAMOL_ORDER}` },
         { id: 'p-cipro-clinda', html: '☐ Penicillin allergy alternative: Ciprofloxacin (500) 1x2 po pc + Clindamycin (300) 1x3 po pc' },
         { id: 'p-tetanus-order', html: '....................' },
     ]);
@@ -767,7 +734,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function getSelectedSnakeData() {
         const key = getSelectedSnakeKey();
-        return key ? SNAKE_DATA[key] : null;
+        return key ? ANTIVENOM.SNAKE_DATA[key] : null;
     }
 
     function getIndicationCount() {
@@ -835,7 +802,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
-    function updatePrintArea(hn, weight, age, sex, tetanus, horseAllergy, allergyDetail, penicillinAllergy, snakeData, indicationCount, now) {
+    function updatePrintArea(hn, weight, age, sex, tetanus, horseAllergy, allergyDetail, penicillinAllergy, snakeData, indicationCount) {
         const useTime = $('use-current-time')?.checked;
         ED_PRINT_BOOTSTRAP.generateCommonPrintFields(hn, weight, useTime);
 
@@ -844,8 +811,9 @@ document.addEventListener('DOMContentLoaded', () => {
         $('p-sex').textContent    = sex === 'male' ? 'ชาย' : sex === 'female' ? 'หญิง' : '--';
 
         // Tetanus
-        $('p-tetanus').innerHTML = TETANUS_TEXT[tetanus] || '--';
-        $('p-tetanus-order').innerHTML = TETANUS_ORDER[tetanus] || '--';
+        $('p-tetanus').innerHTML = ANTIVENOM.TETANUS_TEXT[tetanus] || '--';
+        $('p-paracetamol').textContent = `☑ ${ANTIVENOM.PARACETAMOL_ORDER}`;
+        $('p-tetanus-order').innerHTML = ANTIVENOM.TETANUS_ORDER[tetanus] || '--';
 
         // Allergies
         $('p-horse-allergy').innerHTML = horseAllergy
@@ -868,40 +836,17 @@ document.addEventListener('DOMContentLoaded', () => {
                 ? '<strong>Indications:</strong><br>' + inds.map(i => '• ' + i).join('<br>')
                 : '<small style="color:var(--color-muted);">(ยังไม่ได้เลือก indication)</small>';
 
-            // Antivenom options — show ALL, checkmark the selected one
-            const selectedKey = getSelectedSnakeKey();
-            const antivenomGroups = [
-                // Hematotoxin
-                { keys: ['green_pit_viper'],   label: 'Green pit viper antivenom' },
-                { keys: ['malayan_pit_viper'], label: 'Malayan pit viper antivenom' },
-                { keys: ['russell_viper'],     label: "Russell's viper antivenom" },
-                { keys: ['unknown_hemato'],    label: 'Hematotoxin antivenom (polyvalent)' },
-                // Neurotoxin
-                { keys: ['cobra'],             label: 'Cobra antivenom' },
-                { keys: ['king_cobra'],        label: 'King cobra antivenom' },
-                { keys: ['malayan_krait'],     label: 'Malayan krait antivenom' },
-                { keys: ['banded_krait', 'unknown_neuro'], label: 'Neurotoxin antivenom (polyvalent)' },
-            ];
-            $('p-antivenom-options').innerHTML = antivenomGroups.map(g => {
-                const isSelected = snakeData && g.keys.includes(selectedKey);
-                const text = `${g.label} ${snakeData && isSelected ? snakeData.vials + ' vials' : '.... vials'} in NSS 100 mL IV drip in ${snakeData && isSelected ? snakeData.dripMin : '....'} min`;
-                return isSelected
-                    ? `<div class="antivenom-opt chosen">☑ <strong>${text}</strong></div>`
-                    : `<div class="antivenom-opt">☐ ${text}</div>`;
-            }).join('');
+            // Antivenom options — show ALL, checkmark the selected one once an indication is ticked
+            const chosen = ANTIVENOM.chosenProduct(getSelectedSnakeKey(), indicationCount);
+            $('p-antivenom-options').innerHTML = ANTIVENOM.products().map(d => d.antivenom === chosen
+                ? `<div class="antivenom-opt chosen">☑ <strong>${d.antivenom} ${snakeData.vials} vials in NSS 100 mL IV drip in ${snakeData.dripMin} min</strong></div>`
+                : `<div class="antivenom-opt">☐ ${d.antivenom} .... vials in NSS 100 mL IV drip in .... min</div>`
+            ).join('');
         } else {
             $('p-snake-name').textContent = '--';
             $('p-venom-type').textContent = '--';
             $('p-indications').innerHTML = '';
-            $('p-antivenom-options').innerHTML = ''
-                + '<div class="antivenom-opt">☐ Green pit viper antivenom .... vials in NSS 100 mL IV drip in .... min</div>'
-                + '<div class="antivenom-opt">☐ Malayan pit viper antivenom .... vials in NSS 100 mL IV drip in .... min</div>'
-                + '<div class="antivenom-opt">☐ Russell\'s viper antivenom .... vials in NSS 100 mL IV drip in .... min</div>'
-                + '<div class="antivenom-opt">☐ Hematotoxin antivenom (polyvalent) .... vials in NSS 100 mL IV drip in .... min</div>'
-                + '<div class="antivenom-opt">☐ Cobra antivenom .... vials in NSS 100 mL IV drip in .... min</div>'
-                + '<div class="antivenom-opt">☐ King cobra antivenom .... vials in NSS 100 mL IV drip in .... min</div>'
-                + '<div class="antivenom-opt">☐ Malayan krait antivenom .... vials in NSS 100 mL IV drip in .... min</div>'
-                + '<div class="antivenom-opt">☐ Neurotoxin antivenom (polyvalent) .... vials in NSS 100 mL IV drip in .... min</div>';
+            $('p-antivenom-options').innerHTML = ANTIVENOM.blankOptionsHTML();
         }
 
         // Neuro-specific items
@@ -941,8 +886,7 @@ document.addEventListener('DOMContentLoaded', () => {
         updateScreenDose(snakeData, indicationCount);
 
         // Update print
-        const now = new Date();
-        updatePrintArea(hn, weight, age, sex, tetanus, horseAllergy, allergyDetail, penicillinAllergy, snakeData, indicationCount, now);
+        updatePrintArea(hn, weight, age, sex, tetanus, horseAllergy, allergyDetail, penicillinAllergy, snakeData, indicationCount);
     }
 
     // ══ Wire ALL inputs to calculateAndRender (real-time) ══
@@ -961,9 +905,6 @@ document.addEventListener('DOMContentLoaded', () => {
     // ── create-order-btn: print ──
     $('create-order-btn').addEventListener('click', () => {
         // Strict blocking validation on print
-        const weight  = parseFloat($('weight').value);
-        const age     = parseFloat($('age').value);
-        
         if (!ED_VALIDATE.range('weight', 10, 200, 'Weight ต้องอยู่ในช่วง 10–200 kg')) return;
         if (!ED_VALIDATE.range('age', MIN_AGE, 120, 'Age ต้องอยู่ในช่วง 1–120 ปี')) return;
 
@@ -972,6 +913,7 @@ document.addEventListener('DOMContentLoaded', () => {
             ED_VALIDATE.warn('กรุณาเลือกข้อบ่งใช้ (Indication) อย่างน้อย 1 ข้อ ก่อนคำนวณและสั่งใช้เซรุ่มต้านพิษงู');
             return;
         }
+        calculateAndRender();  // a blank print may have left the sheet empty
         window.print();
     });
 
@@ -984,6 +926,7 @@ document.addEventListener('DOMContentLoaded', () => {
         applyBlankTemplate();
         window.print();
     });
+    window.addEventListener('afterprint', calculateAndRender);  // bring the filled order back after a blank print
 
     // ── download-pdf-btn: open original PDF in new tab ──
     $('download-pdf-btn').addEventListener('click', () => {
@@ -1028,7 +971,6 @@ document.addEventListener('DOMContentLoaded', () => {
     //  INITIAL RENDER + NAV BAR
     // ════════════════════════════════════════
     calculateAndRender();
-    ED_COMPONENTS.showFloatBar();
 
     ED_COMPONENTS.injectNavBar(undefined, '../docs/logo-top-bar.png',
         'Antivenom Standing Order — MNRH-ED Guideline: Thai Antivenom Guideline &nbsp;|&nbsp; Version 2.0.0');

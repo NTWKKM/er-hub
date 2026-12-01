@@ -295,7 +295,9 @@ document.addEventListener('DOMContentLoaded', () => {
         card.addEventListener('click', () => {
             regimenCards.forEach(c => c.classList.remove('selected'));
             card.classList.add('selected');
-            card.querySelector('input[name="pe-regimen"]').checked = true;
+            const radio = card.querySelector('input[name="pe-regimen"]');
+            radio.checked = true;
+            radio.dispatchEvent(new Event('change', { bubbles: true })); // retracts an order made for the other regimen
         });
     });
 

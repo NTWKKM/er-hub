@@ -70,13 +70,13 @@ describe('rt-PA v1 & v2 Remediation Verification', () => {
         }
     });
 
-    test('Offline-First Logo Resilience: rtpa.html (v1) and rtpa-v2.html embed authentic Base64 logo', () => {
+    test('Offline-First Logo Resilience: rtpa.html (v1) and rtpa-v2.html show the embedded Base64 logo', () => {
         const { ED_COMPONENTS } = require('../shared/components.js');
         const fallbackPath = '../docs/Logo_of_Maharat_Nakhon_Ratchasima-removebg-preview.png';
 
-        for (const [name, content] of [['v1', rtpaV1Html], ['v2', rtpaV2Html]]) {
-            const dom = new JSDOM(content);
-            const img = dom.window.document.querySelector('img.stroke-print-logo');
+        // One copy of the logo lives in components.js; both pages put it on Page 1 as they load
+        for (const [name, page] of [['v1', 'orders/rtpa.html'], ['v2', 'orders/rtpa-v2.html']]) {
+            const img = loadHtmlDom(page).document.querySelector('#print-header-container img.stroke-print-logo');
             assert.ok(img, `${name} must contain img.stroke-print-logo element`);
             assert.equal(img.getAttribute('src'), ED_COMPONENTS.MNRH_LOGO_BASE64, `${name} logo src must match ED_COMPONENTS.MNRH_LOGO_BASE64`);
             assert.equal(img.getAttribute('decoding'), 'sync', `${name} logo must specify decoding="sync"`);

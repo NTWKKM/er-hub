@@ -32,12 +32,12 @@ const ELECTROLYTE_ENGINE = {
 
     calcTBW: function(weightKg, sex, age, isChild = false) {
         if (!(weightKg > 0)) return null;
-        if (isChild || (age > 0 && age < 15)) {
+        if (isChild || (typeof age === 'number' && age >= 0 && age < 15)) {
             return Math.round(weightKg * this.TBW_FRACTIONS.infant * 10) / 10;
         }
         const s = String(sex || '').toLowerCase().trim();
         const isElderly = age >= 65;
-        let frac = 0.60;
+        let frac;
         if (s === 'female') {
             frac = isElderly ? this.TBW_FRACTIONS.elderly_female : this.TBW_FRACTIONS.young_female;
         } else {
@@ -142,27 +142,6 @@ const ELECTROLYTE_ENGINE = {
             return { deficitMeq: 300, severity: 'Severe (2.5-2.9)', oralPreferred: false, ivRequired: true };
         }
         return { deficitMeq: 500, severity: 'Life-Threatening (<2.5)', oralPreferred: false, ivRequired: true, maxDeficit: 800 };
-    },
-
-    calcSpotUKCr: function(urineK, urineCr, unit = 'mmol_mmol') {
-        if (!(urineK > 0) || !(urineCr > 0)) return null;
-        if (unit === 'mmol_mmol') {
-            const ratio = urineK / urineCr;
-            return {
-                ratio: Math.round(ratio * 100) / 100,
-                unit: 'mmol/mmol Cr',
-                interpretationHypo: ratio < 1.5 ? 'Appropriate renal conservation (Extrarenal loss / Shift)' : 'Inappropriate renal K+ wasting',
-                interpretationHyper: ratio > 20 ? 'Appropriate renal K+ excretion' : 'Impaired renal excretion (Hypoaldosteronism / Type 4 RTA)'
-            };
-        }
-        // mEq/g Cr (U_K in mEq/L, U_Cr in mg/dL -> U_Cr in g/L is U_Cr / 100)
-        const ratio = (urineK / (urineCr / 100));
-        return {
-            ratio: Math.round(ratio * 10) / 10,
-            unit: 'mEq/g Cr',
-            interpretationHypo: ratio < 15 ? 'Appropriate renal conservation (Extrarenal loss / Shift)' : 'Inappropriate renal K+ wasting',
-            interpretationHyper: ratio > 200 ? 'Appropriate renal K+ excretion' : 'Impaired renal excretion (Hypoaldosteronism / Type 4 RTA)'
-        };
     },
 
     evaluatePotassiumSafety: function(rateMeqHr, concentrationMeqL, isCentralLine = false, serumK = null) {
@@ -275,7 +254,8 @@ const ELECTROLYTE_ENGINE = {
         };
     },
 
-    evaluateBicarbonateIndication: function({ etiology, ph, hco3, akinStage = 0, pco2 = 40 }) {
+    // akinStage null = not stated. It only matters for lactic acidosis at pH 7.16-7.20 (ADR-49).
+    evaluateBicarbonateIndication: function({ etiology, ph, akinStage = null, pco2 = 40 }) {
         const result = {
             recommended: false,
             contraindicated: false,
@@ -292,27 +272,33 @@ const ELECTROLYTE_ENGINE = {
             return result;
         }
 
+        const hasPh = ph > 0;
         if (pco2 > 45) {
             result.cautions.push('RESPIRATORY CAUTION: Elevated pCO2 indicates hypoventilation. Giving NaHCO3 without mechanical ventilation worsens intracellular/CNS acidosis via CO2 generation.');
         }
 
         switch (etiology) {
             case 'lactic_sepsis':
-                if (ph > 7.15) {
-                    result.recommended = false;
-                    result.summary = 'Surviving Sepsis Campaign (SSC): Routine NaHCO3 NOT recommended for hypoperfusion lactic acidosis with pH > 7.15.';
+                if (!hasPh) {
+                    result.summary = 'Enter blood pH: the NaHCO3 decision for lactic acidosis depends on it.';
+                } else if (ph <= 7.20 && akinStage >= 2) {
+                    result.recommended = true;
+                    result.summary = 'BICAR-ICU Evidence: NaHCO3 infusion significantly reduced 28-day mortality and RRT requirement in patients with severe acidemia (pH ≤ 7.20) and AKI (AKIN Stage 2-3).';
+                } else if (ph <= 7.15) {
+                    result.recommended = true;
+                    result.summary = 'Lactic acidosis with pH ≤ 7.15: NaHCO3 indicated. Continue source control, fluids, and vasopressors.';
+                } else if (ph <= 7.20 && akinStage === null) {
+                    result.summary = 'Select AKI stage: at pH 7.16-7.20, NaHCO3 is given only with AKI stage 2-3.';
+                } else if (ph <= 7.20) {
+                    result.summary = 'Lactic acidosis with pH 7.16-7.20 without AKI stage 2-3: NaHCO3 NOT recommended. Focus on source control, fluids, and vasopressors.';
                 } else {
-                    if (akinStage >= 2) {
-                        result.recommended = true;
-                        result.summary = 'BICAR-ICU Evidence: NaHCO3 infusion significantly reduced 28-day mortality and RRT requirement in patients with severe acidemia (pH ≤ 7.20) and AKI (AKIN Stage 2-3).';
-                    } else {
-                        result.recommended = false;
-                        result.summary = 'BICAR-ICU Evidence: No overall mortality benefit in severe acidemia without AKI. Focus on source control, fluids, and vasopressors.';
-                    }
+                    result.summary = 'Lactic acidosis with pH > 7.20: routine NaHCO3 NOT recommended. Focus on source control, fluids, and vasopressors.';
                 }
                 break;
             case 'dka':
-                if (ph >= 6.90) {
+                if (!hasPh) {
+                    result.summary = 'Enter blood pH: the NaHCO3 decision for DKA depends on it.';
+                } else if (ph >= 6.90) {
                     result.recommended = false;
                     result.contraindicated = true;
                     result.summary = 'ADA 2024/2025 Guidelines: NaHCO3 is CONTRAINDICATED if pH ≥ 6.90. Standard fluid + insulin restores bicarbonate without paradoxical acidosis.';
@@ -405,20 +391,14 @@ const ELECTROLYTE_ENGINE = {
         return result;
     },
 
-    calcHypercalcemiaHydration: function(weightKg) {
-        if (!(weightKg > 0)) return null;
-        return {
-            salineRateMlHr: '200 - 500 mL/hr of 0.9% NaCl',
-            targetUrineOutput: '100 - 150 mL/hr',
-            calcitoninDose: '4 - 8 IU/kg SC/IM q12h (rapid onset in 4-6h, tachyphylaxis at 48h)',
-            bisphosphonates: 'Zoledronic acid 4 mg IV over 15 min (or Pamidronate 60-90 mg IV over 2-4h; caution if eGFR < 30)',
-            denosumab: 'Denosumab 120 mg SC (for bisphosphonate-refractory or severe renal failure)'
-        };
-    },
-
     calcMgRepletion: function(serumMgMgDl, hasArrhythmiaOrArrest = false, egfr = 90) {
         if (!(serumMgMgDl >= 0)) return null;
         const isRenalImpaired = egfr < 30;
+
+        // ADR-30: hypermagnesemia blocks IV magnesium, arrhythmia or not.
+        if (serumMgMgDl > 2.4) {
+            return { contraindicated: true, note: 'Hypermagnesemia (> 2.4 mg/dL): IV magnesium contraindicated' };
+        }
 
         if (hasArrhythmiaOrArrest || serumMgMgDl < 1.0) {
             return {
@@ -491,9 +471,11 @@ const ELECTROLYTE_ENGINE = {
         // Figge formula: 2.5 * (4.0 - alb)
         const correctedAg = rawAg + (2.5 * (4.0 - alb));
         
-        // Modern ISE reference: 4 to 10 mEq/L
+        // Modern ISE reference: 4 to 10 mEq/L. A high gap is called acidosis only when HCO3- is reduced.
         let interp = 'Normal Anion Gap (Modern ISE baseline 4-10 mEq/L)';
-        if (correctedAg > 10) {
+        if (correctedAg > 10 && hco3 >= 22) {
+            interp = 'High Anion Gap (> 10) without reduced HCO₃⁻: possible mixed high-gap acidosis + metabolic alkalosis. Confirm with ABG and the local AG reference range';
+        } else if (correctedAg > 10) {
             interp = 'High Anion Gap Metabolic Acidosis (HAGMA)';
         } else if (correctedAg < 4) {
             interp = 'Low Anion Gap (Consider severe hypoalbuminemia, multiple myeloma, lithium, hypercalcemia/hypermagnesemia)';
@@ -512,16 +494,24 @@ const ELECTROLYTE_ENGINE = {
         const deltaAg = correctedAg - 10; // baseline modern AG = 10
         const deltaHco3 = 24 - hco3;     // baseline HCO3 = 24
 
+        // The ratio explains a high-gap acidosis; without a raised gap it means nothing.
+        if (deltaAg <= 0) {
+            return {
+                deltaRatio: null,
+                interpretation: 'Not applicable: anion gap is not elevated (≤ 10 mEq/L)'
+            };
+        }
+
         if (deltaHco3 <= 0) {
             return {
                 deltaRatio: null,
-                interpretation: 'Elevated HCO3⁻ (Metabolic Alkalosis present)'
+                interpretation: 'High anion gap with HCO₃⁻ not reduced: consider concurrent metabolic alkalosis'
             };
         }
 
         const ratio = deltaAg / deltaHco3;
         const roundedRatio = Math.round(ratio * 100) / 100;
-        let interp = '';
+        let interp;
 
         if (ratio < 0.8) {
             interp = 'Mixed HAGMA + NAGMA (or Delta Ratio < 0.8, significant non-gap acidosis)';
@@ -573,7 +563,7 @@ const ELECTROLYTE_ENGINE = {
         };
     },
 
-    calcFractionalExcretions: function({ uNa, sNa, uK, sK, uUrea, sUrea, uUrate, sUrate, uCr, sCr, uCa, sCa }) {
+    calcFractionalExcretions: function({ uNa, sNa, uUrea, sUrea, uUrate, sUrate, uCr, sCr, uCa, sCa }) {
         const result = {};
 
         // FE_Na = (U_Na * S_Cr) / (S_Na * U_Cr) * 100
@@ -587,7 +577,8 @@ const ELECTROLYTE_ENGINE = {
         if (uUrea > 0 && sUrea > 0 && uCr > 0 && sCr > 0) {
             const feurea = (uUrea * sCr) / (sUrea * uCr) * 100;
             result.feUrea = Math.round(feurea * 100) / 100;
-            result.feUreaInterp = feurea < 35.0 ? 'FE_Urea < 35%: Prerenal Azotemia (Accurate even with Diuretics)' : 'FE_Urea > 50%: Intrinsic / ATN';
+            result.feUreaInterp = feurea < 35.0 ? 'FE_Urea < 35%: Prerenal Azotemia (Accurate even with Diuretics)'
+                : (feurea > 50.0 ? 'FE_Urea > 50%: Intrinsic / ATN' : 'FE_Urea 35-50%: Indeterminate');
         }
 
         // FE_Urate = (U_Urate * S_Cr) / (S_Urate * U_Cr) * 100
@@ -779,7 +770,7 @@ const ELECTROLYTE_ENGINE = {
         };
     },
 
-    evaluateHypernatremiaWorkup: function({ uOsm, responseToDdavp, urineVolume }) {
+    evaluateHypernatremiaWorkup: function({ uOsm, responseToDdavp }) {
         if (uOsm < 300) {
             if (responseToDdavp === 'good') {
                 return {
@@ -903,7 +894,7 @@ const ELECTROLYTE_ENGINE = {
         }
     },
 
-    evaluateMetabolicAlkalosisWorkup: function({ uCl, bpStatus, reninAldoStatus }) {
+    evaluateMetabolicAlkalosisWorkup: function({ uCl, bpStatus }) {
         if (uCl !== undefined && uCl !== null && uCl < 15) {
             return {
                 category: 'Chloride-Responsive Metabolic Alkalosis (UCl < 15-20 mEq/L)',
@@ -932,7 +923,7 @@ const ELECTROLYTE_ENGINE = {
         };
     },
 
-    evaluateCalciumWorkup: function({ isHypercalcemia, pthStatus, cccr, vitDStatus }) {
+    evaluateCalciumWorkup: function({ isHypercalcemia, pthStatus, cccr }) {
         if (isHypercalcemia) {
             if (pthStatus === 'elevated' || pthStatus === 'normal') {
                 if (cccr !== undefined && cccr !== null && cccr < 0.01) {

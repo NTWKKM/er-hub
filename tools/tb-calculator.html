@@ -725,7 +725,7 @@
                         </thead>
                         <tbody>
                             <tr>
-                                <td class="drug-name-col">3HP (Isoniazid + Rifapentine)<small>สัปดาห์ละ 1 ครั้ง x 12 สัปดาห์</small></td>
+                                <td class="drug-name-col">3HP (Isoniazid + Rifapentine)<small>สัปดาห์ละ 1 ครั้ง x 12 สัปดาห์ (อายุ ≥ 2 ปี)</small></td>
                                 <td class="dose-value" id="tpt-3hp-val"></td>
                             </tr>
                             <tr>
@@ -972,9 +972,12 @@
             return `➔ จัดขนาดให้ใกล้เคียง ${dose} mg`;
         }
 
+        // Band tables list whole kg. Look them up by completed kg, so 35.5 kg stays in the 30-35 kg band
+        // and no weight falls between two bands or rounds up into a heavier one.
         const WEIGHT_BANDS_DR = [[30,35],[36,45],[46,55],[56,70],[71,9999]];
         function getDrBandIndex(weight) {
-            return WEIGHT_BANDS_DR.findIndex(([lo,hi]) => weight >= lo && weight <= hi);
+            const kg = Math.floor(weight);
+            return WEIGHT_BANDS_DR.findIndex(([lo,hi]) => kg >= lo && kg <= hi);
         }
 
         // Shorter Bdq regimen (CPG 2022 ตาราง 6.3)
@@ -1068,7 +1071,7 @@
                     }
                     const renal = document.getElementById('tb-renal').value;
                     if (renal === 'ckd-severe') {
-                        if (cb.value === 'z' || cb.value === 'e') {
+                        if (cb.value === 'z' || cb.value === 'e' || cb.value === 'lfx') {
                             doseText += ' <span class="dose-warn-badge">ปรับกิน 3 วัน/สัปดาห์ (เช่น จ-พ-ศ หรือหลังฟอกไต)</span>';
                         } else if (cb.value === 'am') {
                             doseText += ' <span class="dose-warn-badge">ปรับกิน 2-3 ครั้ง/สัปดาห์ (หลังฟอกไต)</span>';
@@ -1087,7 +1090,7 @@
             }
         }
 
-        const RENAL_ADJUST_DRUGS = ['z', 'e', 'am'];
+        const RENAL_ADJUST_DRUGS = ['z', 'e', 'am', 'lfx']; // Lfx 750-1000 mg 3x/week (MSF TB guide, Appendix 12)
         const HEPATOTOXIC_DRUGS = ['h', 'r', 'z', 'eto', 'pto'];
 
         function getInlineRxWarning(drugKeysInRegimen) {
@@ -1194,6 +1197,13 @@
                 fdc4Tabs += "\nไตวายรุนแรง: ไม่แนะนำ FDC (ต้องใช้ยาเดี่ยวเพื่อปรับ Z/E เป็น 3 วัน/สัปดาห์)";
             }
 
+            // Renal: Z and E by mg/kg, three days a week (NTP 2021 Table 5.9: Z 20-30, E 15-20 mg/kg). The daily band
+            // doses do not fit: 800 mg of E at 35 kg is 22.9 mg/kg. Screen and note share these numbers.
+            if (renal === 'ckd-severe') {
+                zDose = Math.min(2000, Math.round(weight * 25));
+                eDose = Math.min(1200, Math.round(weight * 15));
+            }
+
             // Calculate Ranges for Adult (mg/kg)
             let hMinA = Math.min(300, Math.round(weight * 4)), hMaxA = Math.min(300, Math.round(weight * 6));
             let rMinA = Math.min(600, Math.round(weight * 8)), rMaxA = Math.min(600, Math.round(weight * 12));
@@ -1267,12 +1277,13 @@
             document.getElementById('child-e-val').innerText = `${cE} ${eFreqStr}`;
             document.getElementById('child-e-range').innerText = `(Range: ${eMinC} - ${eMaxC} mg)`;
 
+            const bandKg = Math.floor(weight); // completed kg, as in getDrBandIndex
             let rhzVal = "";
             let rhVal = "";
-            if (weight >= 4 && weight <= 7) { rhzVal = "1 เม็ด"; rhVal = "1 เม็ด"; }
-            else if (weight >= 8 && weight <= 11) { rhzVal = "2 เม็ด"; rhVal = "2 เม็ด"; }
-            else if (weight >= 12 && weight <= 15) { rhzVal = "3 เม็ด"; rhVal = "3 เม็ด"; }
-            else if (weight >= 16 && weight <= 24) { rhzVal = "4 เม็ด"; rhVal = "4 เม็ด"; }
+            if (bandKg >= 4 && bandKg <= 7) { rhzVal = "1 เม็ด"; rhVal = "1 เม็ด"; }
+            else if (bandKg >= 8 && bandKg <= 11) { rhzVal = "2 เม็ด"; rhVal = "2 เม็ด"; }
+            else if (bandKg >= 12 && bandKg <= 15) { rhzVal = "3 เม็ด"; rhVal = "3 เม็ด"; }
+            else if (bandKg >= 16 && bandKg <= 24) { rhzVal = "4 เม็ด"; rhVal = "4 เม็ด"; }
             else { 
                 rhzVal = weight < 4 ? "ยาน้ำ" : "ใช้สูตรผู้ใหญ่"; 
                 rhVal = weight < 4 ? "ยาน้ำ" : "ใช้สูตรผู้ใหญ่"; 
@@ -1292,27 +1303,31 @@
             document.getElementById('hmono-z-tabs').innerText = suggestTablets(activeZ, [1000, 500, 400]);
             document.getElementById('hmono-e-val').innerText = `${activeE} ${eFreqStr}`;
             document.getElementById('hmono-e-tabs').innerText = suggestTablets(activeE, [500, 400]);
-            document.getElementById('hmono-lfx-val').innerText = `${lfxDose} mg/day`;
+            document.getElementById('hmono-lfx-val').innerText = `${lfxDose} ${zFreqStr}`;
             document.getElementById('hmono-lfx-tabs').innerText = suggestTablets(lfxDose, [500, 250]);
             document.getElementById('hmono-h-val').innerText = `${hHighDose} mg/day`;
             document.getElementById('hmono-h-tabs').innerText = suggestTablets(hHighDose, [300, 100]);
 
             // Calculate TPT (CPG 2022 Table 9.2)
-            let tpt3hpH, tpt3hpRpt;
+            let tpt3hpH = null, tpt3hpRpt = null; // null: below the lightest 3HP band (child 10 kg, adult 30 kg)
             if (isPediatric) {
-                if (weight >= 10 && weight <= 15) { tpt3hpH = 300; tpt3hpRpt = 300; }
-                else if (weight >= 16 && weight <= 23) { tpt3hpH = 500; tpt3hpRpt = 450; }
-                else if (weight >= 24 && weight <= 30) { tpt3hpH = 600; tpt3hpRpt = 600; }
-                else { tpt3hpH = 700; tpt3hpRpt = 750; }
-            } else {
+                if (bandKg >= 10 && bandKg <= 15) { tpt3hpH = 300; tpt3hpRpt = 300; }
+                else if (bandKg >= 16 && bandKg <= 23) { tpt3hpH = 500; tpt3hpRpt = 450; }
+                else if (bandKg >= 24 && bandKg <= 30) { tpt3hpH = 600; tpt3hpRpt = 600; }
+                else if (bandKg > 30) { tpt3hpH = 700; tpt3hpRpt = 750; }
+            } else if (weight >= 30) {
                 tpt3hpH = 900; tpt3hpRpt = 900;
             }
             
-            document.getElementById('tpt-3hp-val').innerText = `H ${tpt3hpH} mg + Rpt ${tpt3hpRpt} mg`;
-            document.getElementById('tpt-1hp-val').innerText = `H 300 mg + Rpt 600 mg`;
-            document.getElementById('tpt-4r-val').innerText = `Rifampicin ${rDose} mg`;
-            document.getElementById('tpt-3hr-val').innerText = `H ${hDose} mg + R ${rDose} mg`;
-            document.getElementById('tpt-6h-val').innerText = `Isoniazid ${hDose} mg`;
+            // NTP 2021 Table 9.2 splits children at age 10: H 10 / R 15 mg/kg below, H 5 / R 10 mg/kg from 10 years.
+            const oldH = Math.min(300, Math.round(weight * 5)), oldR = Math.min(600, Math.round(weight * 10));
+            const tptDose = (young, old, adult) => isPediatric ? `อายุ < 10 ปี: ${young} | อายุ ≥ 10 ปี: ${old}` : adult;
+            const no3hp = `ไม่มีขนาด 3HP สำหรับน้ำหนัก < ${isPediatric ? 10 : 30} kg — ปรึกษาผู้เชี่ยวชาญ`;
+            document.getElementById('tpt-3hp-val').innerText = tpt3hpH === null ? no3hp : `H ${tpt3hpH} mg + Rpt ${tpt3hpRpt} mg`;
+            document.getElementById('tpt-1hp-val').innerText = `H 300 mg + Rpt 600 mg${isPediatric ? ' (เฉพาะอายุ ≥ 13 ปี)' : ''}`;
+            document.getElementById('tpt-4r-val').innerText = `Rifampicin ${tptDose(`${cR} mg`, `${oldR} mg`, `${rDose} mg`)}`;
+            document.getElementById('tpt-3hr-val').innerText = tptDose(`H ${cH} mg + R ${cR} mg`, `H ${oldH} mg + R ${oldR} mg`, `H ${hDose} mg + R ${rDose} mg`);
+            document.getElementById('tpt-6h-val').innerText = `Isoniazid ${tptDose(`${cH} mg`, `${oldH} mg`, `${hDose} mg`)}`;
 
             // Populate Inline Warnings for active result boxes
             document.getElementById('inline-warn-adult').innerHTML = getInlineRxWarning(['h','r','z','e']);
@@ -1350,6 +1365,9 @@
                         const d = SHORTER_REGIMEN_TABLE[key];
                         const label = labels[key] || key;
                         let val = d.fixed || `${d.bands[bandIdx]} ${d.unit}`;
+                        if (key === 'lfx' && renal === 'ckd-severe') {
+                            val = '750 mg (3 วัน/สัปดาห์)';
+                        }
                         if ((key === 'z' || key === 'e') && renal === 'ckd-severe') {
                             val = `${d.bands[bandIdx]} mg (3 วัน/สัปดาห์) <span class="dose-warn-badge">ปรับกิน 3 วัน/สัปดาห์ (เช่น จ-พ-ศ หรือหลังฟอกไต)</span>`;
                         }
@@ -1369,7 +1387,7 @@
             }
 
             // Build Note
-            // TODO: Z/E dose in h-mono/mdr-shorter/mdr-longer is note-only warning, not auto-recalculated in table
+            // The MDR tables keep their weight-band mg; renal impairment changes only their frequency.
             let rxNote = `[TB RX NOTE - CPG 2022]\n`;
             rxNote += `Patient: BW ${weight} kg | Category: ${isPediatric ? 'Pediatric (<15 yrs)' : 'Adult (≥15 yrs)'} | Renal: ${renal} | Liver: ${liver}\n`;
             
@@ -1377,7 +1395,7 @@
 
             if (special === 'tpt') {
                 rxNote += `Preventive Regimen (TPT):\n`;
-                rxNote += `- 3HP: H ${tpt3hpH}mg + Rpt ${tpt3hpRpt}mg qWK x12\n`;
+                rxNote += tpt3hpH === null ? `- ${no3hp}\n` : `- 3HP: H ${tpt3hpH}mg + Rpt ${tpt3hpRpt}mg qWK x12\n`;
             } else if (special === 'h-mono') {
                 const zTag = renal === 'ckd-severe' ? ' [3 วัน/สัปดาห์]' : '';
                 const eTag = renal === 'ckd-severe' ? ' [3 วัน/สัปดาห์]' : '';
@@ -1385,7 +1403,7 @@
                 rxNote += `- RIF (${activeR}mg): ${stripArrow(suggestTablets(activeR, [600, 450, 300, 150]))}\n`;
                 rxNote += `- PZA (${activeZ}mg)${zTag}: ${stripArrow(suggestTablets(activeZ, [1000, 500, 400]))}\n`;
                 rxNote += `- EMB (${activeE}mg)${eTag}: ${stripArrow(suggestTablets(activeE, [500, 400]))}\n`;
-                rxNote += `- Levofloxacin (${lfxDose}mg): ${stripArrow(suggestTablets(lfxDose, [500, 250]))}\n`;
+                rxNote += `- Levofloxacin (${lfxDose}mg)${zTag}: ${stripArrow(suggestTablets(lfxDose, [500, 250]))}\n`;
                 rxNote += `- High-dose INH (พิจารณาใช้กรณี Low-level INH resistance): ${hHighDose} mg/day\n`;
             } else if (special === 'mdr-bpal') {
                 rxNote += `MDR/RR-TB BPaL / BPaLM (WHO 2025/2026 6-Month Regimen):\n`;
@@ -1403,7 +1421,7 @@
                     const eTag = renal === 'ckd-severe' ? ' [3 วัน/สัปดาห์]' : '';
                     rxNote += `MDR/RR-TB Shorter All-Oral Bdq Regimen:\n`;
                     rxNote += `- Bdq: 400mg/d x2wk, 200mg 3x/wk x22wk\n`;
-                    rxNote += `- Lfx: 750mg/d | Mfx: 400mg/d | Cfz: 100mg/d\n`;
+                    rxNote += `- Lfx: 750mg${zTag || '/d'} | Mfx: 400mg/d | Cfz: 100mg/d\n`;
                     rxNote += `- Pto: ${SHORTER_REGIMEN_TABLE.pto.bands[bandIdx]}mg/d\n`;
                     rxNote += `- PZA: ${SHORTER_REGIMEN_TABLE.z.bands[bandIdx]}mg/d${zTag}\n`;
                     rxNote += `- INH (high-dose): ${SHORTER_REGIMEN_TABLE.h.bands[bandIdx]}mg/d\n`;
@@ -1422,18 +1440,20 @@
                         const d = MDR_DOSE_TABLE[cb.value];
                         const label = MDR_DRUG_GROUPS[cb.value].label;
                         let doseText = d.fixed ? d.fixed : (d.bands[bandIdx] === null ? (d.note || "ปรึกษาตารางเด็ก") : `${d.bands[bandIdx]} ${d.unit}`);
-                        if ((cb.value === 'z' || cb.value === 'e' || cb.value === 'am') && renal === 'ckd-severe') {
+                        if (['z', 'e', 'am', 'lfx'].includes(cb.value) && renal === 'ckd-severe') {
                             doseText += ' [3 วัน/สัปดาห์]';
                         }
                         rxNote += `- ${label}: ${doseText}\n`;
                     });
                 }
             } else if (renal === 'ckd-severe') {
-                let rZ = Math.round(weight*25);
-                let rE = Math.round(weight*15);
+                const rH = isPediatric ? cH : hDose;
+                const rR = isPediatric ? cR : rDose;
+                const rZ = isPediatric ? cZ : zDose;
+                const rE = isPediatric ? cE : eDose;
                 rxNote += `Regimen (Renal Adjustment CrCl < 30):\n`;
-                rxNote += `- INH (${hDose}mg) OD: ${stripArrow(suggestTablets(hDose, [300, 100]))}\n`;
-                rxNote += `- RIF (${rDose}mg) OD: ${stripArrow(suggestTablets(rDose, [600, 450, 300, 150]))}\n`;
+                rxNote += `- INH (${rH}mg) OD: ${stripArrow(suggestTablets(rH, [300, 100]))}\n`;
+                rxNote += `- RIF (${rR}mg) OD: ${stripArrow(suggestTablets(rR, [600, 450, 300, 150]))}\n`;
                 rxNote += `- PZA (${rZ}mg) 3 วัน/สัปดาห์: ${stripArrow(suggestTablets(rZ, [1000, 500, 400]))}\n`;
                 rxNote += `- EMB (${rE}mg) 3 วัน/สัปดาห์: ${stripArrow(suggestTablets(rE, [500, 400]))}\n`;
             } else if (isPediatric) {
@@ -1458,7 +1478,7 @@
 
             // Universal Renal & Liver Notes Append (for special regimens & overall clinical safety)
             if (special !== 'none' && special !== 'tpt' && renal === 'ckd-severe') {
-                rxNote += `⚠️ หมายเหตุปรับยาตามภาวะไต (CrCl < 30 หรือฟอกไต): ปรับลดยา Z และ E เป็น 3 วัน/สัปดาห์ (ขนาด mg/kg เท่าเดิม)\n`;
+                rxNote += `⚠️ หมายเหตุปรับยาตามภาวะไต (CrCl < 30 หรือฟอกไต): ปรับยา Z, E และ Lfx เป็น 3 วัน/สัปดาห์ (ขนาด mg/kg เท่าเดิม)\n`;
             }
             if (special === 'mdr-longer' && document.querySelector('.mdr-drug[value="am"]:checked') && renal === 'ckd-severe') {
                 rxNote += `⚠️ Amikacin (Nephrotoxic): ไตวายรุนแรง ปรับเป็น 2-3 ครั้ง/สัปดาห์ หลังล้างไต (ควรปรึกษาเภสัชกร)\n`;

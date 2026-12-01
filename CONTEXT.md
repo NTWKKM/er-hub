@@ -31,7 +31,7 @@ Domain model and ubiquitous language for the ER Standing Order Hub — MNRH Emer
 | **Blank Print** | Pre-formatted standing order sheet with all calculated fields as dotted lines and all checkboxes as ☐. Four pathways: PDF open (4 pages: stemi, pe, heparin, sedation), HTML blank via `ED_BLANK_PRINT.apply()` (rtpa/nstemi/antivenom), popup print via `tools/nihss.html?print-blank-direct=true` (NIHSS), or non-destructive print blank button (Home Medication). |
 | **Urgent Clinic Home Medication** | Standalone home medication and emergency immunization checklist worksheet (`tools/Urgent-Clinic-Home-Medication.html`) for discharge clinical documentation, with auto-save, plain-text clipboard copy, and A4 print blank support. |
 | **Active / Prototype Release States** | Classification of portal hub items. Active releases (01 rt-PA, 02 NSTEMI, T1 Drip Calc, T2 NIHSS, T3 Electrolyte Hub, T4 Burn Hub, T5 TB Calc, T6 MgSO4, T7 Home Meds, T8 Score Hub) are production-ready (one portal list, ADR-47). Prototypes (03 STEMI, 04 PE, 05 Heparin, 06 Antivenom, 07 Sedation, 08 Anaphylaxis, T9 ER Note, T10 RSI, T11 Resus Timer) are under evaluation (in the always-open Prototype section). |
-| **Anaphylaxis** | Life-threatening systemic hypersensitivity reaction. First-line therapy is immediate Epinephrine IM (1:1000) 0.01 mg/kg (adult 0.3–0.5 mg, peds max 0.3 mg) into mid-outer thigh. |
+| **Anaphylaxis** | Life-threatening systemic hypersensitivity reaction. First-line therapy is immediate Epinephrine IM (1:1000) 0.01 mg/kg (adult 0.3–0.5 mg, peds max 0.3 mg) into mid-outer thigh. Antihistamines and steroid are adjuncts, never ticked by default (ADR-49). |
 | **RSI (Rapid Sequence Intubation)** | High-risk emergency airway management procedure utilizing simultaneous administration of an induction agent and neuromuscular blocking paralytic to rapidly secure the airway while minimizing aspiration risk. |
 | **SOAP-ME** | Standardized pre-intubation safety checklist acronym: Suction, Oxygen, Airway, Pharmacy/Positioning, Monitoring, Equipment. |
 | **Resuscitation Timer (Code Timer)** | Real-time clinical timer for cardiac arrest resuscitation adhering to ACLS guidelines (2-minute rhythm/pulse checks, q3-5m Epinephrine reminders, defibrillation log). |
@@ -71,7 +71,6 @@ Domain model and ubiquitous language for the ER Standing Order Hub — MNRH Emer
 | Sodium Correction (Hillier/Katz) | `calcCorrectedSodium()` | `shared/electrolyte-engine.js` |
 | Hyponatremia Adrogué-Madias | `calcAdrogueMadias()` | `shared/electrolyte-engine.js` |
 | Free Water Deficit (FWD) | `calcFreeWaterDeficit()` | `shared/electrolyte-engine.js` |
-| Spot UK/UCr Ratio (ex-TTKG) | `calcSpotUKCr()` | `shared/electrolyte-engine.js` |
 | Bicarbonate Deficit | `calcBicarbonateDeficit()` | `shared/electrolyte-engine.js` |
 | Direct Ionized Calcium Eval | `evaluateCalcium()` | `shared/electrolyte-engine.js` |
 | Modern Anion Gap & Delta-Delta | `calcAnionGap()`, `calcDeltaDelta()` | `shared/electrolyte-engine.js` |
@@ -91,7 +90,7 @@ Domain model and ubiquitous language for the ER Standing Order Hub — MNRH Emer
 
 | Boundary | Rule | Source |
 | --- | --- | --- |
-| Fondaparinux CI | eGFR < 30 → contraindicated (override with confirmation) | Product label CrCl < 30; ADR-40 amendment |
+| Fondaparinux CI | eGFR < 30 → contraindicated (override with confirmation; a choice made before eGFR was known is withdrawn, ADR-48) | Product label CrCl < 30; ADR-40 amendment |
 | Enoxaparin frequency | eGFR ≥ 30 → q12h; eGFR < 30 → q24h; eGFR < 15 → use Heparin | 2025 ACC/AHA NSTE-ACS |
 | TNK age cutoff | age ≥ 75 → 50% dose reduction | ASSENT-2 / ESC |
 | Clopidogrel age cutoff | age ≤ 75 → full 4 tabs (300/600 mg); age > 75 → 1 tab | PLATO-derived |
@@ -102,6 +101,10 @@ Domain model and ubiquitous language for the ER Standing Order Hub — MNRH Emer
 | HRIG auto-calc | 20 IU/kg, max 1500 IU | WHO EML + MIMS Thailand |
 | Fentanyl absolute ceiling | 500 mcg/hr regardless of weight | Drug safety ceiling in `drug-data.js` `absoluteMaxPerHour` |
 | Burn Fluid Age Cutoff | Age $< 13\text{y} \to 3\text{ mL/kg/\%}$; Age $\ge 13\text{y} \to 2\text{ mL/kg/\%}$ | ATLS 11th Edition Table 9-1 |
+| Burn catch-up ceiling | Late-arrival rate ≤ 2 × (24 h total / 16); formula value shown beside it | Local safety rule (ADR-48) |
+| TB renal (CrCl < 30 / HD) | Z 20–30 and E 15–20 mg/kg, 3 days/week (shown as 25 and 15 mg/kg, max 2,000 and 1,200 mg); Lfx 3 days/week | NTP 2021 Table 5.9; MSF TB guide App. 12 |
+| TB preventive, children | < 10 y: H 10, R 15 mg/kg; ≥ 10 y: H 5, R 10 mg/kg; 1HP ≥ 13 y | NTP 2021 Table 9.2 |
+| TB weight bands | Looked up by completed kg; 3HP has no dose for a child < 10 kg or an adult < 30 kg | ADR-48 |
 | Burn Peds Maintenance | Weight $\le 30\text{ kg} \to$ Add $D_5LR$ via 4-2-1 rule | ATLS 11th p. 139 & Table 9-1 |
 | Adult Urine Output Target | $0.5\text{ mL/kg/hr}$ ($30\text{--}50\text{ mL/hr}$) | ATLS 11th Table 9-1 |
 | Child Urine Output Target | $1.0\text{ mL/kg/hr}$ | ATLS 11th Table 9-1 |
@@ -112,7 +115,7 @@ Domain model and ubiquitous language for the ER Standing Order Hub — MNRH Emer
 | Peripheral Potassium Limit | Max rate $\le 20\text{ mEq/hr}$, Max concentration $\le 40\text{ mEq/L}$ | ISMP & Clinical Practice Guidelines |
 | Central Line Potassium Limit | Max rate $\le 40\text{ mEq/hr}$, Max concentration $\le 100\text{ mEq/L}$ (Telemetry) | ISMP High-Alert Drug Standards |
 | DKA Bicarbonate Threshold | Bicarbonate CONTRAINDICATED if $pH \ge 6.90$; only given if $pH < 6.90$ | ADA 2024/2025 Standards of Care |
-| Lactic Acidosis Bicarbonate | SSC recommends against if $pH > 7.15$; Indicated in Severe Acidemia + AKI Stage 2-3 | BICAR-ICU (Lancet 2018) & SSC 2026 |
+| Lactic Acidosis Bicarbonate | Indicated at $pH \le 7.15$; at $pH$ 7.16–7.20 only with AKI stage 2–3; not above 7.20 (ADR-49) | Physician decision 2026-12-02; BICAR-ICU (Lancet 2018) for the AKI stratum |
 | Calcium Measurement Standard | Direct Ionized Calcium ($iCa^{2+}$) is gold standard; Payne formula deprecated | IFCC/IOF/EFLM 2026 & KDIGO 2024 |
 | Modern ISE Anion Gap Baseline | Normal reference range is $4\text{--}10\text{ mEq/L}$ ($6 \pm 3\text{ mEq/L}$) | Modern ISE Analyzers (Sadler 2020) |
 | Sodium Bicarbonate Formulation | Thailand standard: $7.5\%\text{ NaHCO}_3$ ($44.6\text{ mEq} / 50\text{ mL}$ ampule, $0.893\text{ mEq/mL}$); International: $8.4\%\text{ NaHCO}_3$ ($50\text{ mEq} / 50\text{ mL}$ ampule, $1.0\text{ mEq/mL}$) | Thai GPO Drug Monograph / MIMS Thailand |
@@ -126,7 +129,7 @@ Domain model and ubiquitous language for the ER Standing Order Hub — MNRH Emer
 | Drug orders | Auto-check ☑ based on input data |
 | Lab/IV/O2/monitoring | Always ☐ — never auto-checked |
 | Blank print — 4 pages (stemi, pe, heparin, sedation) | Open PDF from `docs/` |
-| Blank print — nstemi/antivenom | `ED_BLANK_PRINT.apply()` → `ED_PRINT_BOOTSTRAP.showResults()` → `window.print()` |
+| Blank print — nstemi/antivenom | `ED_BLANK_PRINT.apply()` → `window.print()`; `afterprint` and Print order re-render the filled order. The blank sheet is identical whatever was entered |
 | Blank print — rtpa V1/V2 | `ED_BLANK_PRINT.apply()` → `ED_RTPA_ORDER.enterBlankMode()` → `window.print()`; next edit or `afterprint` re-syncs |
 | rtpa print guard | Print Order needs HN + 10–250 kg; < 35 / > 150 kg needs a confirm; raw Ctrl+P on an incomplete or unconfirmed order prints a warning page only |
 | Blank print — NIHSS | `tools/nihss.html?print-blank-direct=true` popup → `printBlank()` (clear inputs → `recalc()` → `window.print()`) |
@@ -276,9 +279,9 @@ Similarly, standalone tools in `tools/` (like `nihss.html` and `Urgent-Clinic-Ho
      - Cleaned external Google Fonts `<link>` and preconnect tags from all 27 HTML pages.
      - Replaced 71 external Google Fonts CDN URLs in `service-worker.js` with 16 local font paths.
   2. **Service Worker Navigation Preload & Static Routing (`service-worker.js`, `shared/components.js`)**:
-     - Enabled `navigationPreload` in SW `activate` event for parallel network+SW processing during navigations.
+     - Enabled `navigationPreload` in SW `activate` event for parallel network+SW processing during navigations. (Off since ADR-49.)
      - Added Static Routing API progressive enhancement (Chromium 123+) for declarative cache matching of static assets.
-     - Added `ensurePersistentStorage()` helper to request durable storage to reduce eviction risk of cached data.
+     - Added `ensurePersistentStorage()` helper to request durable storage to reduce eviction risk of cached data. (Never called; removed in ADR-49.)
   3. **Content Security Policy (CSP) Hardening & Referrer Policy (All 31 HTML files)**:
      - Injected strict CSP meta tag (`default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self';`) and `<meta name="referrer" content="no-referrer">` across all 31 HTML pages.
   4. **AHA/ASA 2026 Stroke Tenecteplase Option (`orders/rtpa-v2.html`, `tests/v2-worksheets.test.js`)**:
@@ -402,3 +405,32 @@ Similarly, standalone tools in `tools/` (like `nihss.html` and `Urgent-Clinic-Ho
 
 - **Context**: Active items were split into Time-critical and Orders and tools, so the codes ran out of sequence.
 - **Decision**: One list, Orders and tools: 01, 02, T1, T2, T5, T3, T4, T6, T7, T8, by request. Supersedes the urgency grouping in item 2 of ADR-42. Prototype stays at the foot.
+
+## ADR-48: Screen and Paper Say the Same Thing (2026-12-01)
+
+- **Context**: An audit of the active pages found printed orders that disagreed with the screen (Electrolyte), values nobody entered (pH 7.40, a mock HN, 70 kg, adult age for age 0), weights that fell between dose bands (TB), and state that survived Clear or a blank print (NSTEMI, Antivenom).
+- **Decision**:
+  1. A print sheet or note reads the decision the screen made; it does not decide again.
+  2. A missing input stays missing: no default weight, pH, eGFR or HN reaches a dose or a printout. Zero is a value, so age 0 is an infant.
+  3. Weight bands are looked up by completed kg (as TNK in ADR-40), so no weight falls between bands or rounds up into a heavier one.
+  4. Clear resets every control on the page, not only the form, and a blank sheet is identical whatever was entered before.
+  5. A contraindicated anticoagulant needs its confirmation whenever the contraindication appears, not only when it precedes the choice.
+  6. Burn catch-up is limited to twice the scheduled rate; a local rule, confirmed by the physician on 2026-12-02.
+  7. Lactic acidosis: the printed NaHCO3 order now follows the screen (pH ≤ 7.15 with AKI stage 2–3). The sheet used to print it at pH ≤ 7.20, or at any pH with HCO3 < 15. (Threshold superseded by ADR-49 item 8.)
+- **Not changed**: dose tables, formulas, enoxaparin syringe selection (ADR-40), prototype pages.
+
+## ADR-49: One Source per Rule, and the Rest of the Audit (2026-12-02)
+
+- **Context**: The prototype pages had defects of the same kinds as ADR-48, and V1 and V2 of NSTEMI and Antivenom carried copies of the same drug rules that had already drifted.
+- **Decision** (requested by the physician):
+  1. A drug rule used by two pages lives in `shared/`: `nstemi-anticoag.js`, `antivenom-data.js`. eGFR is `CLINICAL_ENGINE.calcEGFRExact`, with no copy in `abx-engine.js`. The NSTEMI inline enoxaparin fallback for cached engines goes: code is network-first now.
+  2. A page recomputes its scores whenever fields change by script: ER NOTE fires `ernote:refresh` after a draft loads or clears, and templates listen.
+  3. Status is kept as state, not parsed back from display text (bite risk box).
+  4. Anaphylaxis adjuncts follow the standards: none ticked by default except IV fluid; pediatric doses under 12 years (Resuscitation Council UK table and UK MOD CGO for chlorpheniramine, hydrocortisone, salbutamol; CHOP pathway for famotidine, dexamethasone, glucagon). Ranitidine is adult only: no pediatric dose was found in the sources read.
+  5. TB doses follow the Thai NTP guideline 2021 (Tables 5.9 and 9.2).
+  6. Navigation Preload is off. Supersedes item 2 of ADR-36 on that point.
+  7. Enoxaparin syringe selection stays as in ADR-40 (confirmed again).
+  8. Lactic acidosis (physician, 2026-12-02): NaHCO3 at pH ≤ 7.15 with or without AKI, and at pH 7.16–7.20 only with AKI stage 2–3 (the BICAR-ICU stratum). The AKI stage starts as "Not stated" and Clear resets it, so no order rests on an AKI nobody entered. The hypercapnia caution now shows on screen and on the printed order.
+- **Not changed**: epinephrine dose and ceiling, IV fluid volume, adult dose tables, reference files in `docs/`.
+- **Open**: TCA at pH ≥ 7.45 (ADR-48) still awaits the physician. PALS weight-based doses in the Resus Timer and the infant ETT sizes in RSI are from general knowledge and need checking against the hospital's PALS card (acknowledged by the physician).
+- **Accepted** (2026-12-02): famotidine as the only pediatric H2 blocker; UK and CHOP sources for pediatric anaphylaxis doses.
