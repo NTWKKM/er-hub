@@ -24,7 +24,7 @@ All 8 use `ED_PRINT_BOOTSTRAP` for page lifecycle and `ED_VALIDATE` for non-bloc
 All orders include print-area version/guideline attribution footer (ISMP compliance).
 4 pages (stemi, pe, heparin, sedation) open source PDFs from `docs/` for blank printing.
 3 pages (rtpa, nstemi, antivenom) render blank HTML templates via `ED_BLANK_PRINT`.
-nstemi uses a floating print action bar as the sole print trigger (no `#print-btn`).
+nstemi prints only through `#create-order-btn`, which the shared order action bar proxies (no `#print-btn`).
 rtpa (V1) and rtpa-v2 (V2) run on `ED_RTPA_ORDER` (`shared/rtpa-order-app.js` + `shared/rtpa-order.css`, ADR-41): Page 1 and Pages 2–4 sync on every keystroke (no Generate step), a collapsible Live Preview starts collapsed, and `#form-print-btn` (Print Order, beside Clear Form) plus the sticky `#print-btn` are the only print triggers. Both stay disabled until HN and a 10–250 kg weight are valid; < 35 kg / > 150 kg needs a confirm per HN + weight + regimen. Raw Ctrl+P on an incomplete or unconfirmed order prints only `#print-incomplete-warning` / `#print-unconfirmed-warning` (`.is-order-incomplete`, `.is-print-unauthorized`). Blank Order sets `.is-blank-print` until the next edit or `afterprint`.
 rtpa Pages 2–4 follow the MNRH paper form (ported from rTPAMNRH): CSS `.chk-sq` / `.chk-circle` boxes instead of ☐/○ glyphs, the Page 1 logo cloned into each page header, HN and order date synced via `.sync-patient-hn` / `.sync-order-date` / `.sync-order-time`, and a 4-column Timeline table.
 rtpa toolbar includes a "Blank NIHSS" button that opens `tools/nihss.html?print-blank-direct=true` in a popup window for instant blank NIHSS printing.
@@ -224,7 +224,7 @@ Offline antimicrobial dose-adjustment tool powered by `shared/abx-engine.js`. Co
 | --- | --- | --- |
 | `base.css` | Design system, CSS custom properties, responsive layout, top-nav styling | None |
 | `print.css` | A4 print constraints (`@page`, grid, font sizes, `@media print`, universal unshaded table headers) | None |
-| `components.js` | UI component injection: sticky top bar (`injectNavBar` + `splitTitle`, V1/V2 switch from `buildVersionSwitch`, styled by `shared/ui/top-bar.css`; page name, guideline, version and `Online`/`Offline` as words), print header, sticker box, float bar, and the shared order action bar (`injectActionBar`: proxy mode drives the page's own print button, submit mode submits the form and prints when the order renders, holding for a visible warning). `setupCommonActions()` wires `print-btn` to `window.print()`. | None |
+| `components.js` | UI component injection: sticky top bar (`injectNavBar` + `splitTitle`, V1/V2 switch from `buildVersionSwitch`, styled by `shared/ui/top-bar.css`; page name, guideline, version and `Online`/`Offline` as words), print header, sticker box, and the shared order action bar (`injectActionBar`: proxy mode drives the page's own print button, submit mode submits the form and prints when the order renders, holding for a visible warning). `setupCommonActions()` wires `print-btn` to `window.print()`. | None |
 | `calc-engine.js` | Generic drip rate calculation engine (mL/hr). Guards against null/undefined/NaN params. | None |
 | `clinical-engine.js` | GRACE score + eGFR (CKD-EPI 2021) + NSTE-ACS enoxaparin (`calcEnoxaparinACS`: 1 mg/kg q12h at any age, 1 mg/kg OD at eGFR < 30; `enoxFreqForEgfr`). The 0.75 mg/kg age ≥ 75 regimen is STEMI-only and is not applied. Sole eGFR source of truth. Case-insensitive sex normalization, `Math.round()` return, null-safe. Killip lookup uses direct string key. | None |
 | `nstemi-anticoag.js` | `NSTEMI_ANTICOAG`: anticoagulant block, screen label and blank form of the NSTEMI order, shared by V1 and V2. | `clinical-engine.js` |
@@ -319,7 +319,7 @@ User enters history, exam, investigations, scoring variables
 
 ## Test Suite Architecture & Quality Guardrails
 
-The ER-Hub test suite is designed with high signal-to-noise ratio and zero clinical false-alarms. It comprises **35 test files** (715 tests total) executing via Node.js native test runner (`node:test`):
+The ER-Hub test suite is designed with high signal-to-noise ratio and zero clinical false-alarms. It comprises **37 test files** (823 tests total) executing via Node.js native test runner (`node:test`):
 
 ```bash
 node --test tests/*.test.js
@@ -340,7 +340,7 @@ node --test tests/*.test.js
 ### 2. System & Architectural Guards (6 Files)
 - [`components.test.js`](file:///Users/ntwkkm/er-hub/tests/components.test.js): Thai Buddhist Era date formatting (`fmtDate`), 24h Thai time (`fmtTime`), standing order title parsing (`parseTitle`), dynamic navbar DOM injection (`injectNavBar`), version badge (`#nav-ver-display`, `#nav-ver-text`), and network status (`#online-status`).
 - [`index-portal.test.js`](file:///Users/ntwkkm/er-hub/tests/index-portal.test.js): Portal register: every destination one click with nothing collapsed, active list first in its set order, Prototype section apart at the foot, V1/V2 select-only buttons and remembered version (including corrupt storage), recent list, top-bar search (button, typing anywhere, Enter, Esc), English-only UI, accessible names.
-- [`order-action-bar.test.js`](file:///Users/ntwkkm/er-hub/tests/order-action-bar.test.js): `injectActionBar` proxy and submit modes, disabled mirroring with reason, one-click print, no print and no stale order on invalid input, warning hold and re-arm, Clear, hidden-not-removed sources, float-bar suppression, HN focus, and a per-page check that all 11 orders link the stylesheet and name ids that exist.
+- [`order-action-bar.test.js`](file:///Users/ntwkkm/er-hub/tests/order-action-bar.test.js): `injectActionBar` proxy and submit modes, disabled mirroring with reason, one-click print, no print and no stale order on invalid input, warning hold and re-arm, Clear, hidden-not-removed sources, HN focus, and a per-page check that all 11 orders link the stylesheet and name ids that exist.
 - [`rtpa-remediation.test.js`](file:///Users/ntwkkm/er-hub/tests/rtpa-remediation.test.js): rt-PA V1/V2 live order: print guards, unusual-weight reprint, colour token names and values, one BP boundary across the packet, TNK Page 4 exam line, TNK wording on Page 1.
 - [`stemi-sk-retract.test.js`](file:///Users/ntwkkm/er-hub/tests/stemi-sk-retract.test.js): The repeat-SK hard stop retracts an earlier SK order.
 - [`home-med-print.test.js`](file:///Users/ntwkkm/er-hub/tests/home-med-print.test.js): Home Medication print hides `.no-print` blocks, so the checklist stays on one A4 page.
@@ -364,7 +364,7 @@ These are invariant rules the codebase follows. They are not decisions with date
 - **No shared component files across er-note/orders.** ER NOTE templates use local `er-note.css`/`er-note.js` only. Standing orders use `shared/` modules. The two families are decoupled.
 - **Shared navy system.** `shared/ui/tokens.css` is the single token source; `shared/base.css` imports it and maps the legacy names, and `tools/screen/tokens.css` mirrors it (DESIGN.md, One System Across Every Page). Historical: Portal/order pages used Braun palette: `#f4f2ec` background, `#ebe7df` paper, `#F0EDE5` Braun White nav text, `#1a1a1a` ink. ER NOTE uses dark glassmorphism (`#0f1115` bg, `#5E6AD2` accent).
 - **Existing field `id`s preserved.** DOM IDs are the stable contract between HTML and JS. Renaming an ID requires updating all references and running `tests/id-integrity-guard.test.js`.
-- **Print output is plain text.** Print renders black-on-white A4. No color, no shadows, no screen-only UI. `@media print` hides nav, float bar, forms, sidebar.
+- **Print output is plain text.** Print renders black-on-white A4. No color, no shadows, no screen-only UI. `@media print` hides nav, the order action bar, forms, sidebar.
 - **`CACHE_VERSION` sync.** `service-worker.js` `CACHE_VERSION` is the single source of truth for the app version, auto-synced across portal and worksheets via runtime fetch + regex extraction and local cache storage. `pwa-assets.test.js` checks that the newest `CHANGELOG.md` entry matches `package.json` and names this cache, and that no other copy sits in `index.html` or this file.
 - **SW precache must include all pages.** Every HTML page + every shared JS/CSS + ER NOTE templates + drip-calculator + nihss.html must be in the `ASSETS` array. Offline-first is a stated goal.
 - **No `alert()` calls in `orders/*.html`.** Use `ED_VALIDATE` non-blocking validation instead. (Out of scope: `tools/er-note/` and `tools/nihss.html` are decoupled from `ED_VALIDATE` per the Asset Isolation Rule and legitimately use native `alert()`/`confirm()` for copy-failure and destructive-clear confirmations.)

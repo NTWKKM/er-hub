@@ -144,7 +144,7 @@ Domain model and ubiquitous language for the ER Standing Order Hub — MNRH Emer
 
 ER NOTE pages must not import `shared/base.css`, `shared/components.js`, or `shared/form-validate.js`.
 Shared style and behavior are provided only by `tools/er-note/er-note.css` and `tools/er-note/er-note.js`.
-This keeps the narrative-note UX decoupled from the standing-order print/float-bar lifecycle.
+This keeps the narrative-note UX decoupled from the standing-order print/action-bar lifecycle.
 Similarly, standalone tools in `tools/` (like `nihss.html` and `Urgent-Clinic-Home-Medication.html`) are isolated from the standing order validation and lifecycle engines, handling their own printing, copy-to-clipboard, and local draft persistence.
 
 ## ADR-27: UI/UX Unification & V2 Standalone Worksheets
