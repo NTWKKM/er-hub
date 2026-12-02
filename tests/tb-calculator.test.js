@@ -38,7 +38,7 @@ test('TB Weight-Based Dosing Calculator Clinical Verification', async (t) => {
 
         // Check Renal Failure adjustments (CrCl < 30 / HD)
         assert.ok(html.includes('3 ครั้ง/สัปดาห์'), 'Should specify 3x/week for Z & E in renal failure');
-        assert.ok(html.includes('หลังล้างไต'), 'Should specify post-hemodialysis administration');
+        assert.ok(html.includes('ถ้าฟอกไต ให้หลังฟอกไต'), 'Should specify post-hemodialysis administration, conditional on dialysis');
 
         // Check Hepatoxicity & H-monoresistance
         assert.ok(html.includes('6(H)RZELfx'), 'Should include 6HRZELfx regimen for H-monoresistance');
@@ -453,6 +453,114 @@ test('TB Weight-Based Dosing Calculator Clinical Verification', async (t) => {
         assert.ok(note.includes('Bedaquiline: 400 mg OD x 2 wks, then 200 mg 3x/wk'), 'Clinical note should include Bdq loading/maintenance dose');
         assert.ok(note.includes('Pretomanid: 200 mg OD'), 'Clinical note should include Pretomanid dose');
         assert.ok(note.includes('Linezolid: 600 mg OD'), 'Clinical note should include Linezolid dose');
+    });
+
+    await t.test('Execution Test: Hepatitis / DILI regimen options (WHO 2010 sections 8.3-8.4)', () => {
+        const html = fs.readFileSync(TB_CALC_PATH, 'utf8');
+        function runHep(regimen, { weight = 50, renal = 'normal', type = 'adult-standard' } = {}) {
+            const dom = new JSDOM(html, { runScripts: 'dangerously' });
+            const doc = dom.window.document;
+            doc.getElementById('tb-weight').value = weight;
+            doc.getElementById('tb-patient-type').value = type;
+            doc.getElementById('tb-renal').value = renal;
+            doc.getElementById('tb-liver').value = 'abnormal';
+            doc.getElementById('tb-special').value = 'hepatitis';
+            doc.getElementById('tb-hep-regimen').value = regimen;
+            dom.window.calculateTBDoses();
+            // rows[drug] = { rx: recommended dose under the name, dose: calculated mg, note }
+            const rows = {};
+            doc.querySelectorAll('#hep-dose-output tr[data-drug]').forEach(tr => {
+                const [name, dose, note] = tr.querySelectorAll('td');
+                rows[tr.dataset.drug] = { rx: name.querySelector('small').textContent, dose: dose.textContent, note: note.textContent };
+            });
+            return {
+                box: doc.getElementById('result-hepatitis'),
+                adultActive: doc.getElementById('result-adult').classList.contains('active'),
+                rows,
+                summary: doc.getElementById('hep-regimen-summary').textContent,
+                scope: doc.getElementById('hep-rechallenge-scope'),
+                stepsShown: doc.getElementById('hep-rechallenge-steps').style.display !== 'none',
+                warning: doc.getElementById('clinical-warning').innerHTML,
+                note: doc.getElementById('clinical-note-text').textContent
+            };
+        }
+
+        // Interim: no hepatotoxic drug; 50 kg -> E 1000, Lfx 1000, S 750 or Am 750 (15 mg/kg), each with its recommended dose
+        const interim = runHep('interim');
+        assert.ok(interim.box.classList.contains('active'), 'Hepatitis box should be active');
+        assert.ok(!interim.adultActive, 'Standard adult box should be hidden');
+        assert.deepStrictEqual(Object.keys(interim.rows), ['e', 'lfx', 's', 'am'], 'Interim regimen must hold no H, R or Z');
+        assert.strictEqual(interim.rows.e.dose, '1000 mg/day');
+        assert.strictEqual(interim.rows.e.rx, '15 (15-20) mg/kg/day • max 1,200 mg');
+        assert.strictEqual(interim.rows.lfx.dose, '1000 mg/day');
+        assert.strictEqual(interim.rows.lfx.rx, '< 50 kg: 750 mg/day • ≥ 50 kg: 1,000 mg/day');
+        assert.strictEqual(interim.rows.s.dose, '750 mg IM/IV วันละครั้ง');
+        assert.strictEqual(interim.rows.s.rx, '15 (12-18) mg/kg/day • max 1 g');
+        assert.ok(interim.rows.s.note.includes('อายุ > 59 ปี ลดเป็น 500 mg'), 'Elderly streptomycin is 10 mg/kg');
+        assert.strictEqual(interim.rows.am.dose, '750 mg IM/IV วันละครั้ง');
+        assert.strictEqual(interim.rows.am.rx, '15 (15-20) mg/kg/day • max 1 g');
+        assert.ok(interim.note.includes('Ethambutol (E): 1000 mg/day [15 (15-20) mg/kg/day • max 1,200 mg]'), 'Note carries the recommended dose');
+        assert.ok(!interim.warning.includes('เพื่อดูขนาดยาสูตรทางเลือก'), 'No pointer to the option once it is chosen');
+        // Re-challenge needs AST/ALT < 2x ULN, total bilirubin < 1.5 mg/dL and resolved symptoms (NTP 2021 p. 62)
+        // NTP 2021 order: H -> R -> Z at full dose, 1 week apart, labs within 1 week of each
+        assert.ok(interim.note.includes('Re-challenge เมื่อ AST/ALT < 2x ULN, total bilirubin < 1.5 mg/dL และอาการหายแล้ว: H → 1 สัปดาห์ → R → 1 สัปดาห์ → Z'));
+        assert.ok(interim.note.includes('ตรวจ AST/ALT และ total bilirubin ภายใน 1 สัปดาห์หลังเพิ่มยาแต่ละตัว'));
+        assert.ok(interim.note.includes('ห้าม re-challenge ถ้าเป็น fulminant hepatitis'));
+        assert.ok(interim.stepsShown && interim.scope.style.display === 'none', 'Interim shows the general steps without a caveat');
+        // The interim summary (screen and note) restarts drugs only under the full re-challenge condition
+        const fullCondition = 'จนกว่า AST/ALT < 2x ULN, total bilirubin < 1.5 mg/dL และอาการหายแล้ว แล้วเริ่มยาใหม่ทีละตัว';
+        assert.ok(interim.summary.includes(fullCondition), 'Interim summary requires resolved symptoms');
+        assert.ok(interim.note.includes(`Hepatitis / DILI Regimen [E + Lfx + S (หรือ Am)]: ชั่วคราว ${fullCondition}`), 'Note summary requires resolved symptoms');
+
+        // Z implicated: 2HRE/7HR, no Z
+        const noZ = runHep('no-z');
+        assert.ok(noZ.summary.startsWith('2HRE / 7HR'));
+        assert.deepStrictEqual(Object.keys(noZ.rows), ['h', 'r', 'e']);
+        assert.strictEqual(noZ.rows.h.dose, '300 mg/day');
+        assert.strictEqual(noZ.rows.r.dose, '600 mg/day');
+        assert.ok(noZ.note.includes('Hepatitis / DILI Regimen [2HRE / 7HR]'));
+        assert.ok(noZ.note.includes('H → 1 สัปดาห์ → R; ไม่เริ่ม Z ซ้ำ'), 'No Z re-start when Z is implicated');
+
+        // H implicated: 6-9 RZE; R implicated: 2HES/10HE
+        const noH = runHep('no-h');
+        assert.deepStrictEqual(Object.keys(noH.rows), ['r', 'z', 'e']);
+        assert.strictEqual(noH.rows.z.dose, '1500 mg/day');
+        assert.ok(noH.note.includes('; ไม่เริ่ม H ซ้ำ (H เป็นสาเหตุ)'), 'No H re-start when H is implicated');
+        assert.ok(!noH.note.includes('H →') && !noH.note.includes('→ H'));
+        assert.ok(noH.scope.textContent.includes('ไม่เริ่ม H ซ้ำ'));
+        // Prior jaundice still bars Z when H is out, and the 2HRE/7HR fallback is unavailable: screen and note agree
+        assert.ok(noH.note.includes('R → 1 สัปดาห์ → Z (ถ้าเคยตัวเหลือง ไม่เริ่ม Z และใช้ 2HRE/7HR ไม่ได้ — ปรึกษาผู้เชี่ยวชาญ)'));
+        assert.ok(noH.scope.textContent.includes('ถ้าเคยตัวเหลือง ไม่เริ่ม Z และใช้ 2HRE / 7HR ไม่ได้'));
+        const noR = runHep('no-r');
+        assert.ok(noR.summary.startsWith('2HES / 10HE'));
+        assert.deepStrictEqual(Object.keys(noR.rows), ['h', 'e', 's', 'am']);
+        assert.ok(noR.note.includes('และอาการหายแล้ว: H; ไม่เริ่ม R ซ้ำ') && !noR.note.includes('→ R'), 'No R re-start when R is implicated');
+
+        // H and R: 18-24 SE + Lfx; S and Am capped at 1 g; renal moves E/Lfx to 3 days/week and S/Am after dialysis
+        const noHR = runHep('no-hr', { weight: 80, renal: 'ckd-severe' });
+        assert.strictEqual(noHR.rows.s.dose, '1000 mg 2-3 ครั้ง/สัปดาห์ (ถ้าฟอกไต ให้หลังฟอกไต)');
+        assert.strictEqual(noHR.rows.am.dose, '1000 mg 2-3 ครั้ง/สัปดาห์ (ถ้าฟอกไต ให้หลังฟอกไต)');
+        assert.ok(noHR.note.includes('Streptomycin (S): 1000 mg 2-3 ครั้ง/สัปดาห์ (ถ้าฟอกไต ให้หลังฟอกไต)'), 'Note carries the conditional dialysis timing');
+        // No H or R in 18-24 SE + Lfx: no R/H re-challenge on screen or in the note
+        assert.ok(!noHR.note.includes('Re-challenge เมื่อ'), 'No sequential R/H re-challenge for SE + Lfx');
+        assert.ok(noHR.note.includes('ไม่ re-challenge H หรือ R'));
+        assert.ok(!noHR.stepsShown, 'Sequential steps hidden for SE + Lfx');
+        assert.ok(noHR.scope.textContent.includes('ไม่ re-challenge H หรือ R') && noHR.scope.style.display !== 'none');
+        assert.strictEqual(noHR.rows.lfx.dose, '1000 mg (3 วัน/สัปดาห์)');
+        assert.strictEqual(noHR.rows.e.dose, '1200 mg (3 วัน/สัปดาห์)');
+
+        // Pediatric uses pediatric mg/kg and says so (20 kg: H 200, R 300, Lfx 300)
+        const ped = runHep('no-z', { weight: 20, type: 'pediatric' });
+        assert.strictEqual(ped.rows.h.dose, '200 mg/day');
+        assert.strictEqual(ped.rows.h.rx, '10 (10-15) mg/kg/day • max 300 mg');
+        assert.strictEqual(ped.rows.r.dose, '300 mg/day');
+        assert.strictEqual(runHep('interim', { weight: 20, type: 'pediatric' }).rows.lfx.rx, '15 mg/kg/day • max 1,500 mg');
+
+        // Standard regimen with hepatitis points to the new option
+        const dom = new JSDOM(html, { runScripts: 'dangerously' });
+        dom.window.document.getElementById('tb-liver').value = 'abnormal';
+        dom.window.calculateTBDoses();
+        assert.ok(dom.window.document.getElementById('clinical-warning').innerHTML.includes('ช่วงตับอักเสบ (Hepatitis / DILI)'));
     });
 
 });
