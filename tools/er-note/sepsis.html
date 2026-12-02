@@ -567,6 +567,12 @@ document.querySelectorAll(
   'input[name="news2-rr"],input[name="news2-spo2"],input[name="news2-o2"],input[name="news2-sbp"],input[name="news2-hr"],input[name="news2-conscious"],input[name="news2-temp"],'+
   'input[name="mews-sbp"],input[name="mews-hr"],input[name="mews-rr"],input[name="mews-temp"],input[name="mews-avpu"]'
 ).forEach(el=>{ el.addEventListener('change', updateScores); });
+
+// Confirming a flagged band that is already the right one: a click on a checked radio fires no 'change',
+// so send one, which clears the note and saves the band's real position
+Object.keys(SCORE_BANDS).forEach(name => bandRadios(name).forEach(r => r.addEventListener('click', () => {
+  if (r.checked && reviewGroups.has(name)) r.dispatchEvent(new Event('change', { bubbles: true }));
+})));
 document.addEventListener('ernote:refresh', () => { relinkVitals(); updateScores(); });
 updateScores();
 

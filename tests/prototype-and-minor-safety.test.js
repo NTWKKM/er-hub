@@ -590,6 +590,27 @@ describe('Review follow-up (v3.12.0)', () => {
         assert.match(src, /addEventListener\('DOMContentLoaded', loadDraft\)/);
         assert.doesNotMatch(src, /^\s*setTimeout\(loadDraft, 0\);/m);
     });
+    test('sepsis: clicking the flagged band that is already selected confirms it', async () => {
+        const radios = w => w.document.querySelectorAll('input[name="news2-rr"]');
+        const flagged = w => Boolean(radios(w)[0].closest('.field-row').querySelector('.band-review'));
+        const w = await load('tools/er-note/sepsis.html');
+        radios(w)[4].click(); // ≥25, which a point-only draft restores as the last band scoring 3
+        const old = savedDraft(w);
+        const key = Object.keys(old.storage).find(k => k.startsWith('ernote-draft-sepsis-'));
+        const data = JSON.parse(old.storage[key]);
+        delete data['score-band-index'];
+        old.storage[key] = JSON.stringify(data);
+        const again = await load('tools/er-note/sepsis.html', old);
+        await settle();
+        assert.equal(radios(again)[4].checked, true);
+        assert.equal(flagged(again), true);
+        radios(again)[4].click(); // already checked: no native 'change'
+        assert.equal(flagged(again), false);
+        const next = await load('tools/er-note/sepsis.html', savedDraft(again));
+        await settle();
+        assert.equal(flagged(next), false);
+        assert.equal([...radios(next)].findIndex(r => r.checked), 4);
+    });
     test('sepsis: a draft saved before ownership was stored keeps every choice it restores', async () => {
         const w = await load('tools/er-note/sepsis.html');
         $(w, 'sirs-rr').click();
