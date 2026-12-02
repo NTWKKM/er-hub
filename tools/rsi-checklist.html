@@ -270,16 +270,25 @@
             const radios = document.querySelectorAll('input[type="radio"], input[type="checkbox"]');
             
             function calculateAll() {
-                const weight = parseFloat(document.getElementById('weight').value) || 70;
-                const age = parseFloat(document.getElementById('age').value) || 35;
-                const height = parseFloat(document.getElementById('height').value) || 170;
+                // Age 0 is an infant and a blank field is unknown: neither may become a 70 kg adult.
+                const weight = parseFloat(document.getElementById('weight').value);
+                const age = parseFloat(document.getElementById('age').value);
+                const height = parseFloat(document.getElementById('height').value);
                 const sex = document.getElementById('sex').value;
+                const missing = [weight > 0 || 'น้ำหนัก', age >= 0 || 'อายุ', height > 0 || 'ส่วนสูง'].filter(m => m !== true);
+                if (missing.length > 0) {
+                    const msg = `<em>กรุณาใส่${missing.join(', ')}</em>`;
+                    ['eq-results', 'vent-results'].forEach(id => { document.getElementById(id).innerHTML = msg; });
+                    if (weight > 0) calculateDrugs(weight);
+                    else ['induction-card', 'paralytic-card', 'pretreatment-cards'].forEach(id => { document.getElementById(id).innerHTML = msg; });
+                    return;
+                }
                 const isPediatric = age < 15;
 
                 // Equipment Sizes
                 let ettSize, ettDepth, blade, lma, suction;
                 if (isPediatric) {
-                    ettSize = (age / 4) + 3.5;
+                    ettSize = age < 1 ? 3 : age < 2 ? 3.5 : (age / 4) + 3.5; // cuffed, PALS
                     ettDepth = ettSize * 3;
                     blade = age < 1 ? 'Miller 1' : age < 4 ? 'Mac 2 / Miller 2' : 'Mac 2-3';
                 } else {
@@ -317,14 +326,21 @@
                 } else {
                     ibw = 45.5 + 2.3 * (heightInches - 60);
                 }
-                if (ibw < 1) ibw = weight; // fallback for infants/small kids formula limitation
+                if (isPediatric) ibw = weight; // Devine is an adult formula: 11.6 kg for a 110 cm, 18 kg child
+                // Devine reaches ≤ 0 kg at ~97 cm (M) / ~102 cm (F); an adult IBW under 1 kg is a height error.
+                // Children use their weight, already checked > 0, so a small infant still gets volumes.
+                if (!isPediatric && !(ibw >= 1)) {
+                    document.getElementById('vent-results').innerHTML = `<em>IBW คำนวณไม่ได้จากส่วนสูง ${height} cm กรุณาตรวจสอบส่วนสูง</em>`;
+                    calculateDrugs(weight);
+                    return;
+                }
                 const tvMin = Math.round(ibw * 6);
                 const tvMax = Math.round(ibw * 8);
 
                 document.getElementById('vent-results').innerHTML = `
                     <div style="display:grid; grid-template-columns: 1fr; gap: 8px;">
-                        <div><strong>Ideal Body Weight (IBW):</strong> ${ibw.toFixed(1)} kg</div>
-                        <div><strong>Tidal Volume (6-8 mL/kg IBW):</strong> ${tvMin} - ${tvMax} mL</div>
+                        <div><strong>${isPediatric ? 'Weight used' : 'Ideal Body Weight (IBW)'}:</strong> ${ibw.toFixed(1)} kg</div>
+                        <div><strong>Tidal Volume (6-8 mL/kg${isPediatric ? '' : ' IBW'}):</strong> ${tvMin} - ${tvMax} mL</div>
                         <div><strong>Suggested Settings:</strong> Mode AC/VC, RR 14-16, FiO2 100%, PEEP 5</div>
                     </div>
                 `;
@@ -341,13 +357,15 @@
                     cardClass += ' warning';
                     warning = `Max dose capped at ${maxDose} ${unit}. ` + warning;
                 }
-                const volume = (actualDose / conc).toFixed(1);
+                // One decimal rounds a small child's dose by up to half; use two below 1
+                const fmt = n => n.toFixed(n < 1 ? 2 : 1);
+                const volume = fmt(actualDose / conc);
                 
                 return `
                     <div class="${cardClass}">
                         <div class="drug-title">${title}</div>
                         <div style="font-size:12px; color:var(--color-muted);">Formula: ${formula} | Conc: ${conc} ${concUnit}</div>
-                        <div class="drug-calc">${actualDose.toFixed(1)} ${unit} &rarr; Draw <span style="text-decoration:underline;">${volume} mL</span></div>
+                        <div class="drug-calc">${fmt(actualDose)} ${unit} &rarr; Draw <span style="text-decoration:underline;">${volume} mL</span></div>
                         ${warning ? `<div style="font-size:12px; color:var(--clin-urgent);">${warning}</div>` : ''}
                     </div>
                 `;
@@ -385,7 +403,6 @@
 
             inputs.forEach(el => el.addEventListener('input', calculateAll));
             radios.forEach(el => el.addEventListener('change', calculateAll));
-            document.getElementById('sex').addEventListener('change', calculateAll);
 
             // Copy Drugs to Clipboard
             document.getElementById('copy-drugs').addEventListener('click', () => {
@@ -393,7 +410,7 @@
                 let text = 'RSI Medications:\n';
                 cards.forEach(card => {
                     const title = card.querySelector('.drug-title').innerText;
-                    const calc = card.querySelector('.drug-calc').innerText.replace('→', '->').replace('Draw', 'Draw');
+                    const calc = card.querySelector('.drug-calc').innerText.replace('→', '->');
                     text += `- ${title}: ${calc}\n`;
                 });
                 navigator.clipboard.writeText(text).then(() => {

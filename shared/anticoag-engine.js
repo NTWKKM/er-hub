@@ -66,8 +66,7 @@ function calcHeparinInitialDose(protocolKey, weight, concentration) {
         infusion,
         dripRate,
         bolusCapped: weight * proto.bolusPerKg > proto.maxBolus,
-        infusionCapped: weight * proto.infPerKg > proto.maxInf,
-        maxDoseLimit: 48000 // units/day ceiling
+        infusionCapped: weight * proto.infPerKg > proto.maxInf
     };
 }
 
@@ -80,9 +79,9 @@ function calcHeparinInitialDose(protocolKey, weight, concentration) {
  * @returns {Object} Titration instructions
  */
 function getHeparinTitration(apttRatio, currentRateUnitsHr, concentration) {
-    let action = '';
-    let rateChangeUnits = 0;
-    let recheckText = '';
+    let action;
+    let rateChangeUnits;
+    let recheckText;
     let stopTimeMin = 0;
     let bolusUnits = 0;
 
@@ -113,19 +112,16 @@ function getHeparinTitration(apttRatio, currentRateUnitsHr, concentration) {
         recheckText = 'เจาะซ้ำใน 6 ชม.';
     } else if (apttRatio >= 1.5) {
         // Therapeutic Range
-        stopTimeMin = 0;
         rateChangeUnits = 0;
         action = 'ให้ยาอัตราเดิม (Therapeutic Range)';
         recheckText = 'เจาะซ้ำเช้าวันถัดไป';
     } else if (apttRatio >= 1.2) {
-        stopTimeMin = 0;
         bolusUnits = 2500;
         rateChangeUnits = 150; // Plan specifies "+100 ถึง +200 units/hr", we choose +150 as default midpoint
         action = 'ฉีด Bolus ซ้ำ 2,500 units stat';
         recheckText = 'เจาะซ้ำใน 6 ชม.';
     } else {
         // < 1.2
-        stopTimeMin = 0;
         bolusUnits = 5000;
         rateChangeUnits = 400;
         action = 'ฉีด Bolus ซ้ำ 5,000 units stat';

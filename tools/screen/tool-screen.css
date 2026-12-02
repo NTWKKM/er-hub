@@ -50,7 +50,6 @@ body.tool-screen {
 .callout.is-danger { background: var(--color-error-soft); border-color: color-mix(in oklab, var(--color-error) 45%, var(--color-paper)); }
 .callout.is-danger .callout-title { color: var(--color-error); }
 .callout.is-warn { background: var(--color-warn-soft); border-color: color-mix(in oklab, var(--color-warn) 40%, var(--color-paper)); }
-.callout.is-ok { background: var(--color-success-soft); border-color: color-mix(in oklab, var(--color-success) 40%, var(--color-paper)); }
 .callout-title { font-weight: 700; margin-bottom: var(--space-3xs); font-size: var(--text-md); line-height: 1.35; letter-spacing: 0; max-width: none; }
 
 /* ── Figures ────────────────────────────────────────────────── */
@@ -113,16 +112,12 @@ details.disclosure > .disclosure-body { padding: 0 var(--space-lg) var(--space-l
 .tbtn:active { transform: translateY(1px); }
 .tbtn:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
 .tbtn:disabled, .tbtn[aria-disabled="true"] { opacity: 0.5; cursor: not-allowed; transform: none; }
-.tbtn.is-primary { background: var(--color-accent); border-color: var(--color-accent); color: var(--color-accent-ink); }
-.tbtn.is-primary:hover { background: color-mix(in oklab, var(--color-accent) 86%, var(--color-ink)); }
 .tbtn.is-quiet { border-color: transparent; background: transparent; padding-inline: var(--space-xs); }
 .tbtn.is-quiet:hover { background: var(--color-paper-3); }
 .tbtn[aria-pressed="true"], .tbtn.active { background: var(--color-ink); border-color: var(--color-ink); color: var(--color-paper-2); }
-.tbtn-row { display: flex; flex-wrap: wrap; gap: var(--space-xs); }
 
 /* ── Tags ───────────────────────────────────────────────────── */
 .tag { display: inline-flex; align-items: center; gap: var(--space-2xs); padding: var(--space-3xs) var(--space-xs); border-radius: var(--radius-card); font-size: var(--text-xs); font-weight: 600; border: var(--rule-hair) solid var(--color-rule-2); background: var(--color-paper-3); color: var(--color-ink-2); white-space: nowrap; }
-.tag.is-accent { background: var(--color-accent-soft); border-color: color-mix(in oklab, var(--color-accent) 35%, var(--color-paper)); color: var(--color-accent); }
 
 /* ── State: active rate option ─────────────────────────────── */
 .rate-option { display: grid; gap: var(--space-3xs); padding: var(--space-sm) var(--space-md); border: var(--rule-hair) solid var(--color-rule); border-radius: var(--radius-card); background: var(--color-paper-3); transition: border-color var(--dur-short) var(--ease-out), background-color var(--dur-short) var(--ease-out); }

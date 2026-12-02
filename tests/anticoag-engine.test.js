@@ -11,7 +11,6 @@ describe('calcHeparinInitialDose', () => {
     assert.equal(r.bolus, Math.min(70 * 60, 4000));   // 4200 → 4000
     assert.equal(r.infusion, Math.min(70 * 12, 1000)); // 840
     assert.equal(r.dripRate, parseFloat((840 / 100).toFixed(1))); // 8.4
-    assert.equal(r.maxDoseLimit, 48000);
   });
 
   test('pe_thrombus: 70kg, 100 units/mL — high-dose protocol', () => {

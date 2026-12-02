@@ -3,6 +3,9 @@
  * Offline-first Antimicrobial Renal Dosing Engine (Stanford Health Care Reference - Approved August 2026)
  */
 
+// eGFR comes from the one shared implementation (CONTEXT.md, eGFR)
+const CLINICAL = typeof CLINICAL_ENGINE !== 'undefined' ? CLINICAL_ENGINE : require('./clinical-engine.js').CLINICAL_ENGINE;
+
 const ABX_ENGINE = {
     // ------------------------------------------------------------------------
     // 1. Anthropometrics & Body Weight Engine
@@ -125,7 +128,6 @@ const ABX_ENGINE = {
     },
 
     calcEGFR_CKD_EPI_2021: (scrOrPatient, ageParam, sexParam) => {
-        // CKD-EPI 2021 (Race-free equation, Inker et al., NEJM 2021)
         let scr, age, sex;
         if (typeof scrOrPatient === 'object' && scrOrPatient !== null) {
             scr = scrOrPatient.scr;
@@ -149,30 +151,15 @@ const ABX_ENGINE = {
         const isMale = (s === 'M' || s === 'MALE');
         if (!isFemale && !isMale) return null;
 
-        const kappa = isFemale ? 0.7 : 0.9;
-        const alpha = isFemale ? -0.241 : -0.302;
-        const sexFactor = isFemale ? 1.012 : 1.000;
-        
-        let min = Math.min(numScr / kappa, 1);
-        let max = Math.max(numScr / kappa, 1);
-        
-        let egfrVal = 142 * Math.pow(min, alpha) * Math.pow(max, -1.200) * Math.pow(0.9938, numAge) * sexFactor;
-        
-        // Return Number wrapper preserving primitive numeric comparisons while exposing metadata
-        const res = new Number(egfrVal);
-        res.egfr = egfrVal;
-        res.formula = 'CKD-EPI 2021 Race-Free';
-        res.units = 'mL/min/1.73m²';
-        return res;
+        // Unrounded: tier edges are compared against it. The equation itself lives in clinical-engine.js.
+        return CLINICAL.calcEGFRExact(numScr, numAge, isFemale ? 'female' : 'male');
     },
 
     calcAbsoluteGFR: (egfr, bsa) => {
         // Absolute GFR = eGFR * (BSA / 1.73) in mL/min
         if (egfr == null || bsa == null) return null;
-        const rawEgfr = (typeof egfr === 'object' && egfr !== null) ? egfr.egfr : egfr;
-        if (rawEgfr == null) return null;
-        if (typeof rawEgfr === 'string' && rawEgfr.trim() === '') return null;
-        const egfrVal = Number(rawEgfr);
+        if (typeof egfr === 'string' && egfr.trim() === '') return null;
+        const egfrVal = Number(egfr);
         if (!Number.isFinite(egfrVal) || egfrVal < 0) return null;
         if (typeof bsa === 'string' && bsa.trim() === '') return null;
         const bsaVal = Number(bsa);
@@ -193,13 +180,8 @@ const ABX_ENGINE = {
         return 'crcl_lt_10';
     },
 
-    getRenalTierForCrCl: function(crcl, isHD, isCRRT) {
-        return this.getRenalTier(crcl, isHD, isCRRT);
-    },
-
-    evaluateDiscordance: (crcl, egfr, bsaOrAbsGfr, tiers) => {
+    evaluateDiscordance: (crcl, egfr, bsaOrAbsGfr) => {
         if (crcl == null || egfr == null) {
-            if (Array.isArray(tiers)) return false;
             return { isDiscordant: false, tierCrCl: null, tierEGFR: null, clinicalAdvice: '' };
         }
 
@@ -210,41 +192,10 @@ const ABX_ENGINE = {
             return (Number.isFinite(n) && n >= 0) ? n : null;
         };
         
-        // Legacy 4-param call from tools/abx-renal-dosing.html
-        if (Array.isArray(tiers)) {
-            const getTierIndex = (val) => {
-                if (val == null || !Number.isFinite(val) || val < 0) return -1;
-                for (let i = 0; i < tiers.length; i++) {
-                    let t = tiers[i];
-                    if (t && typeof t === 'object' && val >= t.min && val <= t.max) return i;
-                }
-                return -1;
-            };
-
-            const validCrCl = parseRenalVal(crcl);
-            const crclTier = validCrCl !== null ? getTierIndex(validCrCl) : -1;
-
-            const absGfrLegacy = (typeof bsaOrAbsGfr === 'object' && bsaOrAbsGfr !== null && 'absGfr' in bsaOrAbsGfr) ? bsaOrAbsGfr.absGfr : null;
-            const validAbsGfrLegacy = absGfrLegacy != null ? parseRenalVal(absGfrLegacy) : null;
-
-            let validEgfrComp = null;
-            if (validAbsGfrLegacy !== null) {
-                validEgfrComp = validAbsGfrLegacy;
-            } else {
-                const rawEgfr = (typeof egfr === 'object' && egfr !== null && 'egfr' in egfr) ? egfr.egfr : egfr;
-                validEgfrComp = parseRenalVal(rawEgfr);
-            }
-
-            const egfrTier = validEgfrComp !== null ? getTierIndex(validEgfrComp) : -1;
-            return (crclTier !== -1 && egfrTier !== -1 && crclTier !== egfrTier);
-        }
-
-        // Modern 3-param contract: evaluateDiscordance(crcl, egfr, bsa)
         const validCrCl = parseRenalVal(crcl);
         const tierCrCl = validCrCl !== null ? ABX_ENGINE.getRenalTier(validCrCl) : 'unknown';
 
-        const rawEgfr = (typeof egfr === 'object' && egfr !== null && 'egfr' in egfr) ? egfr.egfr : egfr;
-        const validEgfr = parseRenalVal(rawEgfr);
+        const validEgfr = parseRenalVal(egfr);
 
         let effectiveEGFR = validEgfr;
         if (bsaOrAbsGfr != null) {
@@ -1040,7 +991,7 @@ const ABX_ENGINE = {
         const validTiers = ['crcl_gt_50', 'crcl_30_50', 'crcl_10_29', 'crcl_lt_10', 'hd', 'crrt'];
 
         // Determine tier
-        let tier = null;
+        let tier;
         if (typeof patientOrRenalStatus === 'string') {
             if (validTiers.includes(patientOrRenalStatus)) {
                 tier = patientOrRenalStatus;
@@ -1148,8 +1099,6 @@ const ABX_ENGINE = {
         let bsaVal = null;
         let isHD = false;
         let isCRRT = false;
-        let weightUsed = null;
-        let weightType = 'TBW';
 
         if (patientOrRenalStatus && typeof patientOrRenalStatus === 'object') {
             isHD = Boolean(patientOrRenalStatus.rrt === 'hd' || patientOrRenalStatus.isHD);
@@ -1160,11 +1109,8 @@ const ABX_ENGINE = {
                 const crclObj = ABX_ENGINE.calcCrCl(patientOrRenalStatus, patientOrRenalStatus.weightType);
                 if (crclObj) {
                     crclVal = crclObj.crcl;
-                    weightUsed = crclObj.weightUsed;
-                    weightType = crclObj.weightType;
                 }
-                const egfrObj = ABX_ENGINE.calcEGFR_CKD_EPI_2021(patientOrRenalStatus);
-                egfrVal = egfrObj ? (typeof egfrObj === 'object' && 'egfr' in egfrObj ? egfrObj.egfr : Number(egfrObj)) : null;
+                egfrVal = ABX_ENGINE.calcEGFR_CKD_EPI_2021(patientOrRenalStatus);
 
                 if (patientOrRenalStatus.heightCm) {
                     bsaVal = ABX_ENGINE.calcBSA(patientOrRenalStatus.weightKg, patientOrRenalStatus.heightCm);
@@ -1288,16 +1234,12 @@ const ABX_ENGINE = {
         return result;
     },
 
-    getDrugsForIndication: function(indicationId, patientOrRenalStatus = null) {
-        return this.filterByIndication(indicationId, patientOrRenalStatus);
-    },
-
     // ------------------------------------------------------------------------
     // 6. Prescription Formatter (Zero-PHI Compliance)
     // ------------------------------------------------------------------------
     formatPrescriptionNote: (params) => {
         if (!params || typeof params !== 'object') return '';
-        let { patient, weightType, crcl, egfr, drug, drugId, indication, indicationId, doseStr, freqStr, infStr, noteStr } = params;
+        let { weightType, crcl, egfr, drug, drugId, indication, indicationId, doseStr, freqStr, infStr, noteStr } = params;
         let pt = (params && params.patient && typeof params.patient === 'object') ? params.patient : {};
         
         // Resolve drug if needed
@@ -1327,15 +1269,17 @@ const ABX_ENGINE = {
         if (egfrVal == null && pt.age && pt.sex && pt.scr) {
             egfrVal = ABX_ENGINE.calcEGFR_CKD_EPI_2021(pt);
         }
-        const egfrNum = (typeof egfrVal === 'object' && egfrVal !== null && 'egfr' in egfrVal) ? egfrVal.egfr : (egfrVal != null ? Number(egfrVal) : null);
+        const egfrNum = egfrVal != null ? Number(egfrVal) : null;
         
         // Calculate dose if missing
-        if ((!doseStr || !freqStr) && drug && crclVal != null) {
-            let calc = ABX_ENGINE.calculateDose(drug.id || drugId, crclVal, indication ? (indication.id || indicationId) : null);
+        const onRrt = pt.rrt === 'hd' || pt.rrt === 'crrt';
+        if ((!doseStr || !freqStr) && drug && (crclVal != null || onRrt)) {
+            let calc = ABX_ENGINE.calculateDose(drug.id || drugId, { rrt: pt.rrt, crcl: crclVal }, indication ? (indication.id || indicationId) : null);
             if (calc) {
                 if (!doseStr) doseStr = calc.recommendedDose;
                 if (!freqStr) freqStr = calc.interval;
                 if (!infStr && calc.infusion) infStr = calc.infusion;
+                if (calc.postHD) noteStr = [noteStr, `Post-HD: ${calc.postHD}`].filter(Boolean).join(' | ');
             }
         }
         
@@ -1353,6 +1297,7 @@ const ABX_ENGINE = {
         if (ptParts.length > 0) note += `Patient: ${ptParts.join(' | ')}\n`;
         
         if (pt.heightCm) note += `Height: ${pt.heightCm} cm\n`;
+        if (onRrt) note += `RRT: ${pt.rrt === 'hd' ? 'Hemodialysis' : 'CRRT'} (dose tier; clearance below not used for dosing)\n`;
         if (crclVal != null && !isNaN(crclVal)) note += `CrCl (Cockcroft-Gault): ${Number(crclVal).toFixed(1)} mL/min\n`;
         if (egfrNum != null && !isNaN(egfrNum)) note += `eGFR (CKD-EPI 2021): ${egfrNum.toFixed(1)} mL/min/1.73m²\n`;
         

@@ -175,7 +175,7 @@
             return { hourlyRateMlHr: 0, total24hMl: 0, fluidType: 'D5LR or D5 0.45% NaCl', isIndicated: false };
         }
 
-        let rate = 0;
+        let rate;
         if (wt <= 10) {
             rate = wt * 4;
         } else if (wt <= 20) {
@@ -190,6 +190,58 @@
             total24hMl: rate * 24,
             fluidType: 'D5LR or D5 0.45% NaCl',
             isIndicated: wt <= 30 // ATLS 11th Table 9-1: infants and young children <= 30 kg
+        };
+    }
+
+    // Local safety ceiling (ADR-48): a late arrival is never told to run faster than this multiple of the
+    // scheduled rate (24 h total / 16). Without it the remaining volume is squeezed into minutes near hour 8 or 24.
+    const CATCH_UP_MAX_MULTIPLE = 2;
+
+    function catchUpRate(remainingMl, hoursLeft, total24hMl) {
+        const formulaRate = Math.round(remainingMl / hoursLeft);
+        const ceiling = Math.floor(CATCH_UP_MAX_MULTIPLE * total24hMl / 16); // down, never above 2x
+        return { rate: Math.min(formulaRate, ceiling), formulaRate, isCapped: formulaRate > ceiling };
+    }
+
+    /**
+     * 24 h schedule for one total volume: half in the first 8 h from the burn, half in the next 16 h.
+     * After hour 8 the whole remaining volume is spread over what is left of the 24 h.
+     * Shock adds the bolus and raises the running rate by 25%.
+     */
+    function buildSchedule({ total, elapsed, prehospital, isHypo, shockBolusMl }) {
+        const half = total * 0.5;
+        const isEarly = elapsed < 8.0;
+        const hoursLeft = isEarly ? 8.0 - elapsed : Math.max(1, 24.0 - elapsed);
+        const remaining = Math.max(0, (isEarly ? half : total) - prehospital);
+        const { rate, formulaRate, isCapped } = catchUpRate(remaining, hoursLeft, total);
+        // Shock +25% obeys the same ceiling as catch-up; below it the full 25% stands
+        const ceiling = Math.floor(CATCH_UP_MAX_MULTIPLE * total / 16);
+        const shockRate = Math.min(Math.round(rate * 1.25), ceiling);
+        const isShockCapped = Math.round(rate * 1.25) > ceiling;
+
+        const out = {
+            baselineTotal: Math.round(total),
+            baselineFirst8hTarget: Math.round(half),
+            baselineRate: rate,
+            formulaRate,
+            isCapped,
+            shockRate,
+            next16hRate: Math.round(half / 16)
+        };
+        if (!isHypo) {
+            return { ...out, total: out.baselineTotal, first8hTarget: out.baselineFirst8hTarget, first8hRemaining: Math.round(remaining), rate };
+        }
+        const shockRemaining = Math.round(shockBolusMl + Math.round(shockRate * hoursLeft));
+        const shockTarget = isEarly ? Math.round(prehospital + shockRemaining) : shockRemaining;
+        return {
+            ...out,
+            // the cap note quotes what the formula asked for, so here that is the uncapped shock rate
+            formulaRate: Math.round(formulaRate * 1.25),
+            isCapped: isCapped || isShockCapped,
+            total: isEarly ? Math.round(shockTarget + half) : Math.round(prehospital + shockRemaining),
+            first8hTarget: shockTarget,
+            first8hRemaining: shockRemaining,
+            rate: shockRate
         };
     }
 
@@ -226,7 +278,7 @@
         const prehospital = Math.max(0, Number(params.prehospitalFluidGivenMl) || 0);
 
         // Prehospital age-based starting rate (ATLS 11th Table 8-3)
-        let prehospitalInitialRate = 500;
+        let prehospitalInitialRate;
         if (age <= 5) prehospitalInitialRate = 125;
         else if (age <= 12) prehospitalInitialRate = 250;
         else prehospitalInitialRate = 500;
@@ -234,6 +286,9 @@
         const isHypo = Boolean(params && params.isHypotensive);
         const bolusMlKg = Math.max(10, Math.min(20, Number(params && params.shockBolusMlKg) || 20));
         const shockBolusMl = isHypo ? Math.round(wt * bolusMlKg) : 0;
+
+        // ATLS 11th guideline coefficient (mL/kg/%TBSA)
+        const coeff = isElectrical ? 4 : (age < 13.0 ? 3 : 2);
 
         if (wt <= 0 || tbsa <= 0) {
             return {
@@ -271,106 +326,18 @@
                 isMajorBurn: false,
                 isPost8h: elapsed >= 8.0,
                 hoursElapsed: elapsed,
-                guidelineCoefficient: 2,
+                guidelineCoefficient: coeff,
                 fluidOfChoice: 'Lactated Ringer\'s (LR) / Hartmann\'s Solution (Warmed)'
             };
         }
 
-        // Determine ATLS 11th guideline coefficient (mL/kg/%TBSA)
-        let coeff = 2;
-        if (isElectrical) {
-            coeff = 4;
-        } else if (age < 13.0) {
-            coeff = 3;
-        } else {
-            coeff = 2;
-        }
-
-        // Modified Brooke / ATLS 11th 24h total
-        const modifiedBrookeTotal = coeff * wt * tbsa;
-        // Parkland 24h total (standard 4 mL/kg/%)
-        const parklandTotal = 4 * wt * tbsa;
-
-        // ATLS 11th secondary survey baseline initial rate = Total / 16 mL/hr
-        const secondarySurveyRate = Math.round(modifiedBrookeTotal / 16);
-
-        // Schedule 8h/16h breakdown for Modified Brooke volume
-        const first8hTarget = modifiedBrookeTotal * 0.5;
-        const second16hTarget = modifiedBrookeTotal * 0.5;
-
-        // Calculate remaining volume and hourly rate for Modified Brooke 1st 8h window
-        let first8hRemaining = Math.max(0, first8hTarget - prehospital);
-        let first8hRate = 0;
-        if (elapsed < 8.0) {
-            const hoursLeft = 8.0 - elapsed;
-            first8hRate = Math.round(first8hRemaining / hoursLeft);
-        } else {
-            // Arrived after 8 hours: remaining volume = total 24h - prehospital
-            const totalRemaining = Math.max(0, modifiedBrookeTotal - prehospital);
-            const hoursLeft = Math.max(1, 24.0 - elapsed);
-            first8hRate = Math.round(totalRemaining / hoursLeft);
-            first8hRemaining = totalRemaining;
-        }
-
-        // 2nd 16h baseline hourly rate for Modified Brooke
-        const next16hRate = Math.round(second16hTarget / 16);
-
-        // Schedule 8h/16h breakdown for Classic Parkland volume
-        const parklandFirst8hTarget = parklandTotal * 0.5;
-        const parklandSecond16hTarget = parklandTotal * 0.5;
-        let parklandFirst8hRemaining = Math.max(0, parklandFirst8hTarget - prehospital);
-        let parklandFirst8hRate = 0;
-        if (elapsed < 8.0) {
-            const hoursLeft = 8.0 - elapsed;
-            parklandFirst8hRate = Math.round(parklandFirst8hRemaining / hoursLeft);
-        } else {
-            const totalRemaining = Math.max(0, parklandTotal - prehospital);
-            const hoursLeft = Math.max(1, 24.0 - elapsed);
-            parklandFirst8hRate = Math.round(totalRemaining / hoursLeft);
-            parklandFirst8hRemaining = totalRemaining;
-        }
-        const parklandNext16hRate = Math.round(parklandSecond16hTarget / 16);
+        // ATLS 11th consensus (Modified Brooke) and classic Parkland (4 mL/kg/%) run the same schedule
+        const schedule = { elapsed, prehospital, isHypo, shockBolusMl };
+        const brooke = buildSchedule({ ...schedule, total: coeff * wt * tbsa });
+        const parkland = buildSchedule({ ...schedule, total: 4 * wt * tbsa });
 
         // Maintenance calculation
         const pedsMaintenance = calculatePediatricMaintenance(wt);
-
-        const shockAdjustedFirst8hRate = Math.round(first8hRate * 1.25);
-        const shockAdjustedParklandRate = Math.round(parklandFirst8hRate * 1.25);
-
-        // Calculate volumes for shock resuscitation
-        let shockFirst8hTargetMl = Math.round(first8hTarget);
-        let shockFirst8hRemainingMl = Math.round(first8hRemaining);
-        let shockTotal24hMl = Math.round(modifiedBrookeTotal);
-
-        let parklandShockFirst8hTargetMl = Math.round(parklandFirst8hTarget);
-        let parklandShockFirst8hRemainingMl = Math.round(parklandFirst8hRemaining);
-        let parklandShockTotal24hMl = Math.round(parklandTotal);
-
-        if (isHypo) {
-            if (elapsed < 8.0) {
-                const hoursLeft = 8.0 - elapsed;
-                const projectedInfusion8h = Math.round(shockAdjustedFirst8hRate * hoursLeft);
-                shockFirst8hRemainingMl = Math.round(shockBolusMl + projectedInfusion8h);
-                shockFirst8hTargetMl = Math.round(prehospital + shockFirst8hRemainingMl);
-                shockTotal24hMl = Math.round(shockFirst8hTargetMl + second16hTarget);
-
-                const parklandProjectedInfusion8h = Math.round(shockAdjustedParklandRate * hoursLeft);
-                parklandShockFirst8hRemainingMl = Math.round(shockBolusMl + parklandProjectedInfusion8h);
-                parklandShockFirst8hTargetMl = Math.round(prehospital + parklandShockFirst8hRemainingMl);
-                parklandShockTotal24hMl = Math.round(parklandShockFirst8hTargetMl + parklandSecond16hTarget);
-            } else {
-                const hoursLeft = Math.max(1, 24.0 - elapsed);
-                const projectedInfusion24h = Math.round(shockAdjustedFirst8hRate * hoursLeft);
-                shockFirst8hRemainingMl = Math.round(shockBolusMl + projectedInfusion24h);
-                shockFirst8hTargetMl = shockFirst8hRemainingMl;
-                shockTotal24hMl = Math.round(prehospital + shockFirst8hRemainingMl);
-
-                const parklandProjectedInfusion24h = Math.round(shockAdjustedParklandRate * hoursLeft);
-                parklandShockFirst8hRemainingMl = Math.round(shockBolusMl + parklandProjectedInfusion24h);
-                parklandShockFirst8hTargetMl = parklandShockFirst8hRemainingMl;
-                parklandShockTotal24hMl = Math.round(prehospital + parklandShockFirst8hRemainingMl);
-            }
-        }
 
         return {
             isValid: true,
@@ -387,33 +354,37 @@
             hoursElapsed: elapsed,
             
             // Volume Totals (Modified Brooke)
-            baselineModifiedBrookeTotalMl: Math.round(modifiedBrookeTotal),
-            modifiedBrookeTotalMl: isHypo ? shockTotal24hMl : Math.round(modifiedBrookeTotal),
-            total24hMl: isHypo ? shockTotal24hMl : Math.round(modifiedBrookeTotal),
+            baselineModifiedBrookeTotalMl: brooke.baselineTotal,
+            modifiedBrookeTotalMl: brooke.total,
+            total24hMl: brooke.total,
 
             // Volume Totals (Classic Parkland)
-            baselineParklandTotalMl: Math.round(parklandTotal),
-            parklandTotalMl: isHypo ? parklandShockTotal24hMl : Math.round(parklandTotal),
+            baselineParklandTotalMl: parkland.baselineTotal,
+            parklandTotalMl: parkland.total,
 
             // Modified Brooke / ATLS 11th Schedule
-            baselineFirst8hTargetMl: Math.round(first8hTarget),
-            first8hTargetMl: isHypo ? shockFirst8hTargetMl : Math.round(first8hTarget),
-            first8hRemainingMl: isHypo ? shockFirst8hRemainingMl : Math.round(first8hRemaining),
-            baselineFirst8hRate: first8hRate,
-            shockAdjustedFirst8hRate: shockAdjustedFirst8hRate,
-            first8hHourlyRate: isHypo ? shockAdjustedFirst8hRate : first8hRate,
-            next16hHourlyRate: next16hRate,
-            secondarySurveyRateMlHr: secondarySurveyRate,
+            baselineFirst8hTargetMl: brooke.baselineFirst8hTarget,
+            first8hTargetMl: brooke.first8hTarget,
+            first8hRemainingMl: brooke.first8hRemaining,
+            baselineFirst8hRate: brooke.baselineRate,
+            first8hFormulaRate: brooke.formulaRate,
+            isFirst8hRateCapped: brooke.isCapped,
+            shockAdjustedFirst8hRate: brooke.shockRate,
+            first8hHourlyRate: brooke.rate,
+            next16hHourlyRate: brooke.next16hRate,
+            secondarySurveyRateMlHr: Math.round(coeff * wt * tbsa / 16),
             prehospitalInitialRateMlHr: prehospitalInitialRate,
 
             // Classic Parkland Schedule (4 mL/kg/%)
-            parklandBaselineFirst8hTargetMl: Math.round(parklandFirst8hTarget),
-            parklandFirst8hTargetMl: isHypo ? parklandShockFirst8hTargetMl : Math.round(parklandFirst8hTarget),
-            parklandFirst8hRemainingMl: isHypo ? parklandShockFirst8hRemainingMl : Math.round(parklandFirst8hRemaining),
-            parklandBaselineFirst8hRate: parklandFirst8hRate,
-            parklandShockAdjustedFirst8hRate: shockAdjustedParklandRate,
-            parklandFirst8hHourlyRate: isHypo ? shockAdjustedParklandRate : parklandFirst8hRate,
-            parklandNext16hHourlyRate: parklandNext16hRate,
+            parklandBaselineFirst8hTargetMl: parkland.baselineFirst8hTarget,
+            parklandFirst8hTargetMl: parkland.first8hTarget,
+            parklandFirst8hRemainingMl: parkland.first8hRemaining,
+            parklandBaselineFirst8hRate: parkland.baselineRate,
+            parklandFirst8hFormulaRate: parkland.formulaRate,
+            isParklandFirst8hRateCapped: parkland.isCapped,
+            parklandShockAdjustedFirst8hRate: parkland.shockRate,
+            parklandFirst8hHourlyRate: parkland.rate,
+            parklandNext16hHourlyRate: parkland.next16hRate,
 
             // Pediatric Maintenance
             pediatricMaintenance: pedsMaintenance,

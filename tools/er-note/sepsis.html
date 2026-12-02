@@ -68,6 +68,12 @@
       <label><input type="checkbox" id="sirs-wbc" data-pt="1"> WBC &gt;12k or &lt;4k or &gt;10% bands</label>
     </div>
   </div>
+  <!-- SIRS boxes and NEWS2/MEWS groups the user set by hand (JSON list of ids and group names);
+       saved with the draft so ownership is never guessed -->
+  <input type="hidden" id="score-manual-ids" value="">
+  <!-- Position of the checked band in each NEWS2/MEWS group: the draft keeps only points, and ≤8 and ≥25 share 3.
+       -1 marks a band restored from a draft without positions that the clinician has not yet reviewed. -->
+  <input type="hidden" id="score-band-index" value="">
   <div class="score-box score-line" id="sirs-line" data-copy="SIRS: 0/4">SIRS: <span id="sirs-score">0</span>/4</div>
 
   <div class="field-row" style="margin-top:14px"><label>NEWS2 — RR (/min)</label>
@@ -335,177 +341,152 @@ function anySingleParamAtLeast(names, threshold){
 }
 
 /* ---- Vital signs → screening score auto-link ----
- * When user types vital sign values, auto-check corresponding SIRS boxes
- * and auto-select NEWS2/MEWS radio bands.
- * User can still manually override checkboxes/radios afterwards.
- */
-function autoLinkVitals(){
-  const tempEl = document.getElementById('sepsis-temp');
-  const hrEl = document.getElementById('sepsis-hr');
-  const rrEl = document.getElementById('sepsis-rr');
-  const bpEl = document.getElementById('sepsis-bp');
-  const spo2El = document.getElementById('sepsis-spo2');
+ * Typing a vital sign ticks the matching SIRS box and selects the NEWS2/MEWS band. A choice the user
+ * makes by hand is kept: radios carry data-auto-linked only while the script owns them, and a SIRS box
+ * the user touched carries data-manual. */
 
-  // Parse vitals
-  const rrVal = parseFloat(rrEl.value);
-  const bpParts = (bpEl.value || '').split('/');
-  const sbpVal = parseFloat(bpParts[0]);
-  const tempVal = parseFloat(tempEl.value);
-  const hrVal = parseFloat(hrEl.value);
+// [vital, [[highest value in the band, points], ...]]
+const SCORE_BANDS = {
+  'news2-rr':   ['rr',   [[8,3],[11,1],[20,0],[24,2],[Infinity,3]]],
+  'news2-hr':   ['hr',   [[40,3],[50,1],[90,0],[110,1],[130,2],[Infinity,3]]],
+  'news2-sbp':  ['sbp',  [[90,3],[100,2],[110,1],[219,0],[Infinity,3]]],
+  'news2-temp': ['temp', [[35.0,3],[36.0,1],[38.0,0],[39.0,1],[Infinity,2]]],
+  'news2-spo2': ['spo2', [[91,3],[93,2],[95,1],[Infinity,0]]],
+  'mews-sbp':   ['sbp',  [[70,3],[80,2],[100,1],[199,0],[Infinity,2]]],
+  'mews-hr':    ['hr',   [[40,2],[50,1],[100,0],[110,1],[129,2],[Infinity,3]]],
+  'mews-rr':    ['rr',   [[8.99,2],[14,0],[20,1],[29,2],[Infinity,3]]],
+  'mews-temp':  ['temp', [[34.99,2],[38.4,0],[Infinity,2]]]
+};
 
-  // --- SIRS auto-check from vitals ---
-  function setAutoCheckbox(id, active){
-    const cb = document.getElementById(id);
-    if (active){
-      if (!cb.checked || cb.dataset.autoLinked){
-        cb.checked = true;
-        cb.dataset.autoLinked = 'true';
-        cb.classList.add('auto-filled');
-      }
-    } else if (cb.dataset.autoLinked){
-      cb.checked = false;
-      delete cb.dataset.autoLinked;
-      cb.classList.remove('auto-filled');
-    }
-  }
-  setAutoCheckbox('sirs-temp', !isNaN(tempVal) && (tempVal > 38 || tempVal < 36));
-  setAutoCheckbox('sirs-hr', !isNaN(hrVal) && hrVal > 90);
-  setAutoCheckbox('sirs-rr', !isNaN(rrVal) && rrVal > 20);
+function readVitals(){
+  const num = id => parseFloat(document.getElementById(id).value);
+  return { temp: num('sepsis-temp'), hr: num('sepsis-hr'), rr: num('sepsis-rr'), sbp: num('sepsis-bp'), spo2: num('sepsis-spo2') };
+}
+// Index of the matched band. Radios list the bands in SCORE_BANDS order, and two bands can share
+// points (RR ≤8 and ≥25 both score 3), so a radio is found by position, never by its value.
+function bandIndex(name, v){
+  const [vital, bands] = SCORE_BANDS[name];
+  return isNaN(v[vital]) ? null : bands.findIndex(b => v[vital] <= b[0]);
+}
+const bandRadios = name => document.querySelectorAll('input[name="'+name+'"]');
+function sirsFromVitals(v){
+  return { 'sirs-temp': v.temp > 38 || v.temp < 36, 'sirs-hr': v.hr > 90, 'sirs-rr': v.rr > 20 };
+}
+const checkedRadio = name => document.querySelector('input[name="'+name+'"]:checked');
 
-  // --- NEWS2 auto-select from vitals ---
-  function selectRadio(name, value){
-    const existing = document.querySelector('input[name="'+name+'"]:checked');
-    // Only auto-select if no manual selection or previous auto-selection
-    if (existing && !existing.dataset.autoLinked) return;
-    const target = document.querySelector('input[name="'+name+'"][value="'+value+'"]');
-    if (existing) existing.checked = false;
-    if (target){
-      target.checked = true;
-      target.dataset.autoLinked = 'true';
-      // Remove auto-linked flag from siblings
-      document.querySelectorAll('input[name="'+name+'"]').forEach(function(r){
-        if (r !== target) delete r.dataset.autoLinked;
-      });
-    }
-  }
-  function clearAutoRadio(name){
-    const existing = document.querySelector('input[name="'+name+'"]:checked');
-    if (existing && existing.dataset.autoLinked){
-      existing.checked = false;
-      delete existing.dataset.autoLinked;
-    }
-  }
-
-  // NEWS2 RR
-  if (!isNaN(rrVal)){
-    if (rrVal <= 8) selectRadio('news2-rr', '3');
-    else if (rrVal <= 11) selectRadio('news2-rr', '1');
-    else if (rrVal <= 20) selectRadio('news2-rr', '0');
-    else if (rrVal <= 24) selectRadio('news2-rr', '2');
-    else selectRadio('news2-rr', '3');
-  } else { clearAutoRadio('news2-rr'); }
-
-  // NEWS2 HR
-  if (!isNaN(hrVal)){
-    if (hrVal <= 40) selectRadio('news2-hr', '3');
-    else if (hrVal <= 50) selectRadio('news2-hr', '1');
-    else if (hrVal <= 90) selectRadio('news2-hr', '0');
-    else if (hrVal <= 110) selectRadio('news2-hr', '1');
-    else if (hrVal <= 130) selectRadio('news2-hr', '2');
-    else selectRadio('news2-hr', '3');
-  } else { clearAutoRadio('news2-hr'); }
-
-  // NEWS2 SBP
-  if (!isNaN(sbpVal)){
-    if (sbpVal <= 90) selectRadio('news2-sbp', '3');
-    else if (sbpVal <= 100) selectRadio('news2-sbp', '2');
-    else if (sbpVal <= 110) selectRadio('news2-sbp', '1');
-    else if (sbpVal <= 219) selectRadio('news2-sbp', '0');
-    else selectRadio('news2-sbp', '3');
-  } else { clearAutoRadio('news2-sbp'); }
-
-  // NEWS2 Temp
-  if (!isNaN(tempVal)){
-    if (tempVal <= 35.0) selectRadio('news2-temp', '3');
-    else if (tempVal <= 36.0) selectRadio('news2-temp', '1');
-    else if (tempVal <= 38.0) selectRadio('news2-temp', '0');
-    else if (tempVal <= 39.0) selectRadio('news2-temp', '1');
-    else selectRadio('news2-temp', '2');
-  } else { clearAutoRadio('news2-temp'); }
-
-  // NEWS2 SpO₂
-  const spo2Val = parseFloat(spo2El.value);
-  if (!isNaN(spo2Val)){
-    if (spo2Val <= 91) selectRadio('news2-spo2', '3');
-    else if (spo2Val <= 93) selectRadio('news2-spo2', '2');
-    else if (spo2Val <= 95) selectRadio('news2-spo2', '1');
-    else selectRadio('news2-spo2', '0');
-  } else { clearAutoRadio('news2-spo2'); }
-
-  // --- MEWS auto-select from vitals ---
-  function clearAutoMews(name){
-    var existing = document.querySelector('input[name="'+name+'"]:checked');
-    if (existing && existing.dataset.autoLinked){
-      existing.checked = false;
-      delete existing.dataset.autoLinked;
-    }
-  }
-  function selectMews(name, value){
-    var existing = document.querySelector('input[name="'+name+'"]:checked');
-    if (existing && !existing.dataset.autoLinked) return;
-    var target = document.querySelector('input[name="'+name+'"][value="'+value+'"]');
-    if (existing) existing.checked = false;
-    if (target){
-      target.checked = true;
-      target.dataset.autoLinked = 'true';
-      document.querySelectorAll('input[name="'+name+'"]').forEach(function(r){
-        if (r !== target) delete r.dataset.autoLinked;
-      });
-    }
-  }
-
-  // MEWS SBP
-  if (!isNaN(sbpVal)){
-    if (sbpVal <= 70) selectMews('mews-sbp', '3');
-    else if (sbpVal <= 80) selectMews('mews-sbp', '2');
-    else if (sbpVal <= 100) selectMews('mews-sbp', '1');
-    else if (sbpVal <= 199) selectMews('mews-sbp', '0');
-    else selectMews('mews-sbp', '2');
-  } else { clearAutoMews('mews-sbp'); }
-
-  // MEWS HR
-  if (!isNaN(hrVal)){
-    if (hrVal <= 40) selectMews('mews-hr', '2');
-    else if (hrVal <= 50) selectMews('mews-hr', '1');
-    else if (hrVal <= 100) selectMews('mews-hr', '0');
-    else if (hrVal <= 110) selectMews('mews-hr', '1');
-    else if (hrVal <= 129) selectMews('mews-hr', '2');
-    else selectMews('mews-hr', '3');
-  } else { clearAutoMews('mews-hr'); }
-
-  // MEWS RR
-  if (!isNaN(rrVal)){
-    if (rrVal < 9) selectMews('mews-rr', '2');
-    else if (rrVal <= 14) selectMews('mews-rr', '0');
-    else if (rrVal <= 20) selectMews('mews-rr', '1');
-    else if (rrVal <= 29) selectMews('mews-rr', '2');
-    else selectMews('mews-rr', '3');
-  } else { clearAutoMews('mews-rr'); }
-
-  // MEWS Temp
-  if (!isNaN(tempVal)){
-    if (tempVal < 35) selectMews('mews-temp', '2');
-    else if (tempVal <= 38.4) selectMews('mews-temp', '0');
-    else selectMews('mews-temp', '2');
-  } else { clearAutoMews('mews-temp'); }
+const SIRS_AUTO_IDS = Object.keys(sirsFromVitals({}));
+const ownershipField = document.getElementById('score-manual-ids');
+const bandField = document.getElementById('score-band-index');
+// Manual: a SIRS box the user touched, or a score group whose checked band the script did not set
+function storeOwnership(){
+  const sirs = SIRS_AUTO_IDS.filter(id => document.getElementById(id).dataset.manual);
+  const groups = Object.keys(SCORE_BANDS).filter(name => { const c = checkedRadio(name); return c && !c.dataset.autoLinked; });
+  ownershipField.value = JSON.stringify(sirs.concat(groups));
+  const bands = {};
+  Object.keys(SCORE_BANDS).forEach(name => {
+    const i = [...bandRadios(name)].findIndex(r => r.checked);
+    if (i >= 0) bands[name] = reviewGroups.has(name) ? -1 : i; // a later save must not settle an unreviewed band
+  });
+  bandField.value = JSON.stringify(bands);
+}
+// null: the draft predates saved band positions
+function storedBands(){
+  try { const b = JSON.parse(bandField.value); return b && typeof b === 'object' && !Array.isArray(b) ? b : null; } catch(e){ return null; }
 }
 
-function updateScores(evt){
-  // Preserve manual SIRS checkbox overrides: do not re-auto-link from a SIRS checkbox change
-  const sirsIds = ['sirs-temp','sirs-hr','sirs-rr','sirs-wbc'];
-  if (!evt || !sirsIds.includes(evt.target.id)){
-    autoLinkVitals();
+// A band whose points another band of the group shares, restored without its position, may be the wrong
+// one: the clinician is asked to check it until they choose a band in that group.
+const reviewGroups = new Set();
+function flagReview(name, on){
+  const row = bandRadios(name)[0].closest('.field-row');
+  let note = row.querySelector('.band-review');
+  if (on) reviewGroups.add(name); else reviewGroups.delete(name);
+  if (on && !note){
+    note = document.createElement('div');
+    note.className = 'field-note band-review';
+    note.setAttribute('role', 'status');
+    note.textContent = 'ตรวจสอบช่วงที่เลือก: draft เดิมบันทึกเฉพาะคะแนน และมีช่วงอื่นที่ได้คะแนนเท่ากัน กรุณาเลือกช่วงที่ถูกต้องอีกครั้ง';
+    row.querySelector('.radio-group').after(note);
   }
+  if (!on && note) note.remove();
+}
+function storedOwnership(){
+  try { const ids = JSON.parse(ownershipField.value); return Array.isArray(ids) ? ids : null; } catch(e){ return null; }
+}
+
+function autoLinkVitals(){
+  const v = readVitals();
+  Object.entries(sirsFromVitals(v)).forEach(([id, active]) => {
+    const cb = document.getElementById(id);
+    if (cb.dataset.manual) return;
+    cb.checked = active;
+    cb.classList.toggle('auto-filled', active);
+  });
+  Object.keys(SCORE_BANDS).forEach(name => {
+    const existing = checkedRadio(name);
+    if (existing && !existing.dataset.autoLinked) return; // chosen by hand
+    if (existing) { existing.checked = false; delete existing.dataset.autoLinked; }
+    const idx = bandIndex(name, v);
+    const target = idx === null ? null : bandRadios(name)[idx];
+    if (target) { target.checked = true; target.dataset.autoLinked = 'true'; }
+  });
+}
+
+// After a draft loads or the form clears, restore which choices the script owns from the ownership
+// saved with the draft. Drafts saved before it existed carry none: nothing is then taken from the
+// clinician, so every restored choice stays manual (a SIRS box is script-owned only while unticked
+// and not met by the vital signs, where the script would do the same).
+function relinkVitals(){
+  const v = readVitals();
+  const manualIds = storedOwnership();
+  Object.entries(sirsFromVitals(v)).forEach(([id, active]) => {
+    const cb = document.getElementById(id);
+    const manual = manualIds ? manualIds.includes(id) : (cb.checked || active);
+    if (manual) cb.dataset.manual = 'true'; else delete cb.dataset.manual;
+    cb.classList.toggle('auto-filled', !manual && cb.checked);
+  });
+  const savedBands = storedBands();
+  Object.keys(SCORE_BANDS).forEach(name => {
+    const radios = bandRadios(name);
+    radios.forEach(r => delete r.dataset.autoLinked);
+    // Loading checks every radio with the saved points and the last one wins: put back the band saved
+    const restored = checkedRadio(name);
+    const saved = savedBands && radios[savedBands[name]];
+    if (saved && restored && saved.value === restored.value) saved.checked = true;
+    const shared = restored && [...radios].filter(r => r.value === restored.value).length > 1;
+    flagReview(name, Boolean(shared && (!savedBands || savedBands[name] === -1)));
+    const checked = checkedRadio(name);
+    if (!checked || !manualIds || manualIds.includes(name)) return; // manual, or nothing chosen
+    // Script-owned: a draft stores points only, so put the choice back on the measured band
+    const idx = bandIndex(name, v);
+    const band = idx === null ? checked : radios[idx];
+    band.checked = true;
+    band.dataset.autoLinked = 'true';
+    if (idx !== null) flagReview(name, false); // the vital sign settles which band it is
+  });
+  storeOwnership();
+}
+
+// Every save carries the ownership list (capture runs before the draft save on the form), so only
+// drafts from before this field leave it empty
+['input', 'change'].forEach(t => document.getElementById('er-form').addEventListener(t, storeOwnership, true));
+
+// Clear: form.reset() leaves a hidden field's value, so ownership is cleared here
+document.getElementById('er-form').addEventListener('reset', () => {
+  SIRS_AUTO_IDS.forEach(id => delete document.getElementById(id).dataset.manual);
+  ownershipField.value = '[]';
+  bandField.value = '{}';
+  [...reviewGroups].forEach(name => flagReview(name, false));
+});
+
+function updateScores(evt){
+  const sirsIds = ['sirs-temp','sirs-hr','sirs-rr','sirs-wbc'];
+  // A change event on a SIRS box or score radio is always the user's hand (script changes fire none)
+  const el = evt && evt.type === 'change' ? evt.target : null;
+  if (el && el.type === 'checkbox') el.dataset.manual = 'true';
+  if (el && el.type === 'radio') { delete el.dataset.autoLinked; flagReview(el.name, false); }
+  if (el) storeOwnership();
+  autoLinkVitals();
 
   const s = sumChecked(sirsIds);
   document.getElementById('sirs-score').textContent = s;
@@ -531,7 +512,7 @@ function updateScores(evt){
   const mewsNames = ['mews-sbp','mews-hr','mews-rr','mews-temp','mews-avpu'];
   const m = sumRadioGroups(mewsNames);
   let mrisk = 'low';
-  if (m >= 5) mrisk = 'high'; else if (m >= 3) mrisk = 'medium';
+  if (m >= 5) mrisk = 'high'; else if (m >= 2) mrisk = 'medium'; // same tiers as the Score Hub
   const mEl = document.getElementById('mews-line');
   document.getElementById('mews-score').textContent = m;
   document.getElementById('mews-risk').textContent = mrisk;
@@ -563,7 +544,7 @@ function updateFloatStatus(sirs, srisk, news2, news2risk, mews, mewsrisk){
   } else if (
     srisk === 'medium' ||
     news2risk === 'medium' || news2risk === 'low-medium' ||
-    mewsrisk === 'medium' || mewsrisk === 'low-medium'
+    mewsrisk === 'medium'
   ) {
     risk = 'medium';
   }
@@ -586,6 +567,13 @@ document.querySelectorAll(
   'input[name="news2-rr"],input[name="news2-spo2"],input[name="news2-o2"],input[name="news2-sbp"],input[name="news2-hr"],input[name="news2-conscious"],input[name="news2-temp"],'+
   'input[name="mews-sbp"],input[name="mews-hr"],input[name="mews-rr"],input[name="mews-temp"],input[name="mews-avpu"]'
 ).forEach(el=>{ el.addEventListener('change', updateScores); });
+
+// Confirming a flagged band that is already the right one: a click on a checked radio fires no 'change',
+// so send one, which clears the note and saves the band's real position
+Object.keys(SCORE_BANDS).forEach(name => bandRadios(name).forEach(r => r.addEventListener('click', () => {
+  if (r.checked && reviewGroups.has(name)) r.dispatchEvent(new Event('change', { bubbles: true }));
+})));
+document.addEventListener('ernote:refresh', () => { relinkVitals(); updateScores(); });
 updateScores();
 
 </script>

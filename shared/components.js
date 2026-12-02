@@ -422,31 +422,6 @@ const ED_COMPONENTS = {
     },
 
     /**
-     * Show floating print action bar.
-     */
-    showFloatBar: function() {
-        // The shared order action bar replaces the float bar wherever it is mounted.
-        if (document.getElementById('order-action-bar')) return;
-        let bar = document.getElementById('float-print-bar');
-        if (!bar) {
-            bar = document.createElement('div');
-            bar.id = 'float-print-bar';
-            bar.className = 'float-print-bar';
-            bar.innerHTML = 'Order พร้อมแล้ว &nbsp; <button class="btn-print-now" onclick="window.print()">พิมพ์ทันที</button> <button class="btn-view-order" onclick="document.getElementById(\'results-container\').scrollIntoView({behavior:\'smooth\'})">ดู Order</button>';
-            document.body.appendChild(bar);
-        }
-        bar.style.display = 'flex';
-    },
-
-    /**
-     * Hide floating print action bar.
-     */
-    hideFloatBar: function() {
-        const bar = document.getElementById('float-print-bar');
-        if (bar) bar.style.display = 'none';
-    },
-
-    /**
      * Mount the shared sticky order action bar (#order-action-bar): Print order, the page's
      * blank-form buttons and Clear, always in the same place at the foot of the screen.
      * It drives the page's own buttons (.click()) so every validation, guard and print path
@@ -505,9 +480,8 @@ const ED_COMPONENTS = {
         }
 
         // Clear (left)
-        let clearBtn = null;
         if (clearSrc) {
-            clearBtn = makeBtn('oab-clear', 'Clear');
+            const clearBtn = makeBtn('oab-clear', 'Clear');
             clearBtn.id = 'oab-clear';
             clearBtn.addEventListener('click', () => { clearSrc.click(); setReady(false); setStatus(''); });
             inner.appendChild(clearBtn);
@@ -583,7 +557,11 @@ const ED_COMPONENTS = {
         });
 
         if (form && mode === 'submit') {
-            const reset = () => { if (ready) { setReady(false); setStatus(''); } };
+            // An edit makes the rendered order stale, and Ctrl+P would still print it: take it off the page.
+            const reset = () => {
+                if (results) results.classList.add('hidden');
+                if (ready) { setReady(false); setStatus(''); }
+            };
             form.addEventListener('input', reset);
             form.addEventListener('change', reset);
         }
@@ -602,8 +580,6 @@ const ED_COMPONENTS = {
             }
         }
 
-        const floatBar = byId('float-print-bar');
-        if (floatBar) floatBar.style.display = 'none';
         doc.body.classList.add('has-action-bar');
         doc.body.appendChild(bar);
 
@@ -616,88 +592,7 @@ const ED_COMPONENTS = {
         }
         return bar;
     },
-    /**
-     * Request persistent storage to reduce eviction risk of cached clinical data.
-     * Call after first user interaction (e.g., clinical disclaimer accept).
-     * iOS/Android may silently evict "best-effort" storage after 7-14 days.
-     * @returns {Promise<boolean>} True if storage is or becomes persistent, false otherwise.
-     */
-    ensurePersistentStorage: async function() {
-        try {
-            if (typeof navigator !== 'undefined' && navigator.storage && navigator.storage.persist) {
-                const isPersisted = await navigator.storage.persisted();
-                if (isPersisted) return true;
-                return await navigator.storage.persist();
-            }
-            return false;
-        } catch (_) {
-            return false;
-        }
-    },
 
-    /**
-     * Ephemeral tab-session patient context bridge (Zero-PHI persistence).
-     * Passes non-identifying parameters (age, weight, cr) seamlessly across tools in same session.
-     */
-    syncPatientContext: function(params) {
-        try {
-            if (!params || typeof params !== 'object') return;
-            let current = {};
-            const raw = sessionStorage.getItem('er-patient-ctx');
-            if (raw) {
-                const parsed = JSON.parse(raw);
-                if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
-                    current = parsed;
-                }
-            }
-            if (params.age !== undefined) current.age = params.age;
-            if (params.weight !== undefined) current.weight = params.weight;
-            if (params.cr !== undefined) current.cr = params.cr;
-            sessionStorage.setItem('er-patient-ctx', JSON.stringify(current));
-        } catch (_) {}
-    },
-
-    getPatientContext: function() {
-        try {
-            const raw = sessionStorage.getItem('er-patient-ctx');
-            if (raw) {
-                const parsed = JSON.parse(raw);
-                if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
-                    return parsed;
-                }
-            }
-            return {};
-        } catch (_) {
-            return {};
-        }
-    },
-
-    /**
-     * Modal focus & accessibility trap using HTML5 'inert' attribute (Baseline 2024-2026).
-     * Traverses outside modal ancestor chain and tracks applied inert elements to preserve pre-existing states.
-     */
-    setModalInert: function(isOpen, modalEl) {
-        if (!modalEl) return;
-        if (isOpen) {
-            let current = modalEl;
-            while (current && current.parentElement && current !== document.body) {
-                const parent = current.parentElement;
-                Array.from(parent.children).forEach(sibling => {
-                    if (sibling !== current && !sibling.matches?.('dialog, [popover]') && !sibling.hasAttribute('inert')) {
-                        sibling.setAttribute('inert', '');
-                        sibling.setAttribute('data-modal-inert', '');
-                    }
-                });
-                current = parent;
-            }
-        } else {
-            const marked = document.querySelectorAll('[data-modal-inert]');
-            marked.forEach(el => {
-                el.removeAttribute('inert');
-                el.removeAttribute('data-modal-inert');
-            });
-        }
-    }
 };
 
 // Expose to window for browser script environments

@@ -62,9 +62,6 @@
         }
 
         #drug-select,
-        #prep-select {
-            max-width: 250px;
-        }
 
         .unit-label-small {
             font-size: 13px;
@@ -288,6 +285,7 @@
                                 <input type="range" id="weight" min="30" max="250" step="0.1" value="50.0"
                                     style="width: 100%; cursor: pointer; margin-top: 8px;"
                                     aria-label="Weight adjustment slider">
+                                <div id="weight-error" role="alert" hidden style="color: var(--clin-danger); font-size: 13px; font-weight: bold; margin-top: 4px;">น้ำหนักต้องอยู่ระหว่าง 30–250 kg</div>
                             </div>
                         </div>
                     </div>
@@ -460,6 +458,7 @@
                     $('btn-step-up').disabled = true;
                     unitDisplay.textContent = '';
                     concDisplay.textContent = '--';
+                    $('weight-error').hidden = true; // no drug, so no stale weight alert
                     selectedDrug = null;
                     selectedPrep = null;
                     return;
@@ -666,31 +665,28 @@
                 triggerCalculation();
             });
 
-            weightInput.addEventListener('blur', () => {
-                let val = parseFloat(weightInput.value);
-                if (isNaN(val)) return;
-                if (val < WEIGHT_MIN) val = WEIGHT_MIN;
-                if (val > WEIGHT_MAX) val = WEIGHT_MAX;
-                weightInput.value = val;
-                weightSlider.value = val;
-                triggerCalculation();
-            });
-
             function recalculate() {
-                const weightVal = parseFloat($('weight').value);
+                // Read the number field, not the slider: the slider clamps to 30-250 kg on its own, so a typed
+                // 20 kg would be dosed as 30. An out-of-range weight gives no result instead of another weight.
+                const weightVal = parseFloat(weightInput.value);
                 const doseVal = parseFloat(doseInput.value);
 
-                if (isNaN(weightVal) || weightVal < WEIGHT_MIN || weightVal > WEIGHT_MAX) {
+                if (!selectedDrug || !selectedPrep) {
+                    resultContainer.classList.add('hidden');
+                    return;
+                }
+
+                const weightOk = weightVal >= WEIGHT_MIN && weightVal <= WEIGHT_MAX;
+                const weightBlocked = selectedDrug.isWeightBased && !weightOk;
+                $('weight-error').hidden = !weightBlocked;
+                if (weightBlocked) {
                     resultContainer.classList.add('hidden');
                     return;
                 }
 
                 // Save valid weight to sessionStorage
-                try { sessionStorage.setItem('er-hub-weight', weightVal.toString()); } catch(e) {}
-
-                if (!selectedDrug || !selectedPrep) {
-                    resultContainer.classList.add('hidden');
-                    return;
+                if (weightOk) {
+                    try { sessionStorage.setItem('er-hub-weight', weightVal.toString()); } catch(e) {}
                 }
 
                 // Validate dose ranges (B2) — use local clamp for calculation only,
@@ -741,7 +737,8 @@
                 const displayName = selectedDrug.displayName || selectedDrug.name;
                 $('res-drug-name').textContent = displayName;
                 $('guide-drug-name').textContent = '(' + displayName + ')';
-                $('res-weight').textContent = weightVal;
+                const weightText = weightOk ? weightVal : '--'; // not needed for a drug dosed per patient
+                $('res-weight').textContent = weightText;
                 
                 let targetText = `${dose} ${selectedDrug.doseUnit}`;
 
@@ -818,7 +815,7 @@
                 
                 // Update Verify Card
                 $('verify-drug').textContent = displayName;
-                $('verify-weight').textContent = weightVal;
+                $('verify-weight').textContent = weightText;
                 $('verify-target').textContent = targetText;
                 $('verify-rate').textContent = `${rate.toFixed(1)} mL/hr (${dropRate > 0 ? dropRate.toFixed(1) : '0.0'} gtt/min @ ${currentDropFactor} gtt/mL)`;
                 $('verify-conc').textContent = concDisplay.textContent;
@@ -872,8 +869,8 @@
                 // Set up accessibility announcements
                 doseSlider.setAttribute('aria-valuenow', dose);
                 doseSlider.setAttribute('aria-valuetext', `${dose} ${selectedDrug.doseUnit}`);
-                weightSlider.setAttribute('aria-valuenow', weightVal);
-                weightSlider.setAttribute('aria-valuetext', `${weightVal} kg`);
+                weightSlider.setAttribute('aria-valuenow', weightSlider.value);
+                weightSlider.setAttribute('aria-valuetext', `${weightSlider.value} kg`);
 
                 resultContainer.classList.remove('hidden');
             }

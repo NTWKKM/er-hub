@@ -60,7 +60,11 @@ function extractCssClasses(cssContent) {
 }
 
 function checkDeadCssClasses(filePath) {
-    const content = fs.readFileSync(filePath, 'utf8');
+    // The page with its local scripts: classes on injected markup are used there
+    const page = fs.readFileSync(filePath, 'utf8');
+    const content = page + [...page.matchAll(/<script src="([^":]+)"/g)]
+        .map(m => path.resolve(path.dirname(filePath), m[1])).filter(p => fs.existsSync(p))
+        .map(p => fs.readFileSync(p, 'utf8')).join('\n');
 
     // 1. Extract style block
     const styleMatch = content.match(/<style[^>]*>([\s\S]*?)<\/style>/i);

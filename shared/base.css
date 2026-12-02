@@ -506,45 +506,6 @@ input[type="checkbox"] {
     line-height: 1.5;
 }
 
-/* Floating print action bar */
-.float-print-bar {
-    position: fixed;
-    bottom: 0;
-    left: 0;
-    right: 0;
-    background: var(--clin-ok);
-    color: var(--color-on-fill);
-    padding: var(--space-sm) 20px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: var(--space-sm);
-    z-index: 1000;
-    box-shadow: 0 -2px 10px color-mix(in oklch, var(--color-ink) 20%, transparent);
-}
-
-.float-print-bar button {
-    padding: var(--space-xs) 18px;
-    border: none;
-    border-radius: 5px;
-    font-size: 14px;
-    font-weight: bold;
-    cursor: pointer;
-    font-family: var(--font-ui);
-}
-
-.float-print-bar .btn-print-now {
-    background: var(--color-surface);
-    color: var(--clin-ok);
-}
-
-.float-print-bar .btn-view-order {
-    background: var(--color-surface);
-    color: var(--color-ink);
-}
-
-
-
 /* ===== Results Screen Layout ===== */
 .results-container {
     padding: 0 30px 30px;

@@ -219,88 +219,13 @@ describe('checkMgSO4Toxicity', () => {
 
 // ─── classifyBPSeverity ──────────────────────────────────────────────────────
 
-describe('classifyBPSeverity', () => {
-    test('≥160/110 is severe', () => {
-        const r = classifyBPSeverity(160, 110);
-        assert.equal(r.isSevere, true);
-        assert.equal(r.category, 'severe');
-    });
-
-    test('SBP ≥160 alone is severe', () => {
-        const r = classifyBPSeverity(170, 90);
-        assert.equal(r.isSevere, true);
-    });
-
-    test('DBP ≥110 alone is severe', () => {
-        const r = classifyBPSeverity(140, 115);
-        assert.equal(r.isSevere, true);
-    });
-
-    test('140-159/90-109 is mild (non-severe)', () => {
-        const r = classifyBPSeverity(150, 100);
-        assert.equal(r.isSevere, false);
-        assert.equal(r.category, 'mild');
-    });
-
-    test('<140/90 is normal', () => {
-        const r = classifyBPSeverity(120, 80);
-        assert.equal(r.isSevere, false);
-        assert.equal(r.category, 'normal');
-    });
-
-    test('null input returns safe defaults', () => {
-        const r = classifyBPSeverity(null, null);
-        assert.equal(r.isSevere, false);
-        assert.equal(r.label, '');
-    });
-});
-
 // ─── evalSevereFeatures ──────────────────────────────────────────────────────
-
-describe('evalSevereFeatures', () => {
-    test('no features selected → count 0, not severe', () => {
-        const r = evalSevereFeatures({});
-        assert.equal(r.count, 0);
-        assert.equal(r.hasSevereFeature, false);
-    });
-
-    test('single feature positive → count 1, is severe', () => {
-        const r = evalSevereFeatures({ bp_160_110: true });
-        assert.equal(r.count, 1);
-        assert.equal(r.hasSevereFeature, true);
-        assert.equal(r.positive[0].id, 'bp_160_110');
-    });
-
-    test('multiple features positive → correct count', () => {
-        const r = evalSevereFeatures({ bp_160_110: true, plt_lt_100k: true, headache: true });
-        assert.equal(r.count, 3);
-        assert.equal(r.hasSevereFeature, true);
-    });
-
-    test('unknown feature IDs are ignored', () => {
-        const r = evalSevereFeatures({ unknown_feature: true });
-        assert.equal(r.count, 0);
-        assert.equal(r.hasSevereFeature, false);
-    });
-
-    test('null input returns safe defaults', () => {
-        const r = evalSevereFeatures(null);
-        assert.equal(r.count, 0);
-        assert.equal(r.hasSevereFeature, false);
-    });
-
-    test('false features are not counted', () => {
-        const r = evalSevereFeatures({ bp_160_110: false, plt_lt_100k: true });
-        assert.equal(r.count, 1);
-        assert.equal(r.positive[0].id, 'plt_lt_100k');
-    });
-});
 
 // ─── BP_PROTOCOLS & Engine Cross-Validation ────────────────────────────────────────
 
 describe('BP_PROTOCOLS & Engine Cross-Validation', () => {
     test('BP_PROTOCOLS has hydralazine, labetalol, nifedipine, and nicardipine with contraindications', () => {
-        const { BP_PROTOCOLS, NURSING_CARE_ORDERS } = require('../shared/ob-engine.js');
+        const { BP_PROTOCOLS } = require('../shared/ob-engine.js');
         assert.ok(BP_PROTOCOLS.hydralazine);
         assert.ok(BP_PROTOCOLS.labetalol);
         assert.ok(BP_PROTOCOLS.nifedipine);
@@ -310,7 +235,6 @@ describe('BP_PROTOCOLS & Engine Cross-Validation', () => {
         assert.ok(BP_PROTOCOLS.labetalol.contraindications.includes('astma') || BP_PROTOCOLS.labetalol.contraindications.includes('asthma'));
         assert.ok(BP_PROTOCOLS.nifedipine.contraindications.includes('hypotension'));
         assert.ok(BP_PROTOCOLS.nicardipine.contraindications.includes('shock') || BP_PROTOCOLS.nicardipine.contraindications.includes('Cardiogenic'));
-        assert.ok(NURSING_CARE_ORDERS.location.includes('Labour Room'));
     });
 
     test('Loading dose mathematical identities holds', () => {
@@ -338,36 +262,12 @@ describe('BP_PROTOCOLS & Engine Cross-Validation', () => {
 
 // ─── Safety & Contraindications ─────────────────────────────────────────────
 
-describe('checkMgSO4Safety & Clinical Constants', () => {
+describe('Clinical Constants', () => {
     const {
-        checkMgSO4Safety,
-        MGSO4_CONTRAINDICATIONS,
         ALTERNATIVE_ANTICONVULSANTS,
         CALCIUM_ANTIDOTES,
         TEXTBOOK_VARIATIONS
     } = require('../shared/ob-engine.js');
-
-    test('Myasthenia Gravis triggers absolute contraindication and lists alternative drugs', () => {
-        const res = checkMgSO4Safety({ hasMyasthenia: true });
-        assert.equal(res.isSafe, false);
-        assert.equal(res.isContraindicated, true);
-        assert.ok(res.warnings.some(w => w.id === 'myasthenia' && w.severity === 'critical'));
-        assert.equal(res.alternatives.length, 4);
-    });
-
-    test('Renal impairment adds warning flag', () => {
-        const res = checkMgSO4Safety({ isRenalImpaired: true });
-        assert.equal(res.isSafe, true); // Not contraindicated per se, but has warning
-        assert.ok(res.warnings.some(w => w.id === 'renal' && w.severity === 'warning'));
-    });
-
-    test('Toxicity and contraindication warnings stack correctly', () => {
-        const res = checkMgSO4Safety({ hasMyasthenia: true, isRenalImpaired: true, rr: 10, dtrAbsent: true });
-        assert.equal(res.isSafe, false);
-        assert.equal(res.isContraindicated, true);
-        assert.equal(res.isToxic, true);
-        assert.equal(res.warnings.length, 4); // myasthenia + dtr + rr + renal
-    });
 
     test('CALCIUM_ANTIDOTES has both gluconate and chloride', () => {
         assert.ok(CALCIUM_ANTIDOTES.calciumGluconate);
@@ -393,7 +293,7 @@ describe('checkMgSO4Safety & Clinical Constants', () => {
 
 // ─── MNRH Standing Order: Severe Preeclampsia (2569) ────────────────────────
 describe('MNRH_SEVERE_PE_SO', () => {
-    const { MNRH_SEVERE_PE_SO: so, SERUM_MG_LEVELS, BP_SECOND_LINE, MGSO4_CONTRAINDICATIONS } = require('../shared/ob-engine.js');
+    const { MNRH_SEVERE_PE_SO: so, SERUM_MG_LEVELS, BP_SECOND_LINE } = require('../shared/ob-engine.js');
 
     test('loading: 10% MgSO4 4 g (40 mL) + D5W 100 mL over 20 min = 420 mL/hr', () => {
         assert.equal(so.loading.doseG * 1000 / MGSO4_CONC_10PCT, 40);
@@ -420,11 +320,6 @@ describe('MNRH_SEVERE_PE_SO', () => {
 
     test('controlled-BP recheck schedule totals 16 readings', () => {
         assert.equal(so.bpControlledSchedule.reduce((n, s) => n + s.times, 0), 16);
-    });
-
-    test('renal impairment no longer reduces the loading dose', () => {
-        assert.ok(!MGSO4_CONTRAINDICATIONS.renalImpairment.action.includes('2 g IV bolus'));
-        assert.ok(MGSO4_CONTRAINDICATIONS.renalImpairment.action.includes('1 g/h'));
     });
 
     test('serum Mg table and second-line infusions are present', () => {

@@ -29,7 +29,8 @@ const CLINICAL_ENGINE = {
         return table[table.length - 1][1];
     },
 
-    calcEGFR_CKD_EPI_2021: function(creatinine, age, sex) {
+    // CKD-EPI 2021, unrounded. The only implementation; calcEGFR_CKD_EPI_2021 rounds it for display and ACS tiers.
+    calcEGFRExact: function(creatinine, age, sex) {
         if (!(creatinine > 0) || !(age > 0) || !sex) return null;
         const s = String(sex).toLowerCase().trim();
         if (s !== 'male' && s !== 'female') return null;
@@ -37,12 +38,16 @@ const CLINICAL_ENGINE = {
         const kappa = female ? 0.7 : 0.9;
         const alpha = female ? -0.241 : -0.302;
         const ratio = creatinine / kappa;
-        const egfr = 142
+        return 142
             * Math.pow(Math.min(ratio, 1), alpha)
             * Math.pow(Math.max(ratio, 1), -1.200)
             * Math.pow(0.9938, age)
             * (female ? 1.012 : 1);
-        return Math.round(egfr);
+    },
+
+    calcEGFR_CKD_EPI_2021: function(creatinine, age, sex) {
+        const egfr = this.calcEGFRExact(creatinine, age, sex);
+        return egfr === null ? null : Math.round(egfr);
     },
 
     calcGRACE: function({ age, hr, sbp, cr, cardArr, stDev, elevMk, killip }) {

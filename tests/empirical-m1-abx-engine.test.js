@@ -238,8 +238,7 @@ describe('CHALLENGER 1: Mathematical Engine vs Independent Clinical Oracles', ()
             assert.ok(actual !== null, `calcEGFR_CKD_EPI_2021 returned null for ${JSON.stringify(pt)}`);
             const numVal = Number(actual);
             assert.ok(Math.abs(numVal - expected) < 0.001, `eGFR mismatch for ${JSON.stringify(pt)}: expected ${expected}, got ${numVal}`);
-            assert.strictEqual(actual.formula, 'CKD-EPI 2021 Race-Free');
-            assert.strictEqual(actual.units, 'mL/min/1.73m²');
+            assert.strictEqual(typeof actual, 'number');
         });
     });
 

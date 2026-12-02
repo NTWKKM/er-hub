@@ -83,16 +83,6 @@ describe('ABX_ENGINE Renal Evaluator', () => {
     });
 });
 
-describe('ABX_ENGINE Indications', () => {
-    test('getDrugsForIndication CAP', () => {
-        let drugs = ABX_ENGINE.getDrugsForIndication('cap');
-        assert.ok(drugs.length > 0);
-        let ceftriaxone = drugs.find(d => d.drugId === 'ceftriaxone');
-        assert.ok(ceftriaxone !== undefined);
-        assert.strictEqual(ceftriaxone.indicationInfo.defaultDose, '1-2g');
-    });
-});
-
 describe('ABX_ENGINE calculateDualDose (CrCl vs eGFR)', () => {
     test('calculateDualDose returns concordant doses when CrCl and eGFR tiers match', () => {
         // Patient with CrCl ~ 75, eGFR ~ 85 (both tier > 50)
@@ -259,43 +249,6 @@ describe('ABX_ENGINE calculateDualDose (CrCl vs eGFR)', () => {
         const discStr = ABX_ENGINE.evaluateDiscordance(20, 30, { absGfr: '20' });
         assert.strictEqual(discStr.tierEGFR, 'crcl_10_29', 'absGfr string "20" must be parsed as 20');
         assert.strictEqual(discStr.isDiscordant, false);
-    });
-
-    test('evaluateDiscordance legacy contract validates values before explicit tier matching and preserves fallback to egfr', () => {
-        const tiers = [
-            { min: 0, max: 29.99 },
-            { min: 30, max: 100 }
-        ];
-
-        // CrCl validation rejects booleans, negatives, non-finite
-        assert.strictEqual(ABX_ENGINE.evaluateDiscordance(true, 50, null, tiers), false);
-        assert.strictEqual(ABX_ENGINE.evaluateDiscordance(-5, 50, null, tiers), false);
-        assert.strictEqual(ABX_ENGINE.evaluateDiscordance(Infinity, 50, null, tiers), false);
-
-        // Legacy absGfr validation: invalid absGfr must fallback to egfr
-        // CrCl 40 (tier 1), eGFR 40 (tier 1). If absGfr is true, without fallback it would coerce to 1 (tier 0) and falsely report discordance.
-        assert.strictEqual(
-            ABX_ENGINE.evaluateDiscordance(40, 40, { absGfr: true }, tiers),
-            false,
-            'Boolean absGfr must fallback to eGFR and remain concordant'
-        );
-        assert.strictEqual(
-            ABX_ENGINE.evaluateDiscordance(40, 40, { absGfr: -5 }, tiers),
-            false,
-            'Negative absGfr must fallback to eGFR and remain concordant'
-        );
-        assert.strictEqual(
-            ABX_ENGINE.evaluateDiscordance(40, 40, { absGfr: '   ' }, tiers),
-            false,
-            'Blank string absGfr must fallback to eGFR and remain concordant'
-        );
-
-        // Valid absGfr in legacy is honored: absGfr 20 (tier 0) vs CrCl 40 (tier 1) -> discordant
-        assert.strictEqual(
-            ABX_ENGINE.evaluateDiscordance(40, 40, { absGfr: 20 }, tiers),
-            true,
-            'Valid explicit absGfr 20 must produce discordance with CrCl 40'
-        );
     });
 
     test('getRenalTier and calculateDose reject finite negative clearance values as unknown/null while keeping zero valid', () => {

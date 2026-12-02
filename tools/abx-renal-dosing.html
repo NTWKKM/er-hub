@@ -9,6 +9,7 @@
     <title>Antimicrobial Renal Dosing (Stanford) — ED MNRH</title>
     <link rel="icon" type="image/png" href="../docs/Logo_of_Maharat_Nakhon_Ratchasima-removebg-preview.png">
     <link rel="stylesheet" href="../shared/base.css">
+    <script src="../shared/clinical-engine.js"></script>
     <script src="../shared/abx-engine.js"></script>
     <script src="../shared/components.js"></script>
     <style>
@@ -1408,9 +1409,6 @@ Please calculate parameters and select an antimicrobial to view clinical prescri
         // Currently selected active drug for detailed prescription note
         let activeRxDrugId = null;
 
-        // View Mode: 'table' (default) or 'cards'
-        let currentViewMode = 'table';
-
         // Search Filter String
         let currentSearchQuery = '';
 
@@ -1514,7 +1512,6 @@ Please calculate parameters and select an antimicrobial to view clinical prescri
 
         // Switch View Mode ('table' vs 'cards')
         function setViewMode(mode) {
-            currentViewMode = mode;
             const btnTable = document.getElementById('btn-view-table');
             const btnCards = document.getElementById('btn-view-cards');
             const tableWrap = document.getElementById('abx-table-container');
@@ -1632,7 +1629,7 @@ Please calculate parameters and select an antimicrobial to view clinical prescri
 
                 patientState.calc = null;
                 updateSummaryBar(null, null, null, null, null, null, null);
-                renderClearanceCards(null, null, null);
+                renderClearanceCards(null, null);
                 renderWeightRationale(null, null, null, null, null);
                 renderDiscordanceBanner(null, null, null, null);
                 renderDualAbxTable();
@@ -1658,8 +1655,7 @@ Please calculate parameters and select an antimicrobial to view clinical prescri
             // Cockcroft-Gault CrCl
             const crclRes = ABX_ENGINE.calcCrCl(ptPayload, patientState.weightBasis);
             // CKD-EPI 2021 eGFR
-            const egfrRes = ABX_ENGINE.calcEGFR_CKD_EPI_2021(scr, age, patientState.sex);
-            const egfrVal = egfrRes ? (typeof egfrRes === 'object' && 'egfr' in egfrRes ? egfrRes.egfr : Number(egfrRes)) : null;
+            const egfrVal = ABX_ENGINE.calcEGFR_CKD_EPI_2021(scr, age, patientState.sex);
 
             // BSA & Absolute GFR
             const bsa = ABX_ENGINE.calcBSA(weight, height);
@@ -1685,7 +1681,7 @@ Please calculate parameters and select an antimicrobial to view clinical prescri
             updateSummaryBar(age, weight, height, scr, crclRes, egfrVal, bsa);
 
             // Render Output Cards
-            renderClearanceCards(crclRes, egfrVal, absGfr);
+            renderClearanceCards(crclRes, egfrVal);
             renderWeightRationale(bmi, ibw, abw, weight, crclRes);
             renderDiscordanceBanner(crclRes?.crcl, egfrVal, absGfr, bsa);
             renderDualAbxTable();
@@ -1730,7 +1726,7 @@ Please calculate parameters and select an antimicrobial to view clinical prescri
         }
 
         // Render Clearance Cards (CrCl vs eGFR)
-        function renderClearanceCards(crclRes, egfrVal, absGfr) {
+        function renderClearanceCards(crclRes, egfrVal) {
             const outCrcl = document.getElementById('out-crcl');
             const badgeCrcl = document.getElementById('badge-crcl-tier');
             const outEgfr = document.getElementById('out-egfr');
@@ -1879,16 +1875,7 @@ Please calculate parameters and select an antimicrobial to view clinical prescri
 
             let drugList = getFilteredDrugList();
 
-            const patientRenalStatus = {
-                rrt: patientState.rrt,
-                isHD: patientState.rrt === 'hd',
-                isCRRT: patientState.rrt === 'crrt',
-                crcl: patientState.calc?.crcl,
-                egfr: patientState.calc?.egfr,
-                absGfr: patientState.calc?.absGfr,
-                bsa: patientState.calc?.bsa,
-                weightKg: patientState.calc?.weightUsed
-            };
+            const patientRenalStatus = getRenalStatus();
 
             let discordantCount = 0;
 
@@ -1909,9 +1896,9 @@ Please calculate parameters and select an antimicrobial to view clinical prescri
                 if (activeRxDrugId === drug.id) tr.classList.add('row-selected');
 
                 // CrCl Dose representation
-                const crclDoseStr = dual?.doseCrCl ? `${dual.doseCrCl.recommendedDose} ${dual.doseCrCl.interval}` : (drug.stdDose || '--');
+                const crclDoseStr = dual?.doseCrCl ? `${dual.doseCrCl.recommendedDose} ${dual.doseCrCl.interval}` : '--';
                 // eGFR Dose representation
-                const egfrDoseStr = dual?.doseEGFR ? `${dual.doseEGFR.recommendedDose} ${dual.doseEGFR.interval}` : (drug.stdDose || '--');
+                const egfrDoseStr = dual?.doseEGFR ? `${dual.doseEGFR.recommendedDose} ${dual.doseEGFR.interval}` : '--';
 
                 // Feature pearls (loading, infusion, dialysis)
                 let pearls = [];
@@ -1949,7 +1936,7 @@ Please calculate parameters and select an antimicrobial to view clinical prescri
                     <td>
                         ${isDisc
                             ? `<span class="status-badge-discordant" title="${dual.discordanceAdvice}">ต่างกัน (Discordant)</span>`
-                            : `<span class="status-badge-concordant">✓ สอดคล้อง</span>`
+                            : dual?.doseCrCl ? `<span class="status-badge-concordant">✓ สอดคล้อง</span>` : 'ต้องมีค่าไต'
                         }
                     </td>
                     <td style="line-height:1.35; max-width:280px;">${pearlsHtml}</td>
@@ -1980,37 +1967,34 @@ Please calculate parameters and select an antimicrobial to view clinical prescri
             }
         });
 
+        // The renal status every dose on the page is worked out from. RRT travels with it: on dialysis the
+        // tier is hd or crrt whatever the calculated clearance.
+        function getRenalStatus() {
+            return {
+                rrt: patientState.rrt,
+                isHD: patientState.rrt === 'hd',
+                isCRRT: patientState.rrt === 'crrt',
+                crcl: patientState.calc?.crcl,
+                egfr: patientState.calc?.egfr,
+                absGfr: patientState.calc?.absGfr,
+                bsa: patientState.calc?.bsa
+            };
+        }
+
         // Helper to retrieve filtered drug list
         function getFilteredDrugList() {
-            let list = [];
-            const renalStatusForFilter = patientState.calc?.crclRes || patientState.rrt;
+            let list;
+            const renalStatusForFilter = getRenalStatus();
 
             if (activeIndication === 'all') {
-                list = Object.values(ABX_ENGINE.STANFORD_ABX_DB).map(d => {
-                    const renalProvided = renalStatusForFilter != null && renalStatusForFilter !== '';
-                    const calculated = renalProvided ? ABX_ENGINE.calculateDose(d.id, renalStatusForFilter, null) : null;
-                    const renalUnresolved = Boolean(renalProvided && !calculated);
-                    return {
-                        drugId: d.id,
-                        drugName: d.name,
-                        drug: d,
-                        role: null,
-                        indicationInfo: null,
-                        calculated,
-                        renalUnresolved
-                    };
-                });
-            } else {
-                const filtered = ABX_ENGINE.filterByIndication(activeIndication, renalStatusForFilter);
-                list = filtered.map(item => ({
-                    drugId: item.drugId,
-                    drugName: item.drugName,
-                    drug: item.drugInfo,
-                    role: item.role,
-                    indicationInfo: item.indicationInfo,
-                    calculated: item.calculated,
-                    renalUnresolved: Boolean(item.renalUnresolved)
+                list = Object.values(ABX_ENGINE.STANFORD_ABX_DB).map(d => ({
+                    drug: d,
+                    role: null,
+                    calculated: ABX_ENGINE.calculateDose(d.id, renalStatusForFilter, null)
                 }));
+            } else {
+                list = ABX_ENGINE.filterByIndication(activeIndication, renalStatusForFilter)
+                    .map(item => ({ drug: item.drugInfo, role: item.role, calculated: item.calculated }));
             }
 
             if (currentSearchQuery) {
@@ -2033,24 +2017,11 @@ Please calculate parameters and select an antimicrobial to view clinical prescri
 
             let drugList = getFilteredDrugList();
 
-            const patientRenalStatus = {
-                rrt: patientState.rrt,
-                isHD: patientState.rrt === 'hd',
-                isCRRT: patientState.rrt === 'crrt',
-                crcl: patientState.calc?.crcl,
-                egfr: patientState.calc?.egfr,
-                absGfr: patientState.calc?.absGfr,
-                bsa: patientState.calc?.bsa,
-                weightKg: patientState.calc?.weightUsed
-            };
-
             const currentTier = ABX_ENGINE.getRenalTier(patientState.calc?.crcl, patientState.rrt === 'hd', patientState.rrt === 'crrt');
 
             drugList.forEach(item => {
                 const drug = item.drug;
-                const dCalc = (item.calculated !== undefined && item.calculated !== null)
-                    ? item.calculated
-                    : ABX_ENGINE.calculateDose(drug.id, patientRenalStatus, activeIndication !== 'all' ? activeIndication : null);
+                const dCalc = item.calculated;
 
                 const card = document.createElement('article');
                 card.className = 'abx-card';
@@ -2076,10 +2047,9 @@ Please calculate parameters and select an antimicrobial to view clinical prescri
                     featureTagsHtml += `<span class="feature-tag feature-tag-dialysis">Dialysis: ${drug.renalTiers.hd.postHD}</span>`;
                 }
 
-                const isUnresolved = Boolean(item.renalUnresolved || (!dCalc && (patientState.calc?.crcl != null || patientState.rrt !== 'none')));
-                const recDose = dCalc ? dCalc.recommendedDose : (isUnresolved ? 'Renal data required' : drug.stdDose);
-                const recInterval = dCalc ? dCalc.interval : (isUnresolved ? '' : 'q24h');
-                const recInfusion = dCalc ? dCalc.infusion : (isUnresolved ? '--' : (drug.route || 'IV'));
+                const recDose = dCalc ? dCalc.recommendedDose : 'Renal data required';
+                const recInterval = dCalc ? dCalc.interval : '';
+                const recInfusion = dCalc ? dCalc.infusion : '--';
 
                 // 6-Tier Table rows
                 const tiers = drug.renalTiers || {};
@@ -2288,12 +2258,19 @@ Please calculate parameters and select an antimicrobial to view clinical prescri
             const drug = ABX_ENGINE.STANFORD_ABX_DB[activeRxDrugId];
             if (!drug) return;
 
+            // Rejected inputs must not reach a prescription
+            if (!patientState.calc) {
+                previewEl.textContent = 'Enter valid age, weight, height and SCr to generate the prescription note.';
+                return;
+            }
+
             const ptPayload = {
                 age: document.getElementById('in-age')?.value,
                 sex: patientState.sex,
                 weightKg: document.getElementById('in-weight')?.value,
                 heightCm: document.getElementById('in-height')?.value,
                 scr: document.getElementById('in-scr')?.value,
+                rrt: patientState.rrt,
                 weightType: patientState.calc?.weightType || patientState.weightBasis
             };
 

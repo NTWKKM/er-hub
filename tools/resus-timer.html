@@ -508,6 +508,7 @@
             display: inline-flex;
             align-items: center;
             justify-content: space-between;
+            gap: 8px;
             box-shadow: 0 1px 3px color-mix(in oklch, var(--color-ink) 4%, transparent);
         }
         .btn-med:disabled { cursor: not-allowed; box-shadow: none; }
@@ -984,7 +985,7 @@
                     <span>1. Rhythm Check & Defibrillation</span>
                     <small style="color:var(--graphite);">Every 2 min (&lt;10s pause)</small>
                 </div>
-                
+
                 <div class="rhythm-toggle-group">
                     <button class="btn-rhythm btn-rhythm-shockable" id="btn-rhythm-shockable" onclick="recordRhythm('Shockable (VF / Pulseless VT)', true)" disabled>
                        Shockable<br><small style="font-weight:normal;">VF / Pulseless VT</small>
@@ -996,13 +997,6 @@
 
                 <div class="shock-dock">
                     <select aria-label="Defibrillation shock energy (J)" class="shock-energy-select" id="shock-energy-select" disabled>
-                        <option value="200J Biphasic" selected>200J (Biphasic Default)</option>
-                        <option value="120J Biphasic">120J Biphasic</option>
-                        <option value="150J Biphasic">150J Biphasic</option>
-                        <option value="300J Biphasic">300J Biphasic</option>
-                        <option value="360J Monophasic">360J Monophasic</option>
-                        <option value="Vector Change AP">Vector Change (AP Pads)</option>
-                        <option value="DSED 200J+200J">DSED (Double Sequential)</option>
                     </select>
                     <button class="btn-shock-fire" id="btn-shock" onclick="deliverShock()" disabled>
                        Deliver Shock
@@ -1024,7 +1018,7 @@
                 <!-- Epinephrine -->
                 <div class="med-action-block">
                     <button class="btn-med btn-med-epi" id="btn-med-epi" onclick="giveEpi()" disabled>
-                        <span>Epinephrine 1 mg IV/IO</span>
+                        <span>Epinephrine <span id="epi-dose-label">1 mg IV/IO</span></span>
                         <span id="badge-epi-count">Dose #1</span>
                     </button>
                     <div style="display:flex; justify-content:space-between; align-items:center; margin-top:4px;">
@@ -1333,20 +1327,46 @@
                 note = '<strong>Adult CPR Mode:</strong> Depth: at least 2 inches (5 cm). Rate: 100-120/min. Ratio: 30:2. Provide 1 breath every 6 secs for respiratory arrest. (2025/2026: Suspect Opioid OD? Give Naloxone early).';
             }
             setGuidance(note);
+            applyModeDoses();
+        }
+
+        // Drug and shock wording by patient mode. A child is never logged with adult milligrams.
+        const MODE_DOSES = {
+            adult: {
+                epi: '1 mg IV/IO', epiMg: 1,
+                amio: ['300 mg', '150 mg'],
+                lido: ['1-1.5 mg/kg', '0.5-0.75 mg/kg'],
+                shockText: '200J Biphasic',
+                energies: [['200J Biphasic', '200J (Biphasic Default)'], ['120J Biphasic', '120J Biphasic'], ['150J Biphasic', '150J Biphasic'],
+                    ['300J Biphasic', '300J Biphasic'], ['360J Monophasic', '360J Monophasic'], ['Vector Change AP', 'Vector Change (AP Pads)'], ['DSED 200J+200J', 'DSED (Double Sequential)']]
+            },
+            child: {
+                epi: '0.01 mg/kg IV/IO, max 1 mg', epiMg: null,
+                amio: ['5 mg/kg (max 300 mg)', '5 mg/kg (max 300 mg)', '5 mg/kg (max 300 mg)'],
+                lido: ['1 mg/kg', '1 mg/kg'],
+                shockText: '2 J/kg, ครั้งถัดไป 4 J/kg',
+                energies: [['2 J/kg', '2 J/kg (Shock #1)'], ['4 J/kg', '4 J/kg (Shock #2)'], ['6 J/kg', '6 J/kg'], ['8 J/kg', '8 J/kg'], ['10 J/kg', '10 J/kg (max)']]
+            }
+        };
+        const modeDoses = () => MODE_DOSES[document.getElementById('patient-mode').value === 'adult' ? 'adult' : 'child'];
+
+        function applyModeDoses() {
+            document.getElementById('epi-dose-label').textContent = modeDoses().epi;
+            const select = document.getElementById('shock-energy-select');
+            select.replaceChildren(...modeDoses().energies.map(([value, label]) => new Option(label, value)));
+            refreshMeds();
         }
 
         // ══════════════════════════════════════════════════════════════
         // APPLICATION STATE
         // ══════════════════════════════════════════════════════════════
         let isRunning = false;
-        let isPaused = false;
         let startTime = 0;
         let elapsedTime = 0; // ms
         let timerInterval = null;
 
         const CYCLE_DURATION_MS = 120000; // 2 minutes (120 sec)
         let lastCycleAlertIndex = 0;
-        let cycleAcknowledged = false;
 
         let isMuted = false;
         let isMetronomeOn = false;
@@ -1354,16 +1374,17 @@
 
         let eventsLog = []; // { id, codeMs, realTime, text, type }
 
-        let stats = {
+        const newStats = () => ({
             shocks: 0,
             epiDoses: 0,
+            epiMg: 0,            // adult doses only; a weight-based dose has no fixed mg
             lastEpiMs: null,
             amioDoses: 0,
             lidoDoses: 0,
-            lastRhythm: 'None',
             isShockable: false,
             outcome: 'Ready'
-        };
+        });
+        let stats = newStats();
 
         // ══════════════════════════════════════════════════════════════
         // TIMER LOGIC & CLOCKS
@@ -1414,10 +1435,10 @@
                 logEvent('Code Started / Resuscitation Initiated', 'ev-start');
             } else {
                 startTime = performance.now() - elapsedTime;
+                stats.outcome = 'In Progress'; // re-arrest after ROSC
                 logEvent('Code Resumed', 'ev-start');
             }
             isRunning = true;
-            isPaused = false;
             timerInterval = setInterval(tick, 100);
 
             document.getElementById('btn-start').disabled = true;
@@ -1432,7 +1453,6 @@
         function pauseCode() {
             if (!isRunning) return;
             isRunning = false;
-            isPaused = true;
             clearInterval(timerInterval);
 
             logEvent('Code Paused', 'ev-rhythm');
@@ -1445,11 +1465,12 @@
 
         function achieveROSC() {
             pauseCode();
+            const before = { ...stats };
             stats.outcome = `ROSC Achieved at ${formatClock(elapsedTime)}`;
-            logEvent(`ROSC Achieved! (${formatClock(elapsedTime)})`, 'ev-rosc');
+            logEvent(`ROSC Achieved! (${formatClock(elapsedTime)})`, 'ev-rosc', before);
             document.getElementById('stat-outcome').textContent = 'ROSC Achieved';
             document.getElementById('stat-outcome').style.color = 'var(--accent-green)';
-            
+
             // Open Post-ROSC care bundle drawer automatically
             openDrawer('rosc-drawer');
             setGuidance('<strong>ROSC Achieved:</strong> เข้าสู่ Post-Cardiac Arrest Care Protocol: คุม SpO2 90–98%, MAP ≥ 65, 12-lead ECG, TTM 32–37.5°C ≥36h.');
@@ -1461,24 +1482,15 @@
             }
             clearInterval(timerInterval);
             isRunning = false;
-            isPaused = false;
             elapsedTime = 0;
             startTime = 0;
             lastCycleAlertIndex = 0;
-            cycleAcknowledged = false;
 
             if (isMetronomeOn) toggleMetronome();
 
-            stats = {
-                shocks: 0,
-                epiDoses: 0,
-                lastEpiMs: null,
-                amioDoses: 0,
-                lidoDoses: 0,
-                lastRhythm: 'None',
-                isShockable: false,
-                outcome: 'Ready'
-            };
+            stats = newStats();
+            // 5H5T and post-ROSC checklists belong to the last patient
+            document.querySelectorAll('input[type="checkbox"]').forEach(cb => { cb.checked = cb.defaultChecked; });
 
             eventsLog = [];
             document.getElementById('timeline-container').innerHTML = '';
@@ -1490,19 +1502,15 @@
             document.getElementById('btn-start').textContent = 'Start Resuscitation';
             document.getElementById('btn-pause').disabled = true;
             document.getElementById('btn-rosc').disabled = true;
-            document.getElementById('badge-epi-count').textContent = 'Dose #1';
-            document.getElementById('epi-last-given').textContent = 'ยังไม่ได้ให้';
-            document.getElementById('badge-amio-count').textContent = 'Dose #1';
-            document.getElementById('amio-dose-label').textContent = '300 mg';
-            document.getElementById('lido-dose-label').textContent = '1-1.5 mg/kg';
-            document.getElementById('persisting-vf-alert').style.display = 'none';
+            document.getElementById('stat-duration').textContent = '00:00';
+            document.getElementById('stat-outcome').textContent = 'Ready';
+            document.getElementById('stat-outcome').style.color = 'var(--accent-amber)';
             document.getElementById('epi-pill').style.display = 'none';
             document.getElementById('cycle-alert-banner').style.display = 'none';
             document.getElementById('resus-dashboard').classList.remove('cycle-alert-flash');
 
-            updateStatsRibbon();
+            updatePatientModeGuidance();
             enableActionButtons(false);
-            setGuidance('<strong>ACLS 2026:</strong> Push hard (5–6 cm), push fast (100–120/min), complete chest recoil, minimize interruptions (CCF &gt; 80%).');
         }
 
         // ══════════════════════════════════════════════════════════════
@@ -1539,33 +1547,30 @@
         // RHYTHM & DEFIBRILLATION
         // ══════════════════════════════════════════════════════════════
         function recordRhythm(rhythmName, isShockable) {
-            stats.lastRhythm = rhythmName;
+            const before = { ...stats };
             stats.isShockable = isShockable;
             dismissCycleAlert();
 
-            logEvent(`Rhythm Check: ${rhythmName}`, 'ev-rhythm');
+            logEvent(`Rhythm Check: ${rhythmName}`, 'ev-rhythm', before);
 
             if (isShockable) {
-                setGuidance('<strong>Shockable Rhythm:</strong> ช็อกไฟฟ้าทันที (200J Biphasic) &rarr; ทำ CPR ต่อทันที 2 นาที. ให้ Epi หลัง Shock #2, ให้ Amiodarone 300mg หากดื้อต่อการช็อก.');
-                document.getElementById('btn-shock').disabled = false;
-                document.getElementById('shock-energy-select').disabled = false;
+                setGuidance(`<strong>Shockable Rhythm:</strong> ช็อกไฟฟ้าทันที (${modeDoses().shockText}) &rarr; ทำ CPR ต่อทันที 2 นาที. ให้ Epi หลัง Shock #2, ให้ Amiodarone ${modeDoses().amio[0]} หากดื้อต่อการช็อก.`);
             } else {
-                setGuidance('<strong>Non-Shockable Rhythm:</strong> ห้ามช็อกไฟฟ้า! รีบให้ <strong>Epinephrine 1 mg ทันที</strong>, ทำ CPR คุณภาพสูง 2 นาที และค้นหา 5 H\'s & 5 T\'s.');
-                document.getElementById('btn-shock').disabled = true;
-                document.getElementById('shock-energy-select').disabled = true;
+                setGuidance(`<strong>Non-Shockable Rhythm:</strong> ห้ามช็อกไฟฟ้า! รีบให้ <strong>Epinephrine ${modeDoses().epi} ทันที</strong>, ทำ CPR คุณภาพสูง 2 นาที และค้นหา 5 H's & 5 T's.`);
             }
+            syncShockControls();
         }
 
         function deliverShock() {
+            const before = { ...stats };
             stats.shocks++;
             const energy = document.getElementById('shock-energy-select').value;
-            logEvent(`Shock #${stats.shocks} Delivered (${energy}) — Resume CPR Immediately!`, 'ev-shock');
-            updateStatsRibbon();
+            logEvent(`Shock #${stats.shocks} Delivered (${energy}) — Resume CPR Immediately!`, 'ev-shock', before);
+            refreshMeds();
             playShockBeep();
 
             if (stats.shocks >= 3) {
-                document.getElementById('persisting-vf-alert').style.display = 'block';
-                setGuidance('<strong>Persisting VF (≥3 shocks):</strong> พิจารณา <strong>Vector Change (AP Pads)</strong> หรือ <strong>DSED</strong> และให้ Amiodarone 300mg / Lidocaine 1-1.5 mg/kg.');
+                setGuidance(`<strong>Persisting VF (≥3 shocks):</strong> พิจารณา <strong>Vector Change (AP Pads)</strong> หรือ <strong>DSED</strong> และให้ Amiodarone ${modeDoses().amio[0]} / Lidocaine ${modeDoses().lido[0]}.`);
             } else {
                 setGuidance(`Shock #${stats.shocks} Delivered (${energy}). ทำ CPR ต่อเนื่อง 2 นาทีทันทีโดยไม่ต้องคลำชีพจร.`);
             }
@@ -1575,12 +1580,26 @@
         // MEDICATION MANAGEMENT
         // ══════════════════════════════════════════════════════════════
         function giveEpi() {
+            const before = { ...stats };
             stats.epiDoses++;
+            stats.epiMg += modeDoses().epiMg || 0;
             stats.lastEpiMs = elapsedTime;
-            logEvent(`Epinephrine #${stats.epiDoses} (1 mg IV/IO) Given`, 'ev-epi');
-            
-            document.getElementById('badge-epi-count').textContent = `Dose #${stats.epiDoses + 1}`;
-            document.getElementById('epi-last-given').textContent = `ให้เมื่อ ${formatClock(elapsedTime)}`;
+            logEvent(`Epinephrine #${stats.epiDoses} (${modeDoses().epi}) Given`, 'ev-epi', before);
+            refreshMeds();
+        }
+
+        // Every medication label comes from stats, so giving, undoing and resetting cannot disagree.
+        function refreshMeds() {
+            const { amio, lido } = modeDoses();
+            const set = (id, text) => { document.getElementById(id).textContent = text; };
+            set('badge-epi-count', `Dose #${stats.epiDoses + 1}`);
+            set('epi-last-given', stats.lastEpiMs === null ? 'ยังไม่ได้ให้' : `ให้เมื่อ ${formatClock(stats.lastEpiMs)}`);
+            set('badge-amio-count', stats.amioDoses < amio.length ? `Dose #${stats.amioDoses + 1}` : 'Max Doses');
+            set('amio-dose-label', amio[Math.min(stats.amioDoses, amio.length - 1)]);
+            set('lido-dose-label', stats.lidoDoses < lido.length ? lido[stats.lidoDoses] : 'Max Doses');
+            document.getElementById('persisting-vf-alert').style.display = stats.shocks >= 3 ? 'block' : 'none';
+            document.getElementById('btn-med-amio').disabled = !isRunning || stats.amioDoses >= amio.length;
+            document.getElementById('btn-med-lido').disabled = !isRunning || stats.lidoDoses >= lido.length;
             updateStatsRibbon();
             updateEpiIndicator();
         }
@@ -1610,32 +1629,19 @@
         }
 
         function giveAmio() {
+            const before = { ...stats };
+            const dose = modeDoses().amio[stats.amioDoses];
             stats.amioDoses++;
-            let dose = stats.amioDoses === 1 ? '300 mg' : '150 mg';
-            logEvent(`Amiodarone #${stats.amioDoses} (${dose} IV/IO) Given`, 'ev-amio');
-            
-            if (stats.amioDoses === 1) {
-                document.getElementById('badge-amio-count').textContent = 'Dose #2';
-                document.getElementById('amio-dose-label').textContent = '150 mg';
-            } else {
-                document.getElementById('badge-amio-count').textContent = 'Max Doses';
-                document.getElementById('btn-med-amio').disabled = true;
-            }
-            updateStatsRibbon();
+            logEvent(`Amiodarone #${stats.amioDoses} (${dose} IV/IO) Given`, 'ev-amio', before);
+            refreshMeds();
         }
 
         function giveLidocaine() {
+            const before = { ...stats };
+            const dose = modeDoses().lido[stats.lidoDoses];
             stats.lidoDoses++;
-            let dose = stats.lidoDoses === 1 ? '1 - 1.5 mg/kg' : '0.5 - 0.75 mg/kg';
-            logEvent(`Lidocaine #${stats.lidoDoses} (${dose} IV/IO) Given`, 'ev-amio');
-            
-            if (stats.lidoDoses === 1) {
-                document.getElementById('lido-dose-label').textContent = '0.5-0.75 mg/kg';
-            } else {
-                document.getElementById('lido-dose-label').textContent = 'Max Doses';
-                document.getElementById('btn-med-lido').disabled = true;
-            }
-            updateStatsRibbon();
+            logEvent(`Lidocaine #${stats.lidoDoses} (${dose} IV/IO) Given`, 'ev-amio', before);
+            refreshMeds();
         }
 
         function giveQuickMed(drugName, indication) {
@@ -1667,10 +1673,9 @@
                 const el = document.getElementById(id);
                 if (el) {
                     el.disabled = !enable;
-                    if (enable && id === 'btn-med-amio' && stats.amioDoses >= 2) el.disabled = true;
-                    if (enable && id === 'btn-med-lido' && stats.lidoDoses >= 2) el.disabled = true;
                 }
             });
+            refreshMeds(); // amiodarone and lidocaine stay off at their maximum
 
             // Special quick meds
             const quickMeds = document.querySelectorAll('.btn-quick-med');
@@ -1679,16 +1684,21 @@
             if (!enable) {
                 document.getElementById('btn-shock').disabled = true;
                 document.getElementById('shock-energy-select').disabled = true;
-            } else if (stats.isShockable) {
-                document.getElementById('btn-shock').disabled = false;
-                document.getElementById('shock-energy-select').disabled = false;
+            } else {
+                syncShockControls();
             }
         }
 
         // ══════════════════════════════════════════════════════════════
         // TIMELINE & LOGGING
         // ══════════════════════════════════════════════════════════════
-        function logEvent(text, cssClass = '') {
+        function syncShockControls() {
+            document.getElementById('btn-shock').disabled = !stats.isShockable;
+            document.getElementById('shock-energy-select').disabled = !stats.isShockable;
+        }
+
+        // before: the stats this event changed, restored if it is undone
+        function logEvent(text, cssClass = '', before = null) {
             const codeTimeStr = formatClock(elapsedTime);
             const realTimeStr = getRealTimeStr();
             const eventObj = {
@@ -1696,7 +1706,8 @@
                 codeTimeStr,
                 realTimeStr,
                 text,
-                cssClass
+                cssClass,
+                before
             };
             eventsLog.unshift(eventObj);
 
@@ -1713,8 +1724,9 @@
                 row.innerHTML = `
                     <span class="time-badge">+${ev.codeTimeStr}</span>
                     <span class="time-real">${ev.realTimeStr}</span>
-                    <span class="event-text ${ev.cssClass}">${ev.text}</span>
+                    <span class="event-text ${ev.cssClass}"></span>
                 `;
+                row.querySelector('.event-text').textContent = ev.text; // notes are typed text, not HTML
                 container.appendChild(row);
             });
         }
@@ -1729,7 +1741,19 @@
 
         function undoLastEvent() {
             if (eventsLog.length === 0) return;
-            const removed = eventsLog.shift();
+            const { before, cssClass } = eventsLog.shift();
+            if (before) {
+                // Undoing ROSC shows the outcome it restores; a medication undo leaves the shown status alone
+                if (cssClass === 'ev-rosc') {
+                    const el = document.getElementById('stat-outcome');
+                    const live = before.outcome === 'In Progress';
+                    el.textContent = live && !isRunning ? 'Paused' : before.outcome; // ROSC paused the clock
+                    el.style.color = live && isRunning ? 'var(--accent-green)' : 'var(--accent-amber)';
+                }
+                stats = before;
+                refreshMeds();
+                if (isRunning) syncShockControls();
+            }
             renderTimeline();
         }
 
@@ -1739,11 +1763,11 @@
             out += `Total Duration: ${formatClock(elapsedTime)}\n`;
             out += `Outcome: ${stats.outcome}\n`;
             out += `Total Shocks: ${stats.shocks}\n`;
-            out += `Total Epinephrine: ${stats.epiDoses} mg\n`;
+            out += `Total Epinephrine: ${stats.epiDoses} dose(s)${stats.epiMg === stats.epiDoses ? ` (${stats.epiMg} mg)` : ''}\n`;
             out += `Amiodarone Doses: ${stats.amioDoses} | Lidocaine Doses: ${stats.lidoDoses}\n`;
             out += `----------------------------------------\n`;
             out += `TIMELINE:\n`;
-            
+
             // In chronological order for EMR
             [...eventsLog].reverse().forEach(ev => {
                 out += `[${ev.realTimeStr} | +${ev.codeTimeStr}] ${ev.text}\n`;
@@ -1885,7 +1909,7 @@
             const header = drawer.querySelector('.drawer-header');
             const icon = drawer.querySelector('.drawer-toggle-icon') || drawer.querySelector('[id^="icon-"]');
             if (!body) return;
-            
+
             const isOpen = body.classList.contains('open');
             if (isOpen) {
                 body.classList.remove('open');

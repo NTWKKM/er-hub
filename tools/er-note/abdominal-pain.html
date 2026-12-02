@@ -277,6 +277,7 @@ function updateAir(){
   ['air-vomit','air-rlq','air-rebound','air-temp','air-wbc','air-pmn','air-crp'].forEach(name=>{
     document.querySelectorAll('input[name="'+name+'"]').forEach(el=> el.addEventListener('change', updateAir));
   });
+document.addEventListener('ernote:refresh', () => { updateAlvarado(); updateAir(); });
 updateAlvarado();
 updateAir();
 

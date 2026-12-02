@@ -34,16 +34,17 @@
 
     <script>
         // Backward Compatibility Redirection Logic
-        // Redirects old URLs/bookmarks/QR codes that pointed to index.html with inputs or hash
+        // Redirects old URLs/bookmarks/QR codes that pointed to index.html with inputs or hash.
+        // The query is dropped: no page reads it, and it can carry the HN.
         const ALLOWED_SLUGS = ['rtpa', 'nstemi', 'stemi', 'pe', 'heparin', 'antivenom', 'sedation', 'anaphylaxis'];
         const params = new URLSearchParams(window.location.search);
         const rawSlug = params.get('order') || (window.location.hash.includes('rtpa') ? 'rtpa' : null);
         const orderSlug = (rawSlug && ALLOWED_SLUGS.includes(rawSlug)) ? rawSlug : null;
         if (orderSlug) {
-            window.location.replace('orders/' + orderSlug + '.html' + window.location.search + window.location.hash);
+            window.location.replace('orders/' + orderSlug + '.html');
         } else if (params.has('hn') || params.has('weight')) {
             // Default to rtpa if only legacy inputs are present
-            window.location.replace('orders/rtpa.html' + window.location.search + window.location.hash);
+            window.location.replace('orders/rtpa.html');
         }
     </script>
 

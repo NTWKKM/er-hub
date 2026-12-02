@@ -180,7 +180,6 @@ const EMERGENCY_DRUG_DATA = [
     isWeightBased: false,
     doseUnit: 'units/min',
     doseRange: { min: 0.01, max: 0.04, step: 0.01, default: 0.03 },
-    absoluteMaxPerHour: 2.4,
     defaultPreparationIndex: 0,
     preparations: [
       { label: '40 units in NSS 100 mL', concentration: 0.4 },
@@ -367,7 +366,6 @@ const EMERGENCY_DRUG_DATA = [
     isWeightBased: false,
     doseUnit: 'mg/min',
     doseRange: { min: 0.5, max: 1, step: 0.5, default: 1 },
-    absoluteMaxPerHour: 60,
     defaultPreparationIndex: 0,
     preparations: [
       { label: '900 mg in D5W 500 mL', concentration: 1.8 },
@@ -396,7 +394,6 @@ const EMERGENCY_DRUG_DATA = [
     isWeightBased: false,
     doseUnit: 'mg/min',
     doseRange: { min: 1, max: 4, step: 0.5, default: 2 },
-    absoluteMaxPerHour: 240,
     defaultPreparationIndex: 0,
     preparations: [ { label: '2 g in D5W/NSS 500 mL', concentration: 4 } ],
     titrationGuide: 'ปรับ 1-4 mg/min ประเมินระดับความรู้สึกตัวและระวัง toxicity',
