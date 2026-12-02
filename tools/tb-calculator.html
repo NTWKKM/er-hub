@@ -894,11 +894,11 @@
             <div id="result-hepatitis" class="result-box">
                 <div class="result-header">
                     <h2 class="result-header-title">สูตรยาวัณโรคช่วงตับอักเสบ (Hepatitis / DILI)</h2>
-                    <span class="meta-badge primary">WHO 2010 หัวข้อ 8.3–8.4</span>
+                    <span class="meta-badge primary">NTP 2021 หน้า 62 / WHO 2010 หัวข้อ 8.3–8.4</span>
                 </div>
                 <div id="inline-warn-hepatitis"></div>
                 <div style="background:var(--clin-warn-bg);color:var(--clin-urgent-deep);padding:10px 12px;border-radius:6px;margin-bottom:12px;font-size:0.9em;line-height:1.5;">
-                   <strong>หยุดยา H, R, Z ทันที</strong> เมื่อ ALT ≥ 3 เท่าของค่าปกติร่วมกับอาการ (คลื่นไส้ อาเจียน ปวดท้อง ตัวเหลือง) หรือ ALT ≥ 5 เท่าแม้ไม่มีอาการ หรือ bilirubin ≥ 2 เท่า — ตรวจหาสาเหตุอื่น (viral hepatitis, alcohol, ยาอื่น) และปรึกษาผู้เชี่ยวชาญ
+                   <strong>หยุดยา H, R, Z ทันที</strong> เมื่อ AST/ALT &gt; 3 เท่าของค่าปกติร่วมกับอาการ (คลื่นไส้ อาเจียน ปวดท้อง ตัวเหลือง) หรือ AST/ALT &gt; 5 เท่าแม้ไม่มีอาการ — <strong>หยุดเฉพาะ R</strong> เมื่อ total bilirubin &gt; 3 mg/dL แต่ AST/ALT ปกติหรือสูงไม่เกิน 3 เท่า — ตรวจหาสาเหตุอื่น (viral hepatitis, alcohol, ยาอื่น) และปรึกษาผู้เชี่ยวชาญ
                 </div>
 
                 <div class="input-group-row" style="margin-bottom:12px;">
@@ -916,12 +916,13 @@
                 <div id="hep-dose-output"></div>
 
                 <h3 style="font-size: 0.95rem; font-weight: 700; color: var(--color-ink-2); margin: 20px 0 10px 0; letter-spacing: 0.03em;">การเริ่มยาใหม่ทีละตัว (Sequential Re-challenge)</h3>
-                <ol style="margin:0 0 8px 0;padding-left:20px;line-height:1.6;font-size:0.92em;">
-                    <li>รอจน ALT &lt; 2 เท่าของค่าปกติ และอาการหายไป (ระหว่างนี้ให้สูตรชั่วคราวถ้า TB รุนแรง)</li>
-                    <li>เริ่ม <strong>Rifampicin</strong> (± Ethambutol) ขนาดเต็ม — ตรวจ ALT ซ้ำหลัง 3–7 วัน</li>
-                    <li>ALT ไม่ขึ้น → เพิ่ม <strong>Isoniazid</strong> — ตรวจ ALT ซ้ำหลัง 3–7 วัน</li>
-                    <li>ถ้าเคยตัวเหลืองหรือตับอักเสบรุนแรง <strong>ไม่ต้องเริ่ม Pyrazinamide</strong> แล้วใช้สูตร 2HRE / 7HR (รวม 9 เดือน)</li>
-                    <li>ALT ขึ้นซ้ำหลังเพิ่มยาตัวใด → หยุดยาตัวนั้น แล้วเลือกสูตรตามยาที่เป็นสาเหตุด้านบน</li>
+                <div id="hep-rechallenge-scope" style="display:none;padding:8px 12px;margin-bottom:8px;border-radius:6px;background:var(--clin-warn-bg);color:var(--clin-urgent-deep);font-size:0.9em;line-height:1.5;"></div>
+                <ol id="hep-rechallenge-steps" style="margin:0 0 8px 0;padding-left:20px;line-height:1.6;font-size:0.92em;">
+                    <li>รอจน ALT &lt; 2 เท่าของค่าปกติ, total bilirubin &lt; 1.5 mg/dL และอาการหายไป (ระหว่างนี้ให้สูตรชั่วคราวถ้า TB รุนแรง) — ถ้าเป็น <strong>fulminant hepatitis ห้าม re-challenge</strong> ยากลุ่มนี้อีก</li>
+                    <li>เริ่ม <strong>Isoniazid</strong> ขนาดปกติ — ตรวจ AST/ALT และ total bilirubin ภายใน 1 สัปดาห์</li>
+                    <li>ไม่ผิดปกติ → เพิ่ม <strong>Rifampicin</strong> ขนาดปกติ (1 สัปดาห์หลังยาตัวก่อน) — ตรวจซ้ำภายใน 1 สัปดาห์</li>
+                    <li>ไม่ผิดปกติ → เพิ่ม <strong>Pyrazinamide</strong> เป็นตัวสุดท้าย — ถ้าเคยตัวเหลืองหรือตับอักเสบรุนแรง พิจารณาไม่เริ่ม Z แล้วใช้สูตร 2HRE / 7HR (รวม 9 เดือน; WHO 2010)</li>
+                    <li>AST/ALT หรือ total bilirubin กลับสูงตามเกณฑ์หลังเพิ่มยาตัวใด → หยุดยาตัวนั้นและห้ามใช้อีก แล้วเลือกสูตรตามยาที่เป็นสาเหตุด้านบน</li>
                 </ol>
                 <p style="margin:8px 0 0 0;font-size:0.85em;color:var(--color-muted);line-height:1.5;">โรคตับเรื้อรังที่มีอยู่เดิม: ยิ่งโรคตับรุนแรงหรือไม่คงที่ ยิ่งใช้ยาทำลายตับน้อยตัว (2 ตัว: 2HRE/7HR หรือ 6-9 RZE → 1 ตัว: 2HES/10HE → ไม่มี: 18-24 SE + Lfx) และตรวจ LFT เป็นระยะ</p>
             </div>
@@ -948,7 +949,7 @@
                         <ul style="margin:0; padding-left:18px;">
                             <li><strong>Thailand CPG for Tuberculosis 2565 (2022) &amp; 2561 (2018):</strong> สำนักวัณโรค กรมควบคุมโรค กระทรวงสาธารณสุข — First-line 4-FDC weight bands (30-39 kg: 2 tabs, 40-54 kg: 3 tabs, 55-70 kg: 4 tabs, &gt;70 kg: 5 tabs). Pediatric dispersible FDC (RHZ 75/50/40 mg &amp; RH 75/50 mg).</li>
                             <li><strong>MDR/RR-TB Regimens:</strong> WHO 2025/2026 6-month all-oral BPaL (Bedaquiline + Pretomanid + Linezolid) / BPaLM (+ Moxifloxacin) for pulmonary MDR/RR-TB without prior exposure. Shorter Bedaquiline (9-11 months) and Longer Individualized Regimens per CPG 2022 Tables 6.3–6.6.</li>
-                            <li><strong>Hepatitis / DILI:</strong> WHO Treatment of Tuberculosis Guidelines 4th ed. (2010) sections 8.3–8.4 — interim non-hepatotoxic regimen, sequential re-challenge (R → H, omit Z after jaundice), and alternatives by implicated drug: 2HRE/7HR (Z), 6-9 RZE (H), 2HES/10HE (R), 18-24 SE + FQ (H and R).</li>
+                            <li><strong>Hepatitis / DILI:</strong> Thailand NTP 2021 p. 62 — stop H, R, Z at AST/ALT &gt; 3× ULN with symptoms or &gt; 5× without; stop R only at total bilirubin &gt; 3 mg/dL with AST/ALT ≤ 3× ULN; re-challenge once AST/ALT &lt; 2× ULN and total bilirubin &lt; 1.5 mg/dL, H → R → Z at full dose 1 week apart, never in fulminant hepatitis. WHO Treatment of Tuberculosis Guidelines 4th ed. (2010) sections 8.3–8.4 — interim non-hepatotoxic regimen, omit Z after jaundice, and alternatives by implicated drug: 2HRE/7HR (Z), 6-9 RZE (H), 2HES/10HE (R), 18-24 SE + FQ (H and R).</li>
                             <li><strong>TB Preventive Treatment (TPT):</strong> 3HP (Rifapentine + INH once weekly for 12 weeks) / 1HP (daily for 1 month) per CPG 2022 Table 9.2.</li>
                         </ul>
                     </div>
@@ -1112,7 +1113,7 @@
                         if (cb.value === 'z' || cb.value === 'e' || cb.value === 'lfx') {
                             doseText += ' <span class="dose-warn-badge">ปรับกิน 3 วัน/สัปดาห์ (เช่น จ-พ-ศ หรือหลังฟอกไต)</span>';
                         } else if (cb.value === 'am') {
-                            doseText += ' <span class="dose-warn-badge">ปรับกิน 2-3 ครั้ง/สัปดาห์ (หลังฟอกไต)</span>';
+                            doseText += ' <span class="dose-warn-badge">ปรับกิน 2-3 ครั้ง/สัปดาห์ (ถ้าฟอกไต ให้หลังฟอกไต)</span>';
                         }
                     }
                     html += `<tr><td class="drug-name-col">${label}</td><td class="dose-value">${doseText}</td></tr>`;
@@ -1128,19 +1129,32 @@
             }
         }
 
-        // Regimens for hepatitis / DILI (WHO Treatment of TB 4th ed. 2010, sections 8.3-8.4).
+        // Regimens for hepatitis / DILI (WHO Treatment of TB 4th ed. 2010, sections 8.3-8.4);
+        // stop thresholds, re-challenge thresholds and order (H -> R -> Z, 1 week apart) from Thailand NTP 2021 p. 62.
         // Each drug key is dosed by hepDrugDose() inside calculateTBDoses.
+        // rechallenge: which drugs the scenario still re-introduces. scope is the caveat shown over the
+        // on-screen steps ('' = the general steps apply); hideSteps drops the steps when none apply.
+        const RECHALLENGE_WHEN = 'ALT < 2x ULN, total bilirubin < 1.5 mg/dL และอาการหายแล้ว';
         const HEP_REGIMENS = {
             'interim': { code: 'E + Lfx + S (หรือ Am)', drugs: ['e', 'lfx', 's', 'am'],
-                duration: 'ชั่วคราว จนกว่า ALT < 2 เท่า แล้วเริ่มยาใหม่ทีละตัว (ไม่นับเป็นระยะการรักษา)' },
+                duration: 'ชั่วคราว จนกว่า ALT < 2 เท่า และ total bilirubin < 1.5 mg/dL แล้วเริ่มยาใหม่ทีละตัว (ไม่นับเป็นระยะการรักษา)',
+                rechallenge: { scope: '', note: `H → 1 สัปดาห์ → R → 1 สัปดาห์ → Z (เลี่ยง Z ถ้าเคยตัวเหลือง)` } },
             'no-z':    { code: '2HRE / 7HR', drugs: ['h', 'r', 'e'],
-                duration: 'H + R + E 2 เดือน ต่อด้วย H + R 7 เดือน (รวม 9 เดือน)' },
+                duration: 'H + R + E 2 เดือน ต่อด้วย H + R 7 เดือน (รวม 9 เดือน)',
+                rechallenge: { scope: 'Z เป็นสาเหตุ / เคยตัวเหลือง: ข้ามขั้นที่ 4 (ไม่เริ่ม Z) — re-challenge H แล้ว R',
+                               note: `H → 1 สัปดาห์ → R; ไม่เริ่ม Z ซ้ำ` } },
             'no-h':    { code: '6-9 RZE', drugs: ['r', 'z', 'e'],
-                duration: 'R + Z + E นาน 6-9 เดือน' },
+                duration: 'R + Z + E นาน 6-9 เดือน',
+                rechallenge: { scope: 'H เป็นสาเหตุ: ข้ามขั้นที่ 2 (ไม่เริ่ม H ซ้ำ) — re-challenge R แล้ว Z',
+                               note: `R → 1 สัปดาห์ → Z; ไม่เริ่ม H ซ้ำ (H เป็นสาเหตุ)` } },
             'no-r':    { code: '2HES / 10HE', drugs: ['h', 'e', 's', 'am'],
-                duration: 'H + E + S 2 เดือน ต่อด้วย H + E 10 เดือน (รวม 12 เดือน)' },
+                duration: 'H + E + S 2 เดือน ต่อด้วย H + E 10 เดือน (รวม 12 เดือน)',
+                rechallenge: { scope: 'R เป็นสาเหตุ: ข้ามขั้นที่ 3 และ 4 (ไม่เริ่ม R ซ้ำ; สูตร 2HES / 10HE ไม่มี Z) — re-challenge เฉพาะ H',
+                               note: `H; ไม่เริ่ม R ซ้ำ (R เป็นสาเหตุ)` } },
             'no-hr':   { code: '18-24 SE + Lfx', drugs: ['s', 'am', 'e', 'lfx'],
-                duration: 'S + E + Levofloxacin นาน 18-24 เดือน — ปรึกษาผู้เชี่ยวชาญ' }
+                duration: 'S + E + Levofloxacin นาน 18-24 เดือน — ปรึกษาผู้เชี่ยวชาญ',
+                rechallenge: { scope: 'สูตรนี้ไม่มี H และ R: ไม่ re-challenge H หรือ R — ให้ S/Am + E + Lfx จนครบ 18-24 เดือน และตรวจ LFT เป็นระยะ',
+                               hideSteps: true, note: null } }
         };
 
         const RENAL_ADJUST_DRUGS = ['z', 'e', 'am', 'lfx']; // Lfx 750-1000 mg 3x/week (MSF TB guide, Appendix 12)
@@ -1208,7 +1222,7 @@
                 warnings.push(`<strong>H-monoresistance:</strong> แนะนำใช้สูตร 6(H)RZELfx (Levofloxacin ${lfxDose} mg/day)`);
             }
             if (special === 'mdr-longer' && document.querySelector('.mdr-drug[value="am"]:checked') && renal === 'ckd-severe') {
-                warnings.push(`<strong>Amikacin + ไตวายรุนแรง (CrCl &lt; 30):</strong> ยามีพิษต่อไตสูง ต้องปรับความถี่เป็น 2-3 ครั้ง/สัปดาห์ (หลังล้างไต) หรือพิจารณาหลีกเลี่ยง (อ้างอิงหลักการทั่วไป ควรปรึกษาเภสัชกร/ผู้เชี่ยวชาญก่อนใช้)`);
+                warnings.push(`<strong>Amikacin + ไตวายรุนแรง (CrCl &lt; 30):</strong> ยามีพิษต่อไตสูง ต้องปรับความถี่เป็น 2-3 ครั้ง/สัปดาห์ (ถ้าฟอกไต ให้หลังฟอกไต) หรือพิจารณาหลีกเลี่ยง (อ้างอิงหลักการทั่วไป ควรปรึกษาเภสัชกร/ผู้เชี่ยวชาญก่อนใช้)`);
             }
             if (renal === 'ckd-severe') {
                 warnings.push(`<strong>ไตวายรุนแรง (CrCl &lt; 30 หรือฟอกไต):</strong> ปรับลดยา Z และ E เป็น <strong>3 วัน/สัปดาห์</strong> (ขนาด mg/kg เท่าเดิม — ถ้าฟอกไตให้กินหลังฟอกไต, ถ้าไม่ได้ฟอกไตให้กินตามตารางปกติเช่น จ-พ-ศ) ส่วน H และ R ให้ขนาดเดิมทุกวัน`);
@@ -1368,7 +1382,8 @@
             const sDose = Math.min(1000, Math.round(weight * 15)); // Streptomycin 15 mg/kg, max 1 g
             const sDoseElderly = Math.min(750, Math.round(weight * 10)); // age > 59: 10 mg/kg, max 750 mg
             const amDose = Math.min(1000, Math.round(weight * 15)); // Amikacin 15 mg/kg, max 1 g
-            const injFreq = renal === 'ckd-severe' ? '2-3 ครั้ง/สัปดาห์ หลังฟอกไต' : 'IM/IV วันละครั้ง';
+            // CKD-severe covers CrCl < 30 without dialysis too, so the post-dialysis timing is conditional.
+            const injFreq = renal === 'ckd-severe' ? '2-3 ครั้ง/สัปดาห์ (ถ้าฟอกไต ให้หลังฟอกไต)' : 'IM/IV วันละครั้ง';
             // rx: the recommended dose the calculated mg comes from, shown under the drug name
             // (the same mg/kg the standard adult and pediatric tables print).
             const hepDrugDose = {
@@ -1392,6 +1407,10 @@
             const hepKey = document.getElementById('tb-hep-regimen').value;
             const hepRegimen = HEP_REGIMENS[hepKey] || HEP_REGIMENS['interim'];
             document.getElementById('hep-regimen-summary').textContent = `${hepRegimen.code} — ${hepRegimen.duration}`;
+            const rechallengeScope = document.getElementById('hep-rechallenge-scope');
+            rechallengeScope.textContent = hepRegimen.rechallenge.scope;
+            rechallengeScope.style.display = hepRegimen.rechallenge.scope ? '' : 'none';
+            document.getElementById('hep-rechallenge-steps').style.display = hepRegimen.rechallenge.hideSteps ? 'none' : '';
             const hepRows = hepRegimen.drugs.map(k => {
                 const d = hepDrugDose[k];
                 return `<tr data-drug="${k}"><td class="drug-name-col">${d.name}<small>${d.rx}</small></td><td class="dose-value">${d.mg} ${d.freq}</td><td class="dose-value">${d.tabs}</td></tr>`;
@@ -1505,7 +1524,9 @@
                     const d = hepDrugDose[k];
                     rxNote += `- ${d.name}: ${d.mg} ${d.freq} [${d.rx}] (${stripArrow(d.tabs)})\n`;
                 });
-                rxNote += `- Re-challenge เมื่อ ALT < 2x ULN: R (± E) → 3-7 วัน → H → 3-7 วัน; เลี่ยง Z ถ้าเคยตัวเหลือง; ตรวจ ALT ทุกครั้งก่อนเพิ่มยา\n`;
+                rxNote += hepRegimen.rechallenge.note
+                    ? `- Re-challenge เมื่อ ${RECHALLENGE_WHEN}: ${hepRegimen.rechallenge.note}; ขนาดปกติตั้งแต่แรก; ตรวจ AST/ALT และ total bilirubin ภายใน 1 สัปดาห์หลังเพิ่มยาแต่ละตัว ถ้ากลับสูงตามเกณฑ์ให้หยุดยาตัวนั้นและห้ามใช้อีก; ห้าม re-challenge ถ้าเป็น fulminant hepatitis\n`
+                    : `- ${hepRegimen.rechallenge.scope}\n`;
             } else if (special === 'mdr-bpal') {
                 rxNote += `MDR/RR-TB BPaL / BPaLM (WHO 2025/2026 6-Month Regimen):\n`;
                 rxNote += `- Bedaquiline: 400 mg OD x 2 wks, then 200 mg 3x/wk\n`;
@@ -1582,7 +1603,7 @@
                 rxNote += `⚠️ หมายเหตุปรับยาตามภาวะไต (CrCl < 30 หรือฟอกไต): ปรับยา Z, E และ Lfx เป็น 3 วัน/สัปดาห์ (ขนาด mg/kg เท่าเดิม)\n`;
             }
             if (special === 'mdr-longer' && document.querySelector('.mdr-drug[value="am"]:checked') && renal === 'ckd-severe') {
-                rxNote += `⚠️ Amikacin (Nephrotoxic): ไตวายรุนแรง ปรับเป็น 2-3 ครั้ง/สัปดาห์ หลังล้างไต (ควรปรึกษาเภสัชกร)\n`;
+                rxNote += `⚠️ Amikacin (Nephrotoxic): ไตวายรุนแรง ปรับเป็น 2-3 ครั้ง/สัปดาห์ (ถ้าฟอกไต ให้หลังฟอกไต) (ควรปรึกษาเภสัชกร)\n`;
             }
             if (liver === 'abnormal') {
                 rxNote += `⚠️ หมายเหตุภาวะตับ: เอนไซม์ตับสูง >3x หลีกเลี่ยงยาทำลายตับ (H, R, Z)\n`;

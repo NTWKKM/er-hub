@@ -38,7 +38,7 @@ test('TB Weight-Based Dosing Calculator Clinical Verification', async (t) => {
 
         // Check Renal Failure adjustments (CrCl < 30 / HD)
         assert.ok(html.includes('3 ครั้ง/สัปดาห์'), 'Should specify 3x/week for Z & E in renal failure');
-        assert.ok(html.includes('หลังล้างไต'), 'Should specify post-hemodialysis administration');
+        assert.ok(html.includes('ถ้าฟอกไต ให้หลังฟอกไต'), 'Should specify post-hemodialysis administration, conditional on dialysis');
 
         // Check Hepatoxicity & H-monoresistance
         assert.ok(html.includes('6(H)RZELfx'), 'Should include 6HRZELfx regimen for H-monoresistance');
@@ -478,6 +478,8 @@ test('TB Weight-Based Dosing Calculator Clinical Verification', async (t) => {
                 adultActive: doc.getElementById('result-adult').classList.contains('active'),
                 rows,
                 summary: doc.getElementById('hep-regimen-summary').textContent,
+                scope: doc.getElementById('hep-rechallenge-scope'),
+                stepsShown: doc.getElementById('hep-rechallenge-steps').style.display !== 'none',
                 warning: doc.getElementById('clinical-warning').innerHTML,
                 note: doc.getElementById('clinical-note-text').textContent
             };
@@ -499,6 +501,12 @@ test('TB Weight-Based Dosing Calculator Clinical Verification', async (t) => {
         assert.strictEqual(interim.rows.am.rx, '15 (15-20) mg/kg/day • max 1 g');
         assert.ok(interim.note.includes('Ethambutol (E): 1000 mg/day [15 (15-20) mg/kg/day • max 1,200 mg]'), 'Note carries the recommended dose');
         assert.ok(!interim.warning.includes('เพื่อดูขนาดยาสูตรทางเลือก'), 'No pointer to the option once it is chosen');
+        // Re-challenge needs ALT < 2x ULN, total bilirubin < 1.5 mg/dL and resolved symptoms (NTP 2021 p. 62)
+        // NTP 2021 order: H -> R -> Z at full dose, 1 week apart, labs within 1 week of each
+        assert.ok(interim.note.includes('Re-challenge เมื่อ ALT < 2x ULN, total bilirubin < 1.5 mg/dL และอาการหายแล้ว: H → 1 สัปดาห์ → R → 1 สัปดาห์ → Z'));
+        assert.ok(interim.note.includes('ตรวจ AST/ALT และ total bilirubin ภายใน 1 สัปดาห์หลังเพิ่มยาแต่ละตัว'));
+        assert.ok(interim.note.includes('ห้าม re-challenge ถ้าเป็น fulminant hepatitis'));
+        assert.ok(interim.stepsShown && interim.scope.style.display === 'none', 'Interim shows the general steps without a caveat');
 
         // Z implicated: 2HRE/7HR, no Z
         const noZ = runHep('no-z');
@@ -507,19 +515,30 @@ test('TB Weight-Based Dosing Calculator Clinical Verification', async (t) => {
         assert.strictEqual(noZ.rows.h.dose, '300 mg/day');
         assert.strictEqual(noZ.rows.r.dose, '600 mg/day');
         assert.ok(noZ.note.includes('Hepatitis / DILI Regimen [2HRE / 7HR]'));
-        assert.ok(noZ.note.includes('Re-challenge'));
+        assert.ok(noZ.note.includes('H → 1 สัปดาห์ → R; ไม่เริ่ม Z ซ้ำ'), 'No Z re-start when Z is implicated');
 
         // H implicated: 6-9 RZE; R implicated: 2HES/10HE
-        assert.deepStrictEqual(Object.keys(runHep('no-h').rows), ['r', 'z', 'e']);
-        assert.strictEqual(runHep('no-h').rows.z.dose, '1500 mg/day');
+        const noH = runHep('no-h');
+        assert.deepStrictEqual(Object.keys(noH.rows), ['r', 'z', 'e']);
+        assert.strictEqual(noH.rows.z.dose, '1500 mg/day');
+        assert.ok(noH.note.includes('R → 1 สัปดาห์ → Z; ไม่เริ่ม H ซ้ำ'), 'No H re-start when H is implicated');
+        assert.ok(!noH.note.includes('H →') && !noH.note.includes('→ H'));
+        assert.ok(noH.scope.textContent.includes('ไม่เริ่ม H ซ้ำ'));
         const noR = runHep('no-r');
         assert.ok(noR.summary.startsWith('2HES / 10HE'));
         assert.deepStrictEqual(Object.keys(noR.rows), ['h', 'e', 's', 'am']);
+        assert.ok(noR.note.includes('และอาการหายแล้ว: H; ไม่เริ่ม R ซ้ำ') && !noR.note.includes('→ R'), 'No R re-start when R is implicated');
 
         // H and R: 18-24 SE + Lfx; S and Am capped at 1 g; renal moves E/Lfx to 3 days/week and S/Am after dialysis
         const noHR = runHep('no-hr', { weight: 80, renal: 'ckd-severe' });
-        assert.strictEqual(noHR.rows.s.dose, '1000 mg 2-3 ครั้ง/สัปดาห์ หลังฟอกไต');
-        assert.strictEqual(noHR.rows.am.dose, '1000 mg 2-3 ครั้ง/สัปดาห์ หลังฟอกไต');
+        assert.strictEqual(noHR.rows.s.dose, '1000 mg 2-3 ครั้ง/สัปดาห์ (ถ้าฟอกไต ให้หลังฟอกไต)');
+        assert.strictEqual(noHR.rows.am.dose, '1000 mg 2-3 ครั้ง/สัปดาห์ (ถ้าฟอกไต ให้หลังฟอกไต)');
+        assert.ok(noHR.note.includes('Streptomycin (S): 1000 mg 2-3 ครั้ง/สัปดาห์ (ถ้าฟอกไต ให้หลังฟอกไต)'), 'Note carries the conditional dialysis timing');
+        // No H or R in 18-24 SE + Lfx: no R/H re-challenge on screen or in the note
+        assert.ok(!noHR.note.includes('Re-challenge เมื่อ'), 'No sequential R/H re-challenge for SE + Lfx');
+        assert.ok(noHR.note.includes('ไม่ re-challenge H หรือ R'));
+        assert.ok(!noHR.stepsShown, 'Sequential steps hidden for SE + Lfx');
+        assert.ok(noHR.scope.textContent.includes('ไม่ re-challenge H หรือ R') && noHR.scope.style.display !== 'none');
         assert.strictEqual(noHR.rows.lfx.dose, '1000 mg (3 วัน/สัปดาห์)');
         assert.strictEqual(noHR.rows.e.dose, '1200 mg (3 วัน/สัปดาห์)');
 
