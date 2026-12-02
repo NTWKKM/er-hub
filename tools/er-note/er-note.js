@@ -364,8 +364,10 @@
       window.ErNoteSidebar.refresh();
     }
   });
-  // Defer loadDraft so inline template scripts can render IX/TX containers first
-  setTimeout(loadDraft, 0);
+  // Load the draft once every template script has run: it renders the IX/TX containers and listens for
+  // 'ernote:refresh'. A 0 ms timer is not enough, since a browser may run it between two <script> elements.
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', loadDraft);
+  else setTimeout(loadDraft, 0);
 
   /* ---- Public API (for sidebar + investigation/treatment modules) ---- */
   window.ErNote = {

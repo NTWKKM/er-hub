@@ -552,6 +552,44 @@ describe('Review follow-up (v3.12.0)', () => {
             assert.equal([...radios(again)].findIndex(r => r.checked), idx, `${group} band ${idx} after edit`);
         }
     });
+    test('sepsis: a band restored without its position is flagged for review until chosen again', async () => {
+        const radios = w => w.document.querySelectorAll('input[name="news2-rr"]');
+        const flagged = w => Boolean(radios(w)[0].closest('.field-row').querySelector('.band-review'));
+        const w = await load('tools/er-note/sepsis.html');
+        radios(w)[0].click(); // ≤8 by hand
+        set(w, 'sepsis-hr', 70); // pick in a group with no shared points: no flag there
+        const old = savedDraft(w);
+        const key = Object.keys(old.storage).find(k => k.startsWith('ernote-draft-sepsis-'));
+        const data = JSON.parse(old.storage[key]);
+        delete data['score-band-index']; // as saved before band positions existed
+        old.storage[key] = JSON.stringify(data);
+        const again = await load('tools/er-note/sepsis.html', old);
+        await settle();
+        assert.equal(flagged(again), true);
+        assert.equal(text(again, 'news2-score'), '3'); // the points are right either way
+        // A later save keeps it unreviewed, so the next visit asks again
+        set(again, 'sepsis-temp', 37);
+        const third = await load('tools/er-note/sepsis.html', savedDraft(again));
+        await settle();
+        assert.equal(flagged(third), true);
+        radios(third)[0].click();
+        assert.equal(flagged(third), false);
+        const fourth = await load('tools/er-note/sepsis.html', savedDraft(third));
+        await settle();
+        assert.equal(flagged(fourth), false);
+        assert.equal([...radios(fourth)].findIndex(r => r.checked), 0);
+        // no flag for a group whose restored points no other band shares
+        assert.equal(Boolean(fourth.document.querySelector('input[name="news2-o2"]').closest('.field-row').querySelector('.band-review')), false);
+        fourth.clearNote();
+        assert.equal(fourth.document.querySelectorAll('.band-review').length, 0);
+    });
+    test('ER NOTE loads a draft only after every template script has run', () => {
+        // A 0 ms timer alone can fire between two <script> elements in a browser (not in jsdom), before the
+        // template renders its IX/TX fields or listens for 'ernote:refresh'
+        const src = read('tools/er-note/er-note.js');
+        assert.match(src, /addEventListener\('DOMContentLoaded', loadDraft\)/);
+        assert.doesNotMatch(src, /^\s*setTimeout\(loadDraft, 0\);/m);
+    });
     test('sepsis: a draft saved before ownership was stored keeps every choice it restores', async () => {
         const w = await load('tools/er-note/sepsis.html');
         $(w, 'sirs-rr').click();

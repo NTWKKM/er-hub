@@ -71,7 +71,8 @@
   <!-- SIRS boxes and NEWS2/MEWS groups the user set by hand (JSON list of ids and group names);
        saved with the draft so ownership is never guessed -->
   <input type="hidden" id="score-manual-ids" value="">
-  <!-- Position of the checked band in each NEWS2/MEWS group: the draft keeps only points, and ≤8 and ≥25 share 3 -->
+  <!-- Position of the checked band in each NEWS2/MEWS group: the draft keeps only points, and ≤8 and ≥25 share 3.
+       -1 marks a band restored from a draft without positions that the clinician has not yet reviewed. -->
   <input type="hidden" id="score-band-index" value="">
   <div class="score-box score-line" id="sirs-line" data-copy="SIRS: 0/4">SIRS: <span id="sirs-score">0</span>/4</div>
 
@@ -384,12 +385,30 @@ function storeOwnership(){
   const bands = {};
   Object.keys(SCORE_BANDS).forEach(name => {
     const i = [...bandRadios(name)].findIndex(r => r.checked);
-    if (i >= 0) bands[name] = i;
+    if (i >= 0) bands[name] = reviewGroups.has(name) ? -1 : i; // a later save must not settle an unreviewed band
   });
   bandField.value = JSON.stringify(bands);
 }
+// null: the draft predates saved band positions
 function storedBands(){
-  try { const b = JSON.parse(bandField.value); return b && typeof b === 'object' && !Array.isArray(b) ? b : {}; } catch(e){ return {}; }
+  try { const b = JSON.parse(bandField.value); return b && typeof b === 'object' && !Array.isArray(b) ? b : null; } catch(e){ return null; }
+}
+
+// A band whose points another band of the group shares, restored without its position, may be the wrong
+// one: the clinician is asked to check it until they choose a band in that group.
+const reviewGroups = new Set();
+function flagReview(name, on){
+  const row = bandRadios(name)[0].closest('.field-row');
+  let note = row.querySelector('.band-review');
+  if (on) reviewGroups.add(name); else reviewGroups.delete(name);
+  if (on && !note){
+    note = document.createElement('div');
+    note.className = 'field-note band-review';
+    note.setAttribute('role', 'status');
+    note.textContent = 'ตรวจสอบช่วงที่เลือก: draft เดิมบันทึกเฉพาะคะแนน และมีช่วงอื่นที่ได้คะแนนเท่ากัน กรุณาเลือกช่วงที่ถูกต้องอีกครั้ง';
+    row.querySelector('.radio-group').after(note);
+  }
+  if (!on && note) note.remove();
 }
 function storedOwnership(){
   try { const ids = JSON.parse(ownershipField.value); return Array.isArray(ids) ? ids : null; } catch(e){ return null; }
@@ -431,8 +450,11 @@ function relinkVitals(){
     const radios = bandRadios(name);
     radios.forEach(r => delete r.dataset.autoLinked);
     // Loading checks every radio with the saved points and the last one wins: put back the band saved
-    const saved = radios[savedBands[name]];
-    if (saved && checkedRadio(name) && saved.value === checkedRadio(name).value) saved.checked = true;
+    const restored = checkedRadio(name);
+    const saved = savedBands && radios[savedBands[name]];
+    if (saved && restored && saved.value === restored.value) saved.checked = true;
+    const shared = restored && [...radios].filter(r => r.value === restored.value).length > 1;
+    flagReview(name, Boolean(shared && (!savedBands || savedBands[name] === -1)));
     const checked = checkedRadio(name);
     if (!checked || !manualIds || manualIds.includes(name)) return; // manual, or nothing chosen
     // Script-owned: a draft stores points only, so put the choice back on the measured band
@@ -440,6 +462,7 @@ function relinkVitals(){
     const band = idx === null ? checked : radios[idx];
     band.checked = true;
     band.dataset.autoLinked = 'true';
+    if (idx !== null) flagReview(name, false); // the vital sign settles which band it is
   });
   storeOwnership();
 }
@@ -453,6 +476,7 @@ document.getElementById('er-form').addEventListener('reset', () => {
   SIRS_AUTO_IDS.forEach(id => delete document.getElementById(id).dataset.manual);
   ownershipField.value = '[]';
   bandField.value = '{}';
+  [...reviewGroups].forEach(name => flagReview(name, false));
 });
 
 function updateScores(evt){
@@ -460,7 +484,7 @@ function updateScores(evt){
   // A change event on a SIRS box or score radio is always the user's hand (script changes fire none)
   const el = evt && evt.type === 'change' ? evt.target : null;
   if (el && el.type === 'checkbox') el.dataset.manual = 'true';
-  if (el && el.type === 'radio') delete el.dataset.autoLinked;
+  if (el && el.type === 'radio') { delete el.dataset.autoLinked; flagReview(el.name, false); }
   if (el) storeOwnership();
   autoLinkVitals();
 

@@ -424,7 +424,7 @@ Similarly, standalone tools in `tools/` (like `nihss.html` and `Urgent-Clinic-Ho
 - **Context**: The prototype pages had defects of the same kinds as ADR-48, and V1 and V2 of NSTEMI and Antivenom carried copies of the same drug rules that had already drifted.
 - **Decision** (requested by the physician):
   1. A drug rule used by two pages lives in `shared/`: `nstemi-anticoag.js`, `antivenom-data.js`. eGFR is `CLINICAL_ENGINE.calcEGFRExact`, with no copy in `abx-engine.js`. The NSTEMI inline enoxaparin fallback for cached engines goes: code is network-first now.
-  2. A page recomputes its scores whenever fields change by script: ER NOTE fires `ernote:refresh` after a draft loads or clears, and templates listen.
+  2. A page recomputes its scores whenever fields change by script: ER NOTE fires `ernote:refresh` after a draft loads or clears, and templates listen. The draft loads at `DOMContentLoaded`, after every template script has rendered its fields and added its listener.
   3. Status is kept as state, not parsed back from display text (bite risk box).
   4. Anaphylaxis adjuncts follow the standards: none ticked by default except IV fluid; pediatric doses under 12 years (Resuscitation Council UK table and UK MOD CGO for chlorpheniramine, hydrocortisone, salbutamol; CHOP pathway for famotidine, dexamethasone, glucagon). Ranitidine is adult only: no pediatric dose was found in the sources read.
   5. TB doses follow the Thai NTP guideline 2021 (Tables 5.9 and 9.2).
