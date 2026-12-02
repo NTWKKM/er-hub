@@ -501,14 +501,14 @@ test('TB Weight-Based Dosing Calculator Clinical Verification', async (t) => {
         assert.strictEqual(interim.rows.am.rx, '15 (15-20) mg/kg/day • max 1 g');
         assert.ok(interim.note.includes('Ethambutol (E): 1000 mg/day [15 (15-20) mg/kg/day • max 1,200 mg]'), 'Note carries the recommended dose');
         assert.ok(!interim.warning.includes('เพื่อดูขนาดยาสูตรทางเลือก'), 'No pointer to the option once it is chosen');
-        // Re-challenge needs ALT < 2x ULN, total bilirubin < 1.5 mg/dL and resolved symptoms (NTP 2021 p. 62)
+        // Re-challenge needs AST/ALT < 2x ULN, total bilirubin < 1.5 mg/dL and resolved symptoms (NTP 2021 p. 62)
         // NTP 2021 order: H -> R -> Z at full dose, 1 week apart, labs within 1 week of each
-        assert.ok(interim.note.includes('Re-challenge เมื่อ ALT < 2x ULN, total bilirubin < 1.5 mg/dL และอาการหายแล้ว: H → 1 สัปดาห์ → R → 1 สัปดาห์ → Z'));
+        assert.ok(interim.note.includes('Re-challenge เมื่อ AST/ALT < 2x ULN, total bilirubin < 1.5 mg/dL และอาการหายแล้ว: H → 1 สัปดาห์ → R → 1 สัปดาห์ → Z'));
         assert.ok(interim.note.includes('ตรวจ AST/ALT และ total bilirubin ภายใน 1 สัปดาห์หลังเพิ่มยาแต่ละตัว'));
         assert.ok(interim.note.includes('ห้าม re-challenge ถ้าเป็น fulminant hepatitis'));
         assert.ok(interim.stepsShown && interim.scope.style.display === 'none', 'Interim shows the general steps without a caveat');
         // The interim summary (screen and note) restarts drugs only under the full re-challenge condition
-        const fullCondition = 'จนกว่า ALT < 2x ULN, total bilirubin < 1.5 mg/dL และอาการหายแล้ว แล้วเริ่มยาใหม่ทีละตัว';
+        const fullCondition = 'จนกว่า AST/ALT < 2x ULN, total bilirubin < 1.5 mg/dL และอาการหายแล้ว แล้วเริ่มยาใหม่ทีละตัว';
         assert.ok(interim.summary.includes(fullCondition), 'Interim summary requires resolved symptoms');
         assert.ok(interim.note.includes(`Hepatitis / DILI Regimen [E + Lfx + S (หรือ Am)]: ชั่วคราว ${fullCondition}`), 'Note summary requires resolved symptoms');
 
@@ -525,9 +525,12 @@ test('TB Weight-Based Dosing Calculator Clinical Verification', async (t) => {
         const noH = runHep('no-h');
         assert.deepStrictEqual(Object.keys(noH.rows), ['r', 'z', 'e']);
         assert.strictEqual(noH.rows.z.dose, '1500 mg/day');
-        assert.ok(noH.note.includes('R → 1 สัปดาห์ → Z; ไม่เริ่ม H ซ้ำ'), 'No H re-start when H is implicated');
+        assert.ok(noH.note.includes('; ไม่เริ่ม H ซ้ำ (H เป็นสาเหตุ)'), 'No H re-start when H is implicated');
         assert.ok(!noH.note.includes('H →') && !noH.note.includes('→ H'));
         assert.ok(noH.scope.textContent.includes('ไม่เริ่ม H ซ้ำ'));
+        // Prior jaundice still bars Z when H is out, and the 2HRE/7HR fallback is unavailable: screen and note agree
+        assert.ok(noH.note.includes('R → 1 สัปดาห์ → Z (ถ้าเคยตัวเหลือง ไม่เริ่ม Z และใช้ 2HRE/7HR ไม่ได้ — ปรึกษาผู้เชี่ยวชาญ)'));
+        assert.ok(noH.scope.textContent.includes('ถ้าเคยตัวเหลือง ไม่เริ่ม Z และใช้ 2HRE / 7HR ไม่ได้'));
         const noR = runHep('no-r');
         assert.ok(noR.summary.startsWith('2HES / 10HE'));
         assert.deepStrictEqual(Object.keys(noR.rows), ['h', 'e', 's', 'am']);
