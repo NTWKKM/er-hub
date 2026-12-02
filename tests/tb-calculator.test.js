@@ -556,11 +556,45 @@ test('TB Weight-Based Dosing Calculator Clinical Verification', async (t) => {
         assert.strictEqual(ped.rows.r.dose, '300 mg/day');
         assert.strictEqual(runHep('interim', { weight: 20, type: 'pediatric' }).rows.lfx.rx, '15 mg/kg/day • max 1,500 mg');
 
-        // Standard regimen with hepatitis points to the new option
+        // Hepatitis on the standard regimen switches to the hepatitis regimen instead of warning over 2HRZE
         const dom = new JSDOM(html, { runScripts: 'dangerously' });
-        dom.window.document.getElementById('tb-liver').value = 'abnormal';
+        const doc = dom.window.document;
+        doc.getElementById('tb-weight').value = 50;
         dom.window.calculateTBDoses();
-        assert.ok(dom.window.document.getElementById('clinical-warning').innerHTML.includes('ช่วงตับอักเสบ (Hepatitis / DILI)'));
+        assert.ok(doc.getElementById('result-adult').classList.contains('active'), 'Normal liver starts on the standard regimen');
+        doc.getElementById('tb-liver').value = 'abnormal';
+        dom.window.calculateTBDoses();
+        const special = doc.getElementById('tb-special');
+        assert.strictEqual(special.value, 'hepatitis', 'Select moves to the hepatitis regimen');
+        assert.ok(special.querySelector('option[value="none"]').disabled, 'Standard regimen cannot be chosen with hepatitis');
+        assert.ok(doc.getElementById('result-hepatitis').classList.contains('active'), 'Hepatitis box replaces the standard box');
+        assert.ok(!doc.getElementById('result-adult').classList.contains('active'));
+        assert.deepStrictEqual([...doc.querySelectorAll('#hep-dose-output tr[data-drug]')].map(tr => tr.dataset.drug), ['e', 'lfx', 's', 'am'], 'Starts on the interim non-hepatotoxic regimen');
+        assert.ok(!doc.getElementById('clinical-warning').innerHTML.includes('ตับอักเสบ'), 'No liver warning over the liver regimen');
+        assert.strictEqual(doc.getElementById('clinical-warning').style.display, 'none');
+        const noZWarn = (() => { doc.getElementById('tb-hep-regimen').value = 'no-z'; dom.window.calculateTBDoses(); return doc.getElementById('inline-warn-hepatitis').innerHTML; })();
+        assert.ok(!noZWarn.includes('มีผลต่อตับ'), 'H/R in 2HRE/7HR do not trigger the "affects the liver" line inside the hepatitis box');
+        const hepNote = doc.getElementById('clinical-note-text').textContent;
+        assert.ok(hepNote.includes('Hepatitis / DILI Regimen [2HRE / 7HR]'));
+        assert.ok(!hepNote.includes('หลีกเลี่ยงยาทำลายตับ'), 'Note does not tell to avoid H/R/Z while prescribing them');
+        // Back to normal liver function returns to the standard regimen
+        doc.getElementById('tb-liver').value = 'normal';
+        dom.window.calculateTBDoses();
+        assert.strictEqual(special.value, 'none');
+        assert.ok(!special.querySelector('option[value="none"]').disabled);
+        assert.ok(doc.getElementById('result-adult').classList.contains('active'));
+        // A hepatitis regimen chosen with normal liver function (after DILI has resolved) stays chosen
+        special.value = 'hepatitis';
+        dom.window.calculateTBDoses();
+        assert.strictEqual(special.value, 'hepatitis');
+        assert.ok(doc.getElementById('result-hepatitis').classList.contains('active'));
+        // Other regimens keep their box with the liver warning
+        doc.getElementById('tb-liver').value = 'abnormal';
+        special.value = 'h-mono';
+        dom.window.calculateTBDoses();
+        assert.strictEqual(special.value, 'h-mono');
+        assert.ok(doc.getElementById('result-hmono').classList.contains('active'));
+        assert.ok(doc.getElementById('clinical-warning').innerHTML.includes('ตับอักเสบ'));
     });
 
 });

@@ -1160,9 +1160,10 @@
         const RENAL_ADJUST_DRUGS = ['z', 'e', 'am', 'lfx']; // Lfx 750-1000 mg 3x/week (MSF TB guide, Appendix 12)
         const HEPATOTOXIC_DRUGS = ['h', 'r', 'z', 'eto', 'pto'];
 
-        function getInlineRxWarning(drugKeysInRegimen) {
+        // skipLiver: the hepatitis box is itself the liver regimen, so it carries no "drug affects the liver" line.
+        function getInlineRxWarning(drugKeysInRegimen, { skipLiver = false } = {}) {
             const renal = document.getElementById('tb-renal').value;
-            const liver = document.getElementById('tb-liver').value;
+            const liver = skipLiver ? 'normal' : document.getElementById('tb-liver').value;
             let parts = [];
             if (renal === 'ckd-severe') {
                 const affected = drugKeysInRegimen.filter(k => RENAL_ADJUST_DRUGS.includes(k));
@@ -1182,13 +1183,24 @@
             return `<div class="inline-rx-warning" style="background:var(--clin-warn-bg);color:var(--clin-urgent-deep);padding:8px 12px;border-radius:6px;margin-bottom:10px;font-size:0.85em;line-height:1.5;">${parts.join('<br>')}</div>`;
         }
 
+        let lastLiver = null; // liver function at the previous calculation, to undo the automatic hepatitis switch
+
         function calculateTBDoses() {
             const weight = parseFloat(document.getElementById('tb-weight').value) || 0;
             const patientType = document.getElementById('tb-patient-type').value;
             const isPediatric = patientType === 'pediatric';
             const renal = document.getElementById('tb-renal').value;
             const liver = document.getElementById('tb-liver').value;
-            const special = document.getElementById('tb-special').value;
+
+            // Hepatitis replaces the standard regimen: the standard choice is disabled and the select moves to
+            // the hepatitis regimen, so the screen never shows 2HRZE with a liver warning. Back to normal liver
+            // function returns to the standard regimen. Other regimens (TPT, H-mono, MDR) keep their own boxes.
+            const specialSel = document.getElementById('tb-special');
+            specialSel.querySelector('option[value="none"]').disabled = liver === 'abnormal';
+            if (liver === 'abnormal' && specialSel.value === 'none') specialSel.value = 'hepatitis';
+            if (liver === 'normal' && lastLiver === 'abnormal' && specialSel.value === 'hepatitis') specialSel.value = 'none';
+            lastLiver = liver;
+            const special = specialSel.value;
 
             // Hide all result boxes first
             document.getElementById('result-adult').classList.remove('active');
@@ -1227,8 +1239,8 @@
             if (renal === 'ckd-severe') {
                 warnings.push(`<strong>ไตวายรุนแรง (CrCl &lt; 30 หรือฟอกไต):</strong> ปรับลดยา Z และ E เป็น <strong>3 วัน/สัปดาห์</strong> (ขนาด mg/kg เท่าเดิม — ถ้าฟอกไตให้กินหลังฟอกไต, ถ้าไม่ได้ฟอกไตให้กินตามตารางปกติเช่น จ-พ-ศ) ส่วน H และ R ให้ขนาดเดิมทุกวัน`);
             }
-            if (liver === 'abnormal') {
-                warnings.push(`<strong>ตับอักเสบ:</strong> หลีกเลี่ยงยาทำลายตับ (H, R, Z) หากเอนไซม์ตับสูงกว่า 3 เท่า ควรพิจารณาสูตรปราศจากยาทำลายตับ (เช่น SE Lfx)${special === 'hepatitis' ? '' : ' — เลือกสูตร "ช่วงตับอักเสบ (Hepatitis / DILI)" ในช่องสูตรพิเศษเพื่อดูขนาดยาสูตรทางเลือก'}`);
+            if (liver === 'abnormal' && special !== 'hepatitis') {
+                warnings.push(`<strong>ตับอักเสบ:</strong> หลีกเลี่ยงยาทำลายตับ (H, R, Z) หากเอนไซม์ตับสูงกว่า 3 เท่า ควรพิจารณาสูตรปราศจากยาทำลายตับ (เช่น SE Lfx)`);
             }
 
             if (warnings.length > 0) {
@@ -1445,7 +1457,7 @@
             document.getElementById('inline-warn-tpt').innerHTML = getInlineRxWarning(['h']);
             document.getElementById('inline-warn-mdr-shorter').innerHTML = getInlineRxWarning(['pto','z','h','e','lfx','mfx','cfz','bdq']);
             document.getElementById('inline-warn-hmono').innerHTML = getInlineRxWarning(['r','z','e','lfx','h']);
-            document.getElementById('inline-warn-hepatitis').innerHTML = getInlineRxWarning(hepRegimen.drugs.filter(k => k !== 'am')); // Am frequency sits in its own dose cell
+            document.getElementById('inline-warn-hepatitis').innerHTML = getInlineRxWarning(hepRegimen.drugs.filter(k => k !== 'am'), { skipLiver: true }); // Am frequency sits in its own dose cell
 
             // Display Logic
             if (special === 'tpt') {
@@ -1605,7 +1617,7 @@
             if (special === 'mdr-longer' && document.querySelector('.mdr-drug[value="am"]:checked') && renal === 'ckd-severe') {
                 rxNote += `⚠️ Amikacin (Nephrotoxic): ไตวายรุนแรง ปรับเป็น 2-3 ครั้ง/สัปดาห์ (ถ้าฟอกไต ให้หลังฟอกไต) (ควรปรึกษาเภสัชกร)\n`;
             }
-            if (liver === 'abnormal') {
+            if (liver === 'abnormal' && special !== 'hepatitis') {
                 rxNote += `⚠️ หมายเหตุภาวะตับ: เอนไซม์ตับสูง >3x หลีกเลี่ยงยาทำลายตับ (H, R, Z)\n`;
             }
 
