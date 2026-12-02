@@ -2870,9 +2870,9 @@
 
         if (etiology === 'toxicology_salicylate') {
             salicylateCard.style.display = 'block';
-            const salRep = ELECTROLYTE_ENGINE.calcSalicylateAlkalinization({ weightKg: weight || 60, formulation: bicarbForm });
+            const salRep = ELECTROLYTE_ENGINE.calcSalicylateAlkalinization({ weightKg: weight, formulation: bicarbForm });
             document.getElementById('disp-salicylate-recipe').textContent = salRep.recipe;
-            document.getElementById('disp-salicylate-rate').textContent = weight === null ? ENTER_WEIGHT : salRep.recommendedRateMlHr;
+            document.getElementById('disp-salicylate-rate').textContent = salRep.recommendedRateMlHr ?? ENTER_WEIGHT;
         } else {
             salicylateCard.style.display = 'none';
         }
@@ -3458,13 +3458,12 @@
             const zeroReplacement = !isSalicylate && etiology !== 'dka' && bicarbDeficit !== null && bicarbDeficit.halfDeficitMeq === 0;
             if (indicated && isSalicylate) {
                 // Same weight check and rate as the on-screen salicylate card
-                const salWeight = weight.trim() !== '' ? parseFloat(weight) : null;
-                const salRep = ELECTROLYTE_ENGINE.calcSalicylateAlkalinization({ weightKg: salWeight || 60, formulation: document.getElementById('acid-formulation').value });
+                const salRep = ELECTROLYTE_ENGINE.calcSalicylateAlkalinization({ weightKg: parseFloat(weight), formulation: document.getElementById('acid-formulation').value });
                 ordersList.push(`
                     <tr>
                         <td><strong style="color:var(--clin-neuro);">Metabolic Acidosis</strong> (${acidLabs})</td>
                         <td>${[bicarbDecision.summary, ...bicarbDecision.cautions].join('<br>')}<br>${salRep.recipe}</td>
-                        <td>${salWeight === null ? ENTER_WEIGHT : `<strong>${salRep.recommendedRateMlHr}</strong>`}</td>
+                        <td>${salRep.recommendedRateMlHr === null ? ENTER_WEIGHT : `<strong>${salRep.recommendedRateMlHr}</strong>`}</td>
                         <td>Urine pH q1-2h, ABG / VBG q2h, Serum K⁺ q2-4h</td>
                     </tr>
                 `);

@@ -101,7 +101,7 @@ Domain model and ubiquitous language for the ER Standing Order Hub — MNRH Emer
 | HRIG auto-calc | 20 IU/kg, max 1500 IU | WHO EML + MIMS Thailand |
 | Fentanyl absolute ceiling | 500 mcg/hr regardless of weight | Drug safety ceiling in `drug-data.js` `absoluteMaxPerHour` |
 | Burn Fluid Age Cutoff | Age $< 13\text{y} \to 3\text{ mL/kg/\%}$; Age $\ge 13\text{y} \to 2\text{ mL/kg/\%}$ | ATLS 11th Edition Table 9-1 |
-| Burn catch-up ceiling | Late-arrival rate ≤ 2 × (24 h total / 16), the shock +25% rate included; formula value shown beside it | Local safety rule (ADR-48) |
+| Burn catch-up ceiling | Late-arrival rate ≤ 2 × (24 h total / 16), rounded down, the shock +25% rate included; formula value shown beside it | Local safety rule (ADR-48) |
 | TB renal (CrCl < 30 / HD) | Z 20–30 and E 15–20 mg/kg, 3 days/week (shown as 25 and 15 mg/kg, max 2,000 and 1,200 mg); Lfx 3 days/week | NTP 2021 Table 5.9; MSF TB guide App. 12 |
 | TB preventive, children | < 10 y: H 10, R 15 mg/kg; ≥ 10 y: H 5, R 10 mg/kg; 1HP ≥ 13 y | NTP 2021 Table 9.2 |
 | TB weight bands | Looked up by completed kg; 3HP has no dose for a child < 10 kg or an adult < 30 kg | ADR-48 |

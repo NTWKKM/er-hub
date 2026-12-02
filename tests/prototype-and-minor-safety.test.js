@@ -513,6 +513,58 @@ describe('Review follow-up (v3.12.0)', () => {
         w.copyEMRSummary();
         assert.match(w.copied, /Outcome: In Progress/);
     });
+    test('burn: the ceiling rounds down, never above twice the scheduled rate', () => {
+        const BurnEngine = require('../shared/burn-engine.js');
+        // 2 x 70 x 33 = 4,620 mL; twice the scheduled rate is 577.5 mL/hr
+        const f = BurnEngine.calculateFluidRequirements({ weightKg: 70, tbsaPct: 33, ageYears: 40, hoursElapsed: 7.5, isHypotensive: true });
+        assert.equal(f.first8hHourlyRate, 577);
+        assert.equal(BurnEngine.calculateFluidRequirements({ weightKg: 70, tbsaPct: 33, ageYears: 40, hoursElapsed: 7.5 }).first8hHourlyRate, 577);
+    });
+    test('electrolyte: a zero weight gives no salicylate rate, on screen or on paper', async () => {
+        const { ELECTROLYTE_ENGINE } = require('../shared/electrolyte-engine.js');
+        [0, -5, NaN, undefined].forEach(weightKg => assert.equal(ELECTROLYTE_ENGINE.calcSalicylateAlkalinization({ weightKg }).recommendedRateMlHr, null));
+        const w = await load('tools/electrolyte-hub.html');
+        setAll(w, { 'pt-weight': 0, 'fs-hco3': 12, 'fs-ph': 7.30, 'acid-etiology': 'toxicology_salicylate' });
+        assert.match(text(w, 'disp-salicylate-rate'), /enter weight/);
+        assert.doesNotMatch(printed(w), /mL\/hr \(1\.5/);
+        set(w, 'pt-weight', 45);
+        assert.match(text(w, 'disp-salicylate-rate'), /^120 mL\/hr/); // 90 raised to the 120 floor, as before
+    });
+    test('sepsis: a NEWS2 band chosen by hand stays after reload, even when it matches the vital sign', async () => {
+        const band = w => [...w.document.querySelectorAll('input[name="news2-rr"]')].findIndex(r => r.checked);
+        const w = await load('tools/er-note/sepsis.html');
+        w.document.querySelectorAll('input[name="news2-rr"]')[4].click(); // ≥25 by hand, before RR is known
+        set(w, 'sepsis-rr', 30);
+        const again = await load('tools/er-note/sepsis.html', savedDraft(w));
+        await settle();
+        set(again, 'sepsis-rr', 16);
+        assert.equal(band(again), 4);
+    });
+    test('sepsis: a draft saved before ownership was stored keeps every choice it restores', async () => {
+        const w = await load('tools/er-note/sepsis.html');
+        $(w, 'sirs-rr').click();
+        setAll(w, { 'sepsis-rr': 24, 'sepsis-hr': 120 });
+        const old = savedDraft(w);
+        const key = Object.keys(old.storage).find(k => k.startsWith('ernote-draft-sepsis-'));
+        const data = JSON.parse(old.storage[key]);
+        delete data['score-manual-ids'];
+        old.storage[key] = JSON.stringify(data);
+        const again = await load('tools/er-note/sepsis.html', old);
+        await settle();
+        setAll(again, { 'sepsis-rr': 18, 'sepsis-hr': 70 });
+        assert.equal($(again, 'sirs-rr').checked, true);
+        assert.equal($(again, 'sirs-hr').checked, true);
+        assert.equal(again.document.querySelector('input[name="news2-hr"]:checked').closest('label').textContent.trim(), '111–130');
+        set(again, 'sepsis-temp', 39); // an unticked, unmet box still follows the vital signs
+        assert.equal($(again, 'sirs-temp').checked, true);
+    });
+    test('RSI: an adult IBW under 1 kg is rejected; a small infant keeps its volumes', async () => {
+        const w = await load('tools/rsi-checklist.html');
+        setAll(w, { age: 35, weight: 70, height: 97.7 }); // Devine ≈ 0.5 kg
+        assert.doesNotMatch(text(w, 'vent-results'), /mL/);
+        setAll(w, { age: 0, weight: 0.8, height: 35 });
+        assert.match(text(w, 'vent-results'), /5 - 6 mL/);
+    });
     test('RSI: an adult height that gives no IBW gives no tidal volume', async () => {
         const w = await load('tools/rsi-checklist.html');
         setAll(w, { age: 35, weight: 70, height: 90 });

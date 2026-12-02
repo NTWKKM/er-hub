@@ -199,7 +199,7 @@
 
     function catchUpRate(remainingMl, hoursLeft, total24hMl) {
         const formulaRate = Math.round(remainingMl / hoursLeft);
-        const ceiling = Math.round(CATCH_UP_MAX_MULTIPLE * total24hMl / 16);
+        const ceiling = Math.floor(CATCH_UP_MAX_MULTIPLE * total24hMl / 16); // down, never above 2x
         return { rate: Math.min(formulaRate, ceiling), formulaRate, isCapped: formulaRate > ceiling };
     }
 
@@ -215,7 +215,7 @@
         const remaining = Math.max(0, (isEarly ? half : total) - prehospital);
         const { rate, formulaRate, isCapped } = catchUpRate(remaining, hoursLeft, total);
         // Shock +25% obeys the same ceiling as catch-up; below it the full 25% stands
-        const ceiling = Math.round(CATCH_UP_MAX_MULTIPLE * total / 16);
+        const ceiling = Math.floor(CATCH_UP_MAX_MULTIPLE * total / 16);
         const shockRate = Math.min(Math.round(rate * 1.25), ceiling);
         const isShockCapped = Math.round(rate * 1.25) > ceiling;
 

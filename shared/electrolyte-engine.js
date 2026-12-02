@@ -697,18 +697,20 @@ const ELECTROLYTE_ENGINE = {
         };
     },
 
-    calcSalicylateAlkalinization: function({ weightKg = 60, formulation = '75' }) {
+    calcSalicylateAlkalinization: function({ weightKg, formulation = '75' }) {
+        // No weight is assumed: without a finite, positive weight there is no rate (recipe still given)
+        const hasWeight = Number.isFinite(weightKg) && weightKg > 0;
         const isThai = formulation === '75';
         const recipe = isThai
             ? '3.5 ampules (175 mL = 156 mEq) 7.5% NaHCO3 + 20 - 40 mEq KCl in 825-850 mL D5W (Total 1,000 mL)'
             : '3 ampules (150 mL = 150 mEq) 8.4% NaHCO3 + 20 - 40 mEq KCl in 850-1000 mL D5W (Total 1,000 mL)';
-        const rateMlHr = Math.round(weightKg * 2.0); // 1.5 - 2.0 mL/kg/hr -> ~150-250 mL/hr
+        const rateMlHr = hasWeight ? Math.round(weightKg * 2.0) : null; // 1.5 - 2.0 mL/kg/hr -> ~150-250 mL/hr
 
         return {
             targetUrinePh: '7.5 - 8.0',
             targetBloodPh: '≤ 7.55 (Do not exceed 7.55-7.60)',
             recipe: recipe,
-            recommendedRateMlHr: `${Math.max(120, Math.min(250, rateMlHr))} mL/hr (1.5 - 2.0 mL/kg/hr)`,
+            recommendedRateMlHr: hasWeight ? `${Math.max(120, Math.min(250, rateMlHr))} mL/hr (1.5 - 2.0 mL/kg/hr)` : null,
             potassiumMandate: 'MANDATORY: Keep serum K+ ≥ 4.0 - 4.5 mEq/L. Hypokalemia triggers renal H+/K+ ATPase exchange, causing paradoxical aciduria and failure of alkalinization.',
             monitoringSchedule: 'Urine pH q1-2h, ABG/VBG q2h, Serum K+/Na+ q2-4h, Salicylate level q2-4h until falling.',
             dialysisTriggers: [
