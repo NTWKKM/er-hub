@@ -507,6 +507,10 @@ test('TB Weight-Based Dosing Calculator Clinical Verification', async (t) => {
         assert.ok(interim.note.includes('ตรวจ AST/ALT และ total bilirubin ภายใน 1 สัปดาห์หลังเพิ่มยาแต่ละตัว'));
         assert.ok(interim.note.includes('ห้าม re-challenge ถ้าเป็น fulminant hepatitis'));
         assert.ok(interim.stepsShown && interim.scope.style.display === 'none', 'Interim shows the general steps without a caveat');
+        // The interim summary (screen and note) restarts drugs only under the full re-challenge condition
+        const fullCondition = 'จนกว่า ALT < 2x ULN, total bilirubin < 1.5 mg/dL และอาการหายแล้ว แล้วเริ่มยาใหม่ทีละตัว';
+        assert.ok(interim.summary.includes(fullCondition), 'Interim summary requires resolved symptoms');
+        assert.ok(interim.note.includes(`Hepatitis / DILI Regimen [E + Lfx + S (หรือ Am)]: ชั่วคราว ${fullCondition}`), 'Note summary requires resolved symptoms');
 
         // Z implicated: 2HRE/7HR, no Z
         const noZ = runHep('no-z');

@@ -1137,7 +1137,7 @@
         const RECHALLENGE_WHEN = 'ALT < 2x ULN, total bilirubin < 1.5 mg/dL และอาการหายแล้ว';
         const HEP_REGIMENS = {
             'interim': { code: 'E + Lfx + S (หรือ Am)', drugs: ['e', 'lfx', 's', 'am'],
-                duration: 'ชั่วคราว จนกว่า ALT < 2 เท่า และ total bilirubin < 1.5 mg/dL แล้วเริ่มยาใหม่ทีละตัว (ไม่นับเป็นระยะการรักษา)',
+                duration: `ชั่วคราว จนกว่า ${RECHALLENGE_WHEN} แล้วเริ่มยาใหม่ทีละตัว (ไม่นับเป็นระยะการรักษา)`,
                 rechallenge: { scope: '', note: `H → 1 สัปดาห์ → R → 1 สัปดาห์ → Z (เลี่ยง Z ถ้าเคยตัวเหลือง)` } },
             'no-z':    { code: '2HRE / 7HR', drugs: ['h', 'r', 'e'],
                 duration: 'H + R + E 2 เดือน ต่อด้วย H + R 7 เดือน (รวม 9 เดือน)',
