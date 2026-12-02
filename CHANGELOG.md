@@ -17,8 +17,8 @@ Second half of the audit (ADR-49): prototype pages, minor defects, dead code and
 - **Portal:** the legacy redirect forwards no query, which could hold the HN.
 - **Shared instead of copied:** `shared/antivenom-data.js` and `shared/nstemi-anticoag.js` serve V1 and V2; eGFR has one implementation (`calcEGFRExact`); one copy of the print logo. The NSTEMI V2 blank form now has V1's dotted heparin lines.
 - **Removed:** the float print bar, unused engine functions and their tests, the NSTEMI enoxaparin fallback, unused CSS, variables and parameters.
-- **Review follow-up:** the burn shock +25% rate stays under the 2× catch-up ceiling and states the cap. The drip calculator clears a weight alert when the drug is cleared. The salicylate rate needs a positive weight (no 60 kg fallback), on screen and in print, and a bicarbonate replacement shown as 0 mEq prints no rate and is flagged for review. Sepsis saves which SIRS boxes and NEWS2/MEWS bands were set by hand with the draft (older drafts keep every restored choice), and RR 30 selects ≥25, not ≤8 with the same points. Undoing ROSC restores the status shown. RSI shows no tidal volume from an adult IBW under 1 kg. The burn ceiling rounds down.
-- **Tests:** 819 pass (`tests/prototype-and-minor-safety.test.js`, 59 new). SW cache `er-hub-v144`.
+- **Review follow-up:** the burn shock +25% rate stays under the 2× catch-up ceiling and states the cap. The drip calculator clears a weight alert when the drug is cleared. The salicylate rate needs a positive weight (no 60 kg fallback), on screen and in print, and a bicarbonate replacement shown as 0 mEq prints no rate and is flagged for review. Sepsis saves which SIRS boxes and NEWS2/MEWS bands were set by hand with the draft (older drafts keep every restored choice), with the band's position, so RR 30 selects ≥25 and a hand-picked ≤8 reloads as ≤8, though both score 3. Undoing ROSC restores the status shown. RSI shows no tidal volume from an adult IBW under 1 kg. The burn ceiling rounds down.
+- **Tests:** 820 pass (`tests/prototype-and-minor-safety.test.js`, 60 new). SW cache `er-hub-v144`.
 
 ## [3.11.4] — 2026-12-01
 
