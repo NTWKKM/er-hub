@@ -71,6 +71,8 @@
   <!-- SIRS boxes and NEWS2/MEWS groups the user set by hand (JSON list of ids and group names);
        saved with the draft so ownership is never guessed -->
   <input type="hidden" id="score-manual-ids" value="">
+  <!-- Position of the checked band in each NEWS2/MEWS group: the draft keeps only points, and ≤8 and ≥25 share 3 -->
+  <input type="hidden" id="score-band-index" value="">
   <div class="score-box score-line" id="sirs-line" data-copy="SIRS: 0/4">SIRS: <span id="sirs-score">0</span>/4</div>
 
   <div class="field-row" style="margin-top:14px"><label>NEWS2 — RR (/min)</label>
@@ -373,11 +375,21 @@ const checkedRadio = name => document.querySelector('input[name="'+name+'"]:chec
 
 const SIRS_AUTO_IDS = Object.keys(sirsFromVitals({}));
 const ownershipField = document.getElementById('score-manual-ids');
+const bandField = document.getElementById('score-band-index');
 // Manual: a SIRS box the user touched, or a score group whose checked band the script did not set
 function storeOwnership(){
   const sirs = SIRS_AUTO_IDS.filter(id => document.getElementById(id).dataset.manual);
   const groups = Object.keys(SCORE_BANDS).filter(name => { const c = checkedRadio(name); return c && !c.dataset.autoLinked; });
   ownershipField.value = JSON.stringify(sirs.concat(groups));
+  const bands = {};
+  Object.keys(SCORE_BANDS).forEach(name => {
+    const i = [...bandRadios(name)].findIndex(r => r.checked);
+    if (i >= 0) bands[name] = i;
+  });
+  bandField.value = JSON.stringify(bands);
+}
+function storedBands(){
+  try { const b = JSON.parse(bandField.value); return b && typeof b === 'object' && !Array.isArray(b) ? b : {}; } catch(e){ return {}; }
 }
 function storedOwnership(){
   try { const ids = JSON.parse(ownershipField.value); return Array.isArray(ids) ? ids : null; } catch(e){ return null; }
@@ -414,9 +426,13 @@ function relinkVitals(){
     if (manual) cb.dataset.manual = 'true'; else delete cb.dataset.manual;
     cb.classList.toggle('auto-filled', !manual && cb.checked);
   });
+  const savedBands = storedBands();
   Object.keys(SCORE_BANDS).forEach(name => {
     const radios = bandRadios(name);
     radios.forEach(r => delete r.dataset.autoLinked);
+    // Loading checks every radio with the saved points and the last one wins: put back the band saved
+    const saved = radios[savedBands[name]];
+    if (saved && checkedRadio(name) && saved.value === checkedRadio(name).value) saved.checked = true;
     const checked = checkedRadio(name);
     if (!checked || !manualIds || manualIds.includes(name)) return; // manual, or nothing chosen
     // Script-owned: a draft stores points only, so put the choice back on the measured band
@@ -436,6 +452,7 @@ function relinkVitals(){
 document.getElementById('er-form').addEventListener('reset', () => {
   SIRS_AUTO_IDS.forEach(id => delete document.getElementById(id).dataset.manual);
   ownershipField.value = '[]';
+  bandField.value = '{}';
 });
 
 function updateScores(evt){

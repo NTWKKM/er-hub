@@ -540,6 +540,18 @@ describe('Review follow-up (v3.12.0)', () => {
         set(again, 'sepsis-rr', 16);
         assert.equal(band(again), 4);
     });
+    test('sepsis: both equal-score bands chosen by hand reload as chosen (≤8 and ≥25 both score 3)', async () => {
+        for (const [group, idx] of [['news2-rr', 0], ['news2-rr', 4], ['news2-sbp', 0], ['news2-sbp', 4], ['mews-rr', 0], ['mews-rr', 3]]) {
+            const radios = w => w.document.querySelectorAll(`input[name="${group}"]`);
+            const w = await load('tools/er-note/sepsis.html');
+            radios(w)[idx].click();
+            const again = await load('tools/er-note/sepsis.html', savedDraft(w));
+            await settle();
+            assert.equal([...radios(again)].findIndex(r => r.checked), idx, `${group} band ${idx}`);
+            set(again, 'sepsis-temp', 37); // a later vital-sign change leaves it alone
+            assert.equal([...radios(again)].findIndex(r => r.checked), idx, `${group} band ${idx} after edit`);
+        }
+    });
     test('sepsis: a draft saved before ownership was stored keeps every choice it restores', async () => {
         const w = await load('tools/er-note/sepsis.html');
         $(w, 'sirs-rr').click();
@@ -548,6 +560,7 @@ describe('Review follow-up (v3.12.0)', () => {
         const key = Object.keys(old.storage).find(k => k.startsWith('ernote-draft-sepsis-'));
         const data = JSON.parse(old.storage[key]);
         delete data['score-manual-ids'];
+        delete data['score-band-index'];
         old.storage[key] = JSON.stringify(data);
         const again = await load('tools/er-note/sepsis.html', old);
         await settle();
