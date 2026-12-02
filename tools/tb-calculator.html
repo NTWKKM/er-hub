@@ -555,6 +555,7 @@
                                 <option value="none">สูตรมาตรฐาน (Standard CPG Regimen)</option>
                                 <option value="tpt">ยารักษาวัณโรคแฝง (TPT Regimens)</option>
                                 <option value="h-mono">ดื้อยา Isoniazid (H-mono resistance)</option>
+                                <option value="hepatitis">ช่วงตับอักเสบ — สูตรยาทางเลือก (Hepatitis / DILI)</option>
                                 <option value="mdr-bpal">MDR/RR-TB — BPaL/BPaLM (6-month WHO 2025/2026)</option>
                                 <option value="mdr-shorter">MDR/RR-TB — Shorter All-Oral Bdq Regimen</option>
                                 <option value="mdr-longer">MDR/RR-TB — Individualized Longer Regimen</option>
@@ -889,6 +890,42 @@
                 </div>
             </div>
 
+            <!-- Hepatitis / DILI Result Box -->
+            <div id="result-hepatitis" class="result-box">
+                <div class="result-header">
+                    <h2 class="result-header-title">สูตรยาวัณโรคช่วงตับอักเสบ (Hepatitis / DILI)</h2>
+                    <span class="meta-badge primary">WHO 2010 หัวข้อ 8.3–8.4</span>
+                </div>
+                <div id="inline-warn-hepatitis"></div>
+                <div style="background:var(--clin-warn-bg);color:var(--clin-urgent-deep);padding:10px 12px;border-radius:6px;margin-bottom:12px;font-size:0.9em;line-height:1.5;">
+                   <strong>หยุดยา H, R, Z ทันที</strong> เมื่อ ALT ≥ 3 เท่าของค่าปกติร่วมกับอาการ (คลื่นไส้ อาเจียน ปวดท้อง ตัวเหลือง) หรือ ALT ≥ 5 เท่าแม้ไม่มีอาการ หรือ bilirubin ≥ 2 เท่า — ตรวจหาสาเหตุอื่น (viral hepatitis, alcohol, ยาอื่น) และปรึกษาผู้เชี่ยวชาญ
+                </div>
+
+                <div class="input-group-row" style="margin-bottom:12px;">
+                    <label for="tb-hep-regimen">เลือกสูตรตามสถานการณ์ (Regimen by Scenario):</label>
+                    <select id="tb-hep-regimen" class="form-select">
+                        <option value="interim">ระหว่างรอตับฟื้น (TB รุนแรง รอไม่ได้) — E + Lfx + S/Am</option>
+                        <option value="no-z">Z เป็นสาเหตุ / เคยตัวเหลือง (เลี่ยง Z) — 2HRE / 7HR</option>
+                        <option value="no-h">H เป็นสาเหตุ — 6-9 RZE</option>
+                        <option value="no-r">R เป็นสาเหตุ (ยาทำลายตับ 1 ตัว) — 2HES / 10HE</option>
+                        <option value="no-hr">ใช้ H และ R ไม่ได้ / โรคตับรุนแรงไม่คงที่ — 18-24 SE + Lfx</option>
+                    </select>
+                </div>
+
+                <div id="hep-regimen-summary" style="padding:8px 12px;font-weight:600;margin-bottom:12px;border-radius:6px;background:var(--color-paper-2);color:var(--color-ink-2);"></div>
+                <div id="hep-dose-output"></div>
+
+                <h3 style="font-size: 0.95rem; font-weight: 700; color: var(--color-ink-2); margin: 20px 0 10px 0; letter-spacing: 0.03em;">การเริ่มยาใหม่ทีละตัว (Sequential Re-challenge)</h3>
+                <ol style="margin:0 0 8px 0;padding-left:20px;line-height:1.6;font-size:0.92em;">
+                    <li>รอจน ALT &lt; 2 เท่าของค่าปกติ และอาการหายไป (ระหว่างนี้ให้สูตรชั่วคราวถ้า TB รุนแรง)</li>
+                    <li>เริ่ม <strong>Rifampicin</strong> (± Ethambutol) ขนาดเต็ม — ตรวจ ALT ซ้ำหลัง 3–7 วัน</li>
+                    <li>ALT ไม่ขึ้น → เพิ่ม <strong>Isoniazid</strong> — ตรวจ ALT ซ้ำหลัง 3–7 วัน</li>
+                    <li>ถ้าเคยตัวเหลืองหรือตับอักเสบรุนแรง <strong>ไม่ต้องเริ่ม Pyrazinamide</strong> แล้วใช้สูตร 2HRE / 7HR (รวม 9 เดือน)</li>
+                    <li>ALT ขึ้นซ้ำหลังเพิ่มยาตัวใด → หยุดยาตัวนั้น แล้วเลือกสูตรตามยาที่เป็นสาเหตุด้านบน</li>
+                </ol>
+                <p style="margin:8px 0 0 0;font-size:0.85em;color:var(--color-muted);line-height:1.5;">โรคตับเรื้อรังที่มีอยู่เดิม: ยิ่งโรคตับรุนแรงหรือไม่คงที่ ยิ่งใช้ยาทำลายตับน้อยตัว (2 ตัว: 2HRE/7HR หรือ 6-9 RZE → 1 ตัว: 2HES/10HE → ไม่มี: 18-24 SE + Lfx) และตรวจ LFT เป็นระยะ</p>
+            </div>
+
             <!-- EMR Note -->
             <div class="emr-section">
                 <div class="emr-header">
@@ -911,6 +948,7 @@
                         <ul style="margin:0; padding-left:18px;">
                             <li><strong>Thailand CPG for Tuberculosis 2565 (2022) &amp; 2561 (2018):</strong> สำนักวัณโรค กรมควบคุมโรค กระทรวงสาธารณสุข — First-line 4-FDC weight bands (30-39 kg: 2 tabs, 40-54 kg: 3 tabs, 55-70 kg: 4 tabs, &gt;70 kg: 5 tabs). Pediatric dispersible FDC (RHZ 75/50/40 mg &amp; RH 75/50 mg).</li>
                             <li><strong>MDR/RR-TB Regimens:</strong> WHO 2025/2026 6-month all-oral BPaL (Bedaquiline + Pretomanid + Linezolid) / BPaLM (+ Moxifloxacin) for pulmonary MDR/RR-TB without prior exposure. Shorter Bedaquiline (9-11 months) and Longer Individualized Regimens per CPG 2022 Tables 6.3–6.6.</li>
+                            <li><strong>Hepatitis / DILI:</strong> WHO Treatment of Tuberculosis Guidelines 4th ed. (2010) sections 8.3–8.4 — interim non-hepatotoxic regimen, sequential re-challenge (R → H, omit Z after jaundice), and alternatives by implicated drug: 2HRE/7HR (Z), 6-9 RZE (H), 2HES/10HE (R), 18-24 SE + FQ (H and R).</li>
                             <li><strong>TB Preventive Treatment (TPT):</strong> 3HP (Rifapentine + INH once weekly for 12 weeks) / 1HP (daily for 1 month) per CPG 2022 Table 9.2.</li>
                         </ul>
                     </div>
@@ -1090,6 +1128,21 @@
             }
         }
 
+        // Regimens for hepatitis / DILI (WHO Treatment of TB 4th ed. 2010, sections 8.3-8.4).
+        // Each drug key is dosed by hepDrugDose() inside calculateTBDoses.
+        const HEP_REGIMENS = {
+            'interim': { code: 'E + Lfx + S (หรือ Am)', drugs: ['e', 'lfx', 's', 'am'],
+                duration: 'ชั่วคราว จนกว่า ALT < 2 เท่า แล้วเริ่มยาใหม่ทีละตัว (ไม่นับเป็นระยะการรักษา)' },
+            'no-z':    { code: '2HRE / 7HR', drugs: ['h', 'r', 'e'],
+                duration: 'H + R + E 2 เดือน ต่อด้วย H + R 7 เดือน (รวม 9 เดือน)' },
+            'no-h':    { code: '6-9 RZE', drugs: ['r', 'z', 'e'],
+                duration: 'R + Z + E นาน 6-9 เดือน' },
+            'no-r':    { code: '2HES / 10HE', drugs: ['h', 'e', 's', 'am'],
+                duration: 'H + E + S 2 เดือน ต่อด้วย H + E 10 เดือน (รวม 12 เดือน)' },
+            'no-hr':   { code: '18-24 SE + Lfx', drugs: ['s', 'am', 'e', 'lfx'],
+                duration: 'S + E + Levofloxacin นาน 18-24 เดือน — ปรึกษาผู้เชี่ยวชาญ' }
+        };
+
         const RENAL_ADJUST_DRUGS = ['z', 'e', 'am', 'lfx']; // Lfx 750-1000 mg 3x/week (MSF TB guide, Appendix 12)
         const HEPATOTOXIC_DRUGS = ['h', 'r', 'z', 'eto', 'pto'];
 
@@ -1131,7 +1184,8 @@
             document.getElementById('result-mdr-shorter').classList.remove('active');
             document.getElementById('result-mdr-longer').classList.remove('active');
             document.getElementById('result-hmono').classList.remove('active');
-            
+            document.getElementById('result-hepatitis').classList.remove('active');
+
             const warningBox = document.getElementById('clinical-warning');
             warningBox.style.display = 'none';
             warningBox.innerHTML = '';
@@ -1160,7 +1214,7 @@
                 warnings.push(`<strong>ไตวายรุนแรง (CrCl &lt; 30 หรือฟอกไต):</strong> ปรับลดยา Z และ E เป็น <strong>3 วัน/สัปดาห์</strong> (ขนาด mg/kg เท่าเดิม — ถ้าฟอกไตให้กินหลังฟอกไต, ถ้าไม่ได้ฟอกไตให้กินตามตารางปกติเช่น จ-พ-ศ) ส่วน H และ R ให้ขนาดเดิมทุกวัน`);
             }
             if (liver === 'abnormal') {
-                warnings.push(`<strong>ตับอักเสบ:</strong> หลีกเลี่ยงยาทำลายตับ (H, R, Z) หากเอนไซม์ตับสูงกว่า 3 เท่า ควรพิจารณาสูตรปราศจากยาทำลายตับ (เช่น SE Lfx)`);
+                warnings.push(`<strong>ตับอักเสบ:</strong> หลีกเลี่ยงยาทำลายตับ (H, R, Z) หากเอนไซม์ตับสูงกว่า 3 เท่า ควรพิจารณาสูตรปราศจากยาทำลายตับ (เช่น SE Lfx)${special === 'hepatitis' ? '' : ' — เลือกสูตร "ช่วงตับอักเสบ (Hepatitis / DILI)" ในช่องสูตรพิเศษเพื่อดูขนาดยาสูตรทางเลือก'}`);
             }
 
             if (warnings.length > 0) {
@@ -1308,6 +1362,43 @@
             document.getElementById('hmono-h-val').innerText = `${hHighDose} mg/day`;
             document.getElementById('hmono-h-tabs').innerText = suggestTablets(hHighDose, [300, 100]);
 
+            // Hepatitis / DILI regimens: same weight-based H/R/Z/E as the standard regimen, single drugs only
+            // (no FDC, since every adult FDC carries the drugs being withheld).
+            const activeH = isPediatric ? cH : hDose;
+            const sDose = Math.min(1000, Math.round(weight * 15)); // Streptomycin 15 mg/kg, max 1 g
+            const sDoseElderly = Math.min(750, Math.round(weight * 10)); // age > 59: 10 mg/kg, max 750 mg
+            const amDose = Math.min(1000, Math.round(weight * 15)); // Amikacin 15 mg/kg, max 1 g
+            const injFreq = renal === 'ckd-severe' ? '2-3 ครั้ง/สัปดาห์ หลังฟอกไต' : 'IM/IV วันละครั้ง';
+            // rx: the recommended dose the calculated mg comes from, shown under the drug name
+            // (the same mg/kg the standard adult and pediatric tables print).
+            const hepDrugDose = {
+                h:   { name: 'Isoniazid (H)', mg: activeH, freq: 'mg/day', tabs: suggestTablets(activeH, [300, 100]),
+                       rx: isPediatric ? '10 (10-15) mg/kg/day • max 300 mg' : '5 (4-6) mg/kg/day • max 300 mg' },
+                r:   { name: 'Rifampicin (R)', mg: activeR, freq: 'mg/day', tabs: suggestTablets(activeR, [600, 450, 300, 150]),
+                       rx: isPediatric ? '15 (10-20) mg/kg/day • max 600 mg' : '10 (8-12) mg/kg/day • max 600 mg' },
+                z:   { name: 'Pyrazinamide (Z)', mg: activeZ, freq: zFreqStr, tabs: suggestTablets(activeZ, [1000, 500, 400]),
+                       rx: isPediatric ? '35 (30-40) mg/kg/day • max 2,000 mg' : '25 (20-30) mg/kg/day • max 2,000 mg' },
+                e:   { name: 'Ethambutol (E)', mg: activeE, freq: eFreqStr, tabs: suggestTablets(activeE, [500, 400]),
+                       rx: isPediatric ? '20 (15-25) mg/kg/day • max 1,200 mg' : '15 (15-20) mg/kg/day • max 1,200 mg' },
+                lfx: { name: 'Levofloxacin (Lfx)', mg: lfxDose, freq: zFreqStr, tabs: suggestTablets(lfxDose, [500, 250]),
+                       rx: isPediatric ? '15 mg/kg/day • max 1,500 mg' : '< 50 kg: 750 mg/day • ≥ 50 kg: 1,000 mg/day' },
+                s:   { name: 'Streptomycin (S)', mg: sDose, freq: `mg ${injFreq}`,
+                       tabs: `ฉีด IM — อายุ > 59 ปี ลดเป็น ${sDoseElderly} mg (10 mg/kg, max 750 mg)`,
+                       rx: '15 (12-18) mg/kg/day • max 1 g' },
+                am:  { name: 'หรือ Amikacin (Am)', mg: amDose, freq: `mg ${injFreq}`,
+                       tabs: 'ใช้แทน Streptomycin (ไม่ให้ร่วมกัน) — ตรวจการได้ยินและ creatinine',
+                       rx: '15 (15-20) mg/kg/day • max 1 g' }
+            };
+            const hepKey = document.getElementById('tb-hep-regimen').value;
+            const hepRegimen = HEP_REGIMENS[hepKey] || HEP_REGIMENS['interim'];
+            document.getElementById('hep-regimen-summary').textContent = `${hepRegimen.code} — ${hepRegimen.duration}`;
+            const hepRows = hepRegimen.drugs.map(k => {
+                const d = hepDrugDose[k];
+                return `<tr data-drug="${k}"><td class="drug-name-col">${d.name}<small>${d.rx}</small></td><td class="dose-value">${d.mg} ${d.freq}</td><td class="dose-value">${d.tabs}</td></tr>`;
+            }).join('');
+            document.getElementById('hep-dose-output').innerHTML =
+                `<div class="clinical-table-wrapper"><table class="clinical-table"><thead><tr><th>ยา</th><th>ขนาดยา</th><th>คำแนะนำจำนวนเม็ด / หมายเหตุ</th></tr></thead><tbody>${hepRows}</tbody></table></div>`;
+
             // Calculate TPT (CPG 2022 Table 9.2)
             let tpt3hpH = null, tpt3hpRpt = null; // null: below the lightest 3HP band (child 10 kg, adult 30 kg)
             if (isPediatric) {
@@ -1335,12 +1426,15 @@
             document.getElementById('inline-warn-tpt').innerHTML = getInlineRxWarning(['h']);
             document.getElementById('inline-warn-mdr-shorter').innerHTML = getInlineRxWarning(['pto','z','h','e','lfx','mfx','cfz','bdq']);
             document.getElementById('inline-warn-hmono').innerHTML = getInlineRxWarning(['r','z','e','lfx','h']);
+            document.getElementById('inline-warn-hepatitis').innerHTML = getInlineRxWarning(hepRegimen.drugs.filter(k => k !== 'am')); // Am frequency sits in its own dose cell
 
             // Display Logic
             if (special === 'tpt') {
                 document.getElementById('result-tpt').classList.add('active');
             } else if (special === 'h-mono') {
                 document.getElementById('result-hmono').classList.add('active');
+            } else if (special === 'hepatitis') {
+                document.getElementById('result-hepatitis').classList.add('active');
             } else if (special === 'mdr-bpal') {
                 document.getElementById('result-bpal').classList.add('active');
             } else if (special === 'mdr-shorter') {
@@ -1405,6 +1499,13 @@
                 rxNote += `- EMB (${activeE}mg)${eTag}: ${stripArrow(suggestTablets(activeE, [500, 400]))}\n`;
                 rxNote += `- Levofloxacin (${lfxDose}mg)${zTag}: ${stripArrow(suggestTablets(lfxDose, [500, 250]))}\n`;
                 rxNote += `- High-dose INH (พิจารณาใช้กรณี Low-level INH resistance): ${hHighDose} mg/day\n`;
+            } else if (special === 'hepatitis') {
+                rxNote += `Hepatitis / DILI Regimen [${hepRegimen.code}]: ${hepRegimen.duration}\n`;
+                hepRegimen.drugs.forEach(k => {
+                    const d = hepDrugDose[k];
+                    rxNote += `- ${d.name}: ${d.mg} ${d.freq} [${d.rx}] (${stripArrow(d.tabs)})\n`;
+                });
+                rxNote += `- Re-challenge เมื่อ ALT < 2x ULN: R (± E) → 3-7 วัน → H → 3-7 วัน; เลี่ยง Z ถ้าเคยตัวเหลือง; ตรวจ ALT ทุกครั้งก่อนเพิ่มยา\n`;
             } else if (special === 'mdr-bpal') {
                 rxNote += `MDR/RR-TB BPaL / BPaLM (WHO 2025/2026 6-Month Regimen):\n`;
                 rxNote += `- Bedaquiline: 400 mg OD x 2 wks, then 200 mg 3x/wk\n`;

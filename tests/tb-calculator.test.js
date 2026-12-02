@@ -455,4 +455,86 @@ test('TB Weight-Based Dosing Calculator Clinical Verification', async (t) => {
         assert.ok(note.includes('Linezolid: 600 mg OD'), 'Clinical note should include Linezolid dose');
     });
 
+    await t.test('Execution Test: Hepatitis / DILI regimen options (WHO 2010 sections 8.3-8.4)', () => {
+        const html = fs.readFileSync(TB_CALC_PATH, 'utf8');
+        function runHep(regimen, { weight = 50, renal = 'normal', type = 'adult-standard' } = {}) {
+            const dom = new JSDOM(html, { runScripts: 'dangerously' });
+            const doc = dom.window.document;
+            doc.getElementById('tb-weight').value = weight;
+            doc.getElementById('tb-patient-type').value = type;
+            doc.getElementById('tb-renal').value = renal;
+            doc.getElementById('tb-liver').value = 'abnormal';
+            doc.getElementById('tb-special').value = 'hepatitis';
+            doc.getElementById('tb-hep-regimen').value = regimen;
+            dom.window.calculateTBDoses();
+            // rows[drug] = { rx: recommended dose under the name, dose: calculated mg, note }
+            const rows = {};
+            doc.querySelectorAll('#hep-dose-output tr[data-drug]').forEach(tr => {
+                const [name, dose, note] = tr.querySelectorAll('td');
+                rows[tr.dataset.drug] = { rx: name.querySelector('small').textContent, dose: dose.textContent, note: note.textContent };
+            });
+            return {
+                box: doc.getElementById('result-hepatitis'),
+                adultActive: doc.getElementById('result-adult').classList.contains('active'),
+                rows,
+                summary: doc.getElementById('hep-regimen-summary').textContent,
+                warning: doc.getElementById('clinical-warning').innerHTML,
+                note: doc.getElementById('clinical-note-text').textContent
+            };
+        }
+
+        // Interim: no hepatotoxic drug; 50 kg -> E 1000, Lfx 1000, S 750 or Am 750 (15 mg/kg), each with its recommended dose
+        const interim = runHep('interim');
+        assert.ok(interim.box.classList.contains('active'), 'Hepatitis box should be active');
+        assert.ok(!interim.adultActive, 'Standard adult box should be hidden');
+        assert.deepStrictEqual(Object.keys(interim.rows), ['e', 'lfx', 's', 'am'], 'Interim regimen must hold no H, R or Z');
+        assert.strictEqual(interim.rows.e.dose, '1000 mg/day');
+        assert.strictEqual(interim.rows.e.rx, '15 (15-20) mg/kg/day • max 1,200 mg');
+        assert.strictEqual(interim.rows.lfx.dose, '1000 mg/day');
+        assert.strictEqual(interim.rows.lfx.rx, '< 50 kg: 750 mg/day • ≥ 50 kg: 1,000 mg/day');
+        assert.strictEqual(interim.rows.s.dose, '750 mg IM/IV วันละครั้ง');
+        assert.strictEqual(interim.rows.s.rx, '15 (12-18) mg/kg/day • max 1 g');
+        assert.ok(interim.rows.s.note.includes('อายุ > 59 ปี ลดเป็น 500 mg'), 'Elderly streptomycin is 10 mg/kg');
+        assert.strictEqual(interim.rows.am.dose, '750 mg IM/IV วันละครั้ง');
+        assert.strictEqual(interim.rows.am.rx, '15 (15-20) mg/kg/day • max 1 g');
+        assert.ok(interim.note.includes('Ethambutol (E): 1000 mg/day [15 (15-20) mg/kg/day • max 1,200 mg]'), 'Note carries the recommended dose');
+        assert.ok(!interim.warning.includes('เพื่อดูขนาดยาสูตรทางเลือก'), 'No pointer to the option once it is chosen');
+
+        // Z implicated: 2HRE/7HR, no Z
+        const noZ = runHep('no-z');
+        assert.ok(noZ.summary.startsWith('2HRE / 7HR'));
+        assert.deepStrictEqual(Object.keys(noZ.rows), ['h', 'r', 'e']);
+        assert.strictEqual(noZ.rows.h.dose, '300 mg/day');
+        assert.strictEqual(noZ.rows.r.dose, '600 mg/day');
+        assert.ok(noZ.note.includes('Hepatitis / DILI Regimen [2HRE / 7HR]'));
+        assert.ok(noZ.note.includes('Re-challenge'));
+
+        // H implicated: 6-9 RZE; R implicated: 2HES/10HE
+        assert.deepStrictEqual(Object.keys(runHep('no-h').rows), ['r', 'z', 'e']);
+        assert.strictEqual(runHep('no-h').rows.z.dose, '1500 mg/day');
+        const noR = runHep('no-r');
+        assert.ok(noR.summary.startsWith('2HES / 10HE'));
+        assert.deepStrictEqual(Object.keys(noR.rows), ['h', 'e', 's', 'am']);
+
+        // H and R: 18-24 SE + Lfx; S and Am capped at 1 g; renal moves E/Lfx to 3 days/week and S/Am after dialysis
+        const noHR = runHep('no-hr', { weight: 80, renal: 'ckd-severe' });
+        assert.strictEqual(noHR.rows.s.dose, '1000 mg 2-3 ครั้ง/สัปดาห์ หลังฟอกไต');
+        assert.strictEqual(noHR.rows.am.dose, '1000 mg 2-3 ครั้ง/สัปดาห์ หลังฟอกไต');
+        assert.strictEqual(noHR.rows.lfx.dose, '1000 mg (3 วัน/สัปดาห์)');
+        assert.strictEqual(noHR.rows.e.dose, '1200 mg (3 วัน/สัปดาห์)');
+
+        // Pediatric uses pediatric mg/kg and says so (20 kg: H 200, R 300, Lfx 300)
+        const ped = runHep('no-z', { weight: 20, type: 'pediatric' });
+        assert.strictEqual(ped.rows.h.dose, '200 mg/day');
+        assert.strictEqual(ped.rows.h.rx, '10 (10-15) mg/kg/day • max 300 mg');
+        assert.strictEqual(ped.rows.r.dose, '300 mg/day');
+        assert.strictEqual(runHep('interim', { weight: 20, type: 'pediatric' }).rows.lfx.rx, '15 mg/kg/day • max 1,500 mg');
+
+        // Standard regimen with hepatitis points to the new option
+        const dom = new JSDOM(html, { runScripts: 'dangerously' });
+        dom.window.document.getElementById('tb-liver').value = 'abnormal';
+        dom.window.calculateTBDoses();
+        assert.ok(dom.window.document.getElementById('clinical-warning').innerHTML.includes('ช่วงตับอักเสบ (Hepatitis / DILI)'));
+    });
+
 });

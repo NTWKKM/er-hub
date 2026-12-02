@@ -1,7 +1,7 @@
 // service-worker.js — Offline PWA cache for ER Standing Order Hub
 // Caches all static assets for offline access (ED wifi outages during stroke workup)
 // CACHE_VERSION is the only copy of the cache number; pages read it from this file at runtime
-const CACHE_VERSION = 'er-hub-v144';
+const CACHE_VERSION = 'er-hub-v145';
 const CACHE_DATE = '2/12/2569';
 const ASSETS = [
   './',
