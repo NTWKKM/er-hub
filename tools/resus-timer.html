@@ -1741,8 +1741,15 @@
 
         function undoLastEvent() {
             if (eventsLog.length === 0) return;
-            const { before } = eventsLog.shift();
+            const { before, cssClass } = eventsLog.shift();
             if (before) {
+                // Undoing ROSC shows the outcome it restores; a medication undo leaves the shown status alone
+                if (cssClass === 'ev-rosc') {
+                    const el = document.getElementById('stat-outcome');
+                    const live = before.outcome === 'In Progress';
+                    el.textContent = live && !isRunning ? 'Paused' : before.outcome; // ROSC paused the clock
+                    el.style.color = live && isRunning ? 'var(--accent-green)' : 'var(--accent-amber)';
+                }
                 stats = before;
                 refreshMeds();
                 if (isRunning) syncShockControls();

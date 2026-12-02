@@ -214,7 +214,10 @@
         const hoursLeft = isEarly ? 8.0 - elapsed : Math.max(1, 24.0 - elapsed);
         const remaining = Math.max(0, (isEarly ? half : total) - prehospital);
         const { rate, formulaRate, isCapped } = catchUpRate(remaining, hoursLeft, total);
-        const shockRate = Math.round(rate * 1.25);
+        // Shock +25% obeys the same ceiling as catch-up; below it the full 25% stands
+        const ceiling = Math.round(CATCH_UP_MAX_MULTIPLE * total / 16);
+        const shockRate = Math.min(Math.round(rate * 1.25), ceiling);
+        const isShockCapped = Math.round(rate * 1.25) > ceiling;
 
         const out = {
             baselineTotal: Math.round(total),
@@ -232,6 +235,9 @@
         const shockTarget = isEarly ? Math.round(prehospital + shockRemaining) : shockRemaining;
         return {
             ...out,
+            // the cap note quotes what the formula asked for, so here that is the uncapped shock rate
+            formulaRate: Math.round(formulaRate * 1.25),
+            isCapped: isCapped || isShockCapped,
             total: isEarly ? Math.round(shockTarget + half) : Math.round(prehospital + shockRemaining),
             first8hTarget: shockTarget,
             first8hRemaining: shockRemaining,

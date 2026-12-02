@@ -68,6 +68,8 @@
       <label><input type="checkbox" id="sirs-wbc" data-pt="1"> WBC &gt;12k or &lt;4k or &gt;10% bands</label>
     </div>
   </div>
+  <!-- SIRS boxes the user set by hand (JSON id list); saved with the draft so ownership is never guessed -->
+  <input type="hidden" id="sirs-manual-ids" value="">
   <div class="score-box score-line" id="sirs-line" data-copy="SIRS: 0/4">SIRS: <span id="sirs-score">0</span>/4</div>
 
   <div class="field-row" style="margin-top:14px"><label>NEWS2 — RR (/min)</label>
@@ -356,14 +358,26 @@ function readVitals(){
   const num = id => parseFloat(document.getElementById(id).value);
   return { temp: num('sepsis-temp'), hr: num('sepsis-hr'), rr: num('sepsis-rr'), sbp: num('sepsis-bp'), spo2: num('sepsis-spo2') };
 }
-function bandPoints(name, v){
+// Index of the matched band. Radios list the bands in SCORE_BANDS order, and two bands can share
+// points (RR ≤8 and ≥25 both score 3), so a radio is found by position, never by its value.
+function bandIndex(name, v){
   const [vital, bands] = SCORE_BANDS[name];
-  return isNaN(v[vital]) ? null : String(bands.find(b => v[vital] <= b[0])[1]);
+  return isNaN(v[vital]) ? null : bands.findIndex(b => v[vital] <= b[0]);
 }
+const bandRadios = name => document.querySelectorAll('input[name="'+name+'"]');
 function sirsFromVitals(v){
   return { 'sirs-temp': v.temp > 38 || v.temp < 36, 'sirs-hr': v.hr > 90, 'sirs-rr': v.rr > 20 };
 }
 const checkedRadio = name => document.querySelector('input[name="'+name+'"]:checked');
+
+const SIRS_AUTO_IDS = Object.keys(sirsFromVitals({}));
+const ownershipField = document.getElementById('sirs-manual-ids');
+function storeOwnership(){
+  ownershipField.value = JSON.stringify(SIRS_AUTO_IDS.filter(id => document.getElementById(id).dataset.manual));
+}
+function storedOwnership(){
+  try { const ids = JSON.parse(ownershipField.value); return Array.isArray(ids) ? ids : null; } catch(e){ return null; }
+}
 
 function autoLinkVitals(){
   const v = readVitals();
@@ -377,34 +391,51 @@ function autoLinkVitals(){
     const existing = checkedRadio(name);
     if (existing && !existing.dataset.autoLinked) return; // chosen by hand
     if (existing) { existing.checked = false; delete existing.dataset.autoLinked; }
-    const pts = bandPoints(name, v);
-    const target = pts === null ? null : document.querySelector('input[name="'+name+'"][value="'+pts+'"]');
+    const idx = bandIndex(name, v);
+    const target = idx === null ? null : bandRadios(name)[idx];
     if (target) { target.checked = true; target.dataset.autoLinked = 'true'; }
   });
 }
 
-// After a draft loads or the form clears, work out again which choices the script owns:
-// those equal to what the vital signs give.
+// After a draft loads or the form clears, work out again which choices the script owns.
+// SIRS boxes: from the ownership saved with the draft. Radios: those scoring what the vital signs give.
 function relinkVitals(){
   const v = readVitals();
+  const manualIds = storedOwnership();
   Object.entries(sirsFromVitals(v)).forEach(([id, active]) => {
     const cb = document.getElementById(id);
-    if (cb.checked !== active) cb.dataset.manual = 'true'; else delete cb.dataset.manual;
-    cb.classList.toggle('auto-filled', active && cb.checked);
+    // Drafts saved before ownership was stored carry none: only then is it inferred
+    const manual = manualIds ? manualIds.includes(id) : cb.checked !== active;
+    if (manual) cb.dataset.manual = 'true'; else delete cb.dataset.manual;
+    cb.classList.toggle('auto-filled', !manual && cb.checked);
   });
+  storeOwnership();
   Object.keys(SCORE_BANDS).forEach(name => {
-    const pts = bandPoints(name, v);
-    document.querySelectorAll('input[name="'+name+'"]').forEach(r => {
-      if (r.checked && r.value === pts) r.dataset.autoLinked = 'true'; else delete r.dataset.autoLinked;
-    });
+    const idx = bandIndex(name, v);
+    const radios = bandRadios(name);
+    const band = idx === null ? null : radios[idx];
+    const checked = checkedRadio(name);
+    radios.forEach(r => delete r.dataset.autoLinked);
+    // A draft stores the points only, so it may restore a different band of equal points
+    if (band && checked && checked.value === band.value) { band.checked = true; band.dataset.autoLinked = 'true'; }
   });
 }
+
+// Every save carries the ownership list (capture runs before the draft save on the form), so only
+// drafts from before this field leave it empty
+['input', 'change'].forEach(t => document.getElementById('er-form').addEventListener(t, storeOwnership, true));
+
+// Clear: form.reset() leaves a hidden field's value, so ownership is cleared here
+document.getElementById('er-form').addEventListener('reset', () => {
+  SIRS_AUTO_IDS.forEach(id => delete document.getElementById(id).dataset.manual);
+  ownershipField.value = '[]';
+});
 
 function updateScores(evt){
   const sirsIds = ['sirs-temp','sirs-hr','sirs-rr','sirs-wbc'];
   // A change event on a SIRS box or score radio is always the user's hand (script changes fire none)
   const el = evt && evt.type === 'change' ? evt.target : null;
-  if (el && el.type === 'checkbox') el.dataset.manual = 'true';
+  if (el && el.type === 'checkbox') { el.dataset.manual = 'true'; storeOwnership(); }
   if (el && el.type === 'radio') delete el.dataset.autoLinked;
   autoLinkVitals();
 

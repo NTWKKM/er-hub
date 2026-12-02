@@ -3453,7 +3453,31 @@
             // Loss and toxic-alcohol indications need a measured deficit; the pH- and toxin-driven ones do not.
             const needsDeficit = ['nagma_diarrhea_rta', 'toxicology_toxic_alcohol'].includes(etiology);
             const indicated = bicarbDecision.recommended && !isAlkalemic && (!needsDeficit || bicarbDeficit !== null);
-            if (indicated) {
+            const isSalicylate = etiology === 'toxicology_salicylate';
+            // A positive deficit can still show as ~0 mEq on screen; no infusion rate may print beside a zero dose
+            const zeroReplacement = !isSalicylate && etiology !== 'dka' && bicarbDeficit !== null && bicarbDeficit.halfDeficitMeq === 0;
+            if (indicated && isSalicylate) {
+                // Same weight check and rate as the on-screen salicylate card
+                const salWeight = weight.trim() !== '' ? parseFloat(weight) : null;
+                const salRep = ELECTROLYTE_ENGINE.calcSalicylateAlkalinization({ weightKg: salWeight || 60, formulation: document.getElementById('acid-formulation').value });
+                ordersList.push(`
+                    <tr>
+                        <td><strong style="color:var(--clin-neuro);">Metabolic Acidosis</strong> (${acidLabs})</td>
+                        <td>${[bicarbDecision.summary, ...bicarbDecision.cautions].join('<br>')}<br>${salRep.recipe}</td>
+                        <td>${salWeight === null ? ENTER_WEIGHT : `<strong>${salRep.recommendedRateMlHr}</strong>`}</td>
+                        <td>Urine pH q1-2h, ABG / VBG q2h, Serum K⁺ q2-4h</td>
+                    </tr>
+                `);
+            } else if (indicated && zeroReplacement) {
+                ordersList.push(`
+                    <tr>
+                        <td><strong style="color:var(--clin-urgent);">Metabolic Acidosis — REVIEW</strong> (${acidLabs})</td>
+                        <td>${bicarbDecision.summary}<br><em>Calculated replacement rounds to 0 mEq: no infusion ordered. Review HCO₃⁻ target and weight.</em></td>
+                        <td>--</td>
+                        <td>ABG / VBG and Serum HCO₃⁻ recheck</td>
+                    </tr>
+                `);
+            } else if (indicated) {
                 const isDka = etiology === 'dka'; // its regimen (dose, diluent, duration) is in the summary
                 ordersList.push(`
                     <tr>

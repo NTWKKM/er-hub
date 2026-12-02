@@ -437,3 +437,89 @@ describe('Lactic acidosis: NaHCO3 at pH 7.15, or 7.20 with AKI (ADR-49)', () => 
         assert.doesNotMatch(printed(await open({ ...base, 'fs-ph': 7.10 })), /RESPIRATORY CAUTION/);
     });
 });
+
+describe('Review follow-up (v3.12.0)', () => {
+    test('burn: the shock +25% obeys the 2x catch-up ceiling and says so', () => {
+        const BurnEngine = require('../shared/burn-engine.js');
+        const at = (hoursElapsed, isHypotensive) => BurnEngine.calculateFluidRequirements({ weightKg: 70, tbsaPct: 40, ageYears: 40, hoursElapsed, isHypotensive });
+        assert.equal(at(0, true).first8hHourlyRate, 438); // 350 x 1.25, below the 700 ceiling
+        assert.equal(at(0, true).isFirst8hRateCapped, false);
+        assert.equal(at(4, false).isFirst8hRateCapped, false); // 700 is the ceiling itself
+        const shock = at(4, true);
+        assert.equal(shock.first8hHourlyRate, 700);
+        assert.equal(shock.isFirst8hRateCapped, true);
+        assert.equal(shock.first8hFormulaRate, 875);
+        assert.equal(shock.parklandFirst8hHourlyRate, 1400);
+    });
+    test('drip: clearing the drug clears a weight alert', async () => {
+        const w = await load('tools/drip-calculator.html');
+        set(w, 'weight-input', 10);
+        await settle(100);
+        assert.equal($(w, 'weight-error').hidden, false);
+        set(w, 'drug-select', '');
+        assert.equal($(w, 'weight-error').hidden, true);
+    });
+    const printed = w => { $(w, 'btn-print').click(); return text(w, 'print-orders-body'); };
+    test('electrolyte: the salicylate order prints the card rate, or asks for weight', async () => {
+        const w = await load('tools/electrolyte-hub.html');
+        setAll(w, { 'fs-hco3': 12, 'fs-ph': 7.30, 'acid-etiology': 'toxicology_salicylate' });
+        assert.match(printed(w), /enter weight/);
+        assert.doesNotMatch(printed(w), /100 - 250 mL\/hr/);
+        set(w, 'pt-weight', 100);
+        assert.match(text(w, 'disp-salicylate-rate'), /200 mL\/hr/);
+        assert.match(printed(w), /200 mL\/hr \(1\.5 - 2\.0 mL\/kg\/hr\)/);
+    });
+    test('electrolyte: a replacement shown as 0 mEq prints no rate and is flagged', async () => {
+        const w = await load('tools/electrolyte-hub.html');
+        setAll(w, { 'pt-weight': 30, 'fs-ph': 7.30, 'acid-etiology': 'nagma_diarrhea_rta', 'acid-hco3-curr': 14.95 });
+        const sheet = printed(w);
+        assert.match(sheet, /REVIEW/);
+        assert.doesNotMatch(sheet, /100 - 250 mL\/hr/);
+        set(w, 'acid-hco3-curr', 10);
+        assert.match(printed(w), /100 - 250 mL\/hr/);
+    });
+    test('sepsis: a SIRS RR box ticked by hand stays after reload, even when RR agrees', async () => {
+        const w = await load('tools/er-note/sepsis.html');
+        $(w, 'sirs-rr').click(); // PaCO2 < 32, before RR is known
+        set(w, 'sepsis-rr', 24);
+        const again = await load('tools/er-note/sepsis.html', savedDraft(w));
+        await settle();
+        set(again, 'sepsis-rr', 18);
+        assert.equal($(again, 'sirs-rr').checked, true);
+        again.clearNote();
+        set(again, 'sepsis-rr', 24);
+        set(again, 'sepsis-rr', 18);
+        assert.equal($(again, 'sirs-rr').checked, false);
+    });
+    test('sepsis: RR 30 selects the ≥25 band, not ≤8 with the same points, also after reload', async () => {
+        const band = w => [...w.document.querySelectorAll('input[name="news2-rr"]')].findIndex(r => r.checked);
+        const w = await load('tools/er-note/sepsis.html');
+        set(w, 'sepsis-rr', 30);
+        assert.equal(band(w), 4);
+        const again = await load('tools/er-note/sepsis.html', savedDraft(w));
+        await settle();
+        assert.equal(band(again), 4);
+        set(again, 'sepsis-rr', 16);
+        assert.equal(band(again), 2);
+    });
+    test('resus: undoing ROSC restores the shown status; a dose undo does not change it', async () => {
+        const w = await load('tools/resus-timer.html');
+        w.startCode(); w.giveEpi(); w.undoLastEvent();
+        assert.equal(text(w, 'stat-outcome'), 'In Progress');
+        w.achieveROSC();
+        assert.equal(text(w, 'stat-outcome'), 'ROSC Achieved');
+        w.undoLastEvent();
+        assert.equal(text(w, 'stat-outcome'), 'Paused');
+        w.copyEMRSummary();
+        assert.match(w.copied, /Outcome: In Progress/);
+    });
+    test('RSI: an adult height that gives no IBW gives no tidal volume', async () => {
+        const w = await load('tools/rsi-checklist.html');
+        setAll(w, { age: 35, weight: 70, height: 90 });
+        assert.doesNotMatch(text(w, 'vent-results'), /mL/);
+        assert.match(text(w, 'vent-results'), /IBW/);
+        assert.match(text(w, 'induction-card'), /mL/);
+        set(w, 'height', 170);
+        assert.match(text(w, 'vent-results'), /Tidal Volume/);
+    });
+});

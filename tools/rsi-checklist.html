@@ -327,6 +327,12 @@
                     ibw = 45.5 + 2.3 * (heightInches - 60);
                 }
                 if (isPediatric) ibw = weight; // Devine is an adult formula: 11.6 kg for a 110 cm, 18 kg child
+                // Devine reaches ≤ 0 kg at ~97 cm (M) / ~102 cm (F), and a typo or blank-ish height lands there
+                if (!(ibw > 0)) {
+                    document.getElementById('vent-results').innerHTML = `<em>IBW คำนวณไม่ได้จากส่วนสูง ${height} cm กรุณาตรวจสอบส่วนสูง</em>`;
+                    calculateDrugs(weight);
+                    return;
+                }
                 const tvMin = Math.round(ibw * 6);
                 const tvMax = Math.round(ibw * 8);
 

@@ -458,6 +458,7 @@
                     $('btn-step-up').disabled = true;
                     unitDisplay.textContent = '';
                     concDisplay.textContent = '--';
+                    $('weight-error').hidden = true; // no drug, so no stale weight alert
                     selectedDrug = null;
                     selectedPrep = null;
                     return;

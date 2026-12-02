@@ -17,7 +17,8 @@ Second half of the audit (ADR-49): prototype pages, minor defects, dead code and
 - **Portal:** the legacy redirect forwards no query, which could hold the HN.
 - **Shared instead of copied:** `shared/antivenom-data.js` and `shared/nstemi-anticoag.js` serve V1 and V2; eGFR has one implementation (`calcEGFRExact`); one copy of the print logo. The NSTEMI V2 blank form now has V1's dotted heparin lines.
 - **Removed:** the float print bar, unused engine functions and their tests, the NSTEMI enoxaparin fallback, unused CSS, variables and parameters.
-- **Tests:** 806 pass (`tests/prototype-and-minor-safety.test.js`, 46 new). SW cache `er-hub-v144`.
+- **Review follow-up:** the burn shock +25% rate stays under the 2× catch-up ceiling and states the cap. The drip calculator clears a weight alert when the drug is cleared. The electrolyte print gives the salicylate card's rate (or asks for weight), and a bicarbonate replacement shown as 0 mEq prints no rate and is flagged for review. Sepsis saves which SIRS boxes were set by hand with the draft, and RR 30 selects ≥25, not ≤8 with the same points. Undoing ROSC restores the status shown. RSI shows no tidal volume from an adult height that gives no IBW.
+- **Tests:** 814 pass (`tests/prototype-and-minor-safety.test.js`, 54 new). SW cache `er-hub-v144`.
 
 ## [3.11.4] — 2026-12-01
 
