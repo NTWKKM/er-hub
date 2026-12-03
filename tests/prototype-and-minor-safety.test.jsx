@@ -4,6 +4,7 @@
  * pediatric anaphylaxis doses, TB in renal failure, and the service worker.
  */
 import { test, describe, afterAll } from 'vitest';
+import { act } from 'react';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -165,11 +166,13 @@ describe('Tools', () => {
         const w = await load('tools/burn-manager.html');
         const part = w.document.querySelector('#svg-anterior .body-part');
         w.document.elementFromPoint = () => part;
-        const click = () => ['pointerdown', 'pointermove', 'pointerup', 'click'].forEach(t => part.dispatchEvent(new w.MouseEvent(t, { bubbles: true })));
-        click();
+        const tap = () => act(() => {
+            ['pointerdown', 'pointermove', 'pointerup', 'click'].forEach(t => part.dispatchEvent(new w.MouseEvent(t, { bubbles: true })));
+        });
+        tap();
         assert.ok(part.classList.contains('deg-2'));
         await settle(80);
-        click();
+        tap();
         assert.ok(part.classList.contains('deg-0'));
     });
     test('Electrolyte: FE urea 35-50%, K 5.4 and Reset', async () => {

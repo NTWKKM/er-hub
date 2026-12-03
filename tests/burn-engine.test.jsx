@@ -1,7 +1,9 @@
 // @vitest-environment jsdom
 import { describe, it, afterAll } from 'vitest';
+import { act } from 'react';
 import assert from 'node:assert/strict';
-import { loadSync, unload } from './helpers/page.jsx';
+import { loadSync, unload, setValue, click, check } from './helpers/page.jsx';
+const svgClick = (win, el) => act(() => { el.dispatchEvent(new win.MouseEvent('click', { bubbles: true })); });
 import BurnManager from '../src/pages/tools/BurnManager.jsx';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -373,13 +375,13 @@ describe('Burn Management Clinical Engine (shared/burn-engine.js)', () => {
 
             // Click chest_ant with active degree 2 (6.5% in adult)
             const chest = doc.getElementById('part-chest_ant');
-            chest.dispatchEvent(new win.MouseEvent('click', { bubbles: true }));
+            svgClick(win, chest);
 
             assert.equal(doc.getElementById('val-resuscitative-tbsa').textContent, '6.5');
 
             // Click abdomen_ant with active degree 2 (+6.5% = 13.0% in adult)
             const abdomen = doc.getElementById('part-abdomen_ant');
-            abdomen.dispatchEvent(new win.MouseEvent('click', { bubbles: true }));
+            svgClick(win, abdomen);
 
             // 13% of 70kg at 2 mL/kg/% = 2 * 70 * 13 = 1820 mL in 24h
             // 1st 8h target = 910 mL. With 1h elapsed (7h remaining) = 910 / 7 = 130 mL/hr
@@ -395,8 +397,7 @@ describe('Burn Management Clinical Engine (shared/burn-engine.js)', () => {
             const doc = win.document;
 
             const inputDirect = doc.getElementById('input-direct-tbsa');
-            inputDirect.value = '25';
-            inputDirect.dispatchEvent(new win.Event('input', { bubbles: true }));
+            setValue(inputDirect, '25');
 
             // 25% of 70kg at 2 mL/kg/% = 2 * 70 * 25 = 3500 mL in 24h
             // 1st 8h target = 1750 mL. With 1h elapsed (7h remaining) = 1750 / 7 = 250 mL/hr
@@ -413,11 +414,11 @@ describe('Burn Management Clinical Engine (shared/burn-engine.js)', () => {
 
             // Select 1st degree button
             const deg1Btn = doc.querySelector('.degree-btn[data-degree="1"]');
-            deg1Btn.dispatchEvent(new win.MouseEvent('click', { bubbles: true }));
+            click(deg1Btn);
 
             // Click chest
             const chest = doc.getElementById('part-chest_ant');
-            chest.dispatchEvent(new win.MouseEvent('click', { bubbles: true }));
+            svgClick(win, chest);
 
             // 1st degree is 6.5%, but resuscitative TBSA must be 0.0%
             assert.equal(doc.getElementById('val-resuscitative-tbsa').textContent, '0.0');
@@ -430,8 +431,7 @@ describe('Burn Management Clinical Engine (shared/burn-engine.js)', () => {
             const doc = win.document;
 
             const stridorChk = doc.getElementById('chk-stridor');
-            stridorChk.checked = true;
-            stridorChk.dispatchEvent(new win.Event('change', { bubbles: true }));
+            check(stridorChk, true);
 
             const alertTitle = doc.getElementById('inhal-triage-title');
             assert.ok(alertTitle.textContent.includes('Immediate Intubation Indicated'));
@@ -452,8 +452,7 @@ describe('Burn Management Clinical Engine (shared/burn-engine.js)', () => {
             assert.equal(doc.getElementById('val-prehospital-rate').textContent, '500 mL/hr');
 
             const inputAge = doc.getElementById('input-age');
-            inputAge.value = '3';
-            inputAge.dispatchEvent(new win.Event('input', { bubbles: true }));
+            setValue(inputAge, '3');
             assert.equal(doc.getElementById('val-prehospital-rate').textContent, '125 mL/hr');
         });
 
@@ -468,8 +467,7 @@ describe('Burn Management Clinical Engine (shared/burn-engine.js)', () => {
 
             // Direct entry 25% TBSA -> triggers aba_tbsa10
             const inputDirect = doc.getElementById('input-direct-tbsa');
-            inputDirect.value = '25';
-            inputDirect.dispatchEvent(new win.Event('input', { bubbles: true }));
+            setValue(inputDirect, '25');
 
             assert.equal(doc.getElementById('aba_tbsa10').checked, true);
             assert.ok(doc.getElementById('aba-referral-banner').textContent.includes('เข้าเกณฑ์ส่งต่อศูนย์รักษาแผลไหม้'));
@@ -485,8 +483,7 @@ describe('Burn Management Clinical Engine (shared/burn-engine.js)', () => {
 
             // COHb 30% triggers HBO alert
             const inputCohb = doc.getElementById('input-cohb');
-            inputCohb.value = '30';
-            inputCohb.dispatchEvent(new win.Event('input', { bubbles: true }));
+            setValue(inputCohb, '30');
 
             assert.equal(doc.getElementById('co-severity-badge').textContent, 'Mod-Severe (30–40%)');
             assert.equal(doc.getElementById('chk-hbo-cohb').checked, true);
@@ -705,13 +702,11 @@ describe('Burn Management Clinical Engine (shared/burn-engine.js)', () => {
 
             // Set elapsed hours to 0 to test exact 8-hour window
             const inputElapsed = doc.getElementById('input-elapsed');
-            inputElapsed.value = '0';
-            inputElapsed.dispatchEvent(new win.Event('input', { bubbles: true }));
+            setValue(inputElapsed, '0');
 
             // Direct entry 36% TBSA for 70kg adult (Modified Brooke baseline = 2 * 70 * 36 / 2 / 8 = 315 mL/hr)
             const inputDirect = doc.getElementById('input-direct-tbsa');
-            inputDirect.value = '36';
-            inputDirect.dispatchEvent(new win.Event('input', { bubbles: true }));
+            setValue(inputDirect, '36');
 
             assert.equal(doc.getElementById('val-first8h-rate').textContent, '315 mL/hr');
             assert.equal(doc.getElementById('val-first8h-target').textContent, '2,520 mL');
@@ -720,8 +715,7 @@ describe('Burn Management Clinical Engine (shared/burn-engine.js)', () => {
 
             // Check shock checkbox (default 20 mL/kg = 1400 mL bolus)
             const chkHypo = doc.getElementById('check-hypotensive');
-            chkHypo.checked = true;
-            chkHypo.dispatchEvent(new win.Event('change', { bubbles: true }));
+            check(chkHypo, true);
 
             // Main hero rate on formula card must directly update to shock-adjusted rate 394 mL/hr
             assert.equal(doc.getElementById('val-first8h-rate').textContent, '394 mL/hr');
@@ -742,8 +736,7 @@ describe('Burn Management Clinical Engine (shared/burn-engine.js)', () => {
             assert.equal(doc.getElementById('val-parkland-total').textContent, '12,744 mL');
 
             // Unchecking shock restores baseline rates and totals
-            chkHypo.checked = false;
-            chkHypo.dispatchEvent(new win.Event('change', { bubbles: true }));
+            check(chkHypo, false);
 
             assert.equal(doc.getElementById('val-first8h-rate').textContent, '315 mL/hr');
             assert.equal(doc.getElementById('val-first8h-target').textContent, '2,520 mL');
@@ -756,8 +749,7 @@ describe('Burn Management Clinical Engine (shared/burn-engine.js)', () => {
             const doc = win.document;
 
             const chkHypo = doc.getElementById('check-hypotensive');
-            chkHypo.checked = true;
-            chkHypo.dispatchEvent(new win.Event('change', { bubbles: true }));
+            check(chkHypo, true);
 
             const panel = doc.getElementById('shock-bolus-panel');
             assert.equal(panel.style.display, 'block');
@@ -768,7 +760,7 @@ describe('Burn Management Clinical Engine (shared/burn-engine.js)', () => {
             // Click 15 mL/kg button
             const btn15 = doc.querySelector('.bolus-btn[data-bolus="15"]');
             assert.ok(btn15);
-            btn15.dispatchEvent(new win.Event('click', { bubbles: true }));
+            click(btn15);
 
             // 70kg * 15 = 1,050 mL
             assert.equal(doc.getElementById('val-shock-bolus-vol').textContent, '1,050 mL');
@@ -776,7 +768,7 @@ describe('Burn Management Clinical Engine (shared/burn-engine.js)', () => {
             // Click 10 mL/kg button
             const btn10 = doc.querySelector('.bolus-btn[data-bolus="10"]');
             assert.ok(btn10);
-            btn10.dispatchEvent(new win.Event('click', { bubbles: true }));
+            click(btn10);
 
             // 70kg * 10 = 700 mL
             assert.equal(doc.getElementById('val-shock-bolus-vol').textContent, '700 mL');
@@ -787,8 +779,7 @@ describe('Burn Management Clinical Engine (shared/burn-engine.js)', () => {
             const doc = win.document;
 
             const inputElapsed = doc.getElementById('input-elapsed');
-            inputElapsed.value = '10';
-            inputElapsed.dispatchEvent(new win.Event('input', { bubbles: true }));
+            setValue(inputElapsed, '10');
 
             const lblFirst8h = doc.getElementById('lbl-first8h-rate');
             assert.ok(lblFirst8h.textContent.includes('อัตราชดเชยหลัง 8 ชม.'));
@@ -827,8 +818,7 @@ describe('Burn Management Clinical Engine (shared/burn-engine.js)', () => {
             const doc = win.document;
 
             const inputAge = doc.getElementById('input-age');
-            inputAge.value = '0.5';
-            inputAge.dispatchEvent(new win.Event('input', { bubbles: true }));
+            setValue(inputAge, '0.5');
 
             const wrapper = doc.getElementById('body-mapper-wrapper');
             assert.ok(wrapper.classList.contains('model-col-0'), 'Wrapper must have model-col-0 for infant');
@@ -845,8 +835,7 @@ describe('Burn Management Clinical Engine (shared/burn-engine.js)', () => {
             const doc = win.document;
 
             const inputAge = doc.getElementById('input-age');
-            inputAge.value = '7';
-            inputAge.dispatchEvent(new win.Event('input', { bubbles: true }));
+            setValue(inputAge, '7');
 
             const wrapper = doc.getElementById('body-mapper-wrapper');
             assert.ok(wrapper.classList.contains('model-col-5'), 'Wrapper must have model-col-5 for child');
@@ -892,7 +881,7 @@ describe('Burn Management Clinical Engine (shared/burn-engine.js)', () => {
 
             const btnArmR = doc.querySelector('button[data-preset="arm_r_all"]');
             assert.ok(btnArmR, 'Preset button for Right Arm must exist');
-            btnArmR.dispatchEvent(new win.Event('click', { bubbles: true }));
+            click(btnArmR);
 
             const upperArm = doc.getElementById('part-arm_upper_r_ant');
             const handR = doc.getElementById('part-hand_r_ant');
@@ -967,13 +956,11 @@ describe('Burn Management Clinical Engine (shared/burn-engine.js)', () => {
             const pointerDownEvent = new win.Event('pointerdown', { bubbles: true });
             pointerDownEvent.clientX = 100;
             pointerDownEvent.clientY = 100;
-            Object.defineProperty(pointerDownEvent, 'target', { value: chestPart });
-
-            svgAnt.dispatchEvent(pointerDownEvent);
+            act(() => { chestPart.dispatchEvent(pointerDownEvent); });
             assert.ok(chestPart.classList.contains('deg-2'), 'Pointerdown must paint part to deg-2');
 
             // Browser immediately fires click on the same element
-            chestPart.dispatchEvent(new win.Event('click', { bubbles: true }));
+            svgClick(win, chestPart);
             assert.ok(chestPart.classList.contains('deg-2'), 'Subsequent click must NOT unpaint to deg-0 due to race condition');
 
             const tbsaEl = doc.getElementById('val-resuscitative-tbsa');
@@ -986,14 +973,14 @@ describe('Burn Management Clinical Engine (shared/burn-engine.js)', () => {
 
             // Paint chest
             const chestPart = doc.getElementById('part-chest_ant');
-            chestPart.dispatchEvent(new win.Event('click', { bubbles: true }));
+            svgClick(win, chestPart);
 
             const inputDirect = doc.getElementById('input-direct-tbsa');
             assert.equal(inputDirect.value, '6.5');
 
             // Reset
             const resetBtn = doc.getElementById('quick-reset-btn');
-            resetBtn.dispatchEvent(new win.Event('click', { bubbles: true }));
+            click(resetBtn);
 
             assert.equal(inputDirect.value, '0');
             const valTbsa = doc.getElementById('val-resuscitative-tbsa');
@@ -1015,7 +1002,7 @@ describe('Burn Management Clinical Engine (shared/burn-engine.js)', () => {
 
             // 1. Click +1% Palm
             const btnPalm = doc.getElementById('btn-palm-plus');
-            btnPalm.dispatchEvent(new win.Event('click', { bubbles: true }));
+            click(btnPalm);
 
             const inputDirect = doc.getElementById('input-direct-tbsa');
             assert.equal(inputDirect.value, '1.0');
@@ -1025,8 +1012,7 @@ describe('Burn Management Clinical Engine (shared/burn-engine.js)', () => {
 
             // 2. Adjust patient weight
             const inputWeight = doc.getElementById('input-weight');
-            inputWeight.value = '80';
-            inputWeight.dispatchEvent(new win.Event('input', { bubbles: true }));
+            setValue(inputWeight, '80');
 
             // TBSA must stay 1.0% and not revert to 0
             assert.equal(valTbsa.textContent, '1.0', 'TBSA must persist across weight adjustments in direct entry mode');
@@ -1038,8 +1024,7 @@ describe('Burn Management Clinical Engine (shared/burn-engine.js)', () => {
             const doc = win.document;
 
             const inputDirect = doc.getElementById('input-direct-tbsa');
-            inputDirect.value = '25';
-            inputDirect.dispatchEvent(new win.Event('input', { bubbles: true }));
+            setValue(inputDirect, '25');
 
             const badge3 = doc.getElementById('val-deg3-badge');
             const badge1 = doc.getElementById('val-deg1-badge');
@@ -1053,12 +1038,10 @@ describe('Burn Management Clinical Engine (shared/burn-engine.js)', () => {
 
             // Set pediatric weight (20 kg) and TBSA
             const inputWeight = doc.getElementById('input-weight');
-            inputWeight.value = '20';
-            inputWeight.dispatchEvent(new win.Event('input', { bubbles: true }));
+            setValue(inputWeight, '20');
 
             const inputDirect = doc.getElementById('input-direct-tbsa');
-            inputDirect.value = '20';
-            inputDirect.dispatchEvent(new win.Event('input', { bubbles: true }));
+            setValue(inputDirect, '20');
 
             // Mock prompt/clipboard
             let capturedNote = '';
@@ -1067,7 +1050,7 @@ describe('Burn Management Clinical Engine (shared/burn-engine.js)', () => {
             };
 
             const btnCopy = doc.getElementById('btn-copy-emr');
-            btnCopy.dispatchEvent(new win.Event('click', { bubbles: true }));
+            click(btnCopy);
 
             capturedNote = capturedNote || win.copied; // the harness has a clipboard; the prompt is the fallback
             assert.ok(capturedNote.includes('Pediatric Maintenance Fluid: D5LR'), 'EMR note must include pediatric maintenance fluid order');
