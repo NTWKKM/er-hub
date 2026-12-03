@@ -156,7 +156,7 @@ describe('Tools', () => {
     });
     test('Burn: cyanide needs lactate 10, and unmeasured urine gives no advice', async () => {
         const w = await load('tools/burn-manager.html');
-        $(w, 'chk-enclosed').click();
+        click($(w, 'chk-enclosed'));
         set(w, 'input-cohb', 0);
         set(w, 'input-lactate', 9.5);
         assert.doesNotMatch(text(w, 'val-cn-presumptive-result'), /Cyanokit\) ทันที/);
@@ -212,7 +212,7 @@ describe('Lactic acidosis: NaHCO3 at pH 7.15, or 7.20 with AKI (ADR-49)', () => 
     const { ELECTROLYTE_ENGINE: engine } = require('../src/engines/electrolyte-engine.js');
     const base = { 'pt-weight': 60, 'fs-hco3': 8 };
     const open = async values => { const w = await load(PAGE); setAll(w, values); return w; };
-    const printed = w => { $(w, 'btn-print').click(); return text(w, 'print-orders-body'); };
+    const printed = w => { click($(w, 'btn-print')); return text(w, 'print-orders-body'); };
 
     test('engine: every pH and AKI combination', () => {
         const given = (ph, akinStage) => engine.evaluateBicarbonateIndication({ etiology: 'lactic_sepsis', ph, akinStage }).recommended;
@@ -271,7 +271,7 @@ describe('Review follow-up (v3.12.0)', () => {
         assert.equal(shock.first8hFormulaRate, 875);
         assert.equal(shock.parklandFirst8hHourlyRate, 1400);
     });
-    const printed = w => { $(w, 'btn-print').click(); return text(w, 'print-orders-body'); };
+    const printed = w => { click($(w, 'btn-print')); return text(w, 'print-orders-body'); };
     test('electrolyte: the salicylate order prints the card rate, or asks for weight', async () => {
         const w = await load('tools/electrolyte-hub.html');
         setAll(w, { 'fs-hco3': 12, 'fs-ph': 7.30, 'acid-etiology': 'toxicology_salicylate' });
@@ -292,7 +292,7 @@ describe('Review follow-up (v3.12.0)', () => {
     });
     test('sepsis: a SIRS RR box ticked by hand stays after reload, even when RR agrees', async () => {
         const w = await load('tools/er-note/sepsis.html');
-        $(w, 'sirs-rr').click(); // PaCO2 < 32, before RR is known
+        click($(w, 'sirs-rr')); // PaCO2 < 32, before RR is known
         set(w, 'sepsis-rr', 24);
         const again = await load('tools/er-note/sepsis.html', savedDraft(w));
         await settle();
@@ -335,7 +335,7 @@ describe('Review follow-up (v3.12.0)', () => {
     test('sepsis: a NEWS2 band chosen by hand stays after reload, even when it matches the vital sign', async () => {
         const band = w => [...w.document.querySelectorAll('input[name="news2-rr"]')].findIndex(r => r.checked);
         const w = await load('tools/er-note/sepsis.html');
-        w.document.querySelectorAll('input[name="news2-rr"]')[4].click(); // ≥25 by hand, before RR is known
+        click(w.document.querySelectorAll('input[name="news2-rr"]')[4]); // ≥25 by hand, before RR is known
         set(w, 'sepsis-rr', 30);
         const again = await load('tools/er-note/sepsis.html', savedDraft(w));
         await settle();
@@ -346,7 +346,7 @@ describe('Review follow-up (v3.12.0)', () => {
         const radios = w => w.document.querySelectorAll('input[name="news2-rr"]');
         const flagged = w => Boolean(radios(w)[0].closest('.field-row').querySelector('.band-review'));
         const w = await load('tools/er-note/sepsis.html');
-        radios(w)[4].click(); // ≥25, which a point-only draft restores as the last band scoring 3
+        click(radios(w)[4]); // ≥25, which a point-only draft restores as the last band scoring 3
         const old = savedDraft(w);
         const key = Object.keys(old.storage).find(k => k.startsWith('ernote-draft-sepsis-'));
         const data = JSON.parse(old.storage[key]);
@@ -365,7 +365,7 @@ describe('Review follow-up (v3.12.0)', () => {
     });
     test('sepsis: a draft saved before ownership was stored keeps every choice it restores', async () => {
         const w = await load('tools/er-note/sepsis.html');
-        $(w, 'sirs-rr').click();
+        click($(w, 'sirs-rr'));
         setAll(w, { 'sepsis-rr': 24, 'sepsis-hr': 120 });
         const old = savedDraft(w);
         const key = Object.keys(old.storage).find(k => k.startsWith('ernote-draft-sepsis-'));

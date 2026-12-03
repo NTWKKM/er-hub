@@ -96,7 +96,7 @@ describe('Electrolyte Hub', () => {
     const printed = async (values, before) => {
         const w = await open(values);
         if (before) before(w);
-        $(w, 'btn-print').click();
+        click($(w, 'btn-print'));
         return rows(w);
     };
 
@@ -120,7 +120,7 @@ describe('Electrolyte Hub', () => {
     });
 
     test('hypermagnesemia blocks MgSO4 even with arrhythmia (ADR-30)', async () => {
-        const out = await printed({ 'fs-mg': 6 }, w => $(w, 'min-mg-arrhythmia').click());
+        const out = await printed({ 'fs-mg': 6 }, w => click($(w, 'min-mg-arrhythmia')));
         assert.doesNotMatch(out, /MgSO₄ \d|MgSO4 \d/);
         assert.equal(ELECTROLYTE_ENGINE.calcMgRepletion(6, true).emergencyPush, undefined);
         assert.match(ELECTROLYTE_ENGINE.calcMgRepletion(2.0, true).emergencyPush, /IV push/);
@@ -129,7 +129,7 @@ describe('Electrolyte Hub', () => {
     test('a KCl setting blocked on screen is not printed or noted as an order', async () => {
         const w = await open({ 'fs-k': 2.8, 'k-iv-rate-input': 800 });
         assert.match(text(w, 'k-safety-alert'), /BLOCKED/);
-        $(w, 'btn-print').click();
+        click($(w, 'btn-print'));
         assert.match(rows(w), /KCl NOT ORDERED/);
         assert.doesNotMatch(rows(w), /800 mL\/hr/);
         click($(w, 'btn-gen-note'));
@@ -152,7 +152,7 @@ describe('Electrolyte Hub', () => {
 
     test('no pH, HN, eGFR or weight is invented', async () => {
         const w = await open({ 'fs-hco3': 20, 'fs-mg': 1.2 });
-        $(w, 'btn-print').click();
+        click($(w, 'btn-print'));
         assert.match(rows(w), /pH --/);
         assert.match(rows(w), /Enter blood pH/);
         assert.match(rows(w), /eGFR --/);
@@ -199,7 +199,7 @@ describe('Burn Hub', () => {
         assert.match(text(w, 'lund-column-badge'), /Infant/);
         assert.match(text(w, 'val-target-uo-text'), /^1\.0/);
         set(w, 'input-weight', '');
-        $(w, 'check-hypotensive').click();
+        click($(w, 'check-hypotensive'));
         ['val-first8h-rate', 'val-parkland-first8h-rate', 'val-target-uo-text', 'val-shock-bolus-vol'].forEach(id =>
             assert.equal(text(w, id), '--', id));
         assert.match(text(w, 'titration-status-title'), /น้ำหนัก/);
