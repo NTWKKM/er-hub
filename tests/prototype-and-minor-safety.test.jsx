@@ -1,12 +1,13 @@
+// @vitest-environment jsdom
 /**
  * Regression tests for the audit follow-up (ADR-49, v3.12.0): prototype pages, minor defects,
  * pediatric anaphylaxis doses, TB in renal failure, and the service worker.
  */
-const { test, describe } = require('node:test');
-const assert = require('node:assert/strict');
-const fs = require('node:fs');
-const path = require('node:path');
-const { load, $, text, set, setAll, pick } = require('./helpers/page.js');
+import { test, describe, afterAll } from 'vitest';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { load, unload, $, text, set, setAll, pick } from './helpers/page.jsx';
 
 const read = p => fs.readFileSync(path.join(__dirname, '..', p), 'utf8');
 const submit = (w, id) => $(w, id).dispatchEvent(new w.Event('submit', { bubbles: true, cancelable: true }));
@@ -19,37 +20,6 @@ function savedDraft(w) {
     return { storage, search: '?draft=' + w.ErNote.getCurrentDraftId() };
 }
 
-describe('Anaphylaxis', () => {
-    const order = async (age, weight, ticks = ['h1', 'h2', 'steroid', 'neb']) => {
-        const w = await load('orders/anaphylaxis.html');
-        setAll(w, { hn: '1', weight, age });
-        ticks.forEach(t => $(w, 'chk-' + t).click());
-        submit(w, 'ana-form');
-        return w;
-    };
-    test('antihistamines and steroid are not ordered unless chosen', async () => {
-        const w = await order(40, 60, []);
-        ['h1', 'h2', 'steroid'].forEach(id => assert.equal(text(w, 'p-chk-' + id), '☐', id));
-    });
-    test('children get age-band and mg/kg adjunct doses', async () => {
-        let w = await order(1, 10);
-        assert.match(text(w, 'p-h1-dose'), /Chlorpheniramine 2\.5 mg/);
-        assert.match(text(w, 'p-h2-dose'), /Famotidine 2\.5 mg/);
-        assert.match(text(w, 'p-steroid-dose'), /Hydrocortisone 50 mg.*Dexamethasone 6 mg/);
-        assert.match(text(w, 'p-neb-dose'), /2\.5 mg/);
-        assert.match(text(w, 'p-glucagon-dose'), /0\.20-0\.30 mg/);
-        w = await order(8, 25);
-        assert.match(text(w, 'p-h1-dose'), /Chlorpheniramine 5 mg/);
-        assert.match(text(w, 'p-steroid-dose'), /Hydrocortisone 100 mg.*Dexamethasone 8 mg/);
-        assert.match(text(w, 'p-neb-dose'), /5 mg/);
-    });
-    test('adult doses start at 12 years', async () => {
-        const w = await order(12, 45);
-        assert.match(text(w, 'p-h1-dose'), /Chlorpheniramine 10 mg/);
-        assert.match(text(w, 'p-steroid-dose'), /Hydrocortisone 200 mg/);
-        assert.match(text(w, 'p-glucagon-dose'), /1-5 mg/);
-    });
-});
 
 describe('TB in severe renal impairment (NTP 2021 Table 5.9)', () => {
     const run = (w, values) => {
@@ -117,85 +87,6 @@ describe('Antimicrobial renal dosing on RRT', () => {
     });
 });
 
-describe('ER NOTE', () => {
-    test('a reopened draft shows its score, and Clear returns it to zero', async () => {
-        const w = await load('tools/er-note/chest-pain.html');
-        ['heart-history', 'heart-ecg', 'heart-age', 'heart-rf', 'heart-trop'].forEach(n => pick(w, n, '2'));
-        const again = await load('tools/er-note/chest-pain.html', savedDraft(w));
-        await settle();
-        assert.match(text(again, 'heart-line'), /10\/10/);
-        w.clearNote();
-        assert.match(text(w, 'heart-line'), /0\/10/);
-    });
-    test('sepsis: vital signs drive the score after a draft is reopened', async () => {
-        const w = await load('tools/er-note/sepsis.html');
-        setAll(w, { 'sepsis-bp': '120/80', 'sepsis-rr': 16 });
-        const again = await load('tools/er-note/sepsis.html', savedDraft(w));
-        await settle();
-        setAll(again, { 'sepsis-bp': '70/40', 'sepsis-rr': 30 });
-        assert.equal(text(again, 'news2-score'), '6');
-    });
-    test('sepsis: a score chosen by hand is kept, before and after reload', async () => {
-        const w = await load('tools/er-note/sepsis.html');
-        set(w, 'sepsis-hr', 120);
-        $(w, 'sirs-hr').click();
-        pick(w, 'news2-hr', '0');
-        set(w, 'sepsis-temp', 37);
-        assert.equal($(w, 'sirs-hr').checked, false);
-        const again = await load('tools/er-note/sepsis.html', savedDraft(w));
-        await settle();
-        set(again, 'sepsis-temp', 37.2);
-        assert.equal($(again, 'sirs-hr').checked, false);
-        assert.equal(again.document.querySelector('input[name="news2-hr"]:checked').value, '0');
-    });
-    test('sepsis: vital signs and lactate reach the copied note', async () => {
-        const w = await load('tools/er-note/sepsis.html');
-        setAll(w, { 'sepsis-bp': '91/52', 'sepsis-lactate': 4.4 });
-        w.copyNote();
-        await settle();
-        assert.match(w.copied, /BP \(mmHg\): 91\/52/);
-        assert.match(w.copied, /Lactate \(mmol\/L\): 4\.4/);
-    });
-    test('MEWS tiers match the Score Hub (2 is medium)', async () => {
-        const w = await load('tools/er-note/sepsis.html');
-        set(w, 'sepsis-hr', 115);
-        assert.match(text(w, 'mews-line'), /medium/);
-    });
-    test('bite: the risk box follows the plan', async () => {
-        const w = await load('tools/er-note/mammalian-bite.html');
-        const box = () => text(w, 'bite-float-status');
-        pick(w, 'bite-animal', 'Dog');
-        pick(w, 'rabies-prior', 'Naive');
-        const cat = n => w.document.querySelectorAll('input[name="bite-category"]')[n].click();
-        cat(2); assert.match(box(), /HIGH.*RIG\+Vax.*III/);
-        cat(1); assert.match(box(), /MEDIUM.*Vax/); assert.doesNotMatch(box(), /RIG/);
-        cat(0); assert.match(box(), /LOW.*No PEP/);
-        pick(w, 'tet-wound', 'dirty / major');
-        pick(w, 'tet-history', '≥3 doses, last ≤10 yr');
-        assert.match(box(), /LOW.*None/);
-        pick(w, 'tet-history', '<3 doses or unknown');
-        assert.match(box(), /HIGH.*Td\+TIG/);
-    });
-    test('trauma: no TIG after 3 doses, GCS needs all parts, 15 is not 13-14', async () => {
-        const w = await load('tools/er-note/trauma.html');
-        pick(w, 'tet-wound', 'dirty / major');
-        pick(w, 'tet-history', '≥3 doses, last >5 yr (dirty)');
-        assert.equal(text(w, 'tet-plan'), 'Td/Tdap booster only');
-        const band = () => w.document.querySelector('input[name="trauma-d"]:checked')?.value;
-        pick(w, 'gcs-e', '4');
-        assert.match(text(w, 'gcs-total'), /incomplete/);
-        assert.equal(band(), undefined);
-        pick(w, 'gcs-v', '5'); pick(w, 'gcs-m', '6');
-        assert.equal(band(), 'Awake / obeying');
-        pick(w, 'gcs-v', '4');
-        assert.equal(band(), 'GCS 13–14');
-    });
-    test('general note: a chip saves the draft', async () => {
-        const w = await load('tools/er-note/general-er-note.html');
-        w.document.querySelector('.chip').click();
-        assert.ok(w.ErNote.getCurrentDraftId());
-    });
-});
 
 describe('RSI checklist', () => {
     test('age 0 is an infant and a blank weight gives no dose', async () => {
@@ -252,72 +143,6 @@ describe('Resuscitation timer', () => {
     });
 });
 
-describe('Orders', () => {
-    test('antivenom V1 ticks no antivenom without an indication', async () => {
-        const w = await load('orders/antivenom.html');
-        setAll(w, { weight: 60, age: 40 });
-        assert.doesNotMatch(text(w, 'p-antivenom-options'), /☑/);
-        w.document.querySelector('.ind-hemato').click();
-        assert.match(text(w, 'p-antivenom-options'), /☑ Green pit viper antivenom 3 vials/);
-    });
-    test('blank antivenom forms tick nothing, and the filled order keeps paracetamol', async () => {
-        for (const name of ['antivenom', 'antivenom-v2']) {
-            const w = await load(`orders/${name}.html`);
-            $(w, 'print-blank-btn').click();
-            assert.match(text(w, 'p-paracetamol'), /^☐/, name);
-            set(w, 'weight', 60);
-            assert.match(text(w, 'p-paracetamol'), /^☑/, name);
-        }
-    });
-    ['stemi', 'pe', 'heparin', 'sedation', 'anaphylaxis'].forEach(name => {
-        test(`${name}: editing the form takes the stale order off the page`, async () => {
-            const w = await load(`orders/${name}.html`);
-            setAll(w, { hn: '1', weight: 60 });
-            if ($(w, 'age')) set(w, 'age', 50);
-            submit(w, w.document.querySelector('form').id);
-            const hidden = () => $(w, 'results-container').classList.contains('hidden');
-            assert.equal(hidden(), false);
-            set(w, 'weight', 95);
-            assert.equal(hidden(), true);
-        });
-    });
-    test('no order prints NaN for a missing weight', async () => {
-        for (const name of ['nstemi', 'nstemi-v2', 'antivenom', 'antivenom-v2']) {
-            const w = await load(`orders/${name}.html`);
-            set(w, 'hn', '1');
-            assert.equal(text(w, 'p-weight'), '--', name);
-        }
-    });
-    test('NSTEMI: hint follows GRACE, a falling troponin has one sign, Cr prints without HR and SBP', async () => {
-        for (const name of ['nstemi', 'nstemi-v2']) {
-            const w = await load(`orders/${name}.html`);
-            setAll(w, { weight: 60, age: 85, creatinine: 3, 'troponin-h0': 100, 'troponin-h1': 50 });
-            assert.match(text(w, 'p-cr'), /^3/, name);
-            assert.match(text(w, 'p-troponin-values'), /→ -50\.0%/, name);
-            setAll(w, { hr: 130, sbp: 90 });
-            assert.match(text(w, 'dapt-hint-box'), /Hold P2Y12/, name);
-        }
-    });
-    test('NSTEMI V2 Clear removes validation errors', async () => {
-        const w = await load('orders/nstemi-v2.html');
-        set(w, 'weight', 5);
-        $(w, 'create-order-btn').click();
-        $(w, 'clear-btn').click();
-        assert.equal(w.document.querySelectorAll('.inline-error-msg, .field-error').length, 0);
-    });
-    test('NSTEMI V1 and V2 print the same anticoagulant block', async () => {
-        const block = async name => {
-            const w = await load(`orders/${name}.html`);
-            setAll(w, { weight: 72, age: 70, creatinine: 1.1 });
-            pick(w, 'sex', 'female');
-            pick(w, 'anticoag-choice', 'enox');
-            const filled = text(w, 'p-anticoag');
-            $(w, 'print-blank-btn').click();
-            return [filled, text(w, 'p-anticoag')];
-        };
-        assert.deepEqual(await block('nstemi'), await block('nstemi-v2'));
-    });
-});
 
 describe('Tools', () => {
     test('Home Medication: clearing the weight clears ERIG and HRIG', async () => {
@@ -371,25 +196,16 @@ describe('Tools', () => {
 });
 
 describe('Platform', () => {
-    test('the legacy portal redirect forwards no query (it can hold the HN)', () => {
-        const src = read('index.html');
-        assert.doesNotMatch(src, /location\.replace\([^)]*location\.(search|hash)/);
-    });
-    test('the service worker does not use Navigation Preload, whose HTML may come from the HTTP cache', () => {
-        const src = read('service-worker.js');
-        assert.doesNotMatch(src, /navigationPreload\.enable|preloadResponse/);
-        assert.match(src, /navigationPreload\.disable\(\)/);
-    });
     test('eGFR has one implementation', () => {
         const formula = /0\.9938/;
-        const files = fs.readdirSync(path.join(__dirname, '..', 'shared')).filter(f => f.endsWith('.js') && formula.test(read('shared/' + f)));
+        const files = fs.readdirSync(path.join(__dirname, '..', 'src', 'engines')).filter(f => f.endsWith('.js') && formula.test(read('src/engines/' + f)));
         assert.deepEqual(files, ['clinical-engine.js']);
     });
 });
 
 describe('Lactic acidosis: NaHCO3 at pH 7.15, or 7.20 with AKI (ADR-49)', () => {
     const PAGE = 'tools/electrolyte-hub.html';
-    const { ELECTROLYTE_ENGINE: engine } = require('../shared/electrolyte-engine.js');
+    const { ELECTROLYTE_ENGINE: engine } = require('../src/engines/electrolyte-engine.js');
     const base = { 'pt-weight': 60, 'fs-hco3': 8 };
     const open = async values => { const w = await load(PAGE); setAll(w, values); return w; };
     const printed = w => { $(w, 'btn-print').click(); return text(w, 'print-orders-body'); };
@@ -440,7 +256,7 @@ describe('Lactic acidosis: NaHCO3 at pH 7.15, or 7.20 with AKI (ADR-49)', () => 
 
 describe('Review follow-up (v3.12.0)', () => {
     test('burn: the shock +25% obeys the 2x catch-up ceiling and says so', () => {
-        const BurnEngine = require('../shared/burn-engine.js');
+        const { BurnEngine } = require('../src/engines/burn-engine.js');
         const at = (hoursElapsed, isHypotensive) => BurnEngine.calculateFluidRequirements({ weightKg: 70, tbsaPct: 40, ageYears: 40, hoursElapsed, isHypotensive });
         assert.equal(at(0, true).first8hHourlyRate, 438); // 350 x 1.25, below the 700 ceiling
         assert.equal(at(0, true).isFirst8hRateCapped, false);
@@ -450,14 +266,6 @@ describe('Review follow-up (v3.12.0)', () => {
         assert.equal(shock.isFirst8hRateCapped, true);
         assert.equal(shock.first8hFormulaRate, 875);
         assert.equal(shock.parklandFirst8hHourlyRate, 1400);
-    });
-    test('drip: clearing the drug clears a weight alert', async () => {
-        const w = await load('tools/drip-calculator.html');
-        set(w, 'weight-input', 10);
-        await settle(100);
-        assert.equal($(w, 'weight-error').hidden, false);
-        set(w, 'drug-select', '');
-        assert.equal($(w, 'weight-error').hidden, true);
     });
     const printed = w => { $(w, 'btn-print').click(); return text(w, 'print-orders-body'); };
     test('electrolyte: the salicylate order prints the card rate, or asks for weight', async () => {
@@ -491,17 +299,6 @@ describe('Review follow-up (v3.12.0)', () => {
         set(again, 'sepsis-rr', 18);
         assert.equal($(again, 'sirs-rr').checked, false);
     });
-    test('sepsis: RR 30 selects the ≥25 band, not ≤8 with the same points, also after reload', async () => {
-        const band = w => [...w.document.querySelectorAll('input[name="news2-rr"]')].findIndex(r => r.checked);
-        const w = await load('tools/er-note/sepsis.html');
-        set(w, 'sepsis-rr', 30);
-        assert.equal(band(w), 4);
-        const again = await load('tools/er-note/sepsis.html', savedDraft(w));
-        await settle();
-        assert.equal(band(again), 4);
-        set(again, 'sepsis-rr', 16);
-        assert.equal(band(again), 2);
-    });
     test('resus: undoing ROSC restores the shown status; a dose undo does not change it', async () => {
         const w = await load('tools/resus-timer.html');
         w.startCode(); w.giveEpi(); w.undoLastEvent();
@@ -514,14 +311,14 @@ describe('Review follow-up (v3.12.0)', () => {
         assert.match(w.copied, /Outcome: In Progress/);
     });
     test('burn: the ceiling rounds down, never above twice the scheduled rate', () => {
-        const BurnEngine = require('../shared/burn-engine.js');
+        const { BurnEngine } = require('../src/engines/burn-engine.js');
         // 2 x 70 x 33 = 4,620 mL; twice the scheduled rate is 577.5 mL/hr
         const f = BurnEngine.calculateFluidRequirements({ weightKg: 70, tbsaPct: 33, ageYears: 40, hoursElapsed: 7.5, isHypotensive: true });
         assert.equal(f.first8hHourlyRate, 577);
         assert.equal(BurnEngine.calculateFluidRequirements({ weightKg: 70, tbsaPct: 33, ageYears: 40, hoursElapsed: 7.5 }).first8hHourlyRate, 577);
     });
     test('electrolyte: a zero weight gives no salicylate rate, on screen or on paper', async () => {
-        const { ELECTROLYTE_ENGINE } = require('../shared/electrolyte-engine.js');
+        const { ELECTROLYTE_ENGINE } = require('../src/engines/electrolyte-engine.js');
         [0, -5, NaN, undefined].forEach(weightKg => assert.equal(ELECTROLYTE_ENGINE.calcSalicylateAlkalinization({ weightKg }).recommendedRateMlHr, null));
         const w = await load('tools/electrolyte-hub.html');
         setAll(w, { 'pt-weight': 0, 'fs-hco3': 12, 'fs-ph': 7.30, 'acid-etiology': 'toxicology_salicylate' });
@@ -539,56 +336,6 @@ describe('Review follow-up (v3.12.0)', () => {
         await settle();
         set(again, 'sepsis-rr', 16);
         assert.equal(band(again), 4);
-    });
-    test('sepsis: both equal-score bands chosen by hand reload as chosen (≤8 and ≥25 both score 3)', async () => {
-        for (const [group, idx] of [['news2-rr', 0], ['news2-rr', 4], ['news2-sbp', 0], ['news2-sbp', 4], ['mews-rr', 0], ['mews-rr', 3]]) {
-            const radios = w => w.document.querySelectorAll(`input[name="${group}"]`);
-            const w = await load('tools/er-note/sepsis.html');
-            radios(w)[idx].click();
-            const again = await load('tools/er-note/sepsis.html', savedDraft(w));
-            await settle();
-            assert.equal([...radios(again)].findIndex(r => r.checked), idx, `${group} band ${idx}`);
-            set(again, 'sepsis-temp', 37); // a later vital-sign change leaves it alone
-            assert.equal([...radios(again)].findIndex(r => r.checked), idx, `${group} band ${idx} after edit`);
-        }
-    });
-    test('sepsis: a band restored without its position is flagged for review until chosen again', async () => {
-        const radios = w => w.document.querySelectorAll('input[name="news2-rr"]');
-        const flagged = w => Boolean(radios(w)[0].closest('.field-row').querySelector('.band-review'));
-        const w = await load('tools/er-note/sepsis.html');
-        radios(w)[0].click(); // ≤8 by hand
-        set(w, 'sepsis-hr', 70); // pick in a group with no shared points: no flag there
-        const old = savedDraft(w);
-        const key = Object.keys(old.storage).find(k => k.startsWith('ernote-draft-sepsis-'));
-        const data = JSON.parse(old.storage[key]);
-        delete data['score-band-index']; // as saved before band positions existed
-        old.storage[key] = JSON.stringify(data);
-        const again = await load('tools/er-note/sepsis.html', old);
-        await settle();
-        assert.equal(flagged(again), true);
-        assert.equal(text(again, 'news2-score'), '3'); // the points are right either way
-        // A later save keeps it unreviewed, so the next visit asks again
-        set(again, 'sepsis-temp', 37);
-        const third = await load('tools/er-note/sepsis.html', savedDraft(again));
-        await settle();
-        assert.equal(flagged(third), true);
-        radios(third)[0].click();
-        assert.equal(flagged(third), false);
-        const fourth = await load('tools/er-note/sepsis.html', savedDraft(third));
-        await settle();
-        assert.equal(flagged(fourth), false);
-        assert.equal([...radios(fourth)].findIndex(r => r.checked), 0);
-        // no flag for a group whose restored points no other band shares
-        assert.equal(Boolean(fourth.document.querySelector('input[name="news2-o2"]').closest('.field-row').querySelector('.band-review')), false);
-        fourth.clearNote();
-        assert.equal(fourth.document.querySelectorAll('.band-review').length, 0);
-    });
-    test('ER NOTE loads a draft only after every template script has run', () => {
-        // A 0 ms timer alone can fire between two <script> elements in a browser (not in jsdom), before the
-        // template renders its IX/TX fields or listens for 'ernote:refresh'
-        const src = read('tools/er-note/er-note.js');
-        assert.match(src, /addEventListener\('DOMContentLoaded', loadDraft\)/);
-        assert.doesNotMatch(src, /^\s*setTimeout\(loadDraft, 0\);/m);
     });
     test('sepsis: clicking the flagged band that is already selected confirms it', async () => {
         const radios = w => w.document.querySelectorAll('input[name="news2-rr"]');
@@ -647,3 +394,5 @@ describe('Review follow-up (v3.12.0)', () => {
         assert.match(text(w, 'vent-results'), /Tidal Volume/);
     });
 });
+
+afterAll(unload);

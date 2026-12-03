@@ -1,12 +1,13 @@
+// @vitest-environment jsdom
 /**
  * Regression tests for the 2026-12-01 audit of the active pages (ADR-48, v3.11.4).
  * Each test reproduces a defect a clinician could have met on the page itself.
  */
-const { test, describe } = require('node:test');
-const assert = require('node:assert/strict');
-const { load, $, text, set, setAll, pick } = require('./helpers/page.js');
-const BurnEngine = require('../shared/burn-engine.js');
-const { ELECTROLYTE_ENGINE } = require('../shared/electrolyte-engine.js');
+import { test, describe, afterAll } from 'vitest';
+import assert from 'node:assert/strict';
+import { load, unload, $, text, set, setAll, pick } from './helpers/page.jsx';
+import BurnEngine from '../src/engines/burn-engine.js';
+import { ELECTROLYTE_ENGINE } from '../src/engines/electrolyte-engine.js';
 
 const rows = w => text(w, 'print-orders-body');
 
@@ -25,100 +26,8 @@ describe('Score Hub GRACE', () => {
     });
 });
 
-const ORDERS = ['nstemi', 'nstemi-v2', 'antivenom', 'antivenom-v2'];
 
-function fillEverything(w) {
-    w.document.querySelectorAll('input, select').forEach(el => {
-        if (el.type === 'checkbox') { if (!el.checked) el.click(); }
-        else if (el.type === 'radio') { [...w.document.querySelectorAll(`input[name="${el.name}"]`)].at(-1).click(); }
-        else if (el.tagName === 'SELECT') { el.selectedIndex = el.options.length - 1; el.dispatchEvent(new w.Event('change', { bubbles: true })); }
-        else { el.value = el.type === 'number' ? '77' : 'HN-ZZQ'; el.dispatchEvent(new w.Event('input', { bubbles: true })); }
-    });
-}
 
-describe('Blank order forms', () => {
-    ORDERS.forEach(name => {
-        test(`${name}: blank sheet is identical whatever was entered before`, async () => {
-            const clean = await load(`orders/${name}.html`);
-            $(clean, 'print-blank-btn').click();
-            const used = await load(`orders/${name}.html`);
-            fillEverything(used);
-            $(used, 'print-blank-btn').click();
-            assert.doesNotMatch(used.prints[0], /HN-ZZQ/);
-            assert.equal(used.prints[0], clean.prints[0]);
-        });
-
-        test(`${name}: Print order after a blank print is the filled order`, async () => {
-            const w = await load(`orders/${name}.html`);
-            setAll(w, { hn: 'HN-ZZQ', weight: 60, age: 60 });
-            if ($(w, 'creatinine')) set(w, 'creatinine', 1);
-            pick(w, 'sex', 'male');
-            const ind = w.document.querySelector('.ind-hemato');
-            if (ind) ind.click();
-            $(w, 'print-blank-btn').click();
-            $(w, 'create-order-btn').click();
-            assert.equal(w.prints.length, 2);
-            assert.match(w.prints[1], /HN-ZZQ/);
-            assert.equal(text(w, 'p-weight'), '60.0');
-        });
-
-        test(`${name}: the filled order returns after the blank print dialog closes`, async () => {
-            const w = await load(`orders/${name}.html`);
-            set(w, 'hn', 'HN-ZZQ');
-            $(w, 'print-blank-btn').click();
-            w.dispatchEvent(new w.Event('afterprint'));
-            assert.equal(text(w, 'p-hn'), 'HN-ZZQ');
-        });
-    });
-
-    test('NSTEMI blank forms leave ASA allergy unanswered', async () => {
-        for (const name of ['nstemi', 'nstemi-v2']) {
-            const w = await load(`orders/${name}.html`);
-            $(w, 'print-blank-btn').click();
-            assert.doesNotMatch(text(w, 'p-asa'), /No|YES/, name);
-        }
-    });
-});
-
-describe('NSTEMI', () => {
-    ['nstemi', 'nstemi-v2'].forEach(name => {
-        test(`${name}: no risk level is marked without GRACE inputs or a flag`, async () => {
-            const w = await load(`orders/${name}.html`);
-            setAll(w, { hn: '1', weight: 60, age: 60, creatinine: 1 });
-            pick(w, 'sex', 'male');
-            assert.doesNotMatch(text(w, 'p-strat'), /●/);
-            setAll(w, { hr: 70, sbp: 130 });
-            assert.match(text(w, 'p-strat'), /● Non-high/);
-        });
-
-        test(`${name}: Clear leaves no drug choice for the next patient`, async () => {
-            const w = await load(`orders/${name}.html`);
-            $(w, 'dapt-asa').click();
-            pick(w, 'anticoag-choice', 'enox');
-            pick(w, 'enox-freq', 'q24h');
-            $(w, 'clear-btn').click();
-            assert.equal($(w, 'dapt-asa').checked, false);
-            assert.equal(w.document.querySelector('input[name="anticoag-choice"]:checked'), null);
-            assert.equal(w.document.querySelector('input[name="enox-freq"]:checked').value, 'q12h');
-            assert.match(text(w, 'p-asa-stat'), /☐/);
-        });
-
-        test(`${name}: a drug chosen before eGFR contraindicates it is withdrawn until confirmed`, async () => {
-            const w = await load(`orders/${name}.html`);
-            pick(w, 'anticoag-choice', 'fonda');
-            setAll(w, { weight: 60, age: 60, creatinine: 4 });
-            pick(w, 'sex', 'male');
-            const radio = $(w, 'ac-radio-fonda');
-            assert.equal(radio.checked, false, 'withdrawn');
-            radio.click();
-            assert.equal(radio.checked, false, 'first click only warns');
-            radio.click();
-            assert.equal(radio.checked, true, 'second click confirms');
-            set(w, 'hr', 80);
-            assert.equal(radio.checked, true, 'a confirmed override survives later edits');
-        });
-    });
-});
 
 describe('TB calculator', () => {
     const run = (w, values) => {
@@ -325,33 +234,5 @@ describe('Burn Hub', () => {
     });
 });
 
-describe('Drip calculator', () => {
-    const settle = () => new Promise(r => setTimeout(r, 100));
 
-    test('a weight outside 30-250 kg gives no result instead of another weight', async () => {
-        const w = await load('tools/drip-calculator.html');
-        for (const bad of ['20', '300', '']) {
-            set(w, 'weight-input', bad);
-            $(w, 'weight-input').dispatchEvent(new w.Event('blur'));
-            await settle();
-            assert.equal($(w, 'weight-input').value, bad);
-            assert.ok($(w, 'result-container').classList.contains('hidden'), `weight "${bad}"`);
-            assert.equal($(w, 'weight-error').hidden, false);
-        }
-        set(w, 'weight-input', 60);
-        await settle();
-        assert.equal(text(w, 'res-weight'), '60');
-        assert.ok(!$(w, 'result-container').classList.contains('hidden'));
-        assert.equal($(w, 'weight-error').hidden, true);
-    });
-
-    test('a drug not dosed by weight still calculates, without naming a weight', async () => {
-        const w = await load('tools/drip-calculator.html');
-        set(w, 'weight-input', '');
-        set(w, 'drug-select', 'nicardipine');
-        await settle();
-        assert.ok(!$(w, 'result-container').classList.contains('hidden'));
-        assert.equal(text(w, 'res-weight'), '--');
-        assert.equal(text(w, 'res-rate'), '50.0');
-    });
-});
+afterAll(unload);

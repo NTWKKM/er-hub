@@ -253,9 +253,9 @@ export default function Heparin() {
                 <div id="p-hep-calculation-box" className={'fib-order-box chosen' + (o && o.risk ? ' hidden' : '')}>
                   {r ? (
                     <>
-                      ☑ <strong>Heparin {(o.conc * 100).toLocaleString('en-US')} units + NSS 100 mL</strong> ({o.conc} units/mL)<br />
-                      - IV bolus <strong>{r.bolus} units</strong> ({o.proto.bolusPerKg} units/kg{r.bolusCapped ? `, max ${o.proto.maxBolus} units` : ''})<br />
-                      - IV drip <strong>{r.infusion} units/hr</strong> = <strong>{r.dripRate} mL/hr</strong> ({o.proto.infPerKg} units/kg/hr{r.infusionCapped ? `, max ${o.proto.maxInf} units/hr` : ''})<br />
+                      ☑ <strong>Heparin {(o.conc * 100).toLocaleString('en-US')} units + NSS 100 mL</strong> ({o.conc} units/mL)<br />{' '}
+                      - IV bolus <strong>{r.bolus} units</strong> ({o.proto.bolusPerKg} units/kg{r.bolusCapped ? `, max ${o.proto.maxBolus} units` : ''})<br />{' '}
+                      - IV drip <strong>{r.infusion} units/hr</strong> = <strong>{r.dripRate} mL/hr</strong> ({o.proto.infPerKg} units/kg/hr{r.infusionCapped ? `, max ${o.proto.maxInf} units/hr` : ''})<br />{' '}
                       - flushing with 0.9% NSS 20 cc after infusion stopped
                     </>
                   ) : (

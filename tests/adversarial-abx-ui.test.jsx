@@ -1,45 +1,19 @@
-const { describe, test } = require('node:test');
-const assert = require('node:assert/strict');
-const fs = require('node:fs');
-const path = require('node:path');
-const { JSDOM } = require('jsdom');
+// @vitest-environment jsdom
+import { describe, test, afterAll } from 'vitest';
+import assert from 'node:assert/strict';
+import { loadSync, unload } from './helpers/page.jsx';
+import AbxRenalDosing from '../src/pages/tools/AbxRenalDosing.jsx';
+import fs from 'node:fs';
+import path from 'node:path';
+import { JSDOM } from 'jsdom';
 
 function loadAbxUiDom(t) {
-    const htmlPath = path.resolve(__dirname, '../tools/abx-renal-dosing.html');
-    let html = fs.readFileSync(htmlPath, 'utf8');
-
-    // Inline local <script src="..."> tags so JSDOM can execute them under file://
-    const dir = path.dirname(htmlPath);
-    html = html.replace(/<script\s+src="([^"]+)"><\/script>/g, (match, src) => {
-        if (src.startsWith('http://') || src.startsWith('https://')) return match;
-        const scriptPath = path.resolve(dir, src);
-        if (fs.existsSync(scriptPath)) {
-            return '<script>' + fs.readFileSync(scriptPath, 'utf8') + '</script>';
-        }
-        return match;
-    });
-
     const unhandledErrors = [];
-    const dom = new JSDOM(html, {
-        url: 'file://' + htmlPath,
-        runScripts: 'dangerously',
-        beforeParse(window) {
-            window.addEventListener('error', (e) => {
-                unhandledErrors.push(e.error || e.message);
-            });
-        }
-    });
-
-    // Ensure DOMContentLoaded handlers run on window
-    dom.window.dispatchEvent(new dom.window.Event('DOMContentLoaded'));
-
-    if (t && typeof t.after === 'function') {
-        t.after(() => {
-            dom.window.close();
-        });
-    }
-
-    return { win: dom.window, doc: dom.window.document, unhandledErrors };
+    const win = loadSync(AbxRenalDosing, 'tools/abx-renal-dosing.html');
+    const onError = (e) => { unhandledErrors.push(e.error || e.message); };
+    win.addEventListener('error', onError);
+    if (t && t.after) t.after(() => win.removeEventListener('error', onError));
+    return { win, doc: win.document, unhandledErrors };
 }
 
 describe('M2 Adversarial UI & PWA Challenge: tools/abx-renal-dosing.html', () => {
@@ -295,8 +269,8 @@ describe('M2 Adversarial UI & PWA Challenge: tools/abx-renal-dosing.html', () =>
     });
 
     test('8. Clinical Ergonomics: 48px Touch Targets & Responsive Layout Design Tokens', () => {
-        const htmlPath = path.join(__dirname, '..', 'tools', 'abx-renal-dosing.html');
-        const html = fs.readFileSync(htmlPath, 'utf8');
+        // The page's stylesheet, now its own file next to the page
+        const html = fs.readFileSync(path.join(__dirname, '..', 'src', 'pages', 'tools', 'abx-renal-dosing.css'), 'utf8');
 
         // Check 48px minimum touch target enforcement in CSS
         assert.ok(html.includes('.btn-step {'), 'CSS defines .btn-step');
@@ -314,3 +288,5 @@ describe('M2 Adversarial UI & PWA Challenge: tools/abx-renal-dosing.html', () =>
         assert.ok(html.includes('@media (max-width: 480px)'), 'Includes 480px breakpoint for mobile single-column clearance grid');
     });
 });
+
+afterAll(unload);

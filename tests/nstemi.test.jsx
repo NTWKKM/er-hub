@@ -139,3 +139,64 @@ describe('NSTEMI V1 and V2 together', () => {
     assert.equal(text(w, 'p-killip'), '......');
   });
 });
+
+describe('NSTEMI V2 GRACE and troponin', () => {
+  test('empty and incomplete inputs show no GRACE score', async () => {
+    const w = await load('orders/nstemi-v2.html');
+    assert.equal(text(w, 'screen-grace'), '--');
+    assert.equal(text(w, 'p-grace'), '--');
+    assert.equal(text(w, 'screen-risk-label'), '--');
+    assert.equal($(w, 'screen-risk-badge').className, 'risk-badge');
+    assert.equal($(w, 'grace-row-total').style.display, 'none');
+    setAll(w, { age: 65, hr: 80, sbp: 120 });
+    assert.equal(text(w, 'screen-grace'), '--');
+  });
+  test('a complete form scores GRACE exactly and prints Killip in Roman numerals', async () => {
+    const w = await load('orders/nstemi-v2.html');
+    setAll(w, { age: 65, hr: 80, sbp: 120, creatinine: '1.0' });
+    pick(w, 'killip', '2');
+    // 58 (age 65) + 9 (HR 80) + 34 (SBP 120) + 7 (Cr 1.0) + 20 (Killip II) = 128
+    assert.equal(text(w, 'screen-grace'), '128');
+    assert.equal(text(w, 'p-grace'), '128');
+    assert.match($(w, 'p-killip').parentElement.textContent, /^Killip: Class II$/);
+    assert.equal(text(w, 'grace-val-killip'), 'Class II');
+    assert.equal(text(w, 'screen-risk-label'), 'Low-to-Intermediate Risk');
+  });
+  test('troponin deltas carry one sign', async () => {
+    const w = await load('orders/nstemi-v2.html');
+    setAll(w, { 'troponin-h0': 100, 'troponin-h1': 125, 'troponin-h3': 80 });
+    assert.match(text(w, 'p-troponin-values'), /H1: 125 → \+25\.0%/);
+    assert.match(text(w, 'p-troponin-values'), /H3: 80 → -20\.0%/);
+    assert.doesNotMatch(text(w, 'p-troponin-values'), /\+-20/);
+  });
+  test('V1 and V2 tick only what the physician chose, and tick the same items', async () => {
+    const DEFAULTS = ['p-regular-diet', 'p-record-vs', 'p-omeprazole', 'p-atorva', 'p-senokot', 'p-ativan', 'p-isdn-cont'];
+    const ticks = async (page, { blank = false, dapt = false } = {}) => {
+      const w = await load(page);
+      const marks = () => Object.fromEntries([...w.document.querySelectorAll('#print-area [id]')]
+        .filter((el) => /^\s*[☑☐]/.test(el.textContent)).map((el) => [el.id, el.textContent.trim()[0]]));
+      const fill = () => {
+        setAll(w, { hn: 'TEST', weight: 60, age: 65, creatinine: '1.2', 'troponin-h0': 100, hr: 90, sbp: 120 });
+        pick(w, 'sex', 'male'); pick(w, 'asa-allergy', 'no'); pick(w, 'killip', '1');
+        if (dapt) {
+          if (!$(w, 'dapt-asa').checked) click($(w, 'dapt-asa'));
+          pick(w, 'dapt-p2y12', 'clopi300');
+        }
+        click($(w, 'oab-print'));
+        return marks();
+      };
+      if (blank) { click($(w, 'print-blank-btn')); return marks(); }
+      const first = fill();
+      click($(w, 'oab-clear'));
+      assert.deepEqual(fill(), first, `${page}: same marks for the next patient after Clear`);
+      return first;
+    };
+    for (const opts of [{}, { dapt: true }, { blank: true }]) {
+      const v1 = await ticks('orders/nstemi.html', opts);
+      const v2 = await ticks('orders/nstemi-v2.html', opts);
+      DEFAULTS.forEach((id) => { assert.equal(v1[id], '☐', `V1 ${id}`); assert.equal(v2[id], '☐', `V2 ${id}`); });
+      assert.deepEqual(v2, v1, JSON.stringify(opts));
+      if (opts.dapt) assert.equal(v1['p-clopi300-stat'], '☑');
+    }
+  });
+});

@@ -1,13 +1,17 @@
-/** Every visible form control must have an accessible name (WCAG 1.3.1 / 4.1.2). */
-const { test, describe } = require('node:test');
-const assert = require('node:assert/strict');
-const fs = require('node:fs');
-const path = require('node:path');
-const { execSync } = require('node:child_process');
-const { JSDOM } = require('jsdom');
+// @vitest-environment jsdom
+/**
+ * App-wide guards on the rendered React pages: every route renders, every visible form control
+ * has an accessible name (WCAG 1.3.1 / 4.1.2), and the standing orders never block with alert().
+ */
+import { test, describe, afterAll } from 'vitest';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { load, unload, flush } from './helpers/page.jsx';
+import { ROUTES } from '../src/route-table.js';
+import { PAGE_LOADERS } from '../src/pages/loaders.js';
 
-const ROOT = path.join(__dirname, '..');
-const pages = execSync('git ls-files "*.html"', { cwd: ROOT }).toString().trim().split('\n').filter(Boolean);
+afterAll(unload);
 
 const CONTROLS = 'input:not([type=hidden]):not([type=radio]):not([type=checkbox]):not([type=button]):not([type=submit]),select,textarea';
 
@@ -52,7 +56,7 @@ function unlabelled(doc) {
 }
 
 describe('accessible-name rule fixtures', () => {
-    const check = html => unlabelled(new JSDOM(html).window.document);
+    const check = (html) => { const d = document.implementation.createHTMLDocument(''); d.body.innerHTML = html; return unlabelled(d); };
     test('rejects a dangling aria-labelledby reference', () => {
         assert.deepEqual(check('<input id="a" aria-labelledby="missing">'), ['a']);
     });
@@ -73,9 +77,36 @@ describe('accessible-name rule fixtures', () => {
     });
 });
 
-for (const rel of pages) {
-    test(`${rel}: all form controls are labelled`, () => {
-        const doc = new JSDOM(fs.readFileSync(path.join(ROOT, rel), 'utf8')).window.document;
-        assert.deepEqual(unlabelled(doc), []);
+describe('every route', () => {
+  test('the route table and the page loaders list the same pages', () => {
+    assert.deepEqual(ROUTES.map((r) => r.path).sort(), Object.keys(PAGE_LOADERS).sort());
+  });
+  for (const r of ROUTES) {
+    test(`${r.path}: renders without errors, every form control labelled`, async () => {
+      const errors = [];
+      const onError = (e) => errors.push(e.error || e.message);
+      window.addEventListener('error', onError);
+      const origError = console.error;
+      console.error = (...a) => { errors.push(a.join(' ')); };
+      try {
+        const w = await load(r.legacy);
+        await flush(20);
+        assert.ok(w.document.querySelector('#root').children.length > 0, 'page rendered');
+        assert.deepEqual(unlabelled(w.document), []);
+      } finally {
+        console.error = origError;
+        window.removeEventListener('error', onError);
+      }
+      assert.deepEqual(errors, []);
     });
-}
+  }
+});
+
+describe('standing orders', () => {
+  test('use non-blocking validation, never alert()', () => {
+    const dir = path.join(__dirname, '..', 'src', 'pages', 'orders');
+    const files = fs.readdirSync(dir, { recursive: true }).filter((f) => /\.jsx?$/.test(f));
+    const offenders = files.filter((f) => /\balert\(/.test(fs.readFileSync(path.join(dir, f), 'utf8')));
+    assert.deepEqual(offenders, []);
+  });
+});

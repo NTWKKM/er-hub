@@ -37,7 +37,7 @@ function prepareWindow(w, storage) {
   w.sessionStorage.clear();
   Object.entries(storage).forEach(([k, v]) => w.localStorage.setItem(k, v));
   w.copied = '';
-  Object.defineProperty(w.navigator, 'clipboard', { configurable: true, value: { writeText: (t) => { w.copied = t; return Promise.resolve(); } } });
+  Object.defineProperty(w.navigator, 'clipboard', { configurable: true, writable: true, value: { writeText: (t) => { w.copied = t; return Promise.resolve(); } } });
   w.prints = [];
   w.print = () => w.prints.push(sheet(w));
   if (!('innerText' in w.HTMLElement.prototype) || !Object.getOwnPropertyDescriptor(w.HTMLElement.prototype, 'innerText')?.get) {

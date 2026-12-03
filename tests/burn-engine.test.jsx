@@ -1,32 +1,15 @@
-const { describe, it } = require('node:test');
-const assert = require('node:assert/strict');
-const fs = require('node:fs');
-const path = require('node:path');
-const { JSDOM } = require('jsdom');
-const BurnEngine = require('../shared/burn-engine.js');
+// @vitest-environment jsdom
+import { describe, it, afterAll } from 'vitest';
+import assert from 'node:assert/strict';
+import { loadSync, unload } from './helpers/page.jsx';
+import BurnManager from '../src/pages/tools/BurnManager.jsx';
+import fs from 'node:fs';
+import path from 'node:path';
+import { JSDOM } from 'jsdom';
+import BurnEngine from '../src/engines/burn-engine.js';
 
 function loadBurnManagerDom() {
-    const htmlPath = path.join(__dirname, '..', 'tools', 'burn-manager.html');
-    let html = fs.readFileSync(htmlPath, 'utf8');
-    const dir = path.dirname(htmlPath);
-
-    // Inline local scripts for deterministic node:test execution
-    html = html.replace(/<script src="([^"]+)"><\/script>/g, (match, src) => {
-        if (src.startsWith('http')) return match;
-        const scriptPath = path.resolve(dir, src);
-        if (fs.existsSync(scriptPath)) {
-            return '<script>' + fs.readFileSync(scriptPath, 'utf8') + '</script>';
-        }
-        return match;
-    });
-
-    const dom = new JSDOM(html, {
-        url: 'file://' + htmlPath,
-        runScripts: 'dangerously'
-    });
-
-    dom.window.document.dispatchEvent(new dom.window.Event('DOMContentLoaded'));
-    return dom.window;
+    return loadSync(BurnManager, 'tools/burn-manager.html');
 }
 
 describe('Burn Management Clinical Engine (shared/burn-engine.js)', () => {
@@ -1086,8 +1069,11 @@ describe('Burn Management Clinical Engine (shared/burn-engine.js)', () => {
             const btnCopy = doc.getElementById('btn-copy-emr');
             btnCopy.dispatchEvent(new win.Event('click', { bubbles: true }));
 
+            capturedNote = capturedNote || win.copied; // the harness has a clipboard; the prompt is the fallback
             assert.ok(capturedNote.includes('Pediatric Maintenance Fluid: D5LR'), 'EMR note must include pediatric maintenance fluid order');
             assert.ok(capturedNote.includes('60 mL/hr'), '20 kg child maintenance rate is 60 mL/hr');
         });
     });
 });
+
+afterAll(unload);

@@ -11,6 +11,12 @@ export function mount() {
   const onReady = (fn) => { readyQueue.push(fn); };
   const ED_COMPONENTS = { injectNavBar() {} }; // the top bar is React's
 
+  // Timers the page starts stop with it
+  const timers = { interval: new Set(), timeout: new Set(), frame: new Set() };
+  const setInterval = (fn, ms, ...a) => { const id = window.setInterval(fn, ms, ...a); timers.interval.add(id); return id; };
+  const setTimeout = (fn, ms, ...a) => { const id = window.setTimeout(fn, ms, ...a); timers.timeout.add(id); return id; };
+  const requestAnimationFrame = (fn) => { const id = window.requestAnimationFrame(fn); timers.frame.add(id); return id; };
+
   // Universal choice selection handler
   function selectChoice(inputId, val, event, calcFn) {
       const input = document.getElementById(inputId);
@@ -702,6 +708,9 @@ export function mount() {
     handlers,
     cleanup() {
       ac.abort();
+      timers.interval.forEach((id) => window.clearInterval(id));
+      timers.timeout.forEach((id) => window.clearTimeout(id));
+      timers.frame.forEach((id) => window.cancelAnimationFrame(id));
       Object.keys(exposed).forEach((k) => { if (window[k] === exposed[k]) delete window[k]; });
     },
   };

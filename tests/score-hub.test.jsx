@@ -1,33 +1,15 @@
-const { test, describe } = require('node:test');
-const assert = require('node:assert/strict');
-const fs = require('node:fs');
-const path = require('node:path');
-const jsdom = require('jsdom');
+// @vitest-environment jsdom
+import { test, describe, afterAll } from 'vitest';
+import assert from 'node:assert/strict';
+import { loadSync, unload } from './helpers/page.jsx';
+import ScoreHub from '../src/pages/tools/ScoreHub.jsx';
+import fs from 'node:fs';
+import path from 'node:path';
+import jsdom from 'jsdom';
 const { JSDOM } = jsdom;
 
 function loadScoreHubDom() {
-    const htmlPath = path.join(__dirname, '..', 'tools', 'score-hub.html');
-    let html = fs.readFileSync(htmlPath, 'utf8');
-    const dir = path.dirname(htmlPath);
-
-    // Inline local scripts for deterministic node:test execution
-    html = html.replace(/<script src="([^"]+)"><\/script>/g, (match, src) => {
-        if (src.startsWith('http')) return match;
-        const scriptPath = path.resolve(dir, src);
-        if (fs.existsSync(scriptPath)) {
-            return '<script>' + fs.readFileSync(scriptPath, 'utf8') + '</script>';
-        }
-        return match;
-    });
-
-    const dom = new JSDOM(html, {
-        url: 'file://' + htmlPath,
-        runScripts: 'dangerously'
-    });
-
-    // Ensure DOMContentLoaded handlers run
-    dom.window.document.dispatchEvent(new dom.window.Event('DOMContentLoaded'));
-    return dom.window;
+    return loadSync(ScoreHub, 'tools/score-hub.html');
 }
 
 describe('Clinical Score Hub (tools/score-hub.html)', () => {
@@ -263,3 +245,5 @@ describe('Clinical Score Hub (tools/score-hub.html)', () => {
         assert.equal(doc.getElementById('pe-sub-wells').style.display, 'block');
     });
 });
+
+afterAll(unload);

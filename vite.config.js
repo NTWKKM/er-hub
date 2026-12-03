@@ -133,5 +133,9 @@ export default defineConfig({
     environment: 'node',
     include: ['tests/**/*.test.{js,jsx}'],
     setupFiles: ['tests/setup.js'],
+    // Pages mount their real stylesheets in tests too (print rules are part of what is tested)
+    css: true,
+    // Some clinical suites sweep every weight band: generous under a parallel run
+    testTimeout: 30000,
   },
 });
