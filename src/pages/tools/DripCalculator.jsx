@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { PageShell } from '../../components/PageShell.jsx';
 import { BASE_SHEETS } from './sheets.js';
 import { EMERGENCY_DRUG_DATA } from '../../engines/drug-data.js';
@@ -98,8 +98,10 @@ export default function DripCalculator() {
   const prep = drug ? drug.preparations[prepIdx] || null : null;
   const concText = drug && prep ? `${prep.concentration} ${concUnit(drug.doseUnit)}` : '--';
   const { r, weightBlocked, weightOk } = dripResult({ drug, prep, doseRaw: dose, weightRaw: weight, dropFactor });
-  if (r && weightOk) session.set('er-hub-weight', String(parseFloat(weight)));
   const wv = parseFloat(weight);
+  useEffect(() => {
+    if (r && weightOk && !Number.isNaN(wv)) session.set('er-hub-weight', String(wv));
+  }, [r, weightOk, wv]);
   const sliderWeight = Number.isNaN(wv) ? 50 : wv;
   const sliderDose = Number.isNaN(parseFloat(dose)) ? (range ? range.default : 0) : parseFloat(dose);
 

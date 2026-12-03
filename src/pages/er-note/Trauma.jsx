@@ -1,16 +1,65 @@
-import { useEffect, useRef } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import { ErNoteFrame, useErNote, Investigation, Treatment } from './ErNote.jsx';
-import { mount } from './scripts/trauma.js';
+
+function computeTraumaScores(form, syncDisabilityBand = false) {
+  let tetPlan = '— select wound type + history —';
+  let tetCopy = 'Tetanus: not assessed';
+  let gcsText = '—';
+  let gcsCopy = 'GCS: not assessed';
+
+  if (form) {
+    const wound = form.querySelector('input[name="tet-wound"]:checked');
+    const hist = form.querySelector('input[name="tet-history"]:checked');
+    if (wound && hist) {
+      const isDirty = wound.value === 'dirty / major';
+      const doses = hist.value;
+      if (doses.includes('last ≤10 yr')) tetPlan = 'No Td/TIG needed';
+      else if (doses.includes('last >10 yr')) tetPlan = 'Td/Tdap booster only';
+      else if (isDirty && doses.includes('last >5 yr (dirty)')) tetPlan = 'Td/Tdap booster only';
+      else if (doses.includes('<3 doses or unknown')) tetPlan = isDirty ? 'Td/Tdap + TIG 250 U IM' : 'Td/Tdap booster only';
+      else tetPlan = 'Review tetanus history';
+      tetCopy = 'Tetanus prophylaxis: ' + tetPlan;
+    }
+
+    const e = form.querySelector('input[name="gcs-e"]:checked');
+    const v = form.querySelector('input[name="gcs-v"]:checked');
+    const m = form.querySelector('input[name="gcs-m"]:checked');
+    if (e || v || m) {
+      const parts = [];
+      if (e) parts.push('E' + e.value);
+      if (v) parts.push('V' + v.value);
+      if (m) parts.push('M' + m.value);
+      if (!e || !v || !m) {
+        gcsText = parts.join(' ') + ' (incomplete)';
+        gcsCopy = 'GCS: ' + gcsText;
+      } else {
+        const total = parseInt(e.value, 10) + (v.value === 'T' ? 1 : parseInt(v.value, 10)) + parseInt(m.value, 10);
+        gcsText = parts.join(' ') + ' = ' + total;
+        gcsCopy = 'GCS: ' + gcsText + (v.value === 'T' ? ' (intubated)' : '');
+        if (syncDisabilityBand) {
+          const band = total === 15 ? 'Awake / obeying' : total >= 13 ? 'GCS 13–14' : total >= 9 ? 'GCS 9–12' : 'GCS ≤8';
+          form.querySelectorAll('input[name="trauma-d"]').forEach((r) => { r.checked = r.value === band; });
+        }
+      }
+    }
+  }
+  return { tetPlan, tetCopy, gcsText, gcsCopy };
+}
 
 export default function Trauma() {
   const formRef = useRef(null);
-  useEffect(() => mount(), []);
-  const note = useErNote('trauma', formRef);
+  const [scores, setScores] = useState(() => computeTraumaScores(null));
+  const recompute = useCallback(() => setScores(computeTraumaScores(formRef.current, false)), []);
+  const onFormChange = useCallback((evt) => {
+    const syncBand = Boolean(evt?.target && ['gcs-e', 'gcs-v', 'gcs-m'].includes(evt.target.name));
+    setScores(computeTraumaScores(formRef.current, syncBand));
+  }, []);
+  const note = useErNote('trauma', formRef, recompute);
   return (
     <ErNoteFrame template="trauma" title="Trauma — ER NOTE">
       
       <main className="main">
-        <form id="er-form" ref={formRef} onSubmit={(e) => e.preventDefault()}>
+        <form id="er-form" ref={formRef} onChange={onFormChange} onSubmit={(e) => e.preventDefault()}>
           <div className="patient-strip">
             <label htmlFor="ernote-hn" className="visually-hidden">HN</label>
             {' '}
@@ -272,9 +321,9 @@ export default function Trauma() {
                   {' '}1 None
                 </label>
               </div>
-              <div className="score-box score-line" id="gcs-line" data-copy="GCS: not assessed" style={{ marginTop: "8px" }}>
+              <div className="score-box score-line" id="gcs-line" data-copy={scores.gcsCopy} style={{ marginTop: "8px" }}>
                 GCS Total:{' '}
-                <span id="gcs-total">—</span>
+                <span id="gcs-total">{scores.gcsText}</span>
               </div>
             </div>
             <div className="field-row">
@@ -493,9 +542,9 @@ export default function Trauma() {
                 </label>
               </div>
             </div>
-            <div className="score-box score-line" id="tet-line" data-copy="Tetanus: not assessed">
+            <div className="score-box score-line" id="tet-line" data-copy={scores.tetCopy}>
               Tetanus prophylaxis:{' '}
-              <span id="tet-plan">— select wound type + history —</span>
+              <span id="tet-plan">{scores.tetPlan}</span>
             </div>
           </div>
           <div className="card">

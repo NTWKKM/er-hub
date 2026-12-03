@@ -77,12 +77,29 @@ describe('accessible-name rule fixtures', () => {
     });
 });
 
+function duplicateIds(doc) {
+    const seen = new Set();
+    const dups = new Set();
+    for (const el of doc.querySelectorAll('[id]')) {
+        if (!el.id) continue;
+        if (seen.has(el.id)) dups.add(el.id);
+        seen.add(el.id);
+    }
+    return [...dups];
+}
+
+function brokenRelativeLinks(doc) {
+    return [...doc.querySelectorAll('a[href]')]
+        .map((a) => a.getAttribute('href'))
+        .filter((h) => /^\.\.\//.test(h));
+}
+
 describe('every route', () => {
   test('the route table and the page loaders list the same pages', () => {
     assert.deepEqual(ROUTES.map((r) => r.path).sort(), Object.keys(PAGE_LOADERS).sort());
   });
   for (const r of ROUTES) {
-    test(`${r.path}: renders without errors, every form control labelled`, async () => {
+    test(`${r.path}: renders without errors, every form control labelled, unique ids, no ../ links`, async () => {
       const errors = [];
       const onError = (e) => errors.push(e.error || e.message);
       window.addEventListener('error', onError);
@@ -93,6 +110,8 @@ describe('every route', () => {
         await flush(20);
         assert.ok(w.document.querySelector('#root').children.length > 0, 'page rendered');
         assert.deepEqual(unlabelled(w.document), []);
+        assert.deepEqual(duplicateIds(w.document), []);
+        assert.deepEqual(brokenRelativeLinks(w.document), []);
       } finally {
         console.error = origError;
         window.removeEventListener('error', onError);

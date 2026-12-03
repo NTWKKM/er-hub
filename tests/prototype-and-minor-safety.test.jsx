@@ -4,10 +4,11 @@
  * pediatric anaphylaxis doses, TB in renal failure, and the service worker.
  */
 import { test, describe, afterAll } from 'vitest';
+import { act } from 'react';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { load, unload, $, text, set, setAll, pick } from './helpers/page.jsx';
+import { load, unload, $, text, set, setAll, pick, click } from './helpers/page.jsx';
 
 const read = p => fs.readFileSync(path.join(__dirname, '..', p), 'utf8');
 const submit = (w, id) => $(w, id).dispatchEvent(new w.Event('submit', { bubbles: true, cancelable: true }));
@@ -22,10 +23,7 @@ function savedDraft(w) {
 
 
 describe('TB in severe renal impairment (NTP 2021 Table 5.9)', () => {
-    const run = (w, values) => {
-        Object.entries(values).forEach(([id, v]) => { $(w, id).value = String(v); });
-        w.calculateTBDoses();
-    };
+    const run = (w, values) => setAll(w, values);
     test('screen and note show one dose, inside Z 20-30 and E 15-20 mg/kg', async () => {
         const w = await load('tools/tb-calculator.html');
         for (const kg of [35, 45, 50, 60, 69, 75, 80]) {
@@ -55,19 +53,22 @@ describe('TB in severe renal impairment (NTP 2021 Table 5.9)', () => {
     });
 });
 
+import { ABX_ENGINE } from '../src/engines/abx-engine.js';
+
 describe('Antimicrobial renal dosing on RRT', () => {
     const open = async rrt => {
         const w = await load('tools/abx-renal-dosing.html');
         setAll(w, { 'in-age': 60, 'in-weight': 60, 'in-height': 165, 'in-scr': 1.2 });
-        w.setRRT(rrt);
+        click($(w, `btn-rrt-${rrt}`));
         return w;
     };
+    const selectDrug = (w, id) => click(w.document.querySelector(`#abx-table-body tr[data-drug="${id}"] .btn-table-action.primary`));
     test('note and card give the RRT dose, not the clearance dose', async () => {
         for (const [rrt, label] of [['hd', 'Hemodialysis'], ['crrt', 'CRRT']]) {
             const w = await open(rrt);
             for (const id of ['cefepime', 'vancomycin', 'meropenem']) {
-                const tier = w.ABX_ENGINE.STANFORD_ABX_DB[id].renalTiers[rrt];
-                w.selectAndCopyDrug(id);
+                const tier = ABX_ENGINE.STANFORD_ABX_DB[id].renalTiers[rrt];
+                selectDrug(w, id);
                 const note = text(w, 'rx-note-text');
                 assert.ok(note.includes(tier.dose) && note.includes(tier.freq), `${rrt} ${id}: ${note.slice(0, 160)}`);
                 assert.ok(note.includes('RRT: ' + label));
@@ -77,11 +78,11 @@ describe('Antimicrobial renal dosing on RRT', () => {
     });
     test('rejected inputs give no dose and no prescription', async () => {
         const w = await open('none');
-        w.selectAndCopyDrug('meropenem');
+        selectDrug(w, 'meropenem');
         assert.match(text(w, 'rx-note-text'), /Rx: Meropenem/);
         set(w, 'in-weight', 10);
         assert.doesNotMatch(text(w, 'rx-note-text'), /Rx:/);
-        const row = [...w.document.querySelectorAll('#abx-table-body tr')].find(r => r.innerHTML.includes("'meropenem'"));
+        const row = w.document.querySelector('#abx-table-body tr[data-drug="meropenem"]');
         assert.equal(row.children[2].querySelector('.dose-pill-crcl').textContent, '--');
         assert.doesNotMatch(row.textContent, /สอดคล้อง/);
     });
@@ -107,24 +108,25 @@ describe('RSI checklist', () => {
 });
 
 describe('Resuscitation timer', () => {
+    const btnByText = (w, re) => [...w.document.querySelectorAll('button')].find((b) => re.test(b.textContent));
     test('undo takes the dose off the totals', async () => {
         const w = await load('tools/resus-timer.html');
-        w.startCode(); w.giveEpi(); w.giveEpi(); w.undoLastEvent();
+        click($(w, 'btn-start')); click($(w, 'btn-med-epi')); click($(w, 'btn-med-epi')); click(btnByText(w, /Undo/));
         assert.equal(text(w, 'stat-epi'), '1');
         assert.equal(text(w, 'badge-epi-count'), 'Dose #2');
-        w.copyEMRSummary();
+        click(btnByText(w, /Copy EMR Note/));
         assert.match(w.copied, /Total Epinephrine: 1 dose\(s\) \(1 mg\)/);
-        w.giveAmio(); w.giveAmio();
+        click($(w, 'btn-med-amio')); click($(w, 'btn-med-amio'));
         assert.equal($(w, 'btn-med-amio').disabled, true);
-        w.undoLastEvent();
+        click(btnByText(w, /Undo/));
         assert.equal($(w, 'btn-med-amio').disabled, false);
         assert.equal(text(w, 'amio-dose-label'), '150 mg');
     });
     test('a child is never logged with adult milligrams or joules', async () => {
         const w = await load('tools/resus-timer.html');
         set(w, 'patient-mode', 'infant');
-        w.startCode(); w.giveEpi(); w.recordRhythm('VF', true); w.deliverShock(); w.giveAmio();
-        w.copyEMRSummary();
+        click($(w, 'btn-start')); click($(w, 'btn-med-epi')); click($(w, 'btn-rhythm-shockable')); click($(w, 'btn-shock')); click($(w, 'btn-med-amio'));
+        click(btnByText(w, /Copy EMR Note/));
         assert.match(w.copied, /Epinephrine #1 \(0\.01 mg\/kg/);
         assert.match(w.copied, /Shock #1 Delivered \(2 J\/kg\)/);
         assert.match(w.copied, /Amiodarone #1 \(5 mg\/kg/);
@@ -132,12 +134,12 @@ describe('Resuscitation timer', () => {
     });
     test('a typed note is text, and Reset clears the checklists', async () => {
         const w = await load('tools/resus-timer.html');
-        w.startCode();
-        $(w, 'custom-note-input').value = '<img src=x>';
-        w.addCustomNote();
+        click($(w, 'btn-start'));
+        set(w, 'custom-note-input', '<img src=x>');
+        click(btnByText(w, /\+ Add Log/));
         assert.equal(w.document.querySelectorAll('#timeline-container img').length, 0);
-        w.document.querySelector('input[type="checkbox"]').click();
-        w.confirmReset();
+        click(w.document.querySelector('input[type="checkbox"]'));
+        click($(w, 'btn-reset'));
         assert.equal(w.document.querySelectorAll('input[type="checkbox"]:checked').length, 0);
         assert.equal(text(w, 'stat-outcome'), 'Ready');
     });
@@ -154,7 +156,7 @@ describe('Tools', () => {
     });
     test('Burn: cyanide needs lactate 10, and unmeasured urine gives no advice', async () => {
         const w = await load('tools/burn-manager.html');
-        $(w, 'chk-enclosed').click();
+        click($(w, 'chk-enclosed'));
         set(w, 'input-cohb', 0);
         set(w, 'input-lactate', 9.5);
         assert.doesNotMatch(text(w, 'val-cn-presumptive-result'), /Cyanokit\) ทันที/);
@@ -167,11 +169,13 @@ describe('Tools', () => {
         const w = await load('tools/burn-manager.html');
         const part = w.document.querySelector('#svg-anterior .body-part');
         w.document.elementFromPoint = () => part;
-        const click = () => ['pointerdown', 'pointermove', 'pointerup', 'click'].forEach(t => part.dispatchEvent(new w.MouseEvent(t, { bubbles: true })));
-        click();
+        const tap = () => act(() => {
+            ['pointerdown', 'pointermove', 'pointerup', 'click'].forEach(t => part.dispatchEvent(new w.MouseEvent(t, { bubbles: true })));
+        });
+        tap();
         assert.ok(part.classList.contains('deg-2'));
         await settle(80);
-        click();
+        tap();
         assert.ok(part.classList.contains('deg-0'));
     });
     test('Electrolyte: FE urea 35-50%, K 5.4 and Reset', async () => {
@@ -179,10 +183,10 @@ describe('Tools', () => {
         setAll(w, { 'fe-u-cr': 100, 'fe-s-cr': 2, 'fe-u-urea': 400, 'fe-s-urea': 20 });
         assert.match(text(w, 'disp-fe-urea-interp'), /Indeterminate/);
         set(w, 'fs-k', 5.4);
-        $(w, 'min-mg-arrhythmia').click();
-        $(w, 'btn-print').click();
+        click($(w, 'min-mg-arrhythmia'));
+        click($(w, 'btn-print'));
         assert.match(text(w, 'print-orders-body'), /Mild hyperkalemia/);
-        $(w, 'btn-reset').click();
+        click($(w, 'btn-reset'));
         assert.equal($(w, 'min-mg-arrhythmia').checked, false);
         assert.equal($(w, 'fs-k').value, '');
     });
@@ -208,7 +212,7 @@ describe('Lactic acidosis: NaHCO3 at pH 7.15, or 7.20 with AKI (ADR-49)', () => 
     const { ELECTROLYTE_ENGINE: engine } = require('../src/engines/electrolyte-engine.js');
     const base = { 'pt-weight': 60, 'fs-hco3': 8 };
     const open = async values => { const w = await load(PAGE); setAll(w, values); return w; };
-    const printed = w => { $(w, 'btn-print').click(); return text(w, 'print-orders-body'); };
+    const printed = w => { click($(w, 'btn-print')); return text(w, 'print-orders-body'); };
 
     test('engine: every pH and AKI combination', () => {
         const given = (ph, akinStage) => engine.evaluateBicarbonateIndication({ etiology: 'lactic_sepsis', ph, akinStage }).recommended;
@@ -240,7 +244,7 @@ describe('Lactic acidosis: NaHCO3 at pH 7.15, or 7.20 with AKI (ADR-49)', () => 
 
     test('Clear forgets the AKI stage of the previous patient', async () => {
         const w = await open({ ...base, 'fs-ph': 7.18, 'acid-aki-stage': 2 });
-        $(w, 'btn-clear-labs').click();
+        click($(w, 'btn-clear-labs'));
         assert.equal($(w, 'acid-aki-stage').value, '');
         setAll(w, { ...base, 'fs-ph': 7.18 });
         assert.doesNotMatch(printed(w), /100 - 250 mL\/hr/);
@@ -267,7 +271,7 @@ describe('Review follow-up (v3.12.0)', () => {
         assert.equal(shock.first8hFormulaRate, 875);
         assert.equal(shock.parklandFirst8hHourlyRate, 1400);
     });
-    const printed = w => { $(w, 'btn-print').click(); return text(w, 'print-orders-body'); };
+    const printed = w => { click($(w, 'btn-print')); return text(w, 'print-orders-body'); };
     test('electrolyte: the salicylate order prints the card rate, or asks for weight', async () => {
         const w = await load('tools/electrolyte-hub.html');
         setAll(w, { 'fs-hco3': 12, 'fs-ph': 7.30, 'acid-etiology': 'toxicology_salicylate' });
@@ -288,26 +292,27 @@ describe('Review follow-up (v3.12.0)', () => {
     });
     test('sepsis: a SIRS RR box ticked by hand stays after reload, even when RR agrees', async () => {
         const w = await load('tools/er-note/sepsis.html');
-        $(w, 'sirs-rr').click(); // PaCO2 < 32, before RR is known
+        click($(w, 'sirs-rr')); // PaCO2 < 32, before RR is known
         set(w, 'sepsis-rr', 24);
         const again = await load('tools/er-note/sepsis.html', savedDraft(w));
         await settle();
         set(again, 'sepsis-rr', 18);
         assert.equal($(again, 'sirs-rr').checked, true);
-        again.clearNote();
+        act(() => { again.clearNote(); });
         set(again, 'sepsis-rr', 24);
         set(again, 'sepsis-rr', 18);
         assert.equal($(again, 'sirs-rr').checked, false);
     });
     test('resus: undoing ROSC restores the shown status; a dose undo does not change it', async () => {
+        const btnByText = (w, re) => [...w.document.querySelectorAll('button')].find((b) => re.test(b.textContent));
         const w = await load('tools/resus-timer.html');
-        w.startCode(); w.giveEpi(); w.undoLastEvent();
+        click($(w, 'btn-start')); click($(w, 'btn-med-epi')); click(btnByText(w, /Undo/));
         assert.equal(text(w, 'stat-outcome'), 'In Progress');
-        w.achieveROSC();
+        click($(w, 'btn-rosc'));
         assert.equal(text(w, 'stat-outcome'), 'ROSC Achieved');
-        w.undoLastEvent();
+        click(btnByText(w, /Undo/));
         assert.equal(text(w, 'stat-outcome'), 'Paused');
-        w.copyEMRSummary();
+        click(btnByText(w, /Copy EMR Note/));
         assert.match(w.copied, /Outcome: In Progress/);
     });
     test('burn: the ceiling rounds down, never above twice the scheduled rate', () => {
@@ -330,7 +335,7 @@ describe('Review follow-up (v3.12.0)', () => {
     test('sepsis: a NEWS2 band chosen by hand stays after reload, even when it matches the vital sign', async () => {
         const band = w => [...w.document.querySelectorAll('input[name="news2-rr"]')].findIndex(r => r.checked);
         const w = await load('tools/er-note/sepsis.html');
-        w.document.querySelectorAll('input[name="news2-rr"]')[4].click(); // ≥25 by hand, before RR is known
+        click(w.document.querySelectorAll('input[name="news2-rr"]')[4]); // ≥25 by hand, before RR is known
         set(w, 'sepsis-rr', 30);
         const again = await load('tools/er-note/sepsis.html', savedDraft(w));
         await settle();
@@ -341,7 +346,7 @@ describe('Review follow-up (v3.12.0)', () => {
         const radios = w => w.document.querySelectorAll('input[name="news2-rr"]');
         const flagged = w => Boolean(radios(w)[0].closest('.field-row').querySelector('.band-review'));
         const w = await load('tools/er-note/sepsis.html');
-        radios(w)[4].click(); // ≥25, which a point-only draft restores as the last band scoring 3
+        click(radios(w)[4]); // ≥25, which a point-only draft restores as the last band scoring 3
         const old = savedDraft(w);
         const key = Object.keys(old.storage).find(k => k.startsWith('ernote-draft-sepsis-'));
         const data = JSON.parse(old.storage[key]);
@@ -351,7 +356,7 @@ describe('Review follow-up (v3.12.0)', () => {
         await settle();
         assert.equal(radios(again)[4].checked, true);
         assert.equal(flagged(again), true);
-        radios(again)[4].click(); // already checked: no native 'change'
+        click(radios(again)[4]); // already checked: no native 'change'
         assert.equal(flagged(again), false);
         const next = await load('tools/er-note/sepsis.html', savedDraft(again));
         await settle();
@@ -360,7 +365,7 @@ describe('Review follow-up (v3.12.0)', () => {
     });
     test('sepsis: a draft saved before ownership was stored keeps every choice it restores', async () => {
         const w = await load('tools/er-note/sepsis.html');
-        $(w, 'sirs-rr').click();
+        click($(w, 'sirs-rr'));
         setAll(w, { 'sepsis-rr': 24, 'sepsis-hr': 120 });
         const old = savedDraft(w);
         const key = Object.keys(old.storage).find(k => k.startsWith('ernote-draft-sepsis-'));

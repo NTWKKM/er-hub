@@ -42,7 +42,9 @@ function copyDocs(outDir) {
 }
 
 // Old static pages now live at #/<route>. A small file at each old path forwards
-// bookmarks, QR codes and links (query kept: ?print-blank-direct=true still works).
+// bookmarks, QR codes and links. Only the parameters a page reads are carried over
+// (?print-blank-direct=true, ER NOTE ?draft=); anything else, such as an HN, is dropped.
+const FORWARDED_PARAMS = ['print-blank-direct', 'draft'];
 function legacyRedirect(legacy, route) {
   const up = '../'.repeat(legacy.split('/').length - 1) || './';
   const target = `${up}#${route}`;
@@ -50,7 +52,7 @@ function legacyRedirect(legacy, route) {
 <html lang="th"><head><meta charset="UTF-8"><meta name="robots" content="noindex">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'unsafe-inline'">
 <title>MNRH-ED Hub</title>
-<script>location.replace(${JSON.stringify(target)} + location.search);</script>
+<script>(function(){var i=new URLSearchParams(location.search),o=new URLSearchParams();${JSON.stringify(FORWARDED_PARAMS)}.forEach(function(k){if(i.has(k))o.set(k,i.get(k));});var q=o.toString();location.replace(${JSON.stringify(target)}+(q?"?"+q:""));})();</script>
 </head><body><a href="${target}">MNRH-ED Hub</a></body></html>
 `;
 }
@@ -113,13 +115,16 @@ export default defineConfig({
         // Everything offline: the app shell, every page chunk, fonts, and the source PDFs and images.
         globPatterns: ['**/*.{js,css,html,woff2,png,webmanifest}', ...PRECACHE_DOCS],
         globIgnores: ['docs/**/*.{jpg,jpeg}'],
+        ignoreURLParametersMatching: [/.*/],
         maximumFileSizeToCacheInBytes: 4 * 1024 * 1024,
         navigateFallback: 'index.html',
-        navigateFallbackDenylist: [/\.pdf$/i, /^\/(?:.*\/)?docs\//],
+        navigateFallbackDenylist: [/\.pdf$/i, /^\/(?:.*\/)?docs\//, /^\/(?:.*\/)?(?:orders|tools)\//],
         cleanupOutdatedCaches: true,
         runtimeCaching: [{
           urlPattern: ({ url }) => url.pathname.includes('/docs/'),
-          handler: 'CacheFirst',
+          // Served from cache at once (offline-first), refreshed in the background so a
+          // re-published PDF under the same name reaches the next open.
+          handler: 'StaleWhileRevalidate',
           options: { cacheName: 'er-hub-docs', expiration: { maxEntries: 60 } },
         }],
       },

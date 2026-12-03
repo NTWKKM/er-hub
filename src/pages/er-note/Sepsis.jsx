@@ -1,34 +1,112 @@
-import { useEffect, useRef } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import { ErNoteFrame, useErNote, Investigation, Treatment, Narrative } from './ErNote.jsx';
-import { mount } from './scripts/sepsis.js';
+import {
+  BAND_REVIEW_TEXT,
+  INITIAL_SEPSIS_SCORES,
+  SCORE_BANDS,
+  SCORE_GROUP_NAMES,
+  SIRS_IDS,
+  VITAL_IDS,
+  autoLinkVitals,
+  clearSepsisOwnership,
+  computeSepsisScores,
+  relinkVitalsOnLoad,
+  storeOwnership,
+} from './sepsisModel.js';
+
+function BandReviewNote({ show }) {
+  if (!show) return null;
+  return (
+    <div className="field-note band-review" role="status">
+      {BAND_REVIEW_TEXT}
+    </div>
+  );
+}
 
 export default function Sepsis() {
   const formRef = useRef(null);
-  useEffect(() => mount(), []);
-  const note = useErNote('sepsis', formRef);
+  const reviewSetRef = useRef(new Set());
+  const [scores, setScores] = useState(INITIAL_SEPSIS_SCORES);
+
+  const onRefresh = useCallback((reason) => {
+    const form = formRef.current;
+    if (!form) return;
+    if (reason === 'reset') {
+      clearSepsisOwnership(form, reviewSetRef.current);
+      autoLinkVitals(form);
+    } else {
+      relinkVitalsOnLoad(form, reviewSetRef.current);
+      autoLinkVitals(form);
+    }
+    setScores(computeSepsisScores(form, reviewSetRef.current));
+  }, []);
+
+  const note = useErNote('sepsis', formRef, onRefresh);
+
+  const onFormInput = useCallback((e) => {
+    const form = formRef.current;
+    if (!form) return;
+    if (VITAL_IDS.has(e.target?.id)) {
+      autoLinkVitals(form);
+      storeOwnership(form, reviewSetRef.current);
+      setScores(computeSepsisScores(form, reviewSetRef.current));
+    } else {
+      storeOwnership(form, reviewSetRef.current);
+    }
+  }, []);
+
+  const onFormChange = useCallback((e) => {
+    const form = formRef.current;
+    if (!form) return;
+    const el = e.target;
+    if (el && el.type === 'checkbox' && SIRS_IDS.includes(el.id)) {
+      el.dataset.manual = 'true';
+    }
+    if (el && el.type === 'radio' && SCORE_GROUP_NAMES.has(el.name)) {
+      delete el.dataset.autoLinked;
+      reviewSetRef.current.delete(el.name);
+    }
+    storeOwnership(form, reviewSetRef.current);
+    autoLinkVitals(form);
+    storeOwnership(form, reviewSetRef.current);
+    setScores(computeSepsisScores(form, reviewSetRef.current));
+  }, []);
+
+  const onFormClick = useCallback((e) => {
+    const form = formRef.current;
+    const el = e.target;
+    if (!form || !el || el.type !== 'radio' || !el.checked) return;
+    if (!SCORE_BANDS[el.name] || !reviewSetRef.current.has(el.name)) return;
+    delete el.dataset.autoLinked;
+    reviewSetRef.current.delete(el.name);
+    storeOwnership(form, reviewSetRef.current);
+    setScores(computeSepsisScores(form, reviewSetRef.current));
+    note.saveDraft();
+  }, [note]);
+
   return (
     <ErNoteFrame template="sepsis" title="Sepsis — ER NOTE">
       
-      <div className="float-status risk-low" id="sepsis-float-status">
+      <div className={`float-status risk-${scores.overallRisk}`} id="sepsis-float-status">
         <div className="fs-label">Sepsis Risk</div>
-        <div className="fs-risk" id="fs-risk-text">Low</div>
+        <div className="fs-risk" id="fs-risk-text">{scores.overallRisk.toUpperCase()}</div>
         <div className="fs-scores">
-          <div className="fs-score" id="fs-sirs">
+          <div className={`fs-score s-risk-${scores.sirsRisk}`} id="fs-sirs">
             <span className="fs-score-name">SIRS</span>
-            <span className="fs-score-val">0/4</span>
+            <span className="fs-score-val">{`${scores.sirs}/4`}</span>
           </div>
-          <div className="fs-score" id="fs-news2">
+          <div className={`fs-score s-risk-${scores.news2Risk}`} id="fs-news2">
             <span className="fs-score-name">NEWS2</span>
-            <span className="fs-score-val">0</span>
+            <span className="fs-score-val">{String(scores.news2)}</span>
           </div>
-          <div className="fs-score" id="fs-mews">
+          <div className={`fs-score s-risk-${scores.mewsRisk}`} id="fs-mews">
             <span className="fs-score-name">MEWS</span>
-            <span className="fs-score-val">0</span>
+            <span className="fs-score-val">{String(scores.mews)}</span>
           </div>
         </div>
       </div>
       <main className="main">
-        <form id="er-form" ref={formRef} onSubmit={(e) => e.preventDefault()}>
+        <form id="er-form" ref={formRef} onInput={onFormInput} onChange={onFormChange} onClick={onFormClick} onSubmit={(e) => e.preventDefault()}>
           <div className="patient-strip">
             <label htmlFor="ernote-hn" className="visually-hidden">HN</label>
             {' '}
@@ -100,15 +178,15 @@ export default function Sepsis() {
             {/* SIRS boxes and NEWS2/MEWS groups the user set by hand (JSON list of ids and group names);
          saved with the draft so ownership is never guessed */}
             {' '}
-            <input type="hidden" id="score-manual-ids" defaultValue="" />
+            <input type="hidden" id="score-manual-ids" />
             {' '}
             {/* Position of the checked band in each NEWS2/MEWS group: the draft keeps only points, and ≤8 and ≥25 share 3.
          -1 marks a band restored from a draft without positions that the clinician has not yet reviewed. */}
             {' '}
-            <input type="hidden" id="score-band-index" defaultValue="" />
-            <div className="score-box score-line" id="sirs-line" data-copy="SIRS: 0/4">
+            <input type="hidden" id="score-band-index" />
+            <div className={`score-box score-line risk-${scores.sirsRisk}`} id="sirs-line" data-copy={scores.sirsCopy}>
               SIRS:{' '}
-              <span id="sirs-score">0</span>
+              <span id="sirs-score">{scores.sirs}</span>
               /4
             </div>
             <div className="field-row" style={{ marginTop: "14px" }}>
@@ -139,6 +217,7 @@ export default function Sepsis() {
                   {' '}≥25
                 </label>
               </div>
+              <BandReviewNote show={scores.reviewGroups['news2-rr']} />
             </div>
             <div className="field-row">
               <label>NEWS2 — SpO₂ (%)</label>
@@ -163,6 +242,7 @@ export default function Sepsis() {
                   {' '}≥96
                 </label>
               </div>
+              <BandReviewNote show={scores.reviewGroups['news2-spo2']} />
             </div>
             <div className="field-row">
               <label>NEWS2 — Air / O₂</label>
@@ -206,6 +286,7 @@ export default function Sepsis() {
                   {' '}≥220
                 </label>
               </div>
+              <BandReviewNote show={scores.reviewGroups['news2-sbp']} />
             </div>
             <div className="field-row">
               <label>NEWS2 — Pulse (/min)</label>
@@ -240,6 +321,7 @@ export default function Sepsis() {
                   {' '}≥131
                 </label>
               </div>
+              <BandReviewNote show={scores.reviewGroups['news2-hr']} />
             </div>
             <div className="field-row">
               <label>NEWS2 — Consciousness</label>
@@ -283,12 +365,13 @@ export default function Sepsis() {
                   {' '}≥39.1
                 </label>
               </div>
+              <BandReviewNote show={scores.reviewGroups['news2-temp']} />
             </div>
-            <div className="score-box score-line" id="news2-line" data-copy="NEWS2: 0 (low)">
+            <div className={`score-box score-line risk-${scores.news2Risk}`} id="news2-line" data-copy={scores.news2Copy}>
               NEWS2:{' '}
-              <span id="news2-score">0</span>
+              <span id="news2-score">{scores.news2}</span>
               {' '}—{' '}
-              <span id="news2-risk">low</span>
+              <span id="news2-risk">{scores.news2Risk}</span>
             </div>
             <div className="field-row" style={{ marginTop: "14px" }}>
               <label>MEWS — SBP (mmHg)</label>
@@ -318,6 +401,7 @@ export default function Sepsis() {
                   {' '}≥200
                 </label>
               </div>
+              <BandReviewNote show={scores.reviewGroups['mews-sbp']} />
             </div>
             <div className="field-row">
               <label>MEWS — HR (/min)</label>
@@ -352,6 +436,7 @@ export default function Sepsis() {
                   {' '}≥130
                 </label>
               </div>
+              <BandReviewNote show={scores.reviewGroups['mews-hr']} />
             </div>
             <div className="field-row">
               <label>MEWS — RR (/min)</label>
@@ -381,6 +466,7 @@ export default function Sepsis() {
                   {' '}≥30
                 </label>
               </div>
+              <BandReviewNote show={scores.reviewGroups['mews-rr']} />
             </div>
             <div className="field-row">
               <label>MEWS — Temp (°C)</label>
@@ -400,6 +486,7 @@ export default function Sepsis() {
                   {' '}≥38.5
                 </label>
               </div>
+              <BandReviewNote show={scores.reviewGroups['mews-temp']} />
             </div>
             <div className="field-row">
               <label>MEWS — AVPU</label>
@@ -425,11 +512,11 @@ export default function Sepsis() {
                 </label>
               </div>
             </div>
-            <div className="score-box score-line" id="mews-line" data-copy="MEWS: 0 (low)">
+            <div className={`score-box score-line risk-${scores.mewsRisk}`} id="mews-line" data-copy={scores.mewsCopy}>
               MEWS:{' '}
-              <span id="mews-score">0</span>
+              <span id="mews-score">{scores.mews}</span>
               {' '}—{' '}
-              <span id="mews-risk">low</span>
+              <span id="mews-risk">{scores.mewsRisk}</span>
             </div>
           </div>
           <div className="card">

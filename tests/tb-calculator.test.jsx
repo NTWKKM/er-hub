@@ -5,7 +5,7 @@ import { describe, test, afterAll } from 'vitest';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { loadSync, unload, renderedHtml } from './helpers/page.jsx';
+import { loadSync, unload, renderedHtml, setValue, click } from './helpers/page.jsx';
 import TbCalculator from '../src/pages/tools/TbCalculator.jsx';
 
 afterAll(unload);
@@ -14,7 +14,7 @@ describe('TB Weight-Based Dosing Calculator Clinical Verification', () => {
 
     test('the page and its script carry the Thailand CPG 2018 & 2022 clinical elements', () => {
         // Text the page writes only for some inputs lives in its script, as it did in the static page source
-        const html = renderedHtml(loadSync(TbCalculator, 'tools/tb-calculator.html')) + fs.readFileSync(path.join(__dirname, '../src/pages/tools/scripts/tb-calculator.js'), 'utf8');
+        const html = renderedHtml(loadSync(TbCalculator, 'tools/tb-calculator.html')) + fs.readFileSync(path.join(__dirname, '../src/pages/tools/tbCalculatorModel.js'), 'utf8');
 
         // Check CPG citation
         assert.ok(html.includes('2561 & 2565 (2022)'), 'Should cite Thailand CPG 2018 & 2022');
@@ -65,11 +65,10 @@ describe('TB Weight-Based Dosing Calculator Clinical Verification', () => {
             const wInput = doc.getElementById('tb-weight');
             const typeSelect = doc.getElementById('tb-patient-type');
 
-            wInput.value = w;
-            typeSelect.value = patientType;
+            setValue(wInput, w);
+            setValue(typeSelect, patientType);
 
             // Trigger calculateTBDoses
-            dom.window.calculateTBDoses();
 
             const fdcText = doc.getElementById('fdc-4-val').innerText;
             const hVal = doc.getElementById('adult-h-val').innerText;
@@ -110,9 +109,8 @@ describe('TB Weight-Based Dosing Calculator Clinical Verification', () => {
         function runChildCalc(w, patientType = 'pediatric') {
             const dom = { window: loadSync(TbCalculator, 'tools/tb-calculator.html') };
             const doc = dom.window.document;
-            doc.getElementById('tb-weight').value = w;
-            doc.getElementById('tb-patient-type').value = patientType;
-            dom.window.calculateTBDoses();
+            setValue(doc.getElementById('tb-weight'), w);
+            setValue(doc.getElementById('tb-patient-type'), patientType);
             return {
                 rhzVal: doc.getElementById('child-rhz-val').innerText,
                 rhVal: doc.getElementById('child-rh-val').innerText,
@@ -129,10 +127,9 @@ describe('TB Weight-Based Dosing Calculator Clinical Verification', () => {
         // Test Pediatric LFX max cap = 1500 mg (CPG 2022 Table 7.1)
         const domH = { window: loadSync(TbCalculator, 'tools/tb-calculator.html') };
         const docH = domH.window.document;
-        docH.getElementById('tb-weight').value = 110;
-        docH.getElementById('tb-patient-type').value = 'pediatric';
-        docH.getElementById('tb-special').value = 'h-mono';
-        domH.window.calculateTBDoses();
+        setValue(docH.getElementById('tb-weight'), 110);
+        setValue(docH.getElementById('tb-patient-type'), 'pediatric');
+        setValue(docH.getElementById('tb-special'), 'h-mono');
         assert.ok(docH.getElementById('clinical-warning').innerHTML.includes('1500 mg/day'), 'Pediatric LFX max cap should be 1500 mg/day');
 
         // Test TPT 3HP patient type branch: pediatric > 30kg gets H700/Rpt750 vs adult >= 30kg gets H900/Rpt900
@@ -149,10 +146,9 @@ describe('TB Weight-Based Dosing Calculator Clinical Verification', () => {
         function runHMonoCalc(w, patientType = 'adult-standard') {
             const dom = { window: loadSync(TbCalculator, 'tools/tb-calculator.html') };
             const doc = dom.window.document;
-            doc.getElementById('tb-weight').value = w;
-            doc.getElementById('tb-patient-type').value = patientType;
-            doc.getElementById('tb-special').value = 'h-mono';
-            dom.window.calculateTBDoses();
+            setValue(doc.getElementById('tb-weight'), w);
+            setValue(doc.getElementById('tb-patient-type'), patientType);
+            setValue(doc.getElementById('tb-special'), 'h-mono');
             return {
                 hmonoActive: doc.getElementById('result-hmono').classList.contains('active'),
                 rVal: doc.getElementById('hmono-r-val').innerText,
@@ -206,11 +202,10 @@ describe('TB Weight-Based Dosing Calculator Clinical Verification', () => {
         // Test 1: H-mono + ckd-severe + abnormal liver stacking
         const dom1 = { window: loadSync(TbCalculator, 'tools/tb-calculator.html') };
         const doc1 = dom1.window.document;
-        doc1.getElementById('tb-weight').value = 50;
-        doc1.getElementById('tb-special').value = 'h-mono';
-        doc1.getElementById('tb-renal').value = 'ckd-severe';
-        doc1.getElementById('tb-liver').value = 'abnormal';
-        dom1.window.calculateTBDoses();
+        setValue(doc1.getElementById('tb-weight'), 50);
+        setValue(doc1.getElementById('tb-special'), 'h-mono');
+        setValue(doc1.getElementById('tb-renal'), 'ckd-severe');
+        setValue(doc1.getElementById('tb-liver'), 'abnormal');
 
         const warningHTML = doc1.getElementById('clinical-warning').innerHTML;
         const noteText = doc1.getElementById('clinical-note-text').innerText;
@@ -224,12 +219,11 @@ describe('TB Weight-Based Dosing Calculator Clinical Verification', () => {
         // Test 2: MDR-longer + Amikacin checked + ckd-severe
         const dom2 = { window: loadSync(TbCalculator, 'tools/tb-calculator.html') };
         const doc2 = dom2.window.document;
-        doc2.getElementById('tb-weight').value = 50;
-        doc2.getElementById('tb-special').value = 'mdr-longer';
-        doc2.getElementById('tb-renal').value = 'ckd-severe';
+        setValue(doc2.getElementById('tb-weight'), 50);
+        setValue(doc2.getElementById('tb-special'), 'mdr-longer');
+        setValue(doc2.getElementById('tb-renal'), 'ckd-severe');
         const amCb = doc2.querySelector('.mdr-drug[value="am"]');
-        if (amCb) amCb.checked = true;
-        dom2.window.calculateTBDoses();
+        if (amCb && !amCb.checked) click(amCb);
 
         const warningHTML2 = doc2.getElementById('clinical-warning').innerHTML;
         const noteText2 = doc2.getElementById('clinical-note-text').innerText;
@@ -244,11 +238,10 @@ describe('TB Weight-Based Dosing Calculator Clinical Verification', () => {
         // Test 1: TPT Drug Specificity — TPT has H, so ckd-severe gives NO renal warning, but abnormal liver gives liver warning
         const domTPT = { window: loadSync(TbCalculator, 'tools/tb-calculator.html') };
         const docTPT = domTPT.window.document;
-        docTPT.getElementById('tb-weight').value = 50;
-        docTPT.getElementById('tb-special').value = 'tpt';
-        docTPT.getElementById('tb-renal').value = 'ckd-severe';
-        docTPT.getElementById('tb-liver').value = 'abnormal';
-        domTPT.window.calculateTBDoses();
+        setValue(docTPT.getElementById('tb-weight'), 50);
+        setValue(docTPT.getElementById('tb-special'), 'tpt');
+        setValue(docTPT.getElementById('tb-renal'), 'ckd-severe');
+        setValue(docTPT.getElementById('tb-liver'), 'abnormal');
 
         const tptWarnHTML = docTPT.getElementById('inline-warn-tpt').innerHTML;
         assert.strictEqual(tptWarnHTML.includes('ไตวายรุนแรง'), false, 'TPT inline warning should NOT contain renal alert (no Z/E/Am in TPT)');
@@ -257,11 +250,10 @@ describe('TB Weight-Based Dosing Calculator Clinical Verification', () => {
         // Test 2: H-mono inline warning — shows both Z/E renal and liver alerts
         const domHMono = { window: loadSync(TbCalculator, 'tools/tb-calculator.html') };
         const docHMono = domHMono.window.document;
-        docHMono.getElementById('tb-weight').value = 50;
-        docHMono.getElementById('tb-special').value = 'h-mono';
-        docHMono.getElementById('tb-renal').value = 'ckd-severe';
-        docHMono.getElementById('tb-liver').value = 'abnormal';
-        domHMono.window.calculateTBDoses();
+        setValue(docHMono.getElementById('tb-weight'), 50);
+        setValue(docHMono.getElementById('tb-special'), 'h-mono');
+        setValue(docHMono.getElementById('tb-renal'), 'ckd-severe');
+        setValue(docHMono.getElementById('tb-liver'), 'abnormal');
 
         const hmonoWarnHTML = docHMono.getElementById('inline-warn-hmono').innerHTML;
         assert.ok(hmonoWarnHTML.includes('Z/E/LFX ในสูตรนี้ต้องปรับเป็น 3 วัน/สัปดาห์'), 'H-mono inline warning should list Z/E renal adjustment');
@@ -282,22 +274,19 @@ describe('TB Weight-Based Dosing Calculator Clinical Verification', () => {
         // Test 3: MDR-longer dynamic checkbox update
         const domLonger = { window: loadSync(TbCalculator, 'tools/tb-calculator.html') };
         const docLonger = domLonger.window.document;
-        docLonger.getElementById('tb-weight').value = 50;
-        docLonger.getElementById('tb-special').value = 'mdr-longer';
-        docLonger.getElementById('tb-renal').value = 'ckd-severe';
-        domLonger.window.calculateTBDoses();
+        setValue(docLonger.getElementById('tb-weight'), 50);
+        setValue(docLonger.getElementById('tb-special'), 'mdr-longer');
+        setValue(docLonger.getElementById('tb-renal'), 'ckd-severe');
 
         // Check Cfz & Bdq only (no renal-adjusted drugs; Lfx goes to 3x/week since v3.12.0)
-        docLonger.querySelector('.mdr-drug[value="cfz"]').checked = true;
-        docLonger.querySelector('.mdr-drug[value="bdq"]').checked = true;
-        domLonger.window.updateMdrLongerRegimen();
+        if (!docLonger.querySelector('.mdr-drug[value="cfz"]').checked) click(docLonger.querySelector('.mdr-drug[value="cfz"]'));
+        if (!docLonger.querySelector('.mdr-drug[value="bdq"]').checked) click(docLonger.querySelector('.mdr-drug[value="bdq"]'));
 
         let longerWarnHTML = docLonger.getElementById('inline-warn-mdr-longer').innerHTML;
         assert.strictEqual(longerWarnHTML.includes('ไตวายรุนแรง'), false, 'MDR-longer inline warning should be clean when no renal drugs are checked');
 
         // Check Amikacin dynamically
-        docLonger.querySelector('.mdr-drug[value="am"]').checked = true;
-        domLonger.window.updateMdrLongerRegimen();
+        if (!docLonger.querySelector('.mdr-drug[value="am"]').checked) click(docLonger.querySelector('.mdr-drug[value="am"]'));
 
         longerWarnHTML = docLonger.getElementById('inline-warn-mdr-longer').innerHTML;
         assert.ok(longerWarnHTML.includes('AM ในสูตรนี้ต้องปรับเป็น 3 วัน/สัปดาห์'), 'MDR-longer inline warning should dynamically include AM when checked');
@@ -309,9 +298,8 @@ describe('TB Weight-Based Dosing Calculator Clinical Verification', () => {
         function runShorterCalc(w) {
             const dom = { window: loadSync(TbCalculator, 'tools/tb-calculator.html') };
             const doc = dom.window.document;
-            doc.getElementById('tb-weight').value = w;
-            doc.getElementById('tb-special').value = 'mdr-shorter';
-            dom.window.calculateTBDoses();
+            setValue(doc.getElementById('tb-weight'), w);
+            setValue(doc.getElementById('tb-special'), 'mdr-shorter');
             return {
                 html: doc.getElementById('mdr-shorter-output').innerHTML,
                 note: doc.getElementById('clinical-note-text').innerText
@@ -360,15 +348,13 @@ describe('TB Weight-Based Dosing Calculator Clinical Verification', () => {
         function runLongerCalc(w, checkedDrugs = []) {
             const dom = { window: loadSync(TbCalculator, 'tools/tb-calculator.html') };
             const doc = dom.window.document;
-            doc.getElementById('tb-weight').value = w;
-            doc.getElementById('tb-special').value = 'mdr-longer';
+            setValue(doc.getElementById('tb-weight'), w);
+            setValue(doc.getElementById('tb-special'), 'mdr-longer');
             
             checkedDrugs.forEach(val => {
                 const cb = doc.querySelector(`.mdr-drug[value="${val}"]`);
-                if (cb) cb.checked = true;
+                if (cb) if (!cb.checked) click(cb);
             });
-
-            dom.window.calculateTBDoses();
             return {
                 status: doc.getElementById('mdr-rule-status').innerText,
                 doseHtml: doc.getElementById('mdr-dose-output').innerHTML,
@@ -434,9 +420,8 @@ describe('TB Weight-Based Dosing Calculator Clinical Verification', () => {
         const dom = { window: loadSync(TbCalculator, 'tools/tb-calculator.html') };
         const doc = dom.window.document;
 
-        doc.getElementById('tb-weight').value = 55;
-        doc.getElementById('tb-special').value = 'mdr-bpal';
-        dom.window.calculateTBDoses();
+        setValue(doc.getElementById('tb-weight'), 55);
+        setValue(doc.getElementById('tb-special'), 'mdr-bpal');
 
         const bpalBox = doc.getElementById('result-bpal');
         assert.ok(bpalBox.classList.contains('active'), 'BPaL result box should be active when mdr-bpal is selected');
@@ -457,13 +442,12 @@ describe('TB Weight-Based Dosing Calculator Clinical Verification', () => {
         function runHep(regimen, { weight = 50, renal = 'normal', type = 'adult-standard' } = {}) {
             const dom = { window: loadSync(TbCalculator, 'tools/tb-calculator.html') };
             const doc = dom.window.document;
-            doc.getElementById('tb-weight').value = weight;
-            doc.getElementById('tb-patient-type').value = type;
-            doc.getElementById('tb-renal').value = renal;
-            doc.getElementById('tb-liver').value = 'abnormal';
-            doc.getElementById('tb-special').value = 'hepatitis';
-            doc.getElementById('tb-hep-regimen').value = regimen;
-            dom.window.calculateTBDoses();
+            setValue(doc.getElementById('tb-weight'), weight);
+            setValue(doc.getElementById('tb-patient-type'), type);
+            setValue(doc.getElementById('tb-renal'), renal);
+            setValue(doc.getElementById('tb-liver'), 'abnormal');
+            setValue(doc.getElementById('tb-special'), 'hepatitis');
+            setValue(doc.getElementById('tb-hep-regimen'), regimen);
             // rows[drug] = { rx: recommended dose under the name, dose: calculated mg, note }
             const rows = {};
             doc.querySelectorAll('#hep-dose-output tr[data-drug]').forEach(tr => {
@@ -556,11 +540,9 @@ describe('TB Weight-Based Dosing Calculator Clinical Verification', () => {
         // Hepatitis on the standard regimen switches to the hepatitis regimen instead of warning over 2HRZE
         const dom = { window: loadSync(TbCalculator, 'tools/tb-calculator.html') };
         const doc = dom.window.document;
-        doc.getElementById('tb-weight').value = 50;
-        dom.window.calculateTBDoses();
+        setValue(doc.getElementById('tb-weight'), 50);
         assert.ok(doc.getElementById('result-adult').classList.contains('active'), 'Normal liver starts on the standard regimen');
-        doc.getElementById('tb-liver').value = 'abnormal';
-        dom.window.calculateTBDoses();
+        setValue(doc.getElementById('tb-liver'), 'abnormal');
         const special = doc.getElementById('tb-special');
         assert.strictEqual(special.value, 'hepatitis', 'Select moves to the hepatitis regimen');
         assert.ok(special.querySelector('option[value="none"]').disabled, 'Standard regimen cannot be chosen with hepatitis');
@@ -569,26 +551,23 @@ describe('TB Weight-Based Dosing Calculator Clinical Verification', () => {
         assert.deepStrictEqual([...doc.querySelectorAll('#hep-dose-output tr[data-drug]')].map(tr => tr.dataset.drug), ['e', 'lfx', 's', 'am'], 'Starts on the interim non-hepatotoxic regimen');
         assert.ok(!doc.getElementById('clinical-warning').innerHTML.includes('ตับอักเสบ'), 'No liver warning over the liver regimen');
         assert.strictEqual(doc.getElementById('clinical-warning').style.display, 'none');
-        const noZWarn = (() => { doc.getElementById('tb-hep-regimen').value = 'no-z'; dom.window.calculateTBDoses(); return doc.getElementById('inline-warn-hepatitis').innerHTML; })();
+        const noZWarn = (() => { setValue(doc.getElementById('tb-hep-regimen'), 'no-z'); return doc.getElementById('inline-warn-hepatitis').innerHTML; })();
         assert.ok(!noZWarn.includes('มีผลต่อตับ'), 'H/R in 2HRE/7HR do not trigger the "affects the liver" line inside the hepatitis box');
         const hepNote = doc.getElementById('clinical-note-text').textContent;
         assert.ok(hepNote.includes('Hepatitis / DILI Regimen [2HRE / 7HR]'));
         assert.ok(!hepNote.includes('หลีกเลี่ยงยาทำลายตับ'), 'Note does not tell to avoid H/R/Z while prescribing them');
         // Back to normal liver function returns to the standard regimen
-        doc.getElementById('tb-liver').value = 'normal';
-        dom.window.calculateTBDoses();
+        setValue(doc.getElementById('tb-liver'), 'normal');
         assert.strictEqual(special.value, 'none');
         assert.ok(!special.querySelector('option[value="none"]').disabled);
         assert.ok(doc.getElementById('result-adult').classList.contains('active'));
         // A hepatitis regimen chosen with normal liver function (after DILI has resolved) stays chosen
-        special.value = 'hepatitis';
-        dom.window.calculateTBDoses();
+        setValue(special, 'hepatitis');
         assert.strictEqual(special.value, 'hepatitis');
         assert.ok(doc.getElementById('result-hepatitis').classList.contains('active'));
         // Other regimens keep their box with the liver warning
-        doc.getElementById('tb-liver').value = 'abnormal';
-        special.value = 'h-mono';
-        dom.window.calculateTBDoses();
+        setValue(doc.getElementById('tb-liver'), 'abnormal');
+        setValue(special, 'h-mono');
         assert.strictEqual(special.value, 'h-mono');
         assert.ok(doc.getElementById('result-hmono').classList.contains('active'));
         assert.ok(doc.getElementById('clinical-warning').innerHTML.includes('ตับอักเสบ'));

@@ -1,248 +1,210 @@
 // @vitest-environment jsdom
 import { test, describe, afterAll } from 'vitest';
 import assert from 'node:assert/strict';
-import { loadSync, unload } from './helpers/page.jsx';
-import ScoreHub from '../src/pages/tools/ScoreHub.jsx';
-import fs from 'node:fs';
-import path from 'node:path';
-import jsdom from 'jsdom';
-const { JSDOM } = jsdom;
+import { load, unload, $, text, set, click } from './helpers/page.jsx';
 
-function loadScoreHubDom() {
-    return loadSync(ScoreHub, 'tools/score-hub.html');
-}
+const choose = (w, field, val) => {
+    const btn = w.document.querySelector(`button[data-field="${field}"][data-val="${val}"]`);
+    assert.ok(btn, `choice button ${field}=${val} should exist`);
+    click(btn);
+};
 
 describe('Clinical Score Hub (tools/score-hub.html)', () => {
-    let win;
-
-    test('Loads DOM and initializes without throwing', () => {
-        win = loadScoreHubDom();
-        assert.ok(win.document.getElementById('tab-btn-aws'));
-        assert.ok(win.document.getElementById('panel-aws'));
+    test('Loads DOM and initializes without throwing', async () => {
+        const w = await load('tools/score-hub.html');
+        assert.ok($(w, 'tab-btn-aws'));
+        assert.ok($(w, 'panel-aws'));
+        assert.equal(w.calcAWS, undefined, 'pure React page leaks no legacy window globals');
     });
 
-    test('1. AWS Score (CIWA-Ar) calculation and tier thresholds', () => {
-        win = loadScoreHubDom();
-        const doc = win.document;
+    test('1. AWS Score (CIWA-Ar) calculation and tier thresholds', async () => {
+        const w = await load('tools/score-hub.html');
 
         // Default all 0 -> Mild (< 10)
-        assert.equal(doc.getElementById('aws-score-display').textContent, '0 / 67');
-        assert.ok(doc.getElementById('aws-risk-badge').textContent.includes('Mild'));
+        assert.equal(text(w, 'aws-score-display'), '0 / 67');
+        assert.ok(text(w, 'aws-risk-badge').includes('Mild'));
 
         // Moderate tier (10 - 19)
-        doc.getElementById('aws-nausea').value = '4';
-        doc.getElementById('aws-tremor').value = '4';
-        doc.getElementById('aws-sweats').value = '4';
-        win.calcAWS();
-        assert.equal(doc.getElementById('aws-score-display').textContent, '12 / 67');
-        assert.ok(doc.getElementById('aws-risk-badge').textContent.includes('Moderate'));
+        choose(w, 'aws-nausea', '4');
+        choose(w, 'aws-tremor', '4');
+        choose(w, 'aws-sweats', '4');
+        assert.equal(text(w, 'aws-score-display'), '12 / 67');
+        assert.ok(text(w, 'aws-risk-badge').includes('Moderate'));
 
         // Severe tier (>= 20)
-        doc.getElementById('aws-anxiety').value = '4';
-        doc.getElementById('aws-agitation').value = '5';
-        win.calcAWS();
-        assert.equal(doc.getElementById('aws-score-display').textContent, '21 / 67');
-        assert.ok(doc.getElementById('aws-risk-badge').textContent.includes('Severe'));
+        choose(w, 'aws-anxiety', '4');
+        choose(w, 'aws-agitation', '7');
+        assert.equal(text(w, 'aws-score-display'), '23 / 67');
+        assert.ok(text(w, 'aws-risk-badge').includes('Severe'));
     });
 
-    test('2. Sepsis (SIRS Criteria) evaluation', () => {
-        win = loadScoreHubDom();
-        const doc = win.document;
+    test('2. Sepsis (SIRS Criteria) evaluation', async () => {
+        const w = await load('tools/score-hub.html');
 
-        win.calcSepsis();
         // Default 0 -> Negative
-        assert.equal(doc.getElementById('sirs-score').textContent, '0 / 4');
-        assert.ok(doc.getElementById('sepsis-status-badge').textContent.includes('Negative'));
+        assert.equal(text(w, 'sirs-score'), '0 / 4');
+        assert.ok(text(w, 'sepsis-status-badge').includes('Negative'));
 
         // Check 2 items -> Positive (>= 2)
-        doc.getElementById('sirs-temp').checked = true;
-        doc.getElementById('sirs-hr').checked = true;
-        win.calcSepsis();
-        assert.equal(doc.getElementById('sirs-score').textContent, '2 / 4');
-        assert.ok(doc.getElementById('sepsis-status-badge').textContent.includes('POSITIVE'));
+        click($(w, 'sirs-temp'));
+        click($(w, 'sirs-hr'));
+        assert.equal(text(w, 'sirs-score'), '2 / 4');
+        assert.ok(text(w, 'sepsis-status-badge').includes('POSITIVE'));
     });
 
-    test('3. Sepsis NEWS2 score and single parameter 3-point rule', () => {
-        win = loadScoreHubDom();
-        const doc = win.document;
+    test('3. Sepsis NEWS2 score and single parameter 3-point rule', async () => {
+        const w = await load('tools/score-hub.html');
 
         // Default 0 -> Low Risk (0-4)
-        assert.equal(doc.getElementById('news2-score-val').textContent, '0');
-        assert.ok(doc.getElementById('news2-risk-badge').textContent.includes('Low'));
+        assert.equal(text(w, 'news2-score-val'), '0');
+        assert.ok(text(w, 'news2-risk-badge').includes('Low'));
 
         // Single parameter with 3 points -> Medium Risk trigger
-        doc.getElementById('news-rr').value = '3';
-        win.calcNEWS2();
-        assert.equal(doc.getElementById('news2-score-val').textContent, '3');
-        assert.ok(doc.getElementById('news2-risk-badge').textContent.includes('Medium'));
+        choose(w, 'news-rr', '3');
+        assert.equal(text(w, 'news2-score-val'), '3');
+        assert.ok(text(w, 'news2-risk-badge').includes('Medium'));
 
         // Total >= 7 -> High Risk
-        doc.getElementById('news-sbp').value = '3';
-        doc.getElementById('news-hr').value = '2';
-        win.calcNEWS2();
-        assert.equal(doc.getElementById('news2-score-val').textContent, '8');
-        assert.ok(doc.getElementById('news2-risk-badge').textContent.includes('High'));
+        choose(w, 'news-sbp', '3');
+        choose(w, 'news-hr', '2');
+        assert.equal(text(w, 'news2-score-val'), '8');
+        assert.ok(text(w, 'news2-risk-badge').includes('High'));
     });
 
-    test('4. Sepsis MEWS calculation', () => {
-        win = loadScoreHubDom();
-        const doc = win.document;
+    test('4. Sepsis MEWS calculation', async () => {
+        const w = await load('tools/score-hub.html');
 
         // Default 0 -> Low (0-1)
-        assert.equal(doc.getElementById('mews-score-val').textContent, '0');
-        assert.ok(doc.getElementById('mews-risk-badge').textContent.includes('Low'));
+        assert.equal(text(w, 'mews-score-val'), '0');
+        assert.ok(text(w, 'mews-risk-badge').includes('Low'));
 
         // MEWS 3 -> Medium (2-4)
-        doc.getElementById('mews-sbp').value = '2';
-        doc.getElementById('mews-hr').value = '1';
-        win.calcMEWS();
-        assert.equal(doc.getElementById('mews-score-val').textContent, '3');
-        assert.ok(doc.getElementById('mews-risk-badge').textContent.includes('Medium'));
+        choose(w, 'mews-sbp', '2');
+        choose(w, 'mews-hr', '1');
+        assert.equal(text(w, 'mews-score-val'), '3');
+        assert.ok(text(w, 'mews-risk-badge').includes('Medium'));
 
         // MEWS >= 5 -> High
-        doc.getElementById('mews-rr').value = '2';
-        doc.getElementById('mews-temp').value = '2';
-        win.calcMEWS();
-        assert.equal(doc.getElementById('mews-score-val').textContent, '7');
-        assert.ok(doc.getElementById('mews-risk-badge').textContent.includes('High'));
+        choose(w, 'mews-rr', '2');
+        choose(w, 'mews-temp', '2');
+        assert.equal(text(w, 'mews-score-val'), '7');
+        assert.ok(text(w, 'mews-risk-badge').includes('High'));
     });
 
-    test('5. Sepsis Empiric Antibiotics source update', () => {
-        win = loadScoreHubDom();
-        const doc = win.document;
+    test('5. Sepsis Empiric Antibiotics source update', async () => {
+        const w = await load('tools/score-hub.html');
 
-        doc.getElementById('sepsis-source-select').value = 'cns';
-        win.updateSepsisAbx();
-        assert.ok(doc.getElementById('abx-title').textContent.includes('Central Nervous System'));
-        assert.ok(doc.getElementById('abx-detail-text').innerHTML.includes('Ceftriaxone 2 g IV q 12h'));
+        choose(w, 'sepsis-source-select', 'cns');
+        assert.ok(text(w, 'abx-title').includes('Central Nervous System'));
+        assert.ok($(w, 'abx-detail-text').innerHTML.includes('Ceftriaxone 2 g IV q 12h'));
     });
 
-    test('6. ABCD2 Score for TIA stroke risk', () => {
-        win = loadScoreHubDom();
-        const doc = win.document;
+    test('6. ABCD2 Score for TIA stroke risk', async () => {
+        const w = await load('tools/score-hub.html');
 
         // Age >= 60 (+1), BP >= 140/90 (+1), Unilateral weakness (+2), Duration >= 60m (+2), DM (+1) = 7
-        doc.getElementById('abcd2-age').value = '1';
-        doc.getElementById('abcd2-bp').value = '1';
-        doc.getElementById('abcd2-clinical').value = '2';
-        doc.getElementById('abcd2-duration').value = '2';
-        doc.getElementById('abcd2-dm').value = '1';
-        win.calcABCD2();
+        choose(w, 'abcd2-age', '1');
+        choose(w, 'abcd2-bp', '1');
+        choose(w, 'abcd2-clinical', '2');
+        choose(w, 'abcd2-duration', '2');
+        choose(w, 'abcd2-dm', '1');
 
-        assert.equal(doc.getElementById('abcd2-score-val').textContent, '7 / 7');
-        assert.ok(doc.getElementById('abcd2-risk-badge').textContent.includes('High'));
+        assert.equal(text(w, 'abcd2-score-val'), '7 / 7');
+        assert.ok(text(w, 'abcd2-risk-badge').includes('High'));
     });
 
-    test('7. HEART Score for chest pain evaluation', () => {
-        win = loadScoreHubDom();
-        const doc = win.document;
+    test('7. HEART Score for chest pain evaluation', async () => {
+        const w = await load('tools/score-hub.html');
 
         // Highly suspicious (+2), ST depression (+2), Age >= 65 (+2), >=3 Risk factors (+2), Trop > 3x (+2) = 10
-        doc.getElementById('heart-history').value = '2';
-        doc.getElementById('heart-ecg').value = '2';
-        doc.getElementById('heart-age').value = '2';
-        doc.getElementById('heart-risk').value = '2';
-        doc.getElementById('heart-trop').value = '2';
-        win.calcHEART();
+        choose(w, 'heart-history', '2');
+        choose(w, 'heart-ecg', '2');
+        choose(w, 'heart-age', '2');
+        choose(w, 'heart-risk', '2');
+        choose(w, 'heart-trop', '2');
 
-        assert.equal(doc.getElementById('heart-score-val').textContent, '10 / 10');
-        assert.ok(doc.getElementById('heart-risk-badge').textContent.includes('High Risk'));
+        assert.equal(text(w, 'heart-score-val'), '10 / 10');
+        assert.ok(text(w, 'heart-risk-badge').includes('High Risk'));
     });
 
-    test('8. Wells Score for Pulmonary Embolism (2-tier and 3-tier)', () => {
-        win = loadScoreHubDom();
-        const doc = win.document;
+    test('8. Wells Score for Pulmonary Embolism (2-tier and 3-tier)', async () => {
+        const w = await load('tools/score-hub.html');
 
         // DVT signs (+3) + Alt Dx less likely (+3) = 6.0 (PE Likely > 4.0, Moderate 2.0-6.0)
-        doc.getElementById('wells-dvt').checked = true;
-        doc.getElementById('wells-alt').checked = true;
-        win.calcWells();
+        click($(w, 'wells-dvt'));
+        click($(w, 'wells-alt'));
 
-        assert.equal(doc.getElementById('wells-score-val').textContent, '6.0');
-        assert.ok(doc.getElementById('wells-risk-badge').textContent.includes('PE Likely'));
-        assert.ok(doc.getElementById('wells-guidance').textContent.includes('Moderate Risk'));
+        assert.equal(text(w, 'wells-score-val'), '6.0');
+        assert.ok(text(w, 'wells-risk-badge').includes('PE Likely'));
+        assert.ok(text(w, 'wells-guidance').includes('Moderate Risk'));
 
         // + HR > 100 (+1.5) = 7.5 -> High Risk (> 6.0)
-        doc.getElementById('wells-hr').checked = true;
-        win.calcWells();
-        assert.equal(doc.getElementById('wells-score-val').textContent, '7.5');
-        assert.ok(doc.getElementById('wells-guidance').textContent.includes('High Risk'));
+        click($(w, 'wells-hr'));
+        assert.equal(text(w, 'wells-score-val'), '7.5');
+        assert.ok(text(w, 'wells-guidance').includes('High Risk'));
     });
 
-    test('9. Revised Geneva Score for PE', () => {
-        win = loadScoreHubDom();
-        const doc = win.document;
+    test('9. Revised Geneva Score for PE', async () => {
+        const w = await load('tools/score-hub.html');
 
         // Age >= 65 (+1), HR >= 95 (+5), Prev DVT (+3), Hemoptysis (+2) = 11 (High Risk >= 11)
-        doc.getElementById('geneva-age').value = '1';
-        doc.getElementById('geneva-hr').value = '5';
-        doc.getElementById('geneva-prev').checked = true;
-        doc.getElementById('geneva-hemo').checked = true;
-        win.calcGeneva();
+        choose(w, 'geneva-age', '1');
+        choose(w, 'geneva-hr', '5');
+        click($(w, 'geneva-prev'));
+        click($(w, 'geneva-hemo'));
 
-        assert.equal(doc.getElementById('geneva-score-val').textContent, '11');
-        assert.ok(doc.getElementById('geneva-risk-badge').textContent.includes('High Risk'));
+        assert.equal(text(w, 'geneva-score-val'), '11');
+        assert.ok(text(w, 'geneva-risk-badge').includes('High Risk'));
     });
 
-    test('10. PERC Rule (8/8 negative criteria required to rule out)', () => {
-        win = loadScoreHubDom();
-        const doc = win.document;
+    test('10. PERC Rule (8/8 negative criteria required to rule out)', async () => {
+        const w = await load('tools/score-hub.html');
 
         // 0 of 8 checked -> Positive (rule-out failed)
-        win.calcPERC();
-        assert.equal(doc.getElementById('perc-score-val').textContent, '0 / 8');
-        assert.ok(doc.getElementById('perc-risk-badge').textContent.includes('PERC Positive'));
+        assert.equal(text(w, 'perc-score-val'), '0 / 8');
+        assert.ok(text(w, 'perc-risk-badge').includes('PERC Positive'));
 
         // Check all 8 -> PERC Negative (Rule Out PE)
         const ids = ['perc-age', 'perc-hr', 'perc-spo2', 'perc-prev', 'perc-surg', 'perc-hemo', 'perc-estrogen', 'perc-leg'];
-        ids.forEach(id => { doc.getElementById(id).checked = true; });
-        win.calcPERC();
-        assert.equal(doc.getElementById('perc-score-val').textContent, '8 / 8');
-        assert.ok(doc.getElementById('perc-risk-badge').textContent.includes('PERC Negative'));
+        ids.forEach((id) => click($(w, id)));
+        assert.equal(text(w, 'perc-score-val'), '8 / 8');
+        assert.ok(text(w, 'perc-risk-badge').includes('PERC Negative'));
     });
 
-    test('11. Sepsis Resuscitation SSC 2026 guidance elements present', () => {
-        win = loadScoreHubDom();
-        const doc = win.document;
-        const html = doc.documentElement.innerHTML;
+    test('11. Sepsis Resuscitation SSC 2026 guidance elements present', async () => {
+        const w = await load('tools/score-hub.html');
+        const html = w.document.documentElement.innerHTML;
 
         assert.ok(html.includes('SSC 2026'), 'Should include SSC 2026 references');
         assert.ok(html.includes('Active Fluid Removal (De-resuscitation)'), 'Should mention Active Fluid Removal (De-resuscitation)');
         assert.ok(html.includes('เป้าหมาย MAP 60-65 mmHg ในผู้ใหญ่ ≥ 65 ปี'), 'Should include MAP 60-65 mmHg target in elderly');
     });
 
-    test('12. Instant Score Search filter and instant tab jump', () => {
-        win = loadScoreHubDom();
-        const doc = win.document;
-
-        const searchInput = doc.getElementById('score-search');
-        const dropdown = doc.getElementById('search-results-dropdown');
-        assert.ok(searchInput, 'Search input should exist');
-        assert.ok(dropdown, 'Dropdown container should exist');
+    test('12. Instant Score Search filter and instant tab jump', async () => {
+        const w = await load('tools/score-hub.html');
+        const dropdown = $(w, 'search-results-dropdown');
 
         // Typing 'heart' filters and shows matching item
-        searchInput.value = 'heart';
-        searchInput.dispatchEvent(new win.Event('input'));
+        set(w, 'score-search', 'heart');
 
         assert.equal(dropdown.style.display, 'block');
         const items = dropdown.querySelectorAll('.search-result-item');
         assert.ok(items.length >= 1, 'Should find at least 1 match for "heart"');
 
         // Click first item -> activates HEART tab
-        items[0].click();
-        assert.ok(doc.getElementById('tab-btn-heart').classList.contains('active'), 'HEART tab button should be active');
-        assert.ok(doc.getElementById('panel-heart').classList.contains('active'), 'HEART panel should be active');
+        click(items[0]);
+        assert.ok($(w, 'tab-btn-heart').classList.contains('active'), 'HEART tab button should be active');
+        assert.ok($(w, 'panel-heart').classList.contains('active'), 'HEART panel should be active');
         assert.equal(dropdown.style.display, 'none');
 
         // Typing 'wells' -> jumps to PE tab and activates Wells sub-tab
-        searchInput.value = 'wells';
-        searchInput.dispatchEvent(new win.Event('input'));
+        set(w, 'score-search', 'wells');
         const peItems = dropdown.querySelectorAll('.search-result-item');
         assert.ok(peItems.length >= 1);
-        peItems[0].click();
-        assert.ok(doc.getElementById('tab-btn-pe').classList.contains('active'), 'PE tab button should be active');
-        assert.ok(doc.getElementById('panel-pe').classList.contains('active'), 'PE panel should be active');
-        assert.equal(doc.getElementById('pe-sub-wells').style.display, 'block');
+        click(peItems[0]);
+        assert.ok($(w, 'tab-btn-pe').classList.contains('active'), 'PE tab button should be active');
+        assert.ok($(w, 'panel-pe').classList.contains('active'), 'PE panel should be active');
+        assert.equal($(w, 'pe-sub-wells').style.display, 'block');
     });
 });
 

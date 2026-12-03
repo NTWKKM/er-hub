@@ -23,6 +23,9 @@ export default function Sedation() {
   usePrintBlankDirectPdf(BLANK_PDF);
 
   const generate = useCallback(() => {
+    const hn = f.hn.trim();
+    if (!hn) return v.fail('hn', 'กรุณากรอก HN');
+    v.clear('hn');
     if (!v.range('weight', f.weight, 30, 200, 'กรุณากรอกน้ำหนักให้ถูกต้อง (30-200 kg)')) return false;
     if (!v.range('fen-dose', f.fenDose, 0.5, 3.0, 'Fentanyl dose ต้องอยู่ระหว่าง 0.5 - 3.0 mcg/kg/h')) return false;
     if (!v.range('mid-dose', f.midDose, 0.02, 0.2, 'Midazolam dose ต้องอยู่ระหว่าง 0.02 - 0.2 mg/kg/h')) return false;
@@ -31,7 +34,7 @@ export default function Sedation() {
     const midDose = parseFloat(f.midDose);
     const now = new Date();
     setOrder({
-      hn: f.hn.trim() || '...',
+      hn,
       weight,
       fenDose,
       midDose,
@@ -77,8 +80,9 @@ export default function Sedation() {
                 <div className="inline-input-group">
                   <label htmlFor="hn">HN:</label>
                   {' '}
-                  <input type="text" id="hn" required placeholder="กรอก HN" value={f.hn} onChange={set('hn')} />
+                  <input type="text" id="hn" className={fieldClass(v.errors, 'hn')} required placeholder="กรอก HN" value={f.hn} onChange={set('hn')} />
                 </div>
+                <FieldError message={v.errors.hn} />
                 <div className="inline-input-group">
                   <label htmlFor="weight">น้ำหนัก (BW kg):</label>
                   {' '}

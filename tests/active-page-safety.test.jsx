@@ -5,7 +5,7 @@
  */
 import { test, describe, afterAll } from 'vitest';
 import assert from 'node:assert/strict';
-import { load, unload, $, text, set, setAll, pick } from './helpers/page.jsx';
+import { load, unload, $, text, set, setAll, pick, click } from './helpers/page.jsx';
 import BurnEngine from '../src/engines/burn-engine.js';
 import { ELECTROLYTE_ENGINE } from '../src/engines/electrolyte-engine.js';
 
@@ -30,10 +30,7 @@ describe('Score Hub GRACE', () => {
 
 
 describe('TB calculator', () => {
-    const run = (w, values) => {
-        Object.entries(values).forEach(([id, v]) => { $(w, id).value = String(v); });
-        w.calculateTBDoses();
-    };
+    const run = (w, values) => setAll(w, values);
     const ped = { 'tb-patient-type': 'pediatric', 'tb-renal': 'normal' };
 
     test('a child between two 3HP bands takes the lighter band; below 10 kg gets no dose', async () => {
@@ -99,7 +96,7 @@ describe('Electrolyte Hub', () => {
     const printed = async (values, before) => {
         const w = await open(values);
         if (before) before(w);
-        $(w, 'btn-print').click();
+        click($(w, 'btn-print'));
         return rows(w);
     };
 
@@ -123,7 +120,7 @@ describe('Electrolyte Hub', () => {
     });
 
     test('hypermagnesemia blocks MgSO4 even with arrhythmia (ADR-30)', async () => {
-        const out = await printed({ 'fs-mg': 6 }, w => $(w, 'min-mg-arrhythmia').click());
+        const out = await printed({ 'fs-mg': 6 }, w => click($(w, 'min-mg-arrhythmia')));
         assert.doesNotMatch(out, /MgSO₄ \d|MgSO4 \d/);
         assert.equal(ELECTROLYTE_ENGINE.calcMgRepletion(6, true).emergencyPush, undefined);
         assert.match(ELECTROLYTE_ENGINE.calcMgRepletion(2.0, true).emergencyPush, /IV push/);
@@ -132,10 +129,10 @@ describe('Electrolyte Hub', () => {
     test('a KCl setting blocked on screen is not printed or noted as an order', async () => {
         const w = await open({ 'fs-k': 2.8, 'k-iv-rate-input': 800 });
         assert.match(text(w, 'k-safety-alert'), /BLOCKED/);
-        $(w, 'btn-print').click();
+        click($(w, 'btn-print'));
         assert.match(rows(w), /KCl NOT ORDERED/);
         assert.doesNotMatch(rows(w), /800 mL\/hr/);
-        $(w, 'btn-gen-note').click();
+        click($(w, 'btn-gen-note'));
         assert.match($(w, 'his-note-text').value, /NOT ORDERED/);
     });
 
@@ -155,12 +152,12 @@ describe('Electrolyte Hub', () => {
 
     test('no pH, HN, eGFR or weight is invented', async () => {
         const w = await open({ 'fs-hco3': 20, 'fs-mg': 1.2 });
-        $(w, 'btn-print').click();
+        click($(w, 'btn-print'));
         assert.match(rows(w), /pH --/);
         assert.match(rows(w), /Enter blood pH/);
         assert.match(rows(w), /eGFR --/);
         assert.doesNotMatch(text(w, 'p-hn-disp'), /MOCK/);
-        $(w, 'btn-gen-note').click();
+        click($(w, 'btn-gen-note'));
         assert.match($(w, 'his-note-text').value, /HN: -- /);
         assert.match(text(w, 'disp-bicarb-half'), /Enter weight/);
     });
@@ -185,7 +182,7 @@ describe('Electrolyte Hub', () => {
 
     test('the normal template reads as normal, and delta-delta needs a raised gap', async () => {
         const w = await load('tools/electrolyte-hub.html');
-        $(w, 'btn-load-normal-labs').click();
+        click($(w, 'btn-load-normal-labs'));
         assert.match(text(w, 'disp-gap-interp'), /^Normal Anion Gap/);
         assert.match(text(w, 'disp-delta-interp'), /Not applicable/);
         assert.match(ELECTROLYTE_ENGINE.calcDeltaDelta(8, 12).interpretation, /Not applicable/);
@@ -202,7 +199,7 @@ describe('Burn Hub', () => {
         assert.match(text(w, 'lund-column-badge'), /Infant/);
         assert.match(text(w, 'val-target-uo-text'), /^1\.0/);
         set(w, 'input-weight', '');
-        $(w, 'check-hypotensive').click();
+        click($(w, 'check-hypotensive'));
         ['val-first8h-rate', 'val-parkland-first8h-rate', 'val-target-uo-text', 'val-shock-bolus-vol'].forEach(id =>
             assert.equal(text(w, id), '--', id));
         assert.match(text(w, 'titration-status-title'), /น้ำหนัก/);

@@ -1,17 +1,309 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { PageShell } from '../../components/PageShell.jsx';
 import { BASE_SHEETS } from './sheets.js';
 import pageCss from './resus-timer.css?inline';
-import { mount } from './scripts/resus-timer.js';
+import {
+  CYCLE_DURATION_MS, modeDosesOf, modeGuidanceHtml, newStats,
+  formatClock, getRealTimeStr, formatEMRSummary, createResusAudio,
+} from './resusTimerModel.js';
 
-// Cardiac arrest timer, metronome and event log (ACLS / PALS 2025-2026).
+const html = (s) => ({ __html: s });
+
+const HT_ITEMS = [
+  'Hypovolemia', 'Hypoxia', 'Hydrogen Ion (Acidosis)', 'Hypo / Hyperkalemia', 'Hypothermia',
+  'Tension Pneumothorax', 'Cardiac Tamponade', 'Toxins', 'Thrombosis (Pulmonary / PE)', 'Thrombosis (Coronary / STEMI)',
+];
+
+// Cardiac arrest timer, metronome and event log (ACLS / PALS 2025-2026) in React state.
 export default function ResusTimer() {
-  const h = useRef(null);
-  useEffect(() => {
-    const m = mount();
-    h.current = m.handlers;
-    return () => { h.current = null; m.cleanup(); };
+  const [mode, setMode] = useState('adult');
+  const [shockEnergy, setShockEnergy] = useState(() => modeDosesOf('adult').energies[0][0]);
+  const [isRunning, setIsRunning] = useState(false);
+  const [elapsedMs, setElapsedMs] = useState(0);
+  const [stats, setStats] = useState(newStats);
+  const [statusView, setStatusView] = useState({ text: 'Ready', color: 'var(--accent-amber)' });
+  const [events, setEvents] = useState([]);
+  const [cycleAlert, setCycleAlert] = useState(false);
+  const [guidanceHtml, setGuidanceHtml] = useState(() => modeGuidanceHtml('adult'));
+  const [isMuted, setIsMuted] = useState(() => {
+    try { return localStorage.getItem('resusMute') === 'true'; } catch { return false; }
+  });
+  const [isMetronomeOn, setIsMetronomeOn] = useState(false);
+  const [metroBeat, setMetroBeat] = useState(false);
+  const [drawers, setDrawers] = useState({ 'drug-guide-drawer': false, 'ht-drawer': false, 'rosc-drawer': false, 'evidence-drawer': false });
+  const [htChecks, setHtChecks] = useState(() => Array(HT_ITEMS.length).fill(false));
+  const [customNote, setCustomNote] = useState('');
+  const [printDate] = useState(() => new Date().toLocaleDateString('th-TH'));
+
+  const startTimeRef = useRef(0);
+  const elapsedRef = useRef(0);
+  const lastCycleAlertRef = useRef(0);
+  const isMutedRef = useRef(isMuted);
+  isMutedRef.current = isMuted;
+  const audioRef = useRef(null);
+  if (!audioRef.current) audioRef.current = createResusAudio();
+
+  useEffect(() => () => {
+    audioRef.current?.close();
+    if (typeof navigator !== 'undefined' && typeof navigator.clearAppBadge === 'function') {
+      try { navigator.clearAppBadge(); } catch { /* ignore */ }
+    }
   }, []);
+
+  // Warn before closing or refreshing during an active resuscitation.
+  useEffect(() => {
+    if (!isRunning && elapsedMs === 0) return undefined;
+    const onBeforeUnload = (e) => { e.preventDefault(); e.returnValue = ''; };
+    window.addEventListener('beforeunload', onBeforeUnload);
+    return () => window.removeEventListener('beforeunload', onBeforeUnload);
+  }, [isRunning, elapsedMs]);
+
+  const logEvent = (text, cssClass = '', before = null, atMs = elapsedRef.current) => {
+    const entry = {
+      id: Date.now() + Math.random(),
+      codeTimeStr: formatClock(atMs),
+      realTimeStr: getRealTimeStr(),
+      text,
+      cssClass,
+      before,
+    };
+    setEvents((prev) => [entry, ...prev]);
+  };
+
+  // Main 100 ms resuscitation clock & 2-minute cycle alert
+  useEffect(() => {
+    if (!isRunning) return undefined;
+    const id = setInterval(() => {
+      const next = performance.now() - startTimeRef.current;
+      elapsedRef.current = next;
+      setElapsedMs(next);
+      const currentCycleIndex = Math.floor(next / CYCLE_DURATION_MS);
+      if (currentCycleIndex > lastCycleAlertRef.current && currentCycleIndex > 0) {
+        lastCycleAlertRef.current = currentCycleIndex;
+        setCycleAlert(true);
+        if (!isMutedRef.current) audioRef.current.playChime();
+        logEvent(`2-Minute CPR Mark Reached (Cycle ${currentCycleIndex + 1}) — Rhythm Check & Switch Compressor`, 'ev-rhythm', null, next);
+        if (navigator.setAppBadge) navigator.setAppBadge(currentCycleIndex + 1).catch(() => {});
+      }
+    }, 100);
+    return () => clearInterval(id);
+  }, [isRunning]);
+
+  // 110 bpm CPR metronome
+  useEffect(() => {
+    if (!isMetronomeOn) { setMetroBeat(false); return undefined; }
+    audioRef.current.prime();
+    let beatTimeout = null;
+    const intervalMs = (60 / 110) * 1000;
+    const id = setInterval(() => {
+      setMetroBeat(true);
+      beatTimeout = setTimeout(() => setMetroBeat(false), 100);
+      if (!isMutedRef.current) audioRef.current.playMetroTick();
+    }, intervalMs);
+    return () => {
+      clearInterval(id);
+      if (beatTimeout) clearTimeout(beatTimeout);
+      setMetroBeat(false);
+    };
+  }, [isMetronomeOn]);
+
+  const doses = modeDosesOf(mode);
+
+  const onModeChange = (nextMode) => {
+    setMode(nextMode);
+    setGuidanceHtml(modeGuidanceHtml(nextMode));
+    setShockEnergy(modeDosesOf(nextMode).energies[0][0]);
+  };
+
+  const toggleMute = () => {
+    setIsMuted((prev) => {
+      const next = !prev;
+      try { localStorage.setItem('resusMute', String(next)); } catch { /* ignore */ }
+      if (!next) audioRef.current.playChime();
+      return next;
+    });
+  };
+
+  const dismissCycleAlert = () => {
+    setCycleAlert(false);
+    if (navigator.clearAppBadge) navigator.clearAppBadge().catch(() => {});
+  };
+
+  const startCode = () => {
+    if (isRunning) return;
+    if (elapsedRef.current === 0) {
+      startTimeRef.current = performance.now();
+      setStats((s) => ({ ...s, outcome: 'In Progress' }));
+      logEvent('Code Started / Resuscitation Initiated', 'ev-start');
+    } else {
+      startTimeRef.current = performance.now() - elapsedRef.current;
+      setStats((s) => ({ ...s, outcome: 'In Progress' }));
+      logEvent('Code Resumed', 'ev-start');
+    }
+    setIsRunning(true);
+    setStatusView({ text: 'In Progress', color: 'var(--accent-green)' });
+  };
+
+  const pauseCode = () => {
+    if (!isRunning) return;
+    setIsRunning(false);
+    logEvent('Code Paused', 'ev-rhythm');
+    setStatusView({ text: 'Paused', color: 'var(--accent-amber)' });
+  };
+
+  const openDrawer = (id) => {
+    setDrawers((d) => ({ ...d, [id]: true }));
+    const body = document.getElementById(id)?.querySelector('.drawer-body');
+    if (body && typeof body.scrollIntoView === 'function') body.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  };
+  const toggleDrawer = (id) => setDrawers((d) => ({ ...d, [id]: !d[id] }));
+  const onDrawerKey = (id) => (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggleDrawer(id); } };
+
+  const achieveROSC = () => {
+    if (isRunning) {
+      setIsRunning(false);
+      logEvent('Code Paused', 'ev-rhythm');
+    }
+    const before = { ...stats };
+    const clock = formatClock(elapsedRef.current);
+    setStats((s) => ({ ...s, outcome: `ROSC Achieved at ${clock}` }));
+    logEvent(`ROSC Achieved! (${clock})`, 'ev-rosc', before);
+    setStatusView({ text: 'ROSC Achieved', color: 'var(--accent-green)' });
+    openDrawer('rosc-drawer');
+    setGuidanceHtml('<strong>ROSC Achieved:</strong> เข้าสู่ Post-Cardiac Arrest Care Protocol: คุม SpO2 90–98%, MAP ≥ 65, 12-lead ECG, TTM 32–37.5°C ≥36h.');
+  };
+
+  const confirmReset = () => {
+    if (elapsedRef.current > 0 && !window.confirm('ยืนยันการ Reset เวลาและล้างข้อมูลบันทึกทั้งหมด?')) return;
+    setIsRunning(false);
+    elapsedRef.current = 0;
+    startTimeRef.current = 0;
+    lastCycleAlertRef.current = 0;
+    setElapsedMs(0);
+    setIsMetronomeOn(false);
+    setStats(newStats());
+    setHtChecks(Array(HT_ITEMS.length).fill(false));
+    setEvents([]);
+    setStatusView({ text: 'Ready', color: 'var(--accent-amber)' });
+    dismissCycleAlert();
+    setGuidanceHtml(modeGuidanceHtml(mode));
+    setShockEnergy(modeDosesOf(mode).energies[0][0]);
+  };
+
+  const recordRhythm = (rhythmName, isShockable) => {
+    const before = { ...stats };
+    setStats((s) => ({ ...s, isShockable }));
+    dismissCycleAlert();
+    logEvent(`Rhythm Check: ${rhythmName}`, 'ev-rhythm', before);
+    if (isShockable) {
+      setGuidanceHtml(`<strong>Shockable Rhythm:</strong> ช็อกไฟฟ้าทันที (${doses.shockText}) &rarr; ทำ CPR ต่อทันที 2 นาที. ให้ Epi หลัง Shock #2, ให้ Amiodarone ${doses.amio[0]} หากดื้อต่อการช็อก.`);
+    } else {
+      setGuidanceHtml(`<strong>Non-Shockable Rhythm:</strong> ห้ามช็อกไฟฟ้า! รีบให้ <strong>Epinephrine ${doses.epi} ทันที</strong>, ทำ CPR คุณภาพสูง 2 นาที และค้นหา 5 H's & 5 T's.`);
+    }
+  };
+
+  const deliverShock = () => {
+    const before = { ...stats };
+    const nextShocks = stats.shocks + 1;
+    setStats((s) => ({ ...s, shocks: nextShocks }));
+    logEvent(`Shock #${nextShocks} Delivered (${shockEnergy}) — Resume CPR Immediately!`, 'ev-shock', before);
+    if (!isMutedRef.current) audioRef.current.playShockBeep();
+    if (nextShocks >= 3) {
+      setGuidanceHtml(`<strong>Persisting VF (≥3 shocks):</strong> พิจารณา <strong>Vector Change (AP Pads)</strong> หรือ <strong>DSED</strong> และให้ Amiodarone ${doses.amio[0]} / Lidocaine ${doses.lido[0]}.`);
+    } else {
+      setGuidanceHtml(`Shock #${nextShocks} Delivered (${shockEnergy}). ทำ CPR ต่อเนื่อง 2 นาทีทันทีโดยไม่ต้องคลำชีพจร.`);
+    }
+  };
+
+  const giveEpi = () => {
+    const before = { ...stats };
+    const nextDoses = stats.epiDoses + 1;
+    setStats((s) => ({
+      ...s,
+      epiDoses: nextDoses,
+      epiMg: s.epiMg + (doses.epiMg || 0),
+      lastEpiMs: elapsedRef.current,
+    }));
+    logEvent(`Epinephrine #${nextDoses} (${doses.epi}) Given`, 'ev-epi', before);
+  };
+
+  const giveAmio = () => {
+    if (stats.amioDoses >= doses.amio.length) return;
+    const before = { ...stats };
+    const dose = doses.amio[stats.amioDoses];
+    const nextDoses = stats.amioDoses + 1;
+    setStats((s) => ({ ...s, amioDoses: nextDoses }));
+    logEvent(`Amiodarone #${nextDoses} (${dose} IV/IO) Given`, 'ev-amio', before);
+  };
+
+  const giveLidocaine = () => {
+    if (stats.lidoDoses >= doses.lido.length) return;
+    const before = { ...stats };
+    const dose = doses.lido[stats.lidoDoses];
+    const nextDoses = stats.lidoDoses + 1;
+    setStats((s) => ({ ...s, lidoDoses: nextDoses }));
+    logEvent(`Lidocaine #${nextDoses} (${dose} IV/IO) Given`, 'ev-amio', before);
+  };
+
+  const giveQuickMed = (drugName, indication) => {
+    logEvent(`${drugName} Given (Indication: ${indication})`, 'ev-med');
+  };
+
+  const toggleHT = (idx) => (e) => {
+    const checked = e.target.checked;
+    setHtChecks((prev) => prev.map((v, i) => (i === idx ? checked : v)));
+    if (checked) logEvent(`5H5T Checked: ${HT_ITEMS[idx]} considered & addressed`, 'ev-med');
+  };
+
+  const addCustomNote = () => {
+    const val = customNote.trim();
+    if (!val) return;
+    logEvent(`Note: ${val}`, 'ev-med');
+    setCustomNote('');
+  };
+
+  const undoLastEvent = () => {
+    if (events.length === 0) return;
+    const [last, ...rest] = events;
+    setEvents(rest);
+    if (last.before) {
+      if (last.cssClass === 'ev-rosc') {
+        const live = last.before.outcome === 'In Progress';
+        setStatusView({
+          text: live && !isRunning ? 'Paused' : last.before.outcome,
+          color: live && isRunning ? 'var(--accent-green)' : 'var(--accent-amber)',
+        });
+      }
+      setStats(last.before);
+    }
+  };
+
+  const copyEMRSummary = () => {
+    const out = formatEMRSummary({ elapsedMs: elapsedRef.current, stats, events });
+    if (!navigator.clipboard || !navigator.clipboard.writeText) {
+      window.alert('ไม่สามารถคัดลอกได้อัตโนมัติ กรุณาเลือกข้อความจาก Timeline โดยตรง');
+      return;
+    }
+    navigator.clipboard.writeText(out).then(() => {
+      window.alert('คัดลอกบันทึก Resuscitation สรุปสำหรับ EMR เรียบร้อยแล้ว!');
+    }).catch(() => {
+      window.alert('ไม่สามารถคัดลอกได้อัตโนมัติ กรุณาเลือกข้อความจาก Timeline โดยตรง');
+    });
+  };
+
+  // Derived display values
+  const totalClockStr = formatClock(elapsedMs);
+  const cycleIndex = Math.floor(elapsedMs / CYCLE_DURATION_MS) + 1;
+  const cycleElapsedMs = elapsedMs % CYCLE_DURATION_MS;
+  const cycleClockStr = formatClock(Math.max(0, CYCLE_DURATION_MS - cycleElapsedMs));
+  const cycleScale = elapsedMs === 0 ? 0 : cycleElapsedMs / CYCLE_DURATION_MS;
+
+  const showEpiPill = stats.lastEpiMs !== null;
+  const msSinceEpi = showEpiPill ? Math.max(0, elapsedMs - stats.lastEpiMs) : 0;
+  const secSinceEpi = Math.floor(msSinceEpi / 1000);
+  const epiPillClass = 'epi-timer-pill' + (showEpiPill ? (secSinceEpi < 180 ? ' green' : secSinceEpi < 300 ? ' amber' : ' red') : '');
+  const actionsEnabled = isRunning;
+  const shockEnabled = isRunning && stats.isShockable;
   return (
     <PageShell
       title="Resuscitation Timer & ACLS 2026 Guide — ED MNRH"
@@ -24,66 +316,63 @@ export default function ResusTimer() {
         {/* Patient mode, metronome and sound */}
         <header className="resus-header no-print">
           <div className="header-tools">
-            <select aria-label="Patient mode (adult or pediatric)" id="patient-mode" className="tool-btn" onChange={(event) => h.current && h.current.h0(event)} title="Patient Mode">
+            <select aria-label="Patient mode (adult or pediatric)" id="patient-mode" className="tool-btn" value={mode} onChange={(e) => onModeChange(e.target.value)} title="Patient Mode">
               <option value="adult">Adult (≥ Puberty)</option>
               <option value="pediatric">Child (1 yr - Puberty)</option>
               <option value="infant">{"Infant (< 1 yr)"}</option>
             </select>
-            <button className="tool-btn" id="btn-metronome" onClick={(event) => h.current && h.current.h1(event)} title="CPR Metronome: 110 bpm (100-120 bpm guideline range)">
-              <span className="metro-pulse" id="metro-dot"></span>
+            <button className={'tool-btn' + (isMetronomeOn ? ' active' : '')} id="btn-metronome" onClick={() => setIsMetronomeOn((o) => !o)} title="CPR Metronome: 110 bpm (100-120 bpm guideline range)">
+              <span className={'metro-pulse' + (metroBeat ? ' beat' : '')} id="metro-dot"></span>
               {' '}
               <span>Metronome 110 bpm</span>
             </button>
             {' '}
-            <button className="tool-btn" id="btn-mute" onClick={(event) => h.current && h.current.h2(event)} title="Audio Alerts">
-              <span id="mute-icon">Sound on</span>
+            <button className="tool-btn" id="btn-mute" onClick={toggleMute} title="Audio Alerts">
+              <span id="mute-icon">{isMuted ? 'Muted' : 'Sound on'}</span>
             </button>
           </div>
         </header>
         {/* Main Timer Dashboard Deck */}
-        <div className="resus-dashboard no-print" id="resus-dashboard">
+        <div className={'resus-dashboard no-print' + (cycleAlert ? ' cycle-alert-flash' : '')} id="resus-dashboard">
           <div className="timer-hero-grid">
             <div className="total-time-box">
               <span className="timer-label">Total Code Time</span>
-              <div className="digital-clock" id="total-clock">00:00</div>
+              <div className="digital-clock" id="total-clock">{totalClockStr}</div>
             </div>
             <div className="cycle-time-box">
               <div className="cycle-header">
-                <span className="cycle-title" id="cycle-label">Cycle 1 (2:00 CPR)</span>
+                <span className="cycle-title" id="cycle-label">{`Cycle ${cycleIndex} (2:00 CPR)`}</span>
                 {' '}
-                <span className="cycle-clock" id="cycle-clock">02:00</span>
+                <span className="cycle-clock" id="cycle-clock">{cycleClockStr}</span>
               </div>
               <div className="cycle-progress-bar-wrap">
-                <div className="cycle-progress-bar" id="cycle-bar"></div>
+                <div className="cycle-progress-bar" id="cycle-bar" style={{ transform: `scaleX(${cycleScale})` }}></div>
               </div>
             </div>
           </div>
           {/* 2-Minute Alert Strobe Banner */}
-          <div className="cycle-alert-banner" id="cycle-alert-banner">
+          <div className="cycle-alert-banner" id="cycle-alert-banner" style={{ display: cycleAlert ? 'flex' : 'none' }}>
             <span>{"2-MINUTE CYCLE COMPLETE: 1) Pause CPR <10s 2) Check Rhythm/Pulse 3) Switch Compressor 4) Check ETCO2"}</span>
             {' '}
-            <button className="tool-btn" style={{ background: "var(--color-surface)", color: "var(--color-print-ink)" }} onClick={(event) => h.current && h.current.h3(event)}>Acknowledge</button>
+            <button className="tool-btn" style={{ background: "var(--color-surface)", color: "var(--color-print-ink)" }} onClick={dismissCycleAlert}>Acknowledge</button>
           </div>
           {/* Main Control Buttons */}
           <div className="main-controls">
-            <button className="btn-ctrl btn-start-code" id="btn-start" onClick={(event) => h.current && h.current.h4(event)}>Start Resuscitation</button>
+            <button className="btn-ctrl btn-start-code" id="btn-start" onClick={startCode} disabled={isRunning}>{!isRunning && elapsedMs > 0 ? 'Resume Code' : 'Start Resuscitation'}</button>
             {' '}
-            <button className="btn-ctrl btn-pause-code" id="btn-pause" onClick={(event) => h.current && h.current.h5(event)} disabled>Pause</button>
+            <button className="btn-ctrl btn-pause-code" id="btn-pause" onClick={pauseCode} disabled={!isRunning}>Pause</button>
             {' '}
-            <button className="btn-ctrl btn-rosc-code" id="btn-rosc" onClick={(event) => h.current && h.current.h6(event)} disabled>ROSC Achieved</button>
+            <button className="btn-ctrl btn-rosc-code" id="btn-rosc" onClick={achieveROSC} disabled={!isRunning && elapsedMs === 0}>ROSC Achieved</button>
             {' '}
-            <button className="btn-ctrl btn-reset-code" id="btn-reset" onClick={(event) => h.current && h.current.h7(event)}>↺ Reset</button>
+            <button className="btn-ctrl btn-reset-code" id="btn-reset" onClick={confirmReset}>↺ Reset</button>
           </div>
           {/* Adaptive Clinical Guidance */}
           <div className="guidance-bar" id="guidance-bar">
-            <div id="guidance-text">
-              <strong>ACLS 2026:</strong>
-              {' '}{"Push hard (5–6 cm), push fast (100–120/min), complete chest recoil, minimize interruptions (CCF > 80%)."}
-            </div>
-            <div className="epi-timer-pill" id="epi-pill" style={{ display: "none" }}>
+            <div id="guidance-text" dangerouslySetInnerHTML={html(guidanceHtml)} />
+            <div className={epiPillClass} id="epi-pill" style={{ display: showEpiPill ? 'inline-flex' : 'none' }}>
               <span>Epi Interval:</span>
               {' '}
-              <span id="epi-pill-time">--:--</span>
+              <span id="epi-pill-time">{showEpiPill ? formatClock(msSinceEpi) : '--:--'}</span>
             </div>
           </div>
         </div>
@@ -97,23 +386,23 @@ export default function ResusTimer() {
               <small style={{ color: "var(--graphite)" }}>{"Every 2 min (<10s pause)"}</small>
             </div>
             <div className="rhythm-toggle-group">
-              <button className="btn-rhythm btn-rhythm-shockable" id="btn-rhythm-shockable" onClick={(event) => h.current && h.current.h8(event)} disabled>
+              <button className="btn-rhythm btn-rhythm-shockable" id="btn-rhythm-shockable" onClick={() => recordRhythm('Shockable (VF / Pulseless VT)', true)} disabled={!actionsEnabled}>
                 Shockable
                 <br />
                 <small style={{ fontWeight: "normal" }}>VF / Pulseless VT</small>
               </button>
               {' '}
-              <button className="btn-rhythm btn-rhythm-nonshockable" id="btn-rhythm-nonshockable" onClick={(event) => h.current && h.current.h9(event)} disabled>
+              <button className="btn-rhythm btn-rhythm-nonshockable" id="btn-rhythm-nonshockable" onClick={() => recordRhythm('Non-Shockable (PEA / Asystole)', false)} disabled={!actionsEnabled}>
                 Non-Shockable
                 <br />
                 <small style={{ fontWeight: "normal" }}>PEA / Asystole</small>
               </button>
             </div>
             <div className="shock-dock">
-              <select aria-label="Defibrillation shock energy (J)" className="shock-energy-select" id="shock-energy-select" disabled></select>
-              <button className="btn-shock-fire" id="btn-shock" onClick={(event) => h.current && h.current.h10(event)} disabled>Deliver Shock</button>
+              <select aria-label="Defibrillation shock energy (J)" className="shock-energy-select" id="shock-energy-select" value={shockEnergy} onChange={(e) => setShockEnergy(e.target.value)} disabled={!shockEnabled}>{doses.energies.map(([v, label]) => <option key={v} value={v}>{label}</option>)}</select>
+              <button className="btn-shock-fire" id="btn-shock" onClick={deliverShock} disabled={!shockEnabled}>Deliver Shock</button>
             </div>
-            <div className="persisting-vf-alert" id="persisting-vf-alert">
+            <div className="persisting-vf-alert" id="persisting-vf-alert" style={{ display: stats.shocks >= 3 ? 'block' : 'none' }}>
               <strong>Persisting/Refractory VF (≥3 shocks):</strong>
               {' '}ตรวจสอบตำแหน่ง Pad และพิจารณา{' '}
               <strong>Vector Change (AP Placement)</strong>
@@ -131,36 +420,36 @@ export default function ResusTimer() {
             </div>
             {/* Epinephrine */}
             <div className="med-action-block">
-              <button className="btn-med btn-med-epi" id="btn-med-epi" onClick={(event) => h.current && h.current.h11(event)} disabled>
+              <button className="btn-med btn-med-epi" id="btn-med-epi" onClick={giveEpi} disabled={!actionsEnabled}>
                 <span>
                   Epinephrine{' '}
-                  <span id="epi-dose-label">1 mg IV/IO</span>
+                  <span id="epi-dose-label">{doses.epi}</span>
                 </span>
                 {' '}
-                <span id="badge-epi-count">Dose #1</span>
+                <span id="badge-epi-count">{`Dose #${stats.epiDoses + 1}`}</span>
               </button>
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginTop: "4px" }}>
                 <small style={{ color: "var(--graphite)", fontSize: "11.5px" }}>Non-shockable: ให้ทันที | Shockable: ให้หลัง Shock #2</small>
                 {' '}
-                <span id="epi-last-given" style={{ fontSize: "11.5px", color: "var(--graphite)" }}>ยังไม่ได้ให้</span>
+                <span id="epi-last-given" style={{ fontSize: "11.5px", color: "var(--graphite)" }}>{stats.lastEpiMs === null ? 'ยังไม่ได้ให้' : `ให้เมื่อ ${formatClock(stats.lastEpiMs)}`}</span>
               </div>
             </div>
             {/* Antiarrhythmics */}
             <div className="med-action-block">
               <div className="med-row">
-                <button className="btn-med btn-med-amio" id="btn-med-amio" onClick={(event) => h.current && h.current.h12(event)} disabled>
+                <button className="btn-med btn-med-amio" id="btn-med-amio" onClick={giveAmio} disabled={!actionsEnabled || stats.amioDoses >= doses.amio.length}>
                   <span>
                     Amiodarone{' '}
-                    <span id="amio-dose-label">300 mg</span>
+                    <span id="amio-dose-label">{doses.amio[Math.min(stats.amioDoses, doses.amio.length - 1)]}</span>
                   </span>
                   {' '}
-                  <span id="badge-amio-count">Dose #1</span>
+                  <span id="badge-amio-count">{stats.amioDoses < doses.amio.length ? `Dose #${stats.amioDoses + 1}` : 'Max Doses'}</span>
                 </button>
                 {' '}
-                <button className="btn-med btn-med-lido" id="btn-med-lido" onClick={(event) => h.current && h.current.h13(event)} disabled title="Lidocaine 1-1.5 mg/kg (Dose 1) or 0.5-0.75 mg/kg (Dose 2)">
+                <button className="btn-med btn-med-lido" id="btn-med-lido" onClick={giveLidocaine} disabled={!actionsEnabled || stats.lidoDoses >= doses.lido.length} title="Lidocaine 1-1.5 mg/kg (Dose 1) or 0.5-0.75 mg/kg (Dose 2)">
                   <span>
                     Lidocaine{' '}
-                    <span id="lido-dose-label">1-1.5 mg/kg</span>
+                    <span id="lido-dose-label">{stats.lidoDoses < doses.lido.length ? doses.lido[stats.lidoDoses] : 'Max Doses'}</span>
                   </span>
                 </button>
               </div>
@@ -171,40 +460,40 @@ export default function ResusTimer() {
               <div style={{ fontSize: "12px", fontWeight: "700", color: "var(--graphite)", marginBottom: "6px", display: "flex", justifyContent: "space-between", fontFamily: "var(--font-ui)" }}>
                 <span>Special Resuscitation Drugs</span>
                 {' '}
-                <a href="#drug-guide-drawer" onClick={(event) => h.current && h.current.h14(event)} style={{ color: "var(--accent-cyan)", fontWeight: "600", textDecoration: "none" }}>ดูข้อบ่งชี้</a>
+                <a href="#drug-guide-drawer" onClick={(e) => { e.preventDefault(); openDrawer('drug-guide-drawer'); }} style={{ color: "var(--accent-cyan)", fontWeight: "600", textDecoration: "none" }}>ดูข้อบ่งชี้</a>
               </div>
               <div className="special-meds-grid">
-                <button className="btn-quick-med" onClick={(event) => h.current && h.current.h15(event)} disabled>
+                <button className="btn-quick-med" onClick={() => giveQuickMed('Calcium Gluconate 10% 10-20 mL', 'Hyperkalemia / CCB toxicity')} disabled={!actionsEnabled}>
                   <span>Calcium Gluconate</span>
                   {' '}
                   <span className="dose-sub">10% 10-20 mL (1-2g)</span>
                 </button>
                 {' '}
-                <button className="btn-quick-med" onClick={(event) => h.current && h.current.h16(event)} disabled>
+                <button className="btn-quick-med" onClick={() => giveQuickMed('Sodium Bicarbonate 50 mEq', 'Acidosis / Hyperkalemia / TCA')} disabled={!actionsEnabled}>
                   <span>Sodium Bicarb</span>
                   {' '}
                   <span className="dose-sub">7.5% 50 mEq (50 mL)</span>
                 </button>
                 {' '}
-                <button className="btn-quick-med" onClick={(event) => h.current && h.current.h17(event)} disabled>
+                <button className="btn-quick-med" onClick={() => giveQuickMed('Magnesium Sulfate 2g IV', 'Torsades de Pointes / HypoMg')} disabled={!actionsEnabled}>
                   <span>Magnesium SO4</span>
                   {' '}
                   <span className="dose-sub">2g IV in D5W 10mL</span>
                 </button>
                 {' '}
-                <button className="btn-quick-med" onClick={(event) => h.current && h.current.h18(event)} disabled>
+                <button className="btn-quick-med" onClick={() => giveQuickMed('Push-Dose Epinephrine 10-20 mcg', 'Peri-arrest Hypotension')} disabled={!actionsEnabled}>
                   <span>Push-Dose Epi</span>
                   {' '}
                   <span className="dose-sub">10-20 mcg (10mcg/mL)</span>
                 </button>
                 {' '}
-                <button className="btn-quick-med" onClick={(event) => h.current && h.current.h19(event)} disabled>
+                <button className="btn-quick-med" onClick={() => giveQuickMed('20% Lipid Emulsion 1.5 mL/kg', 'LAST / Lipophilic toxicity')} disabled={!actionsEnabled}>
                   <span>Intralipid 20%</span>
                   {' '}
                   <span className="dose-sub">1.5 mL/kg Bolus</span>
                 </button>
                 {' '}
-                <button className="btn-quick-med" onClick={(event) => h.current && h.current.h20(event)} disabled>
+                <button className="btn-quick-med" onClick={() => giveQuickMed('Naloxone 0.4-2 mg IV/IM', 'Opioid Overdose')} disabled={!actionsEnabled}>
                   <span>Naloxone</span>
                   {' '}
                   <span className="dose-sub">0.4 - 2 mg IV/IO/IM</span>
@@ -215,12 +504,12 @@ export default function ResusTimer() {
         </div>
         {/* Collapsible Drawer 1: Clinical Indications Guide for Resus Meds */}
         <div className="collapsible-drawer no-print" id="drug-guide-drawer">
-          <div className="drawer-header" role="button" tabIndex="0" aria-expanded="false" onClick={(event) => h.current && h.current.h21(event)} onKeyDown={(event) => h.current && h.current.h22(event)}>
+          <div className="drawer-header" role="button" tabIndex="0" aria-expanded={drawers['drug-guide-drawer'] ? 'true' : 'false'} onClick={() => toggleDrawer('drug-guide-drawer')} onKeyDown={onDrawerKey('drug-guide-drawer')}>
             <span>คำแนะนำการใช้ยาในภาวะฉุกเฉิน (Resuscitation Drug Indications Guide)</span>
             {' '}
-            <span className="drawer-toggle-icon" id="icon-drug-guide">▼</span>
+            <span className="drawer-toggle-icon" id="icon-drug-guide">{drawers['drug-guide-drawer'] ? '▲' : '▼'}</span>
           </div>
-          <div className="drawer-body" id="body-drug-guide">
+          <div className={'drawer-body' + (drawers['drug-guide-drawer'] ? ' open' : '')} id="body-drug-guide">
             <div className="drug-guide-grid">
               <div className="drug-guide-card">
                 <h4>Epinephrine (1:10,000 IV/IO)</h4>
@@ -344,18 +633,18 @@ export default function ResusTimer() {
         </div>
         {/* Collapsible Drawer 2: 5 H's & 5 T's Diagnostic Checklist */}
         <div className="collapsible-drawer no-print" id="ht-drawer">
-          <div className="drawer-header" role="button" tabIndex="0" aria-expanded="false" onClick={(event) => h.current && h.current.h23(event)} onKeyDown={(event) => h.current && h.current.h24(event)}>
+          <div className="drawer-header" role="button" tabIndex="0" aria-expanded={drawers['ht-drawer'] ? 'true' : 'false'} onClick={() => toggleDrawer('ht-drawer')} onKeyDown={onDrawerKey('ht-drawer')}>
             <span>Reversible Causes: 5 H's & 5 T's Checklist (ACLS 2026)</span>
             {' '}
-            <span className="drawer-toggle-icon" id="icon-ht">▼</span>
+            <span className="drawer-toggle-icon" id="icon-ht">{drawers['ht-drawer'] ? '▲' : '▼'}</span>
           </div>
-          <div className="drawer-body" id="body-ht">
+          <div className={'drawer-body' + (drawers['ht-drawer'] ? ' open' : '')} id="body-ht">
             <div className="ht-checklist-grid">
               <div className="ht-column">
                 <h4>5 H's</h4>
                 <label className="ht-item">
                   {' '}
-                  <input type="checkbox" onChange={(event) => h.current && h.current.h25(event)} />
+                  <input type="checkbox" checked={htChecks[0]} onChange={toggleHT(0)} />
                   <div>
                     <strong>Hypovolemia:</strong>
                     {' '}ให้ IV Fluid Bolus, เตรียมเลือดหากมีภาวะตกเลือด (Hemorrhagic Shock)
@@ -364,7 +653,7 @@ export default function ResusTimer() {
                 {' '}
                 <label className="ht-item">
                   {' '}
-                  <input type="checkbox" onChange={(event) => h.current && h.current.h26(event)} />
+                  <input type="checkbox" checked={htChecks[1]} onChange={toggleHT(1)} />
                   <div>
                     <strong>Hypoxia:</strong>
                     {' '}100% O2, ตรวจสอบท่อช่วยหายใจ (ETT / SGA) และทรวงอกทั้ง 2 ข้าง
@@ -373,7 +662,7 @@ export default function ResusTimer() {
                 {' '}
                 <label className="ht-item">
                   {' '}
-                  <input type="checkbox" onChange={(event) => h.current && h.current.h27(event)} />
+                  <input type="checkbox" checked={htChecks[2]} onChange={toggleHT(2)} />
                   <div>
                     <strong>Hydrogen ion (Acidosis):</strong>
                     {' '}เพิ่มการช่วยหายใจอย่างเหมาะสม, พิจารณา NaHCO3 หากเป็น Metabolic
@@ -382,7 +671,7 @@ export default function ResusTimer() {
                 {' '}
                 <label className="ht-item">
                   {' '}
-                  <input type="checkbox" onChange={(event) => h.current && h.current.h28(event)} />
+                  <input type="checkbox" checked={htChecks[3]} onChange={toggleHT(3)} />
                   <div>
                     <strong>Hypo / Hyperkalemia:</strong>
                     {' '}เจาะ Stat Lytes/ABG, ให้ Calcium Gluconate + NaHCO3 + RI/Glucose
@@ -391,7 +680,7 @@ export default function ResusTimer() {
                 {' '}
                 <label className="ht-item">
                   {' '}
-                  <input type="checkbox" onChange={(event) => h.current && h.current.h29(event)} />
+                  <input type="checkbox" checked={htChecks[4]} onChange={toggleHT(4)} />
                   <div>
                     <strong>Hypothermia:</strong>
                     {' '}ห่มผ้าอุ่น, ให้อุ่นสารน้ำ (Warmed IV fluids), Active rewarming
@@ -402,7 +691,7 @@ export default function ResusTimer() {
                 <h4>5 T's</h4>
                 <label className="ht-item">
                   {' '}
-                  <input type="checkbox" onChange={(event) => h.current && h.current.h30(event)} />
+                  <input type="checkbox" checked={htChecks[5]} onChange={toggleHT(5)} />
                   <div>
                     <strong>Tension Pneumothorax:</strong>
                     {' '}Needle Decompression (2nd ICS MCL / 5th ICS AAL) → ICD
@@ -411,7 +700,7 @@ export default function ResusTimer() {
                 {' '}
                 <label className="ht-item">
                   {' '}
-                  <input type="checkbox" onChange={(event) => h.current && h.current.h31(event)} />
+                  <input type="checkbox" checked={htChecks[6]} onChange={toggleHT(6)} />
                   <div>
                     <strong>Tamponade (Cardiac):</strong>
                     {' '}{"Bedside POCUS (<10s) → ทำ Pericardiocentesis ทันที"}
@@ -420,7 +709,7 @@ export default function ResusTimer() {
                 {' '}
                 <label className="ht-item">
                   {' '}
-                  <input type="checkbox" onChange={(event) => h.current && h.current.h32(event)} />
+                  <input type="checkbox" checked={htChecks[7]} onChange={toggleHT(7)} />
                   <div>
                     <strong>Toxins:</strong>
                     {' '}ประเมิน Antidote (Naloxone, Intralipid, Bicarb, Calcium, Glucagon)
@@ -429,7 +718,7 @@ export default function ResusTimer() {
                 {' '}
                 <label className="ht-item">
                   {' '}
-                  <input type="checkbox" onChange={(event) => h.current && h.current.h33(event)} />
+                  <input type="checkbox" checked={htChecks[8]} onChange={toggleHT(8)} />
                   <div>
                     <strong>Thrombosis (Pulmonary - Massive PE):</strong>
                     {' '}POCUS RV strain, พิจารณา Thrombolysis / ECPR
@@ -438,7 +727,7 @@ export default function ResusTimer() {
                 {' '}
                 <label className="ht-item">
                   {' '}
-                  <input type="checkbox" onChange={(event) => h.current && h.current.h34(event)} />
+                  <input type="checkbox" checked={htChecks[9]} onChange={toggleHT(9)} />
                   <div>
                     <strong>Thrombosis (Coronary - STEMI/ACS):</strong>
                     {' '}เตรียมนำส่ง Cath Lab / ทำ Primary PCI หลัง ROSC
@@ -450,12 +739,12 @@ export default function ResusTimer() {
         </div>
         {/* Collapsible Drawer 3: Post-ROSC Care Protocol (Part 11) */}
         <div className="collapsible-drawer no-print" id="rosc-drawer">
-          <div className="drawer-header" role="button" tabIndex="0" aria-expanded="false" onClick={(event) => h.current && h.current.h35(event)} onKeyDown={(event) => h.current && h.current.h36(event)}>
+          <div className="drawer-header" role="button" tabIndex="0" aria-expanded={drawers['rosc-drawer'] ? 'true' : 'false'} onClick={() => toggleDrawer('rosc-drawer')} onKeyDown={onDrawerKey('rosc-drawer')}>
             <span>Post-Cardiac Arrest Care Protocol (ACLS Part 11 Guidelines)</span>
             {' '}
-            <span className="drawer-toggle-icon" id="icon-rosc">▼</span>
+            <span className="drawer-toggle-icon" id="icon-rosc">{drawers['rosc-drawer'] ? '▲' : '▼'}</span>
           </div>
-          <div className="drawer-body" id="body-rosc">
+          <div className={'drawer-body' + (drawers['rosc-drawer'] ? ' open' : '')} id="body-rosc">
             <div className="rosc-bundle-grid">
               <div className="rosc-item">
                 <strong>1. Airway & Oxygenation</strong>
@@ -502,12 +791,12 @@ export default function ResusTimer() {
         </div>
         {/* Collapsible Drawer 4: Clinical Guidelines & Evidence */}
         <div className="collapsible-drawer no-print" id="evidence-drawer">
-          <div className="drawer-header" role="button" tabIndex="0" aria-expanded="false" onClick={(event) => h.current && h.current.h37(event)} onKeyDown={(event) => h.current && h.current.h38(event)}>
+          <div className="drawer-header" role="button" tabIndex="0" aria-expanded={drawers['evidence-drawer'] ? 'true' : 'false'} onClick={() => toggleDrawer('evidence-drawer')} onKeyDown={onDrawerKey('evidence-drawer')}>
             <span>ข้อมูลอ้างอิงและแนวทางเวชปฏิบัติ (AHA ACLS 2025/2026 Guidelines & Evidence)</span>
             {' '}
-            <span className="drawer-toggle-icon" id="icon-evidence">▼</span>
+            <span className="drawer-toggle-icon" id="icon-evidence">{drawers['evidence-drawer'] ? '▲' : '▼'}</span>
           </div>
-          <div className="drawer-body" id="body-evidence" style={{ lineHeight: "1.6", fontSize: "13px", color: "var(--color-muted)" }}>
+          <div className={'drawer-body' + (drawers['evidence-drawer'] ? ' open' : '')} id="body-evidence" style={{ lineHeight: "1.6", fontSize: "13px", color: "var(--color-muted)" }}>
             <ul style={{ margin: "0", paddingLeft: "18px" }}>
               <li>
                 <strong>2025 AHA Guidelines for CPR and ECC:</strong>
@@ -529,49 +818,55 @@ export default function ResusTimer() {
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "10px" }}>
             <div style={{ fontWeight: "700", fontSize: "15px", textTransform: "uppercase", color: "var(--ink)", fontFamily: "var(--font-ui)" }}>Resuscitation Event Timeline</div>
             <div className="export-actions no-print">
-              <button className="btn-export" onClick={(event) => h.current && h.current.h39(event)} title="Undo last action">↩ Undo</button>
+              <button className="btn-export" onClick={undoLastEvent} title="Undo last action">↩ Undo</button>
               {' '}
-              <button className="btn-export" onClick={(event) => h.current && h.current.h40(event)}>Copy EMR Note</button>
+              <button className="btn-export" onClick={copyEMRSummary}>Copy EMR Note</button>
               {' '}
-              <button className="btn-export" onClick={(event) => h.current && h.current.h41(event)}>Print Sheet</button>
+              <button className="btn-export" onClick={() => window.print()}>Print Sheet</button>
             </div>
           </div>
           {/* Custom Quick-Event Input */}
           <div className="custom-note-bar no-print">
-            <input aria-label="Custom event note" type="text" className="custom-note-input" id="custom-note-input" placeholder="พิมพ์บันทึกเหตุการณ์ฉุกเฉิน (เช่น ใส่ ETT เบอร์ 7.5 ลึก 21cm, เปิด IO ขาขวา, ส่ง ABG)..." onKeyPress={(event) => h.current && h.current.h42(event)} />
+            <input aria-label="Custom event note" type="text" className="custom-note-input" id="custom-note-input" placeholder="พิมพ์บันทึกเหตุการณ์ฉุกเฉิน (เช่น ใส่ ETT เบอร์ 7.5 ลึก 21cm, เปิด IO ขาขวา, ส่ง ABG)..." value={customNote} onChange={(e) => setCustomNote(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') addCustomNote(); }} />
             {' '}
-            <button className="btn-note-add" onClick={(event) => h.current && h.current.h43(event)}>+ Add Log</button>
+            <button className="btn-note-add" onClick={addCustomNote}>+ Add Log</button>
           </div>
           <div className="print-only-header">
             <h2>MAHARAT NAKHON RATCHASIMA HOSPITAL</h2>
             <h3>Emergency Department — Official Resuscitation Record</h3>
-            <p id="print-header-meta">Date: -- | Total Code Duration: -- | Outcome: --</p>
+            <p id="print-header-meta">{`Date: ${printDate} | Resuscitation Record`}</p>
           </div>
           {/* Scrollable Timeline */}
           <div className="timeline-scroll" id="timeline-container">
-            {/* Timeline items injected by JS */}
+            {events.map((ev) => (
+              <div key={ev.id} className="timeline-row">
+                <span className="time-badge">+{ev.codeTimeStr}</span>
+                <span className="time-real">{ev.realTimeStr}</span>
+                <span className={`event-text ${ev.cssClass}`}>{ev.text}</span>
+              </div>
+            ))}
           </div>
           {/* Summary Ribbon */}
           <div className="summary-ribbon">
             <div className="stat-item">
               Duration:{' '}
-              <strong id="stat-duration">00:00</strong>
+              <strong id="stat-duration">{totalClockStr}</strong>
             </div>
             <div className="stat-item">
               Shocks:{' '}
-              <strong id="stat-shocks">0</strong>
+              <strong id="stat-shocks">{stats.shocks}</strong>
             </div>
             <div className="stat-item">
               Epi Doses:{' '}
-              <strong id="stat-epi">0</strong>
+              <strong id="stat-epi">{stats.epiDoses}</strong>
             </div>
             <div className="stat-item">
               Antiarrhythmic:{' '}
-              <strong id="stat-amio">0</strong>
+              <strong id="stat-amio">{stats.amioDoses + stats.lidoDoses}</strong>
             </div>
             <div className="stat-item">
               Status:{' '}
-              <strong id="stat-outcome" style={{ color: "var(--accent-amber)" }}>Ready</strong>
+              <strong id="stat-outcome" style={{ color: statusView.color }}>{statusView.text}</strong>
             </div>
           </div>
         </div>

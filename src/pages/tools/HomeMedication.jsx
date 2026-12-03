@@ -1,17 +1,79 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { PageShell } from '../../components/PageShell.jsx';
+import { useBlankPrint } from '../../lib/useBlankPrint.js';
 import { ER_NOTE_SHEETS } from './sheets.js';
 import pageCss from './home-medication.css?inline';
-import { mount } from './scripts/home-medication.js';
+import {
+  readDraft, isDraftExpired, writeDraft, removeDraft, applyWeight, compileHomeMedNote,
+} from './homeMedicationModel.js';
 
-// Urgent clinic home medication sheet with a 24 h local draft.
+// Urgent clinic home medication sheet with a 24 h local draft (React state).
 export default function HomeMedication() {
-  const h = useRef(null);
+  const [fields, setFields] = useState(readDraft);
+  const [copied, setCopied] = useState(false);
+  const copyTimer = useRef(null);
+  const bp = useBlankPrint(false);
+  const blank = bp.blank;
+
+  useEffect(() => () => { if (copyTimer.current) clearTimeout(copyTimer.current); }, []);
+
+  // Purge expired draft if the tab stays open across a 24 h shift boundary.
   useEffect(() => {
-    const m = mount();
-    h.current = m.handlers;
-    return () => { h.current = null; m.cleanup(); };
+    const onVisible = () => {
+      if (document.visibilityState === 'visible' && isDraftExpired()) {
+        removeDraft();
+        setFields({});
+      }
+    };
+    document.addEventListener('visibilitychange', onVisible);
+    return () => document.removeEventListener('visibilitychange', onVisible);
   }, []);
+
+  const update = (updater) => {
+    bp.setBlank(false);
+    setFields((prev) => {
+      const next = typeof updater === 'function' ? updater(prev) : { ...prev, ...updater };
+      writeDraft(next);
+      return next;
+    });
+  };
+
+  const txt = (id) => ({
+    value: blank ? '' : (fields[id] ?? ''),
+    onChange: (e) => update({ [id]: e.target.value }),
+  });
+
+  const chk = (id) => ({
+    checked: blank ? false : Boolean(fields[id]),
+    onChange: (e) => update({ [id]: e.target.checked }),
+  });
+
+  const weightInput = {
+    value: blank ? '' : (fields['home-med-weight'] ?? ''),
+    onChange: (e) => update((prev) => applyWeight(prev, e.target.value)),
+  };
+
+  const copyNote = () => {
+    const text = compileHomeMedNote(fields);
+    if (!navigator.clipboard || !navigator.clipboard.writeText) {
+      window.alert('คัดลอกไม่สำเร็จ กรุณาลองใหม่');
+      return;
+    }
+    navigator.clipboard.writeText(text).then(() => {
+      setCopied(true);
+      if (copyTimer.current) clearTimeout(copyTimer.current);
+      copyTimer.current = setTimeout(() => setCopied(false), 1200);
+    }).catch(() => {
+      window.alert('คัดลอกไม่สำเร็จ กรุณาลองใหม่');
+    });
+  };
+
+  const clearNote = () => {
+    if (!window.confirm('ต้องการล้างข้อมูลทั้งหมดหรือไม่?')) return;
+    bp.setBlank(false);
+    setFields({});
+    removeDraft();
+  };
   return (
     <PageShell
       title="Urgent Clinic Home Medication — ED MNRH"
@@ -27,7 +89,7 @@ export default function HomeMedication() {
           <div className="patient-strip">
             <label htmlFor="ernote-hn" className="visually-hidden">HN</label>
             {' '}
-            <input type="text" id="ernote-hn" placeholder="HN" inputMode="numeric" autoComplete="off" />
+            <input type="text" id="ernote-hn" placeholder="HN" inputMode="numeric" autoComplete="off" {...txt('ernote-hn')} />
             {' '}
             <span className="strip-label">Home Medication Checklist</span>
           </div>
@@ -38,19 +100,19 @@ export default function HomeMedication() {
                 <div className="meta-field" style={{ flex: "2" }}>
                   <label htmlFor="home-med-diag">Diagnosis 1</label>
                   {' '}
-                  <input type="text" id="home-med-diag" placeholder="ระบุการวินิจฉัย" />
+                  <input type="text" id="home-med-diag" placeholder="ระบุการวินิจฉัย" {...txt('home-med-diag')} />
                 </div>
                 <div className="meta-field">
                   <label htmlFor="home-med-wound-cat">Wound category</label>
                   {' '}
-                  <input type="text" id="home-med-wound-cat" placeholder="ประเภทบาดแผล" />
+                  <input type="text" id="home-med-wound-cat" placeholder="ประเภทบาดแผล" {...txt('home-med-wound-cat')} />
                 </div>
               </div>
               <div className="meta-row">
                 <div className="meta-field" style={{ flex: "2", flexDirection: "row", alignItems: "center", gap: "12px", marginTop: "10px" }}>
                   <label style={{ display: "inline-flex", alignItems: "center", gap: "6px", cursor: "pointer" }}>
                     {' '}
-                    <input type="checkbox" id="home-med-has-underlying" />
+                    <input type="checkbox" id="home-med-has-underlying" {...chk('home-med-has-underlying')} />
                     {' '}โรคประจำตัว : PU, ตับ, หัวใจ, Stroke{' '}
                     <span style={{ fontSize: "11px", color: "var(--muted)", fontWeight: "normal" }}>(เลี่ยง NSAIDs)</span>
                     {' '}
@@ -62,22 +124,22 @@ export default function HomeMedication() {
                   <span style={{ display: "inline-flex", flexWrap: "wrap", alignItems: "center", gap: "12px" }}>
                     {' '}
                     <label>
-                      <input type="checkbox" id="home-med-allergy-none" />
+                      <input type="checkbox" id="home-med-allergy-none" {...chk('home-med-allergy-none')} />
                       {' '}ไม่แพ้ยา
                     </label>
                     {' '}
                     <label>
-                      <input type="checkbox" id="home-med-allergy-yes" />
+                      <input type="checkbox" id="home-med-allergy-yes" {...chk('home-med-allergy-yes')} />
                       {' '}แพ้ยา
                     </label>
                     {' '}
-                    <input aria-label="Drug allergy details" type="text" id="home-med-allergy-detail" placeholder="ระบุชื่อยาที่แพ้..." style={{ width: "220px" }} />
+                    <input aria-label="Drug allergy details" type="text" id="home-med-allergy-detail" placeholder="ระบุชื่อยาที่แพ้..." style={{ width: "220px" }} {...txt('home-med-allergy-detail')} />
                     {' '}
                   </span>
                   {' '}
                   <span style={{ display: "inline-flex", alignItems: "center", gap: "6px", marginLeft: "auto" }}>
                     {' '}BW{' '}
-                    <input aria-label="Body weight (kg)" type="text" id="home-med-weight" placeholder="น้ำหนัก" style={{ width: "60px", textAlign: "center" }} />
+                    <input aria-label="Body weight (kg)" type="text" id="home-med-weight" placeholder="น้ำหนัก" style={{ width: "60px", textAlign: "center" }} {...weightInput} />
                     {' '}kg{' '}
                   </span>
                 </div>
@@ -100,7 +162,7 @@ export default function HomeMedication() {
                   <td>
                     <div style={{ marginBottom: "2px" }}>
                       <label>
-                        <input type="checkbox" id="home-med-amox-500" />
+                        <input type="checkbox" id="home-med-amox-500" {...chk('home-med-amox-500')} />
                         {' '}Amoxicillin (500 mg)
                       </label>
                       <div style={{ float: "right" }}>
@@ -111,7 +173,7 @@ export default function HomeMedication() {
                     <div style={{ paddingLeft: "20px", fontSize: "11px", color: "var(--muted)", marginBottom: "6px" }}>(บาดแผลสุนัขกัดทั่วไป)</div>
                     <div style={{ marginBottom: "2px" }}>
                       <label>
-                        <input type="checkbox" id="home-med-coamox-1g" />
+                        <input type="checkbox" id="home-med-coamox-1g" {...chk('home-med-coamox-1g')} />
                         {' '}Co-amoxiclav (1 g)
                       </label>
                       <div style={{ float: "right" }}>
@@ -123,7 +185,7 @@ export default function HomeMedication() {
                     <div style={{ fontWeight: "bold", textDecoration: "underline", marginBottom: "4px", fontSize: "11.5px" }}>แพ้ penicillins</div>
                     <div style={{ marginBottom: "3px" }}>
                       <label>
-                        <input type="checkbox" id="home-med-doxy-100" />
+                        <input type="checkbox" id="home-med-doxy-100" {...chk('home-med-doxy-100')} />
                         {' '}Doxycycline (100mg)
                       </label>
                       <div style={{ float: "right" }}>
@@ -133,7 +195,7 @@ export default function HomeMedication() {
                     </div>
                     <div style={{ marginBottom: "3px" }}>
                       <label>
-                        <input type="checkbox" id="home-med-cipro-500" />
+                        <input type="checkbox" id="home-med-cipro-500" {...chk('home-med-cipro-500')} />
                         {' '}Ciprofloxacin (500mg)
                       </label>
                       <div style={{ float: "right" }}>
@@ -143,7 +205,7 @@ export default function HomeMedication() {
                     </div>
                     <div style={{ marginBottom: "2px" }}>
                       <label>
-                        <input type="checkbox" id="home-med-clinda-300" />
+                        <input type="checkbox" id="home-med-clinda-300" {...chk('home-med-clinda-300')} />
                         {' '}+ Clindamycin (300mg)
                       </label>
                       <div style={{ float: "right" }}>
@@ -155,38 +217,38 @@ export default function HomeMedication() {
                   <td>
                     <div style={{ marginBottom: "4px" }}>
                       <label>
-                        <input type="checkbox" id="home-med-amox-syr" />
+                        <input type="checkbox" id="home-med-amox-syr" {...chk('home-med-amox-syr')} />
                         {' '}Amoxicillin syrup (250 mg/5 mL)
                       </label>
                       {' '}
                       <span style={{ fontSize: "10.5px", color: "var(--muted)", float: "right" }}>(25-50 MKDay)</span>
                       <div style={{ paddingLeft: "20px", marginTop: "2px" }}>
                         sig{' '}
-                        <input aria-label="Amoxicillin syrup dose (tsp)" type="text" id="home-med-amox-syr-tsp" style={{ width: "40px", textAlign: "center" }} />
+                        <input aria-label="Amoxicillin syrup dose (tsp)" type="text" id="home-med-amox-syr-tsp" style={{ width: "40px", textAlign: "center" }} {...txt('home-med-amox-syr-tsp')} />
                         {' '}tsp tid po pc{' '}
                         <span style={{ fontSize: "10.5px", color: "var(--muted)" }}>[~10 kg → ½ tsp]</span>
                         {' '}
                         <span style={{ float: "right" }}>
-                          <input aria-label="Amoxicillin syrup quantity" type="text" id="home-med-amox-syr-qty" style={{ width: "30px", textAlign: "center" }} />
+                          <input aria-label="Amoxicillin syrup quantity" type="text" id="home-med-amox-syr-qty" style={{ width: "30px", textAlign: "center" }} {...txt('home-med-amox-syr-qty')} />
                           {' '}ขวด
                         </span>
                       </div>
                     </div>
                     <div style={{ marginBottom: "4px", borderTop: "1px dashed var(--line)", paddingTop: "4px" }}>
                       <label>
-                        <input type="checkbox" id="home-med-coamox-syr" />
+                        <input type="checkbox" id="home-med-coamox-syr" {...chk('home-med-coamox-syr')} />
                         {' '}Co-amoxiclav syrup (400+57mg/5 mL)
                       </label>
                       {' '}
                       <span style={{ fontSize: "10.5px", color: "var(--muted)", float: "right" }}>(25-50 MKDay)</span>
                       <div style={{ paddingLeft: "20px", marginTop: "2px" }}>
                         sig{' '}
-                        <input aria-label="Amoxicillin-clavulanate syrup dose (tsp)" type="text" id="home-med-coamox-syr-tsp" style={{ width: "40px", textAlign: "center" }} />
+                        <input aria-label="Amoxicillin-clavulanate syrup dose (tsp)" type="text" id="home-med-coamox-syr-tsp" style={{ width: "40px", textAlign: "center" }} {...txt('home-med-coamox-syr-tsp')} />
                         {' '}tsp bid po pc{' '}
                         <span style={{ fontSize: "10.5px", color: "var(--muted)" }}>[~10 kg → ½ tsp]</span>
                         {' '}
                         <span style={{ float: "right" }}>
-                          <input aria-label="Amoxicillin-clavulanate syrup quantity" type="text" id="home-med-coamox-syr-qty" style={{ width: "30px", textAlign: "center" }} />
+                          <input aria-label="Amoxicillin-clavulanate syrup quantity" type="text" id="home-med-coamox-syr-qty" style={{ width: "30px", textAlign: "center" }} {...txt('home-med-coamox-syr-qty')} />
                           {' '}ขวด
                         </span>
                       </div>
@@ -194,38 +256,38 @@ export default function HomeMedication() {
                     <div style={{ fontWeight: "bold", textDecoration: "underline", marginBottom: "4px", fontSize: "11.5px", borderTop: "1px dashed var(--line)", paddingTop: "4px" }}>แพ้ penicillins</div>
                     <div style={{ marginBottom: "4px" }}>
                       <label>
-                        <input type="checkbox" id="home-med-cotri-susp" />
+                        <input type="checkbox" id="home-med-cotri-susp" {...chk('home-med-cotri-susp')} />
                         {' '}Cotrimoxazole susp. (40+200/5mL)
                       </label>
                       {' '}
                       <span style={{ fontSize: "10.5px", color: "var(--muted)", float: "right" }}>(8-10MKDay)</span>
                       <div style={{ paddingLeft: "20px", marginTop: "2px" }}>
                         sig{' '}
-                        <input aria-label="Co-trimoxazole suspension dose (tsp)" type="text" id="home-med-cotri-susp-tsp" style={{ width: "40px", textAlign: "center" }} />
+                        <input aria-label="Co-trimoxazole suspension dose (tsp)" type="text" id="home-med-cotri-susp-tsp" style={{ width: "40px", textAlign: "center" }} {...txt('home-med-cotri-susp-tsp')} />
                         {' '}tsp bid po pc{' '}
                         <span style={{ fontSize: "10.5px", color: "var(--muted)" }}>[~10 kg → 1 tsp]</span>
                         {' '}
                         <span style={{ float: "right" }}>
-                          <input aria-label="Co-trimoxazole suspension quantity" type="text" id="home-med-cotri-susp-qty" style={{ width: "30px", textAlign: "center" }} />
+                          <input aria-label="Co-trimoxazole suspension quantity" type="text" id="home-med-cotri-susp-qty" style={{ width: "30px", textAlign: "center" }} {...txt('home-med-cotri-susp-qty')} />
                           {' '}ขวด
                         </span>
                       </div>
                     </div>
                     <div style={{ marginBottom: "2px" }}>
                       <label>
-                        <input type="checkbox" id="home-med-metro-susp" />
+                        <input type="checkbox" id="home-med-metro-susp" {...chk('home-med-metro-susp')} />
                         {' '}+ Metronidazole susp. (200mg/5mL) 60 ml
                       </label>
                       {' '}
                       <span style={{ fontSize: "10.5px", color: "var(--muted)", float: "right" }}>(20-30MKDay)</span>
                       <div style={{ paddingLeft: "20px", marginTop: "2px" }}>
                         sig{' '}
-                        <input aria-label="Metronidazole suspension dose (tsp)" type="text" id="home-med-metro-susp-tsp" style={{ width: "40px", textAlign: "center" }} />
+                        <input aria-label="Metronidazole suspension dose (tsp)" type="text" id="home-med-metro-susp-tsp" style={{ width: "40px", textAlign: "center" }} {...txt('home-med-metro-susp-tsp')} />
                         {' '}tsp tid po pc{' '}
                         <span style={{ fontSize: "10.5px", color: "var(--muted)" }}>[~10 kg → ½ tsp]</span>
                         {' '}
                         <span style={{ float: "right" }}>
-                          <input aria-label="Metronidazole suspension quantity" type="text" id="home-med-metro-susp-qty" style={{ width: "30px", textAlign: "center" }} />
+                          <input aria-label="Metronidazole suspension quantity" type="text" id="home-med-metro-susp-qty" style={{ width: "30px", textAlign: "center" }} {...txt('home-med-metro-susp-qty')} />
                           {' '}ขวด
                         </span>
                       </div>
@@ -240,7 +302,7 @@ export default function HomeMedication() {
                   <td>
                     <div style={{ marginBottom: "3px" }}>
                       <label>
-                        <input type="checkbox" id="home-med-diclox-500" />
+                        <input type="checkbox" id="home-med-diclox-500" {...chk('home-med-diclox-500')} />
                         {' '}Dicloxacillin (500mg)
                       </label>
                       <div style={{ float: "right" }}>
@@ -250,7 +312,7 @@ export default function HomeMedication() {
                     </div>
                     <div style={{ marginBottom: "4px" }}>
                       <label>
-                        <input type="checkbox" id="home-med-cepha-250" />
+                        <input type="checkbox" id="home-med-cepha-250" {...chk('home-med-cepha-250')} />
                         {' '}Cephalexin (250mg)
                       </label>
                       <div style={{ float: "right" }}>
@@ -262,7 +324,7 @@ export default function HomeMedication() {
                     <div style={{ fontWeight: "bold", textDecoration: "underline", marginBottom: "4px", fontSize: "11.5px" }}>แพ้ penicillins</div>
                     <div style={{ marginBottom: "2px" }}>
                       <label>
-                        <input type="checkbox" id="home-med-clinda-300-wound" />
+                        <input type="checkbox" id="home-med-clinda-300-wound" {...chk('home-med-clinda-300-wound')} />
                         {' '}Clindamycin (300 mg)
                       </label>
                       <div style={{ float: "right" }}>
@@ -274,45 +336,45 @@ export default function HomeMedication() {
                   <td>
                     <div style={{ marginBottom: "4px" }}>
                       <label>
-                        <input type="checkbox" id="home-med-diclox-syr" />
+                        <input type="checkbox" id="home-med-diclox-syr" {...chk('home-med-diclox-syr')} />
                         {' '}Dicloxacillin syrup (125 mg/5mL)
                       </label>
                       {' '}
                       <span style={{ fontSize: "10.5px", color: "var(--muted)", float: "right" }}>(25-50 MKDay)</span>
                       <div style={{ paddingLeft: "20px", marginTop: "2px" }}>
                         sig{' '}
-                        <input aria-label="Dicloxacillin syrup dose (tsp)" type="text" id="home-med-diclox-syr-tsp" style={{ width: "40px", textAlign: "center" }} />
+                        <input aria-label="Dicloxacillin syrup dose (tsp)" type="text" id="home-med-diclox-syr-tsp" style={{ width: "40px", textAlign: "center" }} {...txt('home-med-diclox-syr-tsp')} />
                         {' '}tsp qid po ac hs{' '}
                         <span style={{ fontSize: "10.5px", color: "var(--muted)" }}>[~10 kg → 1 tsp]</span>
                         {' '}
                         <span style={{ float: "right" }}>
-                          <input aria-label="Dicloxacillin syrup quantity" type="text" id="home-med-diclox-syr-qty" style={{ width: "30px", textAlign: "center" }} />
+                          <input aria-label="Dicloxacillin syrup quantity" type="text" id="home-med-diclox-syr-qty" style={{ width: "30px", textAlign: "center" }} {...txt('home-med-diclox-syr-qty')} />
                           {' '}ขวด
                         </span>
                       </div>
                     </div>
                     <div style={{ marginBottom: "4px", borderTop: "1px dashed var(--line)", paddingTop: "4px" }}>
                       <label>
-                        <input type="checkbox" id="home-med-cepha-syr" />
+                        <input type="checkbox" id="home-med-cepha-syr" {...chk('home-med-cepha-syr')} />
                         {' '}Cephalexin syrup (125 mg/5mL)
                       </label>
                       {' '}
                       <span style={{ fontSize: "10.5px", color: "var(--muted)", float: "right" }}>(25-50 MKDay)</span>
                       <div style={{ paddingLeft: "20px", marginTop: "2px" }}>
                         sig{' '}
-                        <input aria-label="Cephalexin syrup dose (tsp)" type="text" id="home-med-cepha-syr-tsp" style={{ width: "40px", textAlign: "center" }} />
+                        <input aria-label="Cephalexin syrup dose (tsp)" type="text" id="home-med-cepha-syr-tsp" style={{ width: "40px", textAlign: "center" }} {...txt('home-med-cepha-syr-tsp')} />
                         {' '}tsp po tid ac{' '}
                         <span style={{ fontSize: "10.5px", color: "var(--muted)" }}>[~10kg → 1 tsp]</span>
                         {' '}
                         <span style={{ float: "right" }}>
-                          <input aria-label="Cephalexin syrup quantity" type="text" id="home-med-cepha-syr-qty" style={{ width: "30px", textAlign: "center" }} />
+                          <input aria-label="Cephalexin syrup quantity" type="text" id="home-med-cepha-syr-qty" style={{ width: "30px", textAlign: "center" }} {...txt('home-med-cepha-syr-qty')} />
                           {' '}ขวด
                         </span>
                       </div>
                     </div>
                     <div style={{ marginBottom: "4px", borderTop: "1px dashed var(--line)", paddingTop: "4px" }}>
                       <label>
-                        <input type="checkbox" id="home-med-diclox-250-cap" />
+                        <input type="checkbox" id="home-med-diclox-250-cap" {...chk('home-med-diclox-250-cap')} />
                         {' '}Dicloxacillin (250mg) capsule
                       </label>
                       <div style={{ float: "right" }}>
@@ -323,19 +385,19 @@ export default function HomeMedication() {
                     <div style={{ fontWeight: "bold", textDecoration: "underline", marginBottom: "4px", fontSize: "11.5px", borderTop: "1px dashed var(--line)", paddingTop: "4px" }}>แพ้ penicillins</div>
                     <div style={{ marginBottom: "2px" }}>
                       <label>
-                        <input type="checkbox" id="home-med-eryth-syr" />
+                        <input type="checkbox" id="home-med-eryth-syr" {...chk('home-med-eryth-syr')} />
                         {' '}Erythromycin syrup (125 mg/5mL)
                       </label>
                       {' '}
                       <span style={{ fontSize: "10.5px", color: "var(--muted)", float: "right" }}>(20-50 MKDay)</span>
                       <div style={{ paddingLeft: "20px", marginTop: "2px" }}>
                         sig{' '}
-                        <input aria-label="Erythromycin syrup dose (tsp)" type="text" id="home-med-eryth-syr-tsp" style={{ width: "40px", textAlign: "center" }} />
+                        <input aria-label="Erythromycin syrup dose (tsp)" type="text" id="home-med-eryth-syr-tsp" style={{ width: "40px", textAlign: "center" }} {...txt('home-med-eryth-syr-tsp')} />
                         {' '}tsp po qid ac{' '}
                         <span style={{ fontSize: "10.5px", color: "var(--muted)" }}>[~10kg → 1 tsp]</span>
                         {' '}
                         <span style={{ float: "right" }}>
-                          <input aria-label="Erythromycin syrup quantity" type="text" id="home-med-eryth-syr-qty" style={{ width: "30px", textAlign: "center" }} />
+                          <input aria-label="Erythromycin syrup quantity" type="text" id="home-med-eryth-syr-qty" style={{ width: "30px", textAlign: "center" }} {...txt('home-med-eryth-syr-qty')} />
                           {' '}ขวด
                         </span>
                       </div>
@@ -357,78 +419,78 @@ export default function HomeMedication() {
                     <div style={{ marginBottom: "4px", fontWeight: "bold" }}>Paracetamol (500 mg)</div>
                     <div style={{ paddingLeft: "10px", marginBottom: "3px", display: "flex", justifyContent: "space-between" }}>
                       <label>
-                        <input type="checkbox" id="home-med-para-500-1tab" />
+                        <input type="checkbox" id="home-med-para-500-1tab" {...chk('home-med-para-500-1tab')} />
                         {' '}1 tab po prn q 6 hr
                       </label>
                       {' '}
                       <span>
-                        <input aria-label="Paracetamol 500 1tab quantity" type="text" id="home-med-para-500-1tab-qty" style={{ width: "40px", textAlign: "center" }} />
+                        <input aria-label="Paracetamol 500 1tab quantity" type="text" id="home-med-para-500-1tab-qty" style={{ width: "40px", textAlign: "center" }} {...txt('home-med-para-500-1tab-qty')} />
                         {' '}tab
                       </span>
                     </div>
                     <div style={{ paddingLeft: "10px", marginBottom: "3px", display: "flex", justifyContent: "space-between" }}>
                       <label>
-                        <input type="checkbox" id="home-med-para-500-2tab" />
+                        <input type="checkbox" id="home-med-para-500-2tab" {...chk('home-med-para-500-2tab')} />
                         {' '}2 tab po prn q 6 hr (น้ำหนัก ≥ 67 kg)
                       </label>
                       {' '}
                       <span>
-                        <input aria-label="Paracetamol 500 2tab quantity" type="text" id="home-med-para-500-2tab-qty" style={{ width: "40px", textAlign: "center" }} />
+                        <input aria-label="Paracetamol 500 2tab quantity" type="text" id="home-med-para-500-2tab-qty" style={{ width: "40px", textAlign: "center" }} {...txt('home-med-para-500-2tab-qty')} />
                         {' '}tab
                       </span>
                     </div>
                     <div style={{ paddingLeft: "10px", marginBottom: "6px" }}>
                       <label>
-                        <input type="checkbox" id="home-med-para-other" />
+                        <input type="checkbox" id="home-med-para-other" {...chk('home-med-para-other')} />
                         {' '}อื่นๆ
                       </label>
                       {' '}
-                      <input aria-label="Paracetamol other details" type="text" id="home-med-para-other-detail" style={{ width: "180px" }} />
+                      <input aria-label="Paracetamol other details" type="text" id="home-med-para-other-detail" style={{ width: "180px" }} {...txt('home-med-para-other-detail')} />
                     </div>
                     <div style={{ borderTop: "1px dashed var(--line)", margin: "6px 0" }}></div>
                     <div style={{ marginBottom: "3px", display: "flex", justifyContent: "space-between" }}>
                       <label>
-                        <input type="checkbox" id="home-med-ibu-200" />
+                        <input type="checkbox" id="home-med-ibu-200" {...chk('home-med-ibu-200')} />
                         {' '}Ibuprofen (200 mg) 2x3 po pc
                       </label>
                       {' '}
                       <span>
-                        <input aria-label="Ibuprofen 200 quantity" type="text" id="home-med-ibu-200-qty" style={{ width: "40px", textAlign: "center" }} />
+                        <input aria-label="Ibuprofen 200 quantity" type="text" id="home-med-ibu-200-qty" style={{ width: "40px", textAlign: "center" }} {...txt('home-med-ibu-200-qty')} />
                         {' '}tab
                       </span>
                     </div>
                     <div style={{ marginBottom: "3px", display: "flex", justifyContent: "space-between" }}>
                       <label>
-                        <input type="checkbox" id="home-med-naprox-250" />
+                        <input type="checkbox" id="home-med-naprox-250" {...chk('home-med-naprox-250')} />
                         {' '}Naproxen (250 mg) 1x2 po pc
                       </label>
                       {' '}
                       <span>
-                        <input aria-label="Naproxen 250 quantity" type="text" id="home-med-naprox-250-qty" style={{ width: "40px", textAlign: "center" }} />
+                        <input aria-label="Naproxen 250 quantity" type="text" id="home-med-naprox-250-qty" style={{ width: "40px", textAlign: "center" }} {...txt('home-med-naprox-250-qty')} />
                         {' '}tab
                       </span>
                     </div>
                     <div style={{ marginBottom: "6px", display: "flex", justifyContent: "space-between" }}>
                       <label>
-                        <input type="checkbox" id="home-med-vine" />
+                        <input type="checkbox" id="home-med-vine" {...chk('home-med-vine')} />
                         {' '}ยาเถาวัลย์เปรียง 2x3 po pc{' '}
                         <span style={{ fontSize: "10.5px", color: "var(--muted)" }}>(ไม่ใช้ร่วมกับ NSAIDs)</span>
                       </label>
                       {' '}
                       <span>
-                        <input aria-label="Derris scandens (เถาวัลย์เปรียง) capsule quantity" type="text" id="home-med-vine-qty" style={{ width: "40px", textAlign: "center" }} />
+                        <input aria-label="Derris scandens (เถาวัลย์เปรียง) capsule quantity" type="text" id="home-med-vine-qty" style={{ width: "40px", textAlign: "center" }} {...txt('home-med-vine-qty')} />
                         {' '}cap
                       </span>
                     </div>
                     <div style={{ borderTop: "1px dashed var(--line)", margin: "6px 0" }}></div>
                     <div style={{ marginBottom: "2px", display: "flex", justifyContent: "space-between" }}>
                       <label>
-                        <input type="checkbox" id="home-med-tramadol-50" />
+                        <input type="checkbox" id="home-med-tramadol-50" {...chk('home-med-tramadol-50')} />
                         {' '}Tramadol (50 mg) 1 cap po prn q 8 hr
                       </label>
                       {' '}
                       <span>
-                        <input aria-label="Tramadol 50 quantity" type="text" id="home-med-tramadol-50-qty" style={{ width: "40px", textAlign: "center" }} />
+                        <input aria-label="Tramadol 50 quantity" type="text" id="home-med-tramadol-50-qty" style={{ width: "40px", textAlign: "center" }} {...txt('home-med-tramadol-50-qty')} />
                         {' '}cap
                       </span>
                     </div>
@@ -436,61 +498,61 @@ export default function HomeMedication() {
                   <td>
                     <div style={{ marginBottom: "4px" }}>
                       <label>
-                        <input type="checkbox" id="home-med-para-syr" />
+                        <input type="checkbox" id="home-med-para-syr" {...chk('home-med-para-syr')} />
                         {' '}Paracetamol syrup (120mg/5mL)
                       </label>
                       {' '}
                       <span style={{ fontSize: "10.5px", color: "var(--muted)", float: "right" }}>(10-15 MKDose)</span>
                       <div style={{ paddingLeft: "20px", marginTop: "2px" }}>
                         sig{' '}
-                        <input aria-label="Paracetamol syrup dose (tsp)" type="text" id="home-med-para-syr-tsp" style={{ width: "40px", textAlign: "center" }} />
+                        <input aria-label="Paracetamol syrup dose (tsp)" type="text" id="home-med-para-syr-tsp" style={{ width: "40px", textAlign: "center" }} {...txt('home-med-para-syr-tsp')} />
                         {' '}tsp po prn q 6 hr{' '}
                         <span style={{ fontSize: "10.5px", color: "var(--muted)" }}>[~10kg → 1 tsp]</span>
                         {' '}
                         <span style={{ float: "right" }}>
-                          <input aria-label="Paracetamol syrup quantity" type="text" id="home-med-para-syr-qty" style={{ width: "30px", textAlign: "center" }} />
+                          <input aria-label="Paracetamol syrup quantity" type="text" id="home-med-para-syr-qty" style={{ width: "30px", textAlign: "center" }} {...txt('home-med-para-syr-qty')} />
                           {' '}ขวด
                         </span>
                       </div>
                     </div>
                     <div style={{ marginBottom: "4px", borderTop: "1px dashed var(--line)", paddingTop: "4px", display: "flex", justifyContent: "space-between" }}>
                       <label>
-                        <input type="checkbox" id="home-med-para-325" />
+                        <input type="checkbox" id="home-med-para-325" {...chk('home-med-para-325')} />
                         {' '}Paracetamol (325mg) 1 tab po prn q6hr
                       </label>
                       {' '}
                       <span>
-                        <input aria-label="Paracetamol 325 quantity" type="text" id="home-med-para-325-qty" style={{ width: "40px", textAlign: "center" }} />
+                        <input aria-label="Paracetamol 325 quantity" type="text" id="home-med-para-325-qty" style={{ width: "40px", textAlign: "center" }} {...txt('home-med-para-325-qty')} />
                         {' '}tab
                       </span>
                     </div>
                     <div style={{ marginBottom: "4px", borderTop: "1px dashed var(--line)", paddingTop: "4px" }}>
                       <label>
-                        <input type="checkbox" id="home-med-ibu-syr" />
+                        <input type="checkbox" id="home-med-ibu-syr" {...chk('home-med-ibu-syr')} />
                         {' '}Ibuprofen syrup (100 mg/5mL)
                       </label>
                       {' '}
                       <span style={{ fontSize: "10.5px", color: "var(--muted)", float: "right" }}>(5-10 MKDose)</span>
                       <div style={{ paddingLeft: "20px", marginTop: "2px" }}>
                         sig{' '}
-                        <input aria-label="Ibuprofen syrup dose (tsp)" type="text" id="home-med-ibu-syr-tsp" style={{ width: "40px", textAlign: "center" }} />
+                        <input aria-label="Ibuprofen syrup dose (tsp)" type="text" id="home-med-ibu-syr-tsp" style={{ width: "40px", textAlign: "center" }} {...txt('home-med-ibu-syr-tsp')} />
                         {' '}tsp po prn q 6 hr{' '}
                         <span style={{ fontSize: "10.5px", color: "var(--muted)" }}>[~10kg → 4 mL]</span>
                         {' '}
                         <span style={{ float: "right" }}>
-                          <input aria-label="Ibuprofen syrup quantity" type="text" id="home-med-ibu-syr-qty" style={{ width: "30px", textAlign: "center" }} />
+                          <input aria-label="Ibuprofen syrup quantity" type="text" id="home-med-ibu-syr-qty" style={{ width: "30px", textAlign: "center" }} {...txt('home-med-ibu-syr-qty')} />
                           {' '}ขวด
                         </span>
                       </div>
                     </div>
                     <div style={{ marginBottom: "2px", borderTop: "1px dashed var(--line)", paddingTop: "4px", display: "flex", justifyContent: "space-between" }}>
                       <label>
-                        <input type="checkbox" id="home-med-ibu-200-child" />
+                        <input type="checkbox" id="home-med-ibu-200-child" {...chk('home-med-ibu-200-child')} />
                         {' '}Ibuprofen (200 mg) 1x3 po pc
                       </label>
                       {' '}
                       <span>
-                        <input aria-label="Ibuprofen 200 child quantity" type="text" id="home-med-ibu-200-child-qty" style={{ width: "40px", textAlign: "center" }} />
+                        <input aria-label="Ibuprofen 200 child quantity" type="text" id="home-med-ibu-200-child-qty" style={{ width: "40px", textAlign: "center" }} {...txt('home-med-ibu-200-child-qty')} />
                         {' '}tab
                       </span>
                     </div>
@@ -504,33 +566,33 @@ export default function HomeMedication() {
                   <td colSpan="2">
                     <div style={{ display: "flex", justifyContent: "space-between", marginBottom: "4px", alignItems: "center" }}>
                       <label>
-                        <input type="checkbox" id="home-med-plygesal" />
+                        <input type="checkbox" id="home-med-plygesal" {...chk('home-med-plygesal')} />
                         {' '}ยาไพลจีซาล (ยานวดแก้ปวดกล้ามเนื้อ) ทาถูนวดบริเวณที่ปวด วันละ 2 ครั้ง เช้า เย็น
                       </label>
                       {' '}
                       <span>
-                        <input aria-label="Plygesal quantity" type="text" id="home-med-plygesal-qty" style={{ width: "40px", textAlign: "center" }} />
+                        <input aria-label="Plygesal quantity" type="text" id="home-med-plygesal-qty" style={{ width: "40px", textAlign: "center" }} {...txt('home-med-plygesal-qty')} />
                         {' '}หลอด
                       </span>
                     </div>
                     <div style={{ display: "flex", justifyContent: "space-between", marginBottom: "4px", alignItems: "center" }}>
                       <label>
-                        <input type="checkbox" id="home-med-aloe" />
+                        <input type="checkbox" id="home-med-aloe" {...chk('home-med-aloe')} />
                         {' '}เจลว่านหางจระเข้ (รักษาแผลไฟไหม้ น้ำร้อนลวก) ทาบริเวณแผล วันละ 3-4 ครั้ง
                       </label>
                       {' '}
                       <span>
-                        <input aria-label="Aloe vera gel quantity" type="text" id="home-med-aloe-qty" style={{ width: "40px", textAlign: "center" }} />
+                        <input aria-label="Aloe vera gel quantity" type="text" id="home-med-aloe-qty" style={{ width: "40px", textAlign: "center" }} {...txt('home-med-aloe-qty')} />
                         {' '}หลอด
                       </span>
                     </div>
                     <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
                       <label>
-                        <input type="checkbox" id="home-med-other-drug" />
+                        <input type="checkbox" id="home-med-other-drug" {...chk('home-med-other-drug')} />
                         {' '}อื่นๆ
                       </label>
                       {' '}
-                      <input aria-label="Other medication details" type="text" id="home-med-other-drug-detail" style={{ flex: "1" }} />
+                      <input aria-label="Other medication details" type="text" id="home-med-other-drug-detail" style={{ flex: "1" }} {...txt('home-med-other-drug-detail')} />
                     </div>
                   </td>
                 </tr>
@@ -553,7 +615,7 @@ export default function HomeMedication() {
                           <td style={{ width: "25%", verticalAlign: "top", padding: "6px", borderRight: "1px solid var(--line)" }}>
                             <div style={{ marginBottom: "8px" }}>
                               <label>
-                                <input type="checkbox" id="home-med-dt-1dose" />
+                                <input type="checkbox" id="home-med-dt-1dose" {...chk('home-med-dt-1dose')} />
                                 {' '}1 dose (1 เข็ม)
                               </label>
                               <br />
@@ -561,7 +623,7 @@ export default function HomeMedication() {
                             </div>
                             <div>
                               <label>
-                                <input type="checkbox" id="home-med-dt-course" />
+                                <input type="checkbox" id="home-med-dt-course" {...chk('home-med-dt-course')} />
                                 {' '}1 course (3 เข็ม 0,1,7 mo)
                               </label>
                               <br />
@@ -571,42 +633,42 @@ export default function HomeMedication() {
                           <td style={{ width: "40%", verticalAlign: "top", padding: "6px", borderRight: "1px solid var(--line)" }}>
                             <div style={{ display: "flex", justifyContent: "space-between", marginBottom: "4px", alignItems: "center" }}>
                               <label>
-                                <input type="checkbox" id="home-med-erig" />
+                                <input type="checkbox" id="home-med-erig" {...chk('home-med-erig')} />
                                 {' '}ERIG (Max 40 IU/kg)
                               </label>
                               {' '}
                               <span style={{ fontSize: "11px" }}>
                                 BW ={' '}
-                                <input aria-label="ERIG body weight (kg)" type="text" id="home-med-erig-weight" style={{ width: "45px", textAlign: "center" }} />
+                                <input aria-label="ERIG body weight (kg)" type="text" id="home-med-erig-weight" style={{ width: "45px", textAlign: "center" }} {...txt('home-med-erig-weight')} />
                                 {' '}kg
                               </span>
                             </div>
                             <div style={{ marginBottom: "6px", paddingLeft: "18px" }}>
                               sig SC รอบแผล ไม่เกิน{' '}
-                              <input aria-label="ERIG dose (IU)" type="text" id="home-med-erig-unit" style={{ width: "60px", textAlign: "center" }} />
+                              <input aria-label="ERIG dose (IU)" type="text" id="home-med-erig-unit" style={{ width: "60px", textAlign: "center" }} {...txt('home-med-erig-unit')} />
                               {' '}Unit
                             </div>
                             <div style={{ textDecoration: "underline", marginBottom: "4px", fontWeight: "bold", fontSize: "11px", paddingLeft: "18px" }}>กรุณาระบุจำนวนที่ต้องการเบิก</div>
                             <div style={{ marginBottom: "2px", paddingLeft: "18px" }}>
                               <label>
-                                <input type="checkbox" id="home-med-erig-small" />
+                                <input type="checkbox" id="home-med-erig-small" {...chk('home-med-erig-small')} />
                                 {' '}{"แผลเล็ก (<5 ซม.) / 1 Vial"}
                               </label>
                             </div>
                             <div style={{ display: "flex", justifyContent: "space-between", marginBottom: "2px", paddingLeft: "18px", alignItems: "center" }}>
                               <label>
-                                <input type="checkbox" id="home-med-erig-large" />
+                                <input type="checkbox" id="home-med-erig-large" {...chk('home-med-erig-large')} />
                                 {' '}แผลใหญ่ / เบิกตามน้ำหนัก
                               </label>
                               {' '}
                               <span>
-                                <input aria-label="ERIG vials" type="text" id="home-med-erig-vials" style={{ width: "30px", textAlign: "center" }} />
+                                <input aria-label="ERIG vials" type="text" id="home-med-erig-vials" style={{ width: "30px", textAlign: "center" }} {...txt('home-med-erig-vials')} />
                                 {' '}Vial
                               </span>
                             </div>
                             <div style={{ marginBottom: "4px", paddingLeft: "18px" }}>
                               <label>
-                                <input type="checkbox" id="home-med-erig-obs" />
+                                <input type="checkbox" id="home-med-erig-obs" {...chk('home-med-erig-obs')} />
                                 {' '}ให้สังเกตอาการหลังฉีด 30 นาที
                               </label>
                             </div>
@@ -614,15 +676,15 @@ export default function HomeMedication() {
                             <div style={{ fontWeight: "bold", textDecoration: "underline", marginBottom: "4px", borderTop: "1px dashed var(--line)", paddingTop: "4px" }}>กรณีแพ้ ERIG</div>
                             <div style={{ marginBottom: "2px" }}>
                               <label>
-                                <input type="checkbox" id="home-med-hrig" />
+                                <input type="checkbox" id="home-med-hrig" {...chk('home-med-hrig')} />
                                 {' '}HRIG (Max 20 IU/kg)
                               </label>
                             </div>
                             <div style={{ paddingLeft: "18px", marginBottom: "2px" }}>
                               sig{' '}
-                              <input aria-label="HRIG dose (IU)" type="text" id="home-med-hrig-unit" style={{ width: "50px", textAlign: "center" }} />
+                              <input aria-label="HRIG dose (IU)" type="text" id="home-med-hrig-unit" style={{ width: "50px", textAlign: "center" }} {...txt('home-med-hrig-unit')} />
                               {' '}Unit (
-                              <input aria-label="HRIG volume (mL)" type="text" id="home-med-hrig-ml" style={{ width: "40px", textAlign: "center" }} />
+                              <input aria-label="HRIG volume (mL)" type="text" id="home-med-hrig-ml" style={{ width: "40px", textAlign: "center" }} {...txt('home-med-hrig-ml')} />
                               {' '}ml) SC ฉีดรอบแผล
                             </div>
                             <div style={{ textAlign: "right", fontSize: "10px", color: "var(--muted)" }}>หมายเหตุ : 300 IU/Vial/2ml, 1,623 บาท</div>
@@ -632,7 +694,7 @@ export default function HomeMedication() {
                             <div style={{ marginBottom: "2px", paddingLeft: "5px", fontSize: "11px", color: "var(--muted)" }}>Booster IM</div>
                             <div style={{ display: "flex", justifyContent: "space-between", marginBottom: "2px", paddingLeft: "5px", alignItems: "center" }}>
                               <label>
-                                <input type="checkbox" id="home-med-rabies-booster-1dose" />
+                                <input type="checkbox" id="home-med-rabies-booster-1dose" {...chk('home-med-rabies-booster-1dose')} />
                                 {' '}1 dose
                               </label>
                               {' '}
@@ -640,7 +702,7 @@ export default function HomeMedication() {
                             </div>
                             <div style={{ display: "flex", justifyContent: "space-between", marginBottom: "8px", paddingLeft: "5px", alignItems: "center" }}>
                               <label>
-                                <input type="checkbox" id="home-med-rabies-booster-2dose" />
+                                <input type="checkbox" id="home-med-rabies-booster-2dose" {...chk('home-med-rabies-booster-2dose')} />
                                 {' '}2 dose
                               </label>
                               {' '}
@@ -650,19 +712,19 @@ export default function HomeMedication() {
                             <div style={{ marginBottom: "4px", fontWeight: "bold" }}>Rabies vaccine 1 course</div>
                             <div style={{ marginBottom: "2px", paddingLeft: "5px" }}>
                               <label>
-                                <input type="checkbox" id="home-med-rabies-course-id" />
+                                <input type="checkbox" id="home-med-rabies-course-id" {...chk('home-med-rabies-course-id')} />
                                 {' '}ID กรณีมี Bleeding tendency
                               </label>
                             </div>
                             <div style={{ marginBottom: "8px", paddingLeft: "5px" }}>
                               <label>
-                                <input type="checkbox" id="home-med-rabies-course-im" />
+                                <input type="checkbox" id="home-med-rabies-course-im" {...chk('home-med-rabies-course-im')} />
                                 {' '}IM
                               </label>
                             </div>
                             <div style={{ fontSize: "11px", display: "flex", alignItems: "center", gap: "4px" }}>
                               หมายเหตุ:{' '}
-                              <input aria-label="Rabies vaccine note" type="text" id="home-med-rabies-note" style={{ flex: "1" }} />
+                              <input aria-label="Rabies vaccine note" type="text" id="home-med-rabies-note" style={{ flex: "1" }} {...txt('home-med-rabies-note')} />
                             </div>
                           </td>
                         </tr>
@@ -674,7 +736,7 @@ export default function HomeMedication() {
             </table>
             <div style={{ textAlign: "right", marginTop: "20px", fontSize: "14px", color: "var(--text)" }}>
               แพทย์{' '}
-              <input aria-label="Prescribing physician" type="text" id="home-med-doctor" style={{ width: "200px", textAlign: "center" }} />
+              <input aria-label="Prescribing physician" type="text" id="home-med-doctor" style={{ width: "200px", textAlign: "center" }} {...txt('home-med-doctor')} />
             </div>
           </div>
           {/* Clinical Evidence & Guidelines Drawer */}
@@ -710,13 +772,13 @@ export default function HomeMedication() {
         </form>
       </main>
       <div className="action-bar">
-        <button type="button" className="btn btn-secondary" id="copy-btn" onClick={(event) => h.current && h.current.h0(event)}>Copy Note</button>
+        <button type="button" className="btn btn-secondary" id="copy-btn" onClick={copyNote}>{copied ? 'คัดลอกแล้ว ✓' : 'Copy Note'}</button>
         {' '}
-        <button type="button" className="btn btn-danger" onClick={(event) => h.current && h.current.h1(event)}>Clear</button>
+        <button type="button" className="btn btn-danger" onClick={clearNote}>Clear</button>
         {' '}
-        <button type="button" className="btn btn-secondary" onClick={(event) => h.current && h.current.h2(event)}>Print Blank Order</button>
+        <button type="button" className="btn btn-secondary" onClick={bp.printBlank}>Print Blank Order</button>
         {' '}
-        <button type="button" className="btn btn-primary" onClick={(event) => h.current && h.current.h3(event)}>Print</button>
+        <button type="button" className="btn btn-primary" onClick={bp.printFilled}>Print</button>
       </div>
       <footer className="footer">Maharat Nakhon Ratchasima Hospital · Emergency Department</footer>
       {' '}

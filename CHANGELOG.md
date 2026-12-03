@@ -8,7 +8,8 @@
 - **Tools:** drip, NIHSS, MgSO4 and RSI are React pages; TB, electrolyte, burn, antimicrobial, score hub, resus timer and home medication run their original logic inside React. NIHSS V1 no longer clears a typed examiner signature.
 - **ER NOTE:** drafts keep their format, so open drafts survive the upgrade. Free-text fields and the draft search are labelled for screen readers.
 - **Portal:** a corrupt recent list can no longer show an item for an inherited name.
-- **Tests:** 634 pass on Vitest (pages rendered in jsdom, plus guards that render every route). Tests of the retired static architecture were removed.
+- **Review fixes (before release):** Electrolyte Hub module tabs switch again (only Sodium could open), a serum K⁺ of 0 or a negative Mg²⁺ is reported as invalid and orders nothing instead of blanking the page, and the printed worksheet carries the time it was printed. Print order on anaphylaxis, heparin, PE and sedation stops on a blank HN. Score Hub highlights only the band pressed when two bands share a score (NEWS2 RR ≤ 8 and ≥ 25). NIHSS V1 cells accept `X` on a phone keyboard. Old page links forward only `?print-blank-direct` and `?draft`, never an HN. The rt-PA form is no longer hidden behind the action bar on phones.
+- **Tests:** 700 pass on Vitest (pages rendered in jsdom, guards that render every route, and a fuzz that types zero, negative, text, huge and blank values into every field of every page). Tests of the retired static architecture were removed.
 
 ## [3.13.1] — 2026-12-02
 

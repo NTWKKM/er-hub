@@ -1,34 +1,79 @@
-import { useEffect, useRef } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import { ErNoteFrame, useErNote, Investigation, Treatment, Narrative } from './ErNote.jsx';
-import { mount } from './scripts/mammalian-bite.js';
+
+function computeBiteScores(form) {
+  const getVal = (name) => {
+    const el = form && form.querySelector(`input[name="${name}"]:checked`);
+    return el ? el.value : null;
+  };
+  const category = getVal('bite-category');
+  const prior = getVal('rabies-prior');
+  const animal = getVal('bite-animal');
+  const wound = getVal('tet-wound');
+  const doses = getVal('tet-history');
+
+  let rabies = { plan: '— select animal, category, prior immunization —', copy: 'Rabies PEP: not determined', risk: 'low', short: '—' };
+  if (animal && category && prior) {
+    if (animal === 'Rat / rodent' || animal === 'Human') {
+      rabies = { plan: `No rabies PEP indicated (${animal} — non-reservoir species)`, copy: `Rabies PEP: not indicated (${animal})`, risk: 'low', short: 'No PEP' };
+    } else if (category.startsWith('I —')) {
+      rabies = { plan: 'No PEP (Category I — intact skin only)', copy: 'Rabies PEP: not indicated (Cat I)', risk: 'low', short: 'No PEP' };
+    } else if (prior === 'Previously vaccinated') {
+      rabies = { plan: 'Vaccine days 0 + 3 only; NO RIG (previously vaccinated)', copy: 'Rabies PEP: vaccine days 0,3; no RIG (previously vaccinated)', risk: 'medium', short: 'Vax' };
+    } else if (category.startsWith('III')) {
+      rabies = { plan: 'RIG wound infiltration + vaccine Essen days 0,3,7,14,28', copy: 'Rabies PEP: RIG wound infiltration + vaccine days 0,3,7,14,28', risk: 'high', short: 'RIG+Vax' };
+    } else {
+      rabies = { plan: 'Vaccine Essen days 0,3,7,14,28; NO RIG (Cat II)', copy: 'Rabies PEP: vaccine days 0,3,7,14,28; no RIG (Cat II)', risk: 'medium', short: 'Vax' };
+    }
+  }
+
+  let tetanus = { plan: '— select wound type + history —', copy: 'Tetanus: not assessed', risk: 'low', short: '—' };
+  if (wound && doses) {
+    const isDirty = wound === 'dirty / major';
+    if (doses.includes('last ≤10 yr')) {
+      tetanus = { plan: 'No Td/TIG needed', copy: 'Tetanus prophylaxis: No Td/TIG needed', risk: 'low', short: 'None' };
+    } else if (doses.includes('<3 doses or unknown') && isDirty) {
+      tetanus = { plan: 'Td/Tdap + TIG 250 U IM', copy: 'Tetanus prophylaxis: Td/Tdap + TIG 250 U IM', risk: 'high', short: 'Td+TIG' };
+    } else if (doses.includes('last >10 yr') || doses.includes('<3 doses or unknown') || isDirty) {
+      tetanus = { plan: 'Td/Tdap booster only', copy: 'Tetanus prophylaxis: Td/Tdap booster only', risk: 'medium', short: 'Booster' };
+    } else {
+      tetanus = { plan: 'Review tetanus history', copy: 'Tetanus prophylaxis: Review tetanus history', risk: 'low', short: '—' };
+    }
+  }
+
+  const risks = [rabies.risk, tetanus.risk];
+  const overall = risks.includes('high') ? 'high' : risks.includes('medium') ? 'medium' : 'low';
+  return { rabies, tetanus, overall, catShort: category ? category.split(' ')[0] : '—' };
+}
 
 export default function MammalianBite() {
   const formRef = useRef(null);
-  useEffect(() => mount(), []);
-  const note = useErNote('mammalian-bite', formRef);
+  const [scores, setScores] = useState(() => computeBiteScores(null));
+  const recompute = useCallback(() => setScores(computeBiteScores(formRef.current)), []);
+  const note = useErNote('mammalian-bite', formRef, recompute);
   return (
     <ErNoteFrame template="mammalian-bite" title="Mammalian Bite — ER NOTE">
       
-      <div className="float-status risk-low" id="bite-float-status">
+      <div className={`float-status risk-${scores.overall}`} id="bite-float-status">
         <div className="fs-label">Bite Risk</div>
-        <div className="fs-risk" id="bite-fs-risk-text">LOW</div>
+        <div className="fs-risk" id="bite-fs-risk-text">{scores.overall.toUpperCase()}</div>
         <div className="fs-scores">
-          <div className="fs-score" id="bite-fs-rabies">
+          <div className={`fs-score s-risk-${scores.rabies.risk}`} id="bite-fs-rabies">
             <span className="fs-score-name">Rabies</span>
-            <span className="fs-score-val">—</span>
+            <span className="fs-score-val">{scores.rabies.short}</span>
           </div>
-          <div className="fs-score" id="bite-fs-tetanus">
+          <div className={`fs-score s-risk-${scores.tetanus.risk}`} id="bite-fs-tetanus">
             <span className="fs-score-name">Tetanus</span>
-            <span className="fs-score-val">—</span>
+            <span className="fs-score-val">{scores.tetanus.short}</span>
           </div>
           <div className="fs-score" id="bite-fs-category">
             <span className="fs-score-name">WHO Cat</span>
-            <span className="fs-score-val">—</span>
+            <span className="fs-score-val">{scores.catShort}</span>
           </div>
         </div>
       </div>
       <main className="main">
-        <form id="er-form" ref={formRef} onSubmit={(e) => e.preventDefault()}>
+        <form id="er-form" ref={formRef} onChange={recompute} onSubmit={(e) => e.preventDefault()}>
           <div className="patient-strip">
             <label htmlFor="ernote-hn" className="visually-hidden">HN</label>
             {' '}
@@ -348,9 +393,9 @@ export default function MammalianBite() {
                 </label>
               </div>
             </div>
-            <div className="score-box score-line" id="rabies-line" data-copy="Rabies PEP: not determined">
+            <div className="score-box score-line" id="rabies-line" data-copy={scores.rabies.copy}>
               Rabies PEP plan:{' '}
-              <span id="rabies-plan">— select animal, category, prior immunization —</span>
+              <span id="rabies-plan">{scores.rabies.plan}</span>
             </div>
             <div className="field-row">
               <label>RIG details (if indicated)</label>
@@ -490,9 +535,9 @@ export default function MammalianBite() {
                 </label>
               </div>
             </div>
-            <div className="score-box score-line" id="tet-line" data-copy="Tetanus: not assessed">
+            <div className="score-box score-line" id="tet-line" data-copy={scores.tetanus.copy}>
               Tetanus prophylaxis:{' '}
-              <span id="tet-plan">— select wound type + history —</span>
+              <span id="tet-plan">{scores.tetanus.plan}</span>
             </div>
           </div>
           <div className="card">

@@ -1,27 +1,21 @@
+import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { App } from './App.jsx';
-import { LEGACY_ORDER_SLUGS } from './route-table.js';
+import { resolveLegacyOrderSlug, cleanupLegacyCaches } from './lib/legacyBoot.js';
 import './styles/fonts.css';
 import './styles/app.css';
 
-// Old portal links: index.html?order=<slug>, #rtpa, or ?hn= / ?weight= opened an order.
+// Old portal links: index.html?order=<slug>, #rtpa, #/rtpa, or ?hn= / ?weight= opened an order.
 // The query is dropped: no page reads it, and it can carry the HN.
 (function legacyPortalRedirect() {
-  const params = new URLSearchParams(window.location.search);
-  const hash = window.location.hash;
-  const rawSlug = params.get('order') || (/^#rtpa\b/.test(hash) ? 'rtpa' : null);
-  let slug = rawSlug && LEGACY_ORDER_SLUGS.includes(rawSlug) ? rawSlug : null;
-  if (!slug && (params.has('hn') || params.has('weight'))) slug = 'rtpa';
+  const slug = resolveLegacyOrderSlug(window.location.search, window.location.hash);
   if (slug) window.history.replaceState(null, '', window.location.pathname + '#/orders/' + slug);
 })();
 
-// Caches of the hand-written service worker (er-hub-v1 … v146) are not used any more.
-if ('caches' in window) {
-  caches.keys()
-    .then((keys) => Promise.all(keys.filter((k) => /^er-hub-v\d+$/.test(k)).map((k) => caches.delete(k))))
-    .catch(() => {});
-}
+cleanupLegacyCaches().catch(() => {});
 
-// No StrictMode: several tools run their original DOM script once per page (src/pages/tools/scripts),
-// and StrictMode's development double-mount would run those scripts twice on the same DOM.
-createRoot(document.getElementById('root')).render(<App />);
+createRoot(document.getElementById('root')).render(
+  <StrictMode>
+    <App />
+  </StrictMode>,
+);

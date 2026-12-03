@@ -50,12 +50,16 @@ export default function NstemiV1() {
   const hnText = f.hn.trim() || '...';
   const dt = orderDateTime(f.useTime);
 
-  // Real-time visual validation (non-blocking)
+  // Real-time visual validation (non-blocking, never steals focus while typing)
+  const { clear: clearField } = v;
   useEffect(() => {
-    if (!Number.isNaN(parseFloat(f.weight))) range('weight', f.weight, 30, 200, 'Weight ต้องอยู่ในช่วง 30–200 kg');
-    if (!Number.isNaN(parseFloat(f.age))) range('age', f.age, MIN_AGE, 120, 'Age ต้องอยู่ในช่วง 18–120 ปี');
-    if (!Number.isNaN(parseFloat(f.creatinine))) range('creatinine', f.creatinine, 0.1, 20, 'Creatinine ต้องอยู่ในช่วง 0.1–20 mg/dL');
-  }, [f.weight, f.age, f.creatinine, range]);
+    if (f.weight === '' || Number.isNaN(parseFloat(f.weight))) clearField('weight');
+    else range('weight', f.weight, 30, 200, 'Weight ต้องอยู่ในช่วง 30–200 kg', { focus: false });
+    if (f.age === '' || Number.isNaN(parseFloat(f.age))) clearField('age');
+    else range('age', f.age, MIN_AGE, 120, 'Age ต้องอยู่ในช่วง 18–120 ปี', { focus: false });
+    if (f.creatinine === '' || Number.isNaN(parseFloat(f.creatinine))) clearField('creatinine');
+    else range('creatinine', f.creatinine, 0.1, 20, 'Creatinine ต้องอยู่ในช่วง 0.1–20 mg/dL', { focus: false });
+  }, [f.weight, f.age, f.creatinine, range, clearField]);
 
   // ── GRACE ──
   const grace = ageOK && !Number.isNaN(hr) && !Number.isNaN(sbp) && !Number.isNaN(cr)

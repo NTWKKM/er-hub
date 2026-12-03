@@ -1,10 +1,8 @@
-import { useEffect, useRef } from 'react';
-import { ErNoteFrame, useErNote, Investigation, Treatment } from './ErNote.jsx';
-import { mount } from './scripts/general-er-note.js';
+import { useRef } from 'react';
+import { ErNoteFrame, useErNote, Investigation, Treatment, appendChip } from './ErNote.jsx';
 
 export default function GeneralErNote() {
   const formRef = useRef(null);
-  useEffect(() => mount(), []);
   const note = useErNote('general-er-note', formRef);
   return (
     <ErNoteFrame template="general-er-note" title="General ER Note — ER NOTE">
@@ -26,21 +24,21 @@ export default function GeneralErNote() {
             <div className="field-row">
               <label>อาการหลักที่พบบ่อย (คลิกเพื่อใส่)</label>
               <div className="chip-row" data-target="cc-text">
-                <button type="button" className="chip" data-text="Fever">Fever</button>
+                <button type="button" className="chip" onClick={appendChip} data-text="Fever">Fever</button>
                 {' '}
-                <button type="button" className="chip" data-text="Chest pain">Chest pain</button>
+                <button type="button" className="chip" onClick={appendChip} data-text="Chest pain">Chest pain</button>
                 {' '}
-                <button type="button" className="chip" data-text="Abdominal pain">Abdominal pain</button>
+                <button type="button" className="chip" onClick={appendChip} data-text="Abdominal pain">Abdominal pain</button>
                 {' '}
-                <button type="button" className="chip" data-text="Dyspnea">Dyspnea</button>
+                <button type="button" className="chip" onClick={appendChip} data-text="Dyspnea">Dyspnea</button>
                 {' '}
-                <button type="button" className="chip" data-text="Headache">Headache</button>
+                <button type="button" className="chip" onClick={appendChip} data-text="Headache">Headache</button>
                 {' '}
-                <button type="button" className="chip" data-text="Syncope">Syncope</button>
+                <button type="button" className="chip" onClick={appendChip} data-text="Syncope">Syncope</button>
                 {' '}
-                <button type="button" className="chip" data-text="Trauma">Trauma</button>
+                <button type="button" className="chip" onClick={appendChip} data-text="Trauma">Trauma</button>
                 {' '}
-                <button type="button" className="chip" data-text="Altered mental status">Altered mental status</button>
+                <button type="button" className="chip" onClick={appendChip} data-text="Altered mental status">Altered mental status</button>
               </div>
             </div>
             <div className="field-row">
@@ -50,19 +48,19 @@ export default function GeneralErNote() {
             <div className="field-row">
               <label>ประวัติการเจ็บป่วยปัจจุบัน (HPI) — เลือกได้จาก chip</label>
               <div className="chip-row" data-target="hpi-text">
-                <button type="button" className="chip" data-text="เริ่มเป็นทันที (Sudden onset).">เริ่มเป็นทันที (Sudden onset)</button>
+                <button type="button" className="chip" onClick={appendChip} data-text="เริ่มเป็นทันที (Sudden onset).">เริ่มเป็นทันที (Sudden onset)</button>
                 {' '}
-                <button type="button" className="chip" data-text="ค่อยเป็นค่อยไป (Gradual onset).">ค่อยเป็นค่อยไป (Gradual onset)</button>
+                <button type="button" className="chip" onClick={appendChip} data-text="ค่อยเป็นค่อยไป (Gradual onset).">ค่อยเป็นค่อยไป (Gradual onset)</button>
                 {' '}
-                <button type="button" className="chip" data-text="ปวดต่อเนื่อง (Constant).">ปวดต่อเนื่อง (Constant)</button>
+                <button type="button" className="chip" onClick={appendChip} data-text="ปวดต่อเนื่อง (Constant).">ปวดต่อเนื่อง (Constant)</button>
                 {' '}
-                <button type="button" className="chip" data-text="ปวดเป็นพักๆ (Intermittent).">ปวดเป็นพักๆ (Intermittent)</button>
+                <button type="button" className="chip" onClick={appendChip} data-text="ปวดเป็นพักๆ (Intermittent).">ปวดเป็นพักๆ (Intermittent)</button>
                 {' '}
-                <button type="button" className="chip" data-text="อาการแย่ลงตั้งแต่เริ่มเป็น (Worsening since onset).">อาการแย่ลงตั้งแต่เริ่มเป็น (Worsening)</button>
+                <button type="button" className="chip" onClick={appendChip} data-text="อาการแย่ลงตั้งแต่เริ่มเป็น (Worsening since onset).">อาการแย่ลงตั้งแต่เริ่มเป็น (Worsening)</button>
                 {' '}
-                <button type="button" className="chip" data-text="ไม่เคยมีอาการคล้ายนี้มาก่อน (No similar episodes previously).">ไม่เคยมีอาการคล้ายนี้มาก่อน (No previous episodes)</button>
+                <button type="button" className="chip" onClick={appendChip} data-text="ไม่เคยมีอาการคล้ายนี้มาก่อน (No similar episodes previously).">ไม่เคยมีอาการคล้ายนี้มาก่อน (No previous episodes)</button>
                 {' '}
-                <button type="button" className="chip" data-text="ไม่พบปัจจัยที่ทำให้อาการดีขึ้น (No relieving factors identified).">ไม่พบปัจจัยบรรเทา (No relief)</button>
+                <button type="button" className="chip" onClick={appendChip} data-text="ไม่พบปัจจัยที่ทำให้อาการดีขึ้น (No relieving factors identified).">ไม่พบปัจจัยบรรเทา (No relief)</button>
               </div>
             </div>
             <div className="field-row">
@@ -78,23 +76,23 @@ export default function GeneralErNote() {
             <div className="field-row">
               <label>โรคประจำตัว (เลือกจาก chip)</label>
               <div className="chip-row" data-target="pmh-text">
-                <button type="button" className="chip" data-text="DM">DM</button>
+                <button type="button" className="chip" onClick={appendChip} data-text="DM">DM</button>
                 {' '}
-                <button type="button" className="chip" data-text="HT">HT</button>
+                <button type="button" className="chip" onClick={appendChip} data-text="HT">HT</button>
                 {' '}
-                <button type="button" className="chip" data-text="DLP">DLP</button>
+                <button type="button" className="chip" onClick={appendChip} data-text="DLP">DLP</button>
                 {' '}
-                <button type="button" className="chip" data-text="CKD">CKD</button>
+                <button type="button" className="chip" onClick={appendChip} data-text="CKD">CKD</button>
                 {' '}
-                <button type="button" className="chip" data-text="CAD">CAD</button>
+                <button type="button" className="chip" onClick={appendChip} data-text="CAD">CAD</button>
                 {' '}
-                <button type="button" className="chip" data-text="CVA">CVA</button>
+                <button type="button" className="chip" onClick={appendChip} data-text="CVA">CVA</button>
                 {' '}
-                <button type="button" className="chip" data-text="COPD">COPD</button>
+                <button type="button" className="chip" onClick={appendChip} data-text="COPD">COPD</button>
                 {' '}
-                <button type="button" className="chip" data-text="Asthma">Asthma</button>
+                <button type="button" className="chip" onClick={appendChip} data-text="Asthma">Asthma</button>
                 {' '}
-                <button type="button" className="chip" data-text="ไม่มีโรคประจำตัวที่ทราบ (No known medical illness).">ไม่มีโรคประจำตัว (No known illness)</button>
+                <button type="button" className="chip" onClick={appendChip} data-text="ไม่มีโรคประจำตัวที่ทราบ (No known medical illness).">ไม่มีโรคประจำตัว (No known illness)</button>
               </div>
             </div>
             <div className="field-row">
@@ -156,21 +154,21 @@ export default function GeneralErNote() {
             <div className="field-row">
               <label>ROS chips</label>
               <div className="chip-row" data-target="ros-text">
-                <button type="button" className="chip" data-text="ไม่มีไข้ (No fever).">ไม่มีไข้ (No fever)</button>
+                <button type="button" className="chip" onClick={appendChip} data-text="ไม่มีไข้ (No fever).">ไม่มีไข้ (No fever)</button>
                 {' '}
-                <button type="button" className="chip" data-text="ไม่มีอาการไอ (No cough).">ไม่มีอาการไอ (No cough)</button>
+                <button type="button" className="chip" onClick={appendChip} data-text="ไม่มีอาการไอ (No cough).">ไม่มีอาการไอ (No cough)</button>
                 {' '}
-                <button type="button" className="chip" data-text="ไม่มีอาการเจ็บหน้าอก (No chest pain).">ไม่มีอาการเจ็บหน้าอก (No chest pain)</button>
+                <button type="button" className="chip" onClick={appendChip} data-text="ไม่มีอาการเจ็บหน้าอก (No chest pain).">ไม่มีอาการเจ็บหน้าอก (No chest pain)</button>
                 {' '}
-                <button type="button" className="chip" data-text="ไม่มีอาการหอบเหนื่อย (No dyspnea).">ไม่มีอาการหอบเหนื่อย (No dyspnea)</button>
+                <button type="button" className="chip" onClick={appendChip} data-text="ไม่มีอาการหอบเหนื่อย (No dyspnea).">ไม่มีอาการหอบเหนื่อย (No dyspnea)</button>
                 {' '}
-                <button type="button" className="chip" data-text="ไม่มีอาการปวดท้อง (No abdominal pain).">ไม่มีอาการปวดท้อง (No abdominal pain)</button>
+                <button type="button" className="chip" onClick={appendChip} data-text="ไม่มีอาการปวดท้อง (No abdominal pain).">ไม่มีอาการปวดท้อง (No abdominal pain)</button>
                 {' '}
-                <button type="button" className="chip" data-text="ไม่มีอาการคลื่นไส้อาเจียน/ท้องเสีย (No vomiting/diarrhea).">ไม่มีอาการคลื่นไส้/ท้องเสีย (No GI sx)</button>
+                <button type="button" className="chip" onClick={appendChip} data-text="ไม่มีอาการคลื่นไส้อาเจียน/ท้องเสีย (No vomiting/diarrhea).">ไม่มีอาการคลื่นไส้/ท้องเสีย (No GI sx)</button>
                 {' '}
-                <button type="button" className="chip" data-text="ไม่มีอาการปัสสาวะขัด/เป็นเลือด (No dysuria/hematuria).">ไม่มีอาการปัสสาวะขัด/เป็นเลือด (No urinary sx)</button>
+                <button type="button" className="chip" onClick={appendChip} data-text="ไม่มีอาการปัสสาวะขัด/เป็นเลือด (No dysuria/hematuria).">ไม่มีอาการปัสสาวะขัด/เป็นเลือด (No urinary sx)</button>
                 {' '}
-                <button type="button" className="chip" data-text="ไม่มีอาการปวดศีรษะ/คอแข็ง (No headache/neck stiffness).">ไม่มีอาการปวดศีรษะ/คอแข็ง (No neuro sx)</button>
+                <button type="button" className="chip" onClick={appendChip} data-text="ไม่มีอาการปวดศีรษะ/คอแข็ง (No headache/neck stiffness).">ไม่มีอาการปวดศีรษะ/คอแข็ง (No neuro sx)</button>
               </div>
             </div>
             <div className="field-row">
@@ -186,19 +184,19 @@ export default function GeneralErNote() {
             <div className="field-row">
               <label>Exam chips</label>
               <div className="chip-row" data-target="exam-text">
-                <button type="button" className="chip" data-text="Alert, cooperative.">Alert/cooperative</button>
+                <button type="button" className="chip" onClick={appendChip} data-text="Alert, cooperative.">Alert/cooperative</button>
                 {' '}
-                <button type="button" className="chip" data-text="No pallor/jaundice/cyanosis.">Normal inspection</button>
+                <button type="button" className="chip" onClick={appendChip} data-text="No pallor/jaundice/cyanosis.">Normal inspection</button>
                 {' '}
-                <button type="button" className="chip" data-text="Clear chest bilaterally.">Clear chest</button>
+                <button type="button" className="chip" onClick={appendChip} data-text="Clear chest bilaterally.">Clear chest</button>
                 {' '}
-                <button type="button" className="chip" data-text="Normal heart sounds.">Normal heart sounds</button>
+                <button type="button" className="chip" onClick={appendChip} data-text="Normal heart sounds.">Normal heart sounds</button>
                 {' '}
-                <button type="button" className="chip" data-text="Soft, non-tender abdomen.">Soft abdomen</button>
+                <button type="button" className="chip" onClick={appendChip} data-text="Soft, non-tender abdomen.">Soft abdomen</button>
                 {' '}
-                <button type="button" className="chip" data-text="No edema.">No edema</button>
+                <button type="button" className="chip" onClick={appendChip} data-text="No edema.">No edema</button>
                 {' '}
-                <button type="button" className="chip" data-text="GCS 15, no focal deficit.">Neuro normal</button>
+                <button type="button" className="chip" onClick={appendChip} data-text="GCS 15, no focal deficit.">Neuro normal</button>
               </div>
             </div>
             <div className="field-row">

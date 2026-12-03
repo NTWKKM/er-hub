@@ -1,17 +1,104 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
 import { PageShell } from '../../components/PageShell.jsx';
 import { BASE_PRINT_SHEETS } from './sheets.js';
 import pageCss from './electrolyte-hub.css?inline';
-import { mount } from './scripts/electrolyte-hub.js';
+import {
+  INITIAL_ELECTROLYTE_FIELDS,
+  NORMAL_LAB_TEMPLATE,
+  PATIENT_LAB_CLEAR_PATCH,
+  buildElectrolyteHisNote,
+  computeElectrolyteView,
+  fieldKey,
+  labColorClass,
+} from './electrolyteHubModel.js';
 
 // Electrolyte and acid-base diagnosis and replacement orders.
 export default function ElectrolyteHub() {
-  const h = useRef(null);
-  useEffect(() => {
-    const m = mount();
-    h.current = m.handlers;
-    return () => { h.current = null; m.cleanup(); };
+  const [fields, setFields] = useState(INITIAL_ELECTROLYTE_FIELDS);
+  const [activeTab, setActiveTab] = useState('tab-sodium');
+  const [flowsheetOpen, setFlowsheetOpen] = useState(true);
+  const [hisNote, setHisNote] = useState('');
+  const [hisNoteOpen, setHisNoteOpen] = useState(false);
+  const [printTime, setPrintTime] = useState('--');
+  const [toastMsg, setToastMsg] = useState('');
+  const hisCardRef = useRef(null);
+  const toastTimerRef = useRef(null);
+
+  useEffect(() => () => {
+    if (toastTimerRef.current) window.clearTimeout(toastTimerRef.current);
   }, []);
+
+  const v = useMemo(() => computeElectrolyteView(fields), [fields]);
+
+  const showToast = (msg) => {
+    setToastMsg(msg);
+    if (toastTimerRef.current) window.clearTimeout(toastTimerRef.current);
+    toastTimerRef.current = window.setTimeout(() => setToastMsg(''), 2200);
+  };
+
+  const setField = (id, val) => {
+    const key = fieldKey(id);
+    setFields((prev) => ({ ...prev, [key]: val }));
+  };
+
+  const switchTab = (target) => {
+    if (document.startViewTransition) {
+      document.startViewTransition(() => flushSync(() => setActiveTab(target)));
+    } else {
+      setActiveTab(target);
+    }
+  };
+
+  const clsWithLab = (baseCls, id) => {
+    const c = labColorClass(id, fields[fieldKey(id)]);
+    return c ? `${baseCls} ${c}` : baseCls;
+  };
+
+  const loadNormalLabs = () => {
+    setFields((prev) => ({ ...prev, ...NORMAL_LAB_TEMPLATE }));
+    showToast('↺ Loaded Normal Laboratory Template');
+  };
+
+  const clearLabs = () => {
+    setFields((prev) => ({ ...prev, ...PATIENT_LAB_CLEAR_PATCH }));
+    showToast('Cleared All Inputs');
+  };
+
+  const generateHisNote = () => {
+    const note = buildElectrolyteHisNote(fields, v);
+    // Commit first: the card is display:none until open, and a hidden card cannot be scrolled to.
+    flushSync(() => {
+      setHisNote(note);
+      setHisNoteOpen(true);
+    });
+    if (hisCardRef.current && hisCardRef.current.scrollIntoView) {
+      hisCardRef.current.scrollIntoView({ behavior: 'smooth' });
+    }
+  };
+
+  const copyHisNote = () => {
+    if (!navigator.clipboard || !navigator.clipboard.writeText) return;
+    navigator.clipboard.writeText(hisNote).then(() => {
+      showToast('✓ HIS Note Copied to Clipboard!');
+    }).catch(() => {});
+  };
+
+  const printWorksheet = () => {
+    // The time must be in the DOM before the print dialog snapshots the page.
+    flushSync(() => setPrintTime(new Date().toLocaleString('th-TH')));
+    window.print();
+  };
+
+  const resetAll = () => {
+    if (window.confirm('Reset all values to defaults?')) {
+      setFields(INITIAL_ELECTROLYTE_FIELDS);
+      setHisNoteOpen(false);
+      setHisNote('');
+      showToast('↺ Form reset to default empty state');
+    }
+  };
+
   return (
     <PageShell
       title="Electrolyte & Acid-Base Hub — ED MNRH"
@@ -28,19 +115,19 @@ export default function ElectrolyteHub() {
               <div className="pt-field">
                 <label htmlFor="pt-hn">HN:</label>
                 {' '}
-                <input type="text" id="pt-hn" className="input-control-sm" style={{ width: "130px" }} defaultValue="" placeholder="" />
+                <input type="text" id="pt-hn" className={clsWithLab("input-control-sm", "pt-hn")} style={{ width: "130px" }} value={fields[fieldKey("pt-hn")] ?? ""} placeholder="" onChange={(e) => setField("pt-hn", e.target.value)} />
               </div>
               <div className="pt-field">
                 <label htmlFor="pt-weight">Wt:</label>
                 {' '}
-                <input type="number" id="pt-weight" className="input-control-sm" style={{ width: "65px" }} defaultValue="" min="5" max="250" step="0.5" />
+                <input type="number" id="pt-weight" className={clsWithLab("input-control-sm", "pt-weight")} style={{ width: "65px" }} value={fields[fieldKey("pt-weight")] ?? ""} min="5" max="250" step="0.5" onChange={(e) => setField("pt-weight", e.target.value)} />
                 {' '}
                 <span style={{ fontSize: "11px", color: "var(--graphite)", fontWeight: "600" }}>kg</span>
               </div>
               <div className="pt-field">
                 <label htmlFor="pt-age">Age:</label>
                 {' '}
-                <input type="number" id="pt-age" className="input-control-sm" style={{ width: "55px" }} defaultValue="" min="0" max="120" />
+                <input type="number" id="pt-age" className={clsWithLab("input-control-sm", "pt-age")} style={{ width: "55px" }} value={fields[fieldKey("pt-age")] ?? ""} min="0" max="120" onChange={(e) => setField("pt-age", e.target.value)} />
                 {' '}
                 <span style={{ fontSize: "11px", color: "var(--graphite)", fontWeight: "600" }}>yr</span>
               </div>
@@ -49,7 +136,7 @@ export default function ElectrolyteHub() {
                 <div className="segmented-control" role="radiogroup" aria-label="Biological Sex">
                   <label className="segmented-option">
                     {' '}
-                    <input type="radio" name="pt-sex" value="male" defaultChecked />
+                    <input type="radio" name="pt-sex" value="male" checked={fields['pt-sex'] === 'male'} onChange={() => setField('pt-sex', 'male')} />
                     {' '}
                     <span>♂ Male</span>
                     {' '}
@@ -57,7 +144,7 @@ export default function ElectrolyteHub() {
                   {' '}
                   <label className="segmented-option">
                     {' '}
-                    <input type="radio" name="pt-sex" value="female" />
+                    <input type="radio" name="pt-sex" value="female" checked={fields['pt-sex'] === 'female'} onChange={() => setField('pt-sex', 'female')} />
                     {' '}
                     <span>♀ Female</span>
                     {' '}
@@ -68,33 +155,33 @@ export default function ElectrolyteHub() {
                 <div className="telemetry-item">
                   <span className="telemetry-label">TBW:</span>
                   {' '}
-                  <strong id="disp-tbw" className="telemetry-val" style={{ color: "var(--signal-blue)" }}>--</strong>
+                  <strong id="disp-tbw" className="telemetry-val" style={{ color: "var(--signal-blue)" }}>{v.tbwText}</strong>
                 </div>
                 <div className="telemetry-item" style={{ borderLeft: "1px solid var(--rule-dark)", paddingLeft: "8px" }}>
                   <span className="telemetry-label">Renal:</span>
                   {' '}
-                  <strong id="disp-renal-tier" className="telemetry-val" style={{ color: "var(--signal-emerald)" }}>--</strong>
+                  <strong id="disp-renal-tier" className="telemetry-val" style={{ color: v.renalTierColor }}>{v.renalTierText}</strong>
                 </div>
                 <div className="telemetry-item" style={{ borderLeft: "1px solid var(--rule-dark)", paddingLeft: "8px" }}>
                   <span className="telemetry-label">Albumin:</span>
                   {' '}
-                  <strong id="disp-alb-status" className="telemetry-val" style={{ color: "var(--signal-emerald)" }}>--</strong>
+                  <strong id="disp-alb-status" className="telemetry-val" style={{ color: v.albStatusColor }}>{v.albStatusText}</strong>
                 </div>
               </div>
             </div>
             <div className="pt-header-actions">
-              <button type="button" id="btn-load-normal-labs" className="btn-xs" title="Load Standard Normal Values">↺ Normal Labs</button>
+              <button type="button" id="btn-load-normal-labs" className="btn-xs" title="Load Standard Normal Values" onClick={loadNormalLabs}>↺ Normal Labs</button>
               {' '}
-              <button type="button" id="btn-clear-labs" className="btn-xs" title="Clear all lab inputs">Clear</button>
+              <button type="button" id="btn-clear-labs" className="btn-xs" title="Clear all lab inputs" onClick={clearLabs}>Clear</button>
               {' '}
-              <button type="button" id="btn-toggle-flowsheet" className="btn-xs" title="Expand or Collapse Lab Flowsheet">
-                <span id="toggle-flowsheet-icon">▲</span>
+              <button type="button" id="btn-toggle-flowsheet" className="btn-xs" title="Expand or Collapse Lab Flowsheet" onClick={() => setFlowsheetOpen((o) => !o)}>
+                <span id="toggle-flowsheet-icon">{flowsheetOpen ? '▲' : '▼'}</span>
                 {' '}Flowsheet
               </button>
             </div>
           </div>
           {/* Integrated Inline Lab Flowsheet Panel (Live Two-Way Reactive & Range Color Highlighted) */}
-          <div id="inline-lab-flowsheet" className="patient-flowsheet-body">
+          <div id="inline-lab-flowsheet" className="patient-flowsheet-body" style={{ display: flowsheetOpen ? 'block' : 'none' }}>
             <div className="flowsheet-grid-3">
               {/* 1. Electrolytes & Renal (Chem-8) */}
               <div className="flowsheet-panel flowsheet-panel-blue">
@@ -107,42 +194,42 @@ export default function ElectrolyteHub() {
                   <div className="fs-field">
                     <label htmlFor="fs-na">Na⁺ (mEq/L)</label>
                     {' '}
-                    <input type="number" id="fs-na" className="fs-input" defaultValue="" step="0.5" />
+                    <input type="number" id="fs-na" className={clsWithLab("fs-input", "fs-na")} value={fields[fieldKey("fs-na")] ?? ""} step="0.5" onChange={(e) => setField("fs-na", e.target.value)} />
                   </div>
                   <div className="fs-field">
                     <label htmlFor="fs-k">K⁺ (mEq/L)</label>
                     {' '}
-                    <input type="number" id="fs-k" className="fs-input" defaultValue="" step="0.1" />
+                    <input type="number" id="fs-k" className={clsWithLab("fs-input", "fs-k")} value={fields[fieldKey("fs-k")] ?? ""} step="0.1" onChange={(e) => setField("fs-k", e.target.value)} />
                   </div>
                   <div className="fs-field">
                     <label htmlFor="fs-cl">Cl⁻ (mEq/L)</label>
                     {' '}
-                    <input type="number" id="fs-cl" className="fs-input" defaultValue="" step="0.5" />
+                    <input type="number" id="fs-cl" className={clsWithLab("fs-input", "fs-cl")} value={fields[fieldKey("fs-cl")] ?? ""} step="0.5" onChange={(e) => setField("fs-cl", e.target.value)} />
                   </div>
                   <div className="fs-field">
                     <label htmlFor="fs-hco3">HCO₃⁻ (mEq/L)</label>
                     {' '}
-                    <input type="number" id="fs-hco3" className="fs-input" defaultValue="" step="0.5" />
+                    <input type="number" id="fs-hco3" className={clsWithLab("fs-input", "fs-hco3")} value={fields[fieldKey("fs-hco3")] ?? ""} step="0.5" onChange={(e) => setField("fs-hco3", e.target.value)} />
                   </div>
                   <div className="fs-field">
                     <label htmlFor="fs-bun">BUN (mg/dL)</label>
                     {' '}
-                    <input type="number" id="fs-bun" className="fs-input" defaultValue="" step="1" />
+                    <input type="number" id="fs-bun" className={clsWithLab("fs-input", "fs-bun")} value={fields[fieldKey("fs-bun")] ?? ""} step="1" onChange={(e) => setField("fs-bun", e.target.value)} />
                   </div>
                   <div className="fs-field">
                     <label htmlFor="fs-cr">Cr (mg/dL)</label>
                     {' '}
-                    <input type="number" id="fs-cr" className="fs-input" defaultValue="" step="0.1" />
+                    <input type="number" id="fs-cr" className={clsWithLab("fs-input", "fs-cr")} value={fields[fieldKey("fs-cr")] ?? ""} step="0.1" onChange={(e) => setField("fs-cr", e.target.value)} />
                   </div>
                   <div className="fs-field">
                     <label htmlFor="fs-glu">Glucose (mg/dL)</label>
                     {' '}
-                    <input type="number" id="fs-glu" className="fs-input" defaultValue="" step="1" />
+                    <input type="number" id="fs-glu" className={clsWithLab("fs-input", "fs-glu")} value={fields[fieldKey("fs-glu")] ?? ""} step="1" onChange={(e) => setField("fs-glu", e.target.value)} />
                   </div>
                   <div className="fs-field">
                     <label htmlFor="fs-egfr">eGFR (mL/min)</label>
                     {' '}
-                    <input type="number" id="fs-egfr" className="fs-input" defaultValue="" step="1" />
+                    <input type="number" id="fs-egfr" className={clsWithLab("fs-input", "fs-egfr")} value={fields[fieldKey("fs-egfr")] ?? ""} step="1" onChange={(e) => setField("fs-egfr", e.target.value)} />
                   </div>
                 </div>
               </div>
@@ -157,37 +244,37 @@ export default function ElectrolyteHub() {
                   <div className="fs-field">
                     <label htmlFor="fs-ica" title="Direct Ionized Calcium">iCa²⁺ (mmol/L)</label>
                     {' '}
-                    <input type="number" id="fs-ica" className="fs-input" defaultValue="" step="0.01" />
+                    <input type="number" id="fs-ica" className={clsWithLab("fs-input", "fs-ica")} value={fields[fieldKey("fs-ica")] ?? ""} step="0.01" onChange={(e) => setField("fs-ica", e.target.value)} />
                   </div>
                   <div className="fs-field">
                     <label htmlFor="fs-total-ca">Total Ca (mg/dL)</label>
                     {' '}
-                    <input type="number" id="fs-total-ca" className="fs-input" defaultValue="" step="0.1" />
+                    <input type="number" id="fs-total-ca" className={clsWithLab("fs-input", "fs-total-ca")} value={fields[fieldKey("fs-total-ca")] ?? ""} step="0.1" onChange={(e) => setField("fs-total-ca", e.target.value)} />
                   </div>
                   <div className="fs-field">
                     <label htmlFor="fs-alb">Albumin (g/dL)</label>
                     {' '}
-                    <input type="number" id="fs-alb" className="fs-input" defaultValue="" step="0.1" />
+                    <input type="number" id="fs-alb" className={clsWithLab("fs-input", "fs-alb")} value={fields[fieldKey("fs-alb")] ?? ""} step="0.1" onChange={(e) => setField("fs-alb", e.target.value)} />
                   </div>
                   <div className="fs-field">
                     <label htmlFor="fs-mg">Mg²⁺ (mg/dL)</label>
                     {' '}
-                    <input type="number" id="fs-mg" className="fs-input" defaultValue="" step="0.1" />
+                    <input type="number" id="fs-mg" className={clsWithLab("fs-input", "fs-mg")} value={fields[fieldKey("fs-mg")] ?? ""} step="0.1" onChange={(e) => setField("fs-mg", e.target.value)} />
                   </div>
                   <div className="fs-field">
                     <label htmlFor="fs-po4">PO₄³⁻ (mg/dL)</label>
                     {' '}
-                    <input type="number" id="fs-po4" className="fs-input" defaultValue="" step="0.1" />
+                    <input type="number" id="fs-po4" className={clsWithLab("fs-input", "fs-po4")} value={fields[fieldKey("fs-po4")] ?? ""} step="0.1" onChange={(e) => setField("fs-po4", e.target.value)} />
                   </div>
                   <div className="fs-field">
                     <label htmlFor="fs-ph">Blood pH</label>
                     {' '}
-                    <input type="number" id="fs-ph" className="fs-input" defaultValue="" step="0.01" />
+                    <input type="number" id="fs-ph" className={clsWithLab("fs-input", "fs-ph")} value={fields[fieldKey("fs-ph")] ?? ""} step="0.01" onChange={(e) => setField("fs-ph", e.target.value)} />
                   </div>
                   <div className="fs-field" style={{ gridColumn: "span 2" }}>
                     <label htmlFor="fs-pco2">Blood pCO₂ (mmHg)</label>
                     {' '}
-                    <input type="number" id="fs-pco2" className="fs-input" defaultValue="" step="1" />
+                    <input type="number" id="fs-pco2" className={clsWithLab("fs-input", "fs-pco2")} value={fields[fieldKey("fs-pco2")] ?? ""} step="1" onChange={(e) => setField("fs-pco2", e.target.value)} />
                   </div>
                 </div>
               </div>
@@ -202,42 +289,42 @@ export default function ElectrolyteHub() {
                   <div className="fs-field">
                     <label htmlFor="fs-osm">Serum Osm</label>
                     {' '}
-                    <input type="number" id="fs-osm" className="fs-input" defaultValue="" />
+                    <input type="number" id="fs-osm" className={clsWithLab("fs-input", "fs-osm")} value={fields[fieldKey("fs-osm")] ?? ""} onChange={(e) => setField("fs-osm", e.target.value)} />
                   </div>
                   <div className="fs-field">
                     <label htmlFor="fs-ethanol">Ethanol</label>
                     {' '}
-                    <input type="number" id="fs-ethanol" className="fs-input" defaultValue="" />
+                    <input type="number" id="fs-ethanol" className={clsWithLab("fs-input", "fs-ethanol")} value={fields[fieldKey("fs-ethanol")] ?? ""} onChange={(e) => setField("fs-ethanol", e.target.value)} />
                   </div>
                   <div className="fs-field">
                     <label htmlFor="fs-u-na">Urine Na⁺</label>
                     {' '}
-                    <input type="number" id="fs-u-na" className="fs-input" defaultValue="" />
+                    <input type="number" id="fs-u-na" className={clsWithLab("fs-input", "fs-u-na")} value={fields[fieldKey("fs-u-na")] ?? ""} onChange={(e) => setField("fs-u-na", e.target.value)} />
                   </div>
                   <div className="fs-field">
                     <label htmlFor="fs-u-k">Urine K⁺</label>
                     {' '}
-                    <input type="number" id="fs-u-k" className="fs-input" defaultValue="" />
+                    <input type="number" id="fs-u-k" className={clsWithLab("fs-input", "fs-u-k")} value={fields[fieldKey("fs-u-k")] ?? ""} onChange={(e) => setField("fs-u-k", e.target.value)} />
                   </div>
                   <div className="fs-field">
                     <label htmlFor="fs-u-cl">Urine Cl⁻</label>
                     {' '}
-                    <input type="number" id="fs-u-cl" className="fs-input" defaultValue="" />
+                    <input type="number" id="fs-u-cl" className={clsWithLab("fs-input", "fs-u-cl")} value={fields[fieldKey("fs-u-cl")] ?? ""} onChange={(e) => setField("fs-u-cl", e.target.value)} />
                   </div>
                   <div className="fs-field">
                     <label htmlFor="fs-u-cr">Urine Cr</label>
                     {' '}
-                    <input type="number" id="fs-u-cr" className="fs-input" defaultValue="" />
+                    <input type="number" id="fs-u-cr" className={clsWithLab("fs-input", "fs-u-cr")} value={fields[fieldKey("fs-u-cr")] ?? ""} onChange={(e) => setField("fs-u-cr", e.target.value)} />
                   </div>
                   <div className="fs-field">
                     <label htmlFor="fs-u-urea">Urine Urea</label>
                     {' '}
-                    <input type="number" id="fs-u-urea" className="fs-input" defaultValue="" />
+                    <input type="number" id="fs-u-urea" className={clsWithLab("fs-input", "fs-u-urea")} value={fields[fieldKey("fs-u-urea")] ?? ""} onChange={(e) => setField("fs-u-urea", e.target.value)} />
                   </div>
                   <div className="fs-field">
                     <label htmlFor="fs-u-urate">Urine Urate</label>
                     {' '}
-                    <input type="number" id="fs-u-urate" className="fs-input" defaultValue="" />
+                    <input type="number" id="fs-u-urate" className={clsWithLab("fs-input", "fs-u-urate")} value={fields[fieldKey("fs-u-urate")] ?? ""} onChange={(e) => setField("fs-u-urate", e.target.value)} />
                   </div>
                 </div>
               </div>
@@ -247,23 +334,23 @@ export default function ElectrolyteHub() {
         {/* ══ Accessible Navigation Tabs (Segmented Control) ══ */}
         <div className="tab-bar-container">
           <div className="tab-bar" role="tablist" aria-label="Electrolyte and Acid-Base Disorder Modules">
-            <button type="button" role="tab" aria-selected="true" aria-controls="tab-sodium" id="tab-btn-sodium" className="tab-btn active" data-tab="tab-sodium">Sodium (Na⁺)</button>
+            <button type="button" role="tab" aria-selected={activeTab === 'tab-sodium' ? 'true' : 'false'} aria-controls="tab-sodium" id="tab-btn-sodium" className={'tab-btn' + (activeTab === 'tab-sodium' ? ' active' : '')} data-tab="tab-sodium" onClick={() => switchTab('tab-sodium')}>Sodium (Na⁺)</button>
             {' '}
-            <button type="button" role="tab" aria-selected="false" aria-controls="tab-potassium" id="tab-btn-potassium" className="tab-btn" data-tab="tab-potassium">Potassium (K⁺)</button>
+            <button type="button" role="tab" aria-selected={activeTab === 'tab-potassium' ? 'true' : 'false'} aria-controls="tab-potassium" id="tab-btn-potassium" className={'tab-btn' + (activeTab === 'tab-potassium' ? ' active' : '')} data-tab="tab-potassium" onClick={() => switchTab('tab-potassium')}>Potassium (K⁺)</button>
             {' '}
-            <button type="button" role="tab" aria-selected="false" aria-controls="tab-acidosis" id="tab-btn-acidosis" className="tab-btn" data-tab="tab-acidosis">Metabolic Acidosis</button>
+            <button type="button" role="tab" aria-selected={activeTab === 'tab-acidosis' ? 'true' : 'false'} aria-controls="tab-acidosis" id="tab-btn-acidosis" className={'tab-btn' + (activeTab === 'tab-acidosis' ? ' active' : '')} data-tab="tab-acidosis" onClick={() => switchTab('tab-acidosis')}>Metabolic Acidosis</button>
             {' '}
-            <button type="button" role="tab" aria-selected="false" aria-controls="tab-minerals" id="tab-btn-minerals" className="tab-btn" data-tab="tab-minerals">Calcium, Mg & PO₄</button>
+            <button type="button" role="tab" aria-selected={activeTab === 'tab-minerals' ? 'true' : 'false'} aria-controls="tab-minerals" id="tab-btn-minerals" className={'tab-btn' + (activeTab === 'tab-minerals' ? ' active' : '')} data-tab="tab-minerals" onClick={() => switchTab('tab-minerals')}>Calcium, Mg & PO₄</button>
             {' '}
-            <button type="button" role="tab" aria-selected="false" aria-controls="tab-gaps" id="tab-btn-gaps" className="tab-btn" data-tab="tab-gaps">Gaps & Excretions</button>
+            <button type="button" role="tab" aria-selected={activeTab === 'tab-gaps' ? 'true' : 'false'} aria-controls="tab-gaps" id="tab-btn-gaps" className={'tab-btn' + (activeTab === 'tab-gaps' ? ' active' : '')} data-tab="tab-gaps" onClick={() => switchTab('tab-gaps')}>Gaps & Excretions</button>
             {' '}
-            <button type="button" role="tab" aria-selected="false" aria-controls="tab-workup" id="tab-btn-workup" className="tab-btn" data-tab="tab-workup">Diagnostic Work-up</button>
+            <button type="button" role="tab" aria-selected={activeTab === 'tab-workup' ? 'true' : 'false'} aria-controls="tab-workup" id="tab-btn-workup" className={'tab-btn' + (activeTab === 'tab-workup' ? ' active' : '')} data-tab="tab-workup" onClick={() => switchTab('tab-workup')}>Diagnostic Work-up</button>
           </div>
         </div>
         {/* ═══════════════════════════════════════
            TAB 1: SODIUM (Na+)
       ════════════════════════════════════════ */}
-        <div id="tab-sodium" role="tabpanel" aria-labelledby="tab-btn-sodium" className="tab-panel active">
+        <div id="tab-sodium" role="tabpanel" aria-labelledby="tab-btn-sodium" className={'tab-panel' + (activeTab === 'tab-sodium' ? ' active' : '')}>
           {/* 🔵 PART A: HYPONATREMIA MANAGEMENT */}
           <div className="partition-header partition-hypo">
             <span>{"Part A: Hyponatremia management (Na⁺ < 135 mEq/L)"}</span>
@@ -281,35 +368,35 @@ export default function ElectrolyteHub() {
               <div className="input-group">
                 <label htmlFor="na-measured">Measured Serum Na⁺ (mEq/L)</label>
                 {' '}
-                <input type="number" id="na-measured" className="input-control-sm" style={{ fontFamily: "var(--font-mono)", fontSize: "13.5px", height: "38px" }} defaultValue="" step="0.5" />
+                <input type="number" id="na-measured" className={clsWithLab("input-control-sm", "na-measured")} style={{ fontFamily: "var(--font-mono)", fontSize: "13.5px", height: "38px" }} value={fields[fieldKey("na-measured")] ?? ""} step="0.5" onChange={(e) => setField("na-measured", e.target.value)} />
                 <div className="chip-group">
                   <span className="u-hint">Presets:</span>
                   {' '}
-                  <button type="button" className="chip-btn" data-set="na-measured" data-val="110">110</button>
+                  <button type="button" className="chip-btn" data-set="na-measured" data-val="110" onClick={() => setField("na-measured", "110")}>110</button>
                   {' '}
-                  <button type="button" className="chip-btn" data-set="na-measured" data-val="115">115</button>
+                  <button type="button" className="chip-btn" data-set="na-measured" data-val="115" onClick={() => setField("na-measured", "115")}>115</button>
                   {' '}
-                  <button type="button" className="chip-btn" data-set="na-measured" data-val="120">120</button>
+                  <button type="button" className="chip-btn" data-set="na-measured" data-val="120" onClick={() => setField("na-measured", "120")}>120</button>
                   {' '}
-                  <button type="button" className="chip-btn" data-set="na-measured" data-val="125">125</button>
+                  <button type="button" className="chip-btn" data-set="na-measured" data-val="125" onClick={() => setField("na-measured", "125")}>125</button>
                   {' '}
-                  <button type="button" className="chip-btn" data-set="na-measured" data-val="130">130</button>
+                  <button type="button" className="chip-btn" data-set="na-measured" data-val="130" onClick={() => setField("na-measured", "130")}>130</button>
                 </div>
               </div>
               <div className="input-group">
                 <label htmlFor="na-glucose">Serum Glucose (mg/dL)</label>
                 {' '}
-                <input type="number" id="na-glucose" className="input-control-sm" style={{ fontFamily: "var(--font-mono)", fontSize: "13.5px", height: "38px" }} defaultValue="" step="1" />
+                <input type="number" id="na-glucose" className={clsWithLab("input-control-sm", "na-glucose")} style={{ fontFamily: "var(--font-mono)", fontSize: "13.5px", height: "38px" }} value={fields[fieldKey("na-glucose")] ?? ""} step="1" onChange={(e) => setField("na-glucose", e.target.value)} />
                 <div className="chip-group">
                   <span className="u-hint">Presets:</span>
                   {' '}
-                  <button type="button" className="chip-btn" data-set="na-glucose" data-val="100">100</button>
+                  <button type="button" className="chip-btn" data-set="na-glucose" data-val="100" onClick={() => setField("na-glucose", "100")}>100</button>
                   {' '}
-                  <button type="button" className="chip-btn" data-set="na-glucose" data-val="250">250</button>
+                  <button type="button" className="chip-btn" data-set="na-glucose" data-val="250" onClick={() => setField("na-glucose", "250")}>250</button>
                   {' '}
-                  <button type="button" className="chip-btn" data-set="na-glucose" data-val="450">450</button>
+                  <button type="button" className="chip-btn" data-set="na-glucose" data-val="450" onClick={() => setField("na-glucose", "450")}>450</button>
                   {' '}
-                  <button type="button" className="chip-btn" data-set="na-glucose" data-val="650">650</button>
+                  <button type="button" className="chip-btn" data-set="na-glucose" data-val="650" onClick={() => setField("na-glucose", "650")}>650</button>
                 </div>
               </div>
             </div>
@@ -317,22 +404,22 @@ export default function ElectrolyteHub() {
               <div>
                 <span style={{ fontSize: "12px", fontWeight: "700", color: "var(--graphite)" }}>Corrected Na⁺ (Hillier 2.4/2.0 factor):</span>
                 {' '}
-                <span id="disp-corr-na-hillier" style={{ fontFamily: "var(--font-mono)", fontSize: "1.3rem", fontWeight: "700", color: "var(--signal-orange)", marginLeft: "8px" }}>--</span>
+                <span id="disp-corr-na-hillier" style={{ fontFamily: "var(--font-mono)", fontSize: "1.3rem", fontWeight: "700", color: "var(--signal-orange)", marginLeft: "8px" }}>{v.corrNaHillier}</span>
                 {' '}
                 <span style={{ fontSize: "12px", color: "var(--graphite)" }}>mEq/L</span>
               </div>
               <div style={{ fontSize: "12px", color: "var(--graphite)" }}>
                 Katz (1.6 factor):{' '}
-                <strong id="disp-corr-na-katz">--</strong>
+                <strong id="disp-corr-na-katz">{v.corrNaKatz}</strong>
                 {' '}mEq/L
               </div>
             </div>
           </div>
-          <div id="na-hyper-contraindicated-alert" className="alert-box alert-danger" style={{ display: "none", marginBottom: "14px" }}>
+          <div id="na-hyper-contraindicated-alert" className="alert-box alert-danger" style={{ display: v.naContraShow ? "flex" : "none", marginBottom: "14px" }}>
             <span>
               <strong>CONTRAINDICATION ALERT (Hypernatremia / Normonatremia):</strong>
               {' '}Patient's measured Na⁺ is{' '}
-              <strong id="disp-na-contra-val">--</strong>
+              <strong id="disp-na-contra-val">{v.measNa ?? '--'}</strong>
               {' '}mEq/L (≥ 135 mEq/L).{' '}
               <strong>Hypertonic Saline (3% NaCl) bolus and sodium-raising infusions are STRICTLY CONTRAINDICATED</strong>
               {' '}(will worsen hyperosmolality and risk cerebral demyelination/hemorrhage). Please use{' '}
@@ -357,12 +444,9 @@ export default function ElectrolyteHub() {
               <div className="stat-banner" style={{ background: "var(--clin-danger-deep)" }}>
                 <div>
                   <div className="stat-label">Initial 3% NaCl Bolus</div>
-                  <div id="disp-3pct-bolus-subtitle" style={{ fontSize: "12px", color: "var(--clin-danger-tint)" }}>Infuse over 10-20 minutes</div>
+                  <div id="disp-3pct-bolus-subtitle" style={{ fontSize: "12px", color: "var(--clin-danger-tint)" }}>{v.bolusSubtitle}</div>
                 </div>
-                <div id="disp-3pct-bolus" className="stat-value" style={{ color: "var(--clin-warn-tint)" }}>
-                  100 - 150{' '}
-                  <span className="stat-unit" style={{ color: "var(--clin-warn-tint)" }}>mL</span>
-                </div>
+                <div id="disp-3pct-bolus" className="stat-value" style={{ color: v.bolusColor }}>{v.bolusText}</div>
               </div>
               <ul style={{ fontSize: "12px", color: "var(--ink)", paddingLeft: "18px", margin: "8px 0", lineHeight: "1.45" }}>
                 <li>Recheck serum Na⁺ 20 minutes post-infusion.</li>
@@ -387,8 +471,8 @@ export default function ElectrolyteHub() {
               </div>
               <div className="input-group u-mb10">
                 <label htmlFor="na-fluid-choice">Select IV Solution</label>
-                <select id="na-fluid-choice" className="input-control-sm" style={{ height: "38px", width: "100%" }} defaultValue="nacl_3">
-                  <option value="nacl_3" data-legacy-selected>3% NaCl (Hypertonic) — 513 mEq/L</option>
+                <select id="na-fluid-choice" className="input-control-sm" style={{ height: "38px", width: "100%" }} value={fields["na-fluid-choice"]} onChange={(e) => setField("na-fluid-choice", e.target.value)}>
+                  <option value="nacl_3">3% NaCl (Hypertonic) — 513 mEq/L</option>
                   <option value="nacl_09">0.9% NaCl (Normal Saline) — 154 mEq/L</option>
                   <option value="lr">Lactated Ringer's — 130 mEq/L</option>
                   <option value="nacl_045">0.45% NaCl — 77 mEq/L (Caution: Hypotonic)</option>
@@ -398,12 +482,12 @@ export default function ElectrolyteHub() {
               <div className="input-group u-mb10">
                 <label htmlFor="na-target-delta">Target Na⁺ Rise in 24h (mEq/L)</label>
                 <div className="slider-row">
-                  <input aria-label="Target sodium correction slider" type="range" id="na-target-slider" className="slider-control" min="2" max="10" defaultValue="6" step="1" />
+                  <input aria-label="Target sodium correction slider" type="range" id="na-target-slider" className={clsWithLab("slider-control", "na-target-slider")} min="2" max="10" value={fields[fieldKey("na-target-slider")] ?? ""} step="1" onChange={(e) => setField("na-target-slider", e.target.value)} />
                   {' '}
-                  <input type="number" id="na-target-delta" className="input-control-sm" defaultValue="6" min="2" max="10" style={{ width: "70px", height: "36px" }} />
+                  <input type="number" id="na-target-delta" className={clsWithLab("input-control-sm", "na-target-delta")} value={fields[fieldKey("na-target-delta")] ?? ""} min="2" max="10" style={{ width: "70px", height: "36px" }} onChange={(e) => setField("na-target-delta", e.target.value)} />
                 </div>
               </div>
-              <div id="na-fluid-alert" className="alert-box alert-warning" style={{ display: "none", marginBottom: "8px" }}>
+              <div id="na-fluid-alert" className="alert-box alert-warning" style={{ display: v.naFluidAlertShow ? "flex" : "none", marginBottom: "8px" }}>
                 <span>
                   Selected fluid is hypotonic relative to serum sodium and will lower Na⁺ further. Use hypertonic 3% NaCl or 0.9% NaCl for hyponatremia.
                 </span>
@@ -413,15 +497,12 @@ export default function ElectrolyteHub() {
                   <div className="stat-label">Expected ΔNa⁺ per 1L Fluid</div>
                   <div className="stat-label" style={{ fontSize: "10px", color: "var(--color-on-dark)" }}>(Infusate Na - Serum Na) / (TBW + 1)</div>
                 </div>
-                <div id="disp-delta-na-liter" className="stat-value">
-                  --{' '}
-                  <span className="stat-unit">mEq/L</span>
-                </div>
+                <div id="disp-delta-na-liter" className="stat-value">{v.deltaNaLiterText}</div>
               </div>
               <div className="card-sub u-row">
                 <span style={{ fontSize: "12px", fontWeight: "700" }}>Calculated Infusion Rate:</span>
                 {' '}
-                <span id="disp-adrogue-rate" style={{ fontFamily: "var(--font-mono)", fontWeight: "700", fontSize: "1.15rem", color: "var(--signal-orange)" }}>-- mL/hr</span>
+                <span id="disp-adrogue-rate" style={{ fontFamily: "var(--font-mono)", fontWeight: "700", fontSize: "1.15rem", color: v.adrogueRateColor }}>{v.adrogueRateText}</span>
               </div>
             </div>
           </div>
@@ -439,17 +520,17 @@ export default function ElectrolyteHub() {
               <div className="input-group">
                 <label htmlFor="hyperna-val">Current Serum Na⁺ (mEq/L)</label>
                 {' '}
-                <input type="number" id="hyperna-val" className="input-control-sm" style={{ fontFamily: "var(--font-mono)", fontSize: "13.5px", height: "38px" }} defaultValue="" min="141" max="190" />
+                <input type="number" id="hyperna-val" className={clsWithLab("input-control-sm", "hyperna-val")} style={{ fontFamily: "var(--font-mono)", fontSize: "13.5px", height: "38px" }} value={fields[fieldKey("hyperna-val")] ?? ""} min="141" max="190" onChange={(e) => setField("hyperna-val", e.target.value)} />
                 <div className="chip-group">
                   <span className="u-hint">Presets:</span>
                   {' '}
-                  <button type="button" className="chip-btn" data-set="hyperna-val" data-val="150">150</button>
+                  <button type="button" className="chip-btn" data-set="hyperna-val" data-val="150" onClick={() => setField("hyperna-val", "150")}>150</button>
                   {' '}
-                  <button type="button" className="chip-btn" data-set="hyperna-val" data-val="155">155</button>
+                  <button type="button" className="chip-btn" data-set="hyperna-val" data-val="155" onClick={() => setField("hyperna-val", "155")}>155</button>
                   {' '}
-                  <button type="button" className="chip-btn" data-set="hyperna-val" data-val="160">160</button>
+                  <button type="button" className="chip-btn" data-set="hyperna-val" data-val="160" onClick={() => setField("hyperna-val", "160")}>160</button>
                   {' '}
-                  <button type="button" className="chip-btn" data-set="hyperna-val" data-val="170">170</button>
+                  <button type="button" className="chip-btn" data-set="hyperna-val" data-val="170" onClick={() => setField("hyperna-val", "170")}>170</button>
                 </div>
               </div>
               <div>
@@ -458,10 +539,7 @@ export default function ElectrolyteHub() {
                     <div className="stat-label">Total Free Water Deficit</div>
                     <div style={{ fontSize: "11px", color: "var(--color-on-dark)" }}>TBW × [(Na / 140) - 1]</div>
                   </div>
-                  <div id="disp-fwd-liters" className="stat-value" style={{ color: "var(--color-on-dark)" }}>
-                    --{' '}
-                    <span className="stat-unit u-on-dark">L</span>
-                  </div>
+                  <div id="disp-fwd-liters" className="stat-value" style={{ color: "var(--color-on-dark)" }}>{v.fwdLitersText}</div>
                 </div>
               </div>
             </div>
@@ -471,7 +549,7 @@ export default function ElectrolyteHub() {
                 {' '}Decrease serum Na⁺ by{' '}
                 <strong>≤ 10 mEq/L in 24 hours</strong>
                 {' '}(approx. 0.5 mEq/L/hr) to prevent cerebral edema. Initial D5W infusion:{' '}
-                <strong id="disp-fwd-d5w-rate">-- mL/hr</strong>
+                <strong id="disp-fwd-d5w-rate">{v.fwdD5wRateText}</strong>
                 {' '}(+ replace ongoing water losses). Enteral water via NG tube is preferred if gut is functional.
               </span>
             </div>
@@ -480,16 +558,16 @@ export default function ElectrolyteHub() {
         {/* ═══════════════════════════════════════
            TAB 2: POTASSIUM (K+)
       ════════════════════════════════════════ */}
-        <div id="tab-potassium" role="tabpanel" aria-labelledby="tab-btn-potassium" className="tab-panel">
+        <div id="tab-potassium" role="tabpanel" aria-labelledby="tab-btn-potassium" className={'tab-panel' + (activeTab === 'tab-potassium' ? ' active' : '')}>
           {/* 🔴 PART A: HYPERKALEMIA PROTOCOL */}
           <div className="partition-header partition-hyper">
             <span>{"Part A: Hyperkalemia management (K⁺ > 5.0 mEq/L)"}</span>
           </div>
-          <div id="k-hypo-contraindicated-alert" className="alert-box alert-danger" style={{ display: "none", marginBottom: "14px" }}>
+          <div id="k-hypo-contraindicated-alert" className="alert-box alert-danger" style={{ display: v.kHypoContraShow ? "flex" : "none", marginBottom: "14px" }}>
             <span>
               <strong>CONTRAINDICATION ALERT (Hypokalemia):</strong>
               {' '}Patient's serum K⁺ is{' '}
-              <strong id="disp-k-contra-val">--</strong>
+              <strong id="disp-k-contra-val">{v.hypok ?? '--'}</strong>
               {' '}{"mEq/L (< 3.5 mEq/L)."}{' '}
               <strong>Insulin, Salbutamol, and Potassium-lowering agents are STRICTLY CONTRAINDICATED</strong>
               {' '}(will drive potassium lower and precipitate fatal arrhythmias or cardiac arrest). Please follow{' '}
@@ -602,28 +680,25 @@ export default function ElectrolyteHub() {
               <div className="input-group u-mb10">
                 <label htmlFor="hypok-val">Serum K⁺ (mEq/L)</label>
                 {' '}
-                <input type="number" id="hypok-val" className="input-control-sm" style={{ fontFamily: "var(--font-mono)", fontSize: "13.5px", height: "38px" }} defaultValue="" step="0.1" min="1.0" max="10.0" />
+                <input type="number" id="hypok-val" className={clsWithLab("input-control-sm", "hypok-val")} style={{ fontFamily: "var(--font-mono)", fontSize: "13.5px", height: "38px" }} value={fields[fieldKey("hypok-val")] ?? ""} step="0.1" min="1.0" max="10.0" onChange={(e) => setField("hypok-val", e.target.value)} />
                 <div className="chip-group">
                   <span className="u-hint">Presets:</span>
                   {' '}
-                  <button type="button" className="chip-btn" data-set="hypok-val" data-val="2.0">2.0</button>
+                  <button type="button" className="chip-btn" data-set="hypok-val" data-val="2.0" onClick={() => setField("hypok-val", "2.0")}>2.0</button>
                   {' '}
-                  <button type="button" className="chip-btn" data-set="hypok-val" data-val="2.5">2.5</button>
+                  <button type="button" className="chip-btn" data-set="hypok-val" data-val="2.5" onClick={() => setField("hypok-val", "2.5")}>2.5</button>
                   {' '}
-                  <button type="button" className="chip-btn" data-set="hypok-val" data-val="2.8">2.8</button>
+                  <button type="button" className="chip-btn" data-set="hypok-val" data-val="2.8" onClick={() => setField("hypok-val", "2.8")}>2.8</button>
                   {' '}
-                  <button type="button" className="chip-btn" data-set="hypok-val" data-val="3.2">3.2</button>
+                  <button type="button" className="chip-btn" data-set="hypok-val" data-val="3.2" onClick={() => setField("hypok-val", "3.2")}>3.2</button>
                 </div>
               </div>
               <div className="stat-banner">
                 <div>
                   <div className="stat-label">Estimated Total Body Deficit</div>
-                  <div id="disp-hypok-severity" style={{ fontSize: "11px", color: "var(--color-on-dark)" }}>--</div>
+                  <div id="disp-hypok-severity" style={{ fontSize: "11px", color: "var(--color-on-dark)" }} dangerouslySetInnerHTML={{ __html: v.hypokSeverityHtml }} />
                 </div>
-                <div id="disp-hypok-deficit" className="stat-value">
-                  --{' '}
-                  <span className="stat-unit">mEq</span>
-                </div>
+                <div id="disp-hypok-deficit" className="stat-value">{v.hypokDeficitText}</div>
               </div>
               <div className="alert-box alert-warning">
                 <span>
@@ -644,7 +719,7 @@ export default function ElectrolyteHub() {
                 <div className="radio-group">
                   <label className="radio-label">
                     {' '}
-                    <input type="radio" name="k-iv-route" value="peripheral" defaultChecked />
+                    <input type="radio" name="k-iv-route" value="peripheral" checked={fields['k-iv-route'] === 'peripheral'} onChange={() => setField('k-iv-route', 'peripheral')} />
                     {' '}
                     <span>Peripheral IV (Max 40 mEq/L, 10-20 mEq/hr)</span>
                     {' '}
@@ -652,7 +727,7 @@ export default function ElectrolyteHub() {
                   {' '}
                   <label className="radio-label">
                     {' '}
-                    <input type="radio" name="k-iv-route" value="central" />
+                    <input type="radio" name="k-iv-route" value="central" checked={fields['k-iv-route'] === 'central'} onChange={() => setField('k-iv-route', 'central')} />
                     {' '}
                     <span>Central Line / CVC (Max 100 mEq/L, 20-40 mEq/hr)</span>
                     {' '}
@@ -662,8 +737,8 @@ export default function ElectrolyteHub() {
               <div className="grid-2 u-mb8">
                 <div className="input-group">
                   <label htmlFor="k-iv-fluid">Carrier Fluid Bottle</label>
-                  <select id="k-iv-fluid" className="input-control-sm" style={{ height: "38px", width: "100%" }} defaultValue="1000_nss">
-                    <option value="1000_nss" data-legacy-selected>0.9% NaCl (NSS) 1,000 mL</option>
+                  <select id="k-iv-fluid" className="input-control-sm" style={{ height: "38px", width: "100%" }} value={fields["k-iv-fluid"]} onChange={(e) => setField("k-iv-fluid", e.target.value)}>
+                    <option value="1000_nss">0.9% NaCl (NSS) 1,000 mL</option>
                     <option value="1000_half_nss">0.45% NaCl 1,000 mL</option>
                     <option value="1000_d5w">D5W 1,000 mL</option>
                     <option value="500_nss">0.9% NaCl 500 mL</option>
@@ -671,10 +746,10 @@ export default function ElectrolyteHub() {
                 </div>
                 <div className="input-group">
                   <label htmlFor="k-iv-meq">KCl Added to Bottle (mEq)</label>
-                  <select id="k-iv-meq" className="input-control-sm" style={{ height: "38px", width: "100%" }} defaultValue="40">
+                  <select id="k-iv-meq" className="input-control-sm" style={{ height: "38px", width: "100%" }} value={fields["k-iv-meq"]} onChange={(e) => setField("k-iv-meq", e.target.value)}>
                     <option value="20">20 mEq</option>
                     <option value="30">30 mEq</option>
-                    <option value="40" data-legacy-selected>40 mEq (Peripheral ceiling in 1,000 mL)</option>
+                    <option value="40">40 mEq (Peripheral ceiling in 1,000 mL)</option>
                     <option value="60">60 mEq (Central line recommended)</option>
                     <option value="80">80 mEq (Central line only)</option>
                   </select>
@@ -683,38 +758,33 @@ export default function ElectrolyteHub() {
               <div className="input-group u-mb10">
                 <label htmlFor="k-iv-rate-input">IV Pump Infusion Rate (mL/hr)</label>
                 <div className="slider-row">
-                  <input aria-label="IV potassium infusion rate slider" type="range" id="k-iv-rate-slider" className="slider-control" min="20" max="250" defaultValue="100" step="10" />
+                  <input aria-label="IV potassium infusion rate slider" type="range" id="k-iv-rate-slider" className={clsWithLab("slider-control", "k-iv-rate-slider")} min="20" max="250" value={fields[fieldKey("k-iv-rate-slider")] ?? ""} step="10" onChange={(e) => setField("k-iv-rate-slider", e.target.value)} />
                   {' '}
-                  <input type="number" id="k-iv-rate-input" className="input-control-sm" defaultValue="100" min="10" max="300" style={{ width: "80px", height: "36px" }} />
+                  <input type="number" id="k-iv-rate-input" className={clsWithLab("input-control-sm", "k-iv-rate-input")} value={fields[fieldKey("k-iv-rate-input")] ?? ""} min="10" max="300" style={{ width: "80px", height: "36px" }} onChange={(e) => setField("k-iv-rate-input", e.target.value)} />
                 </div>
               </div>
               <div className="stat-banner" style={{ background: "var(--color-accent)" }}>
                 <div>
                   <div className="stat-label">Delivered K⁺ Rate & Duration</div>
-                  <div id="disp-k-duration" style={{ fontSize: "11px", color: "var(--color-paper-2)" }}>10.0 hours per 1,000 mL bottle</div>
+                  <div id="disp-k-duration" style={{ fontSize: "11px", color: "var(--color-paper-2)" }}>{v.kDurationText}</div>
                 </div>
-                <div id="disp-k-delivery-rate" className="stat-value" style={{ color: "var(--color-on-dark)" }}>
-                  4.0{' '}
-                  <span className="stat-unit u-on-dark">mEq/hr</span>
-                </div>
+                <div id="disp-k-delivery-rate" className="stat-value" style={{ color: "var(--color-on-dark)" }}>{v.kDeliveryRateText}</div>
               </div>
-              <div id="k-safety-alert" className="alert-box alert-success" style={{ marginTop: "6px" }}>
-                <span>✓ Parameters within safe clinical limits for Peripheral line.</span>
-              </div>
+              <div id="k-safety-alert" className={v.kAlertClass} style={{ marginTop: "6px" }} dangerouslySetInnerHTML={{ __html: v.kAlertHtml }} />
             </div>
           </div>
         </div>
         {/* ═══════════════════════════════════════
            TAB 3: METABOLIC ACIDOSIS
       ════════════════════════════════════════ */}
-        <div id="tab-acidosis" role="tabpanel" aria-labelledby="tab-btn-acidosis" className="tab-panel">
-          <div id="acid-alkalemia-alert" className="alert-box alert-danger" style={{ display: "none", marginBottom: "14px" }}>
+        <div id="tab-acidosis" role="tabpanel" aria-labelledby="tab-btn-acidosis" className={'tab-panel' + (activeTab === 'tab-acidosis' ? ' active' : '')}>
+          <div id="acid-alkalemia-alert" className="alert-box alert-danger" style={{ display: v.isAlkalemic ? "flex" : "none", marginBottom: "14px" }}>
             <span>
               <strong>CONTRAINDICATION ALERT (Alkalemia):</strong>
               {' '}Blood pH is{' '}
-              <strong id="disp-acid-ph-val">--</strong>
+              <strong id="disp-acid-ph-val">{v.ph ?? '--'}</strong>
               {' '}(≥ 7.45) or Serum HCO₃⁻ is{' '}
-              <strong id="disp-acid-hco3-val">--</strong>
+              <strong id="disp-acid-hco3-val">{v.currHco3 !== null ? v.currHco3 : '--'}</strong>
               {' '}mEq/L.{' '}
               <strong>Intravenous Sodium Bicarbonate is STRICTLY CONTRAINDICATED</strong>
               {' '}(will worsen metabolic alkalosis, drop ionized calcium causing tetany, trigger hypokalemia, and impair tissue oxygen delivery).
@@ -730,8 +800,8 @@ export default function ElectrolyteHub() {
               </div>
               <div className="input-group" style={{ marginBottom: "12px" }}>
                 <label htmlFor="acid-formulation">Select NaHCO₃ Formulation</label>
-                <select id="acid-formulation" className="input-control-sm" style={{ height: "38px", width: "100%" }} defaultValue="75">
-                  <option value="75" data-legacy-selected>7.5% NaHCO₃ (Thailand / GPO) — 44.6 mEq / 50 mL amp (~1,785 mOsm/L)</option>
+                <select id="acid-formulation" className="input-control-sm" style={{ height: "38px", width: "100%" }} value={fields["acid-formulation"]} onChange={(e) => setField("acid-formulation", e.target.value)}>
+                  <option value="75">7.5% NaHCO₃ (Thailand / GPO) — 44.6 mEq / 50 mL amp (~1,785 mOsm/L)</option>
                   <option value="84">8.4% NaHCO₃ (International Standard) — 50.0 mEq / 50 mL amp (~2,000 mOsm/L)</option>
                 </select>
               </div>
@@ -739,29 +809,29 @@ export default function ElectrolyteHub() {
                 <div className="input-group">
                   <label htmlFor="acid-hco3-curr">Current Serum HCO₃⁻ (mEq/L)</label>
                   {' '}
-                  <input type="number" id="acid-hco3-curr" className="input-control-sm" style={{ fontFamily: "var(--font-mono)", fontSize: "13.5px", height: "38px" }} defaultValue="" step="0.5" />
+                  <input type="number" id="acid-hco3-curr" className={clsWithLab("input-control-sm", "acid-hco3-curr")} style={{ fontFamily: "var(--font-mono)", fontSize: "13.5px", height: "38px" }} value={fields[fieldKey("acid-hco3-curr")] ?? ""} step="0.5" onChange={(e) => setField("acid-hco3-curr", e.target.value)} />
                   <div className="chip-group">
                     <span className="u-hint">Presets:</span>
                     {' '}
-                    <button type="button" className="chip-btn" data-set="acid-hco3-curr" data-val="6">6</button>
+                    <button type="button" className="chip-btn" data-set="acid-hco3-curr" data-val="6" onClick={() => setField("acid-hco3-curr", "6")}>6</button>
                     {' '}
-                    <button type="button" className="chip-btn" data-set="acid-hco3-curr" data-val="8">8</button>
+                    <button type="button" className="chip-btn" data-set="acid-hco3-curr" data-val="8" onClick={() => setField("acid-hco3-curr", "8")}>8</button>
                     {' '}
-                    <button type="button" className="chip-btn" data-set="acid-hco3-curr" data-val="12">12</button>
+                    <button type="button" className="chip-btn" data-set="acid-hco3-curr" data-val="12" onClick={() => setField("acid-hco3-curr", "12")}>12</button>
                     {' '}
-                    <button type="button" className="chip-btn" data-set="acid-hco3-curr" data-val="15">15</button>
+                    <button type="button" className="chip-btn" data-set="acid-hco3-curr" data-val="15" onClick={() => setField("acid-hco3-curr", "15")}>15</button>
                   </div>
                 </div>
                 <div className="input-group">
                   <label htmlFor="acid-hco3-target">Target HCO₃⁻ (mEq/L)</label>
                   {' '}
-                  <input type="number" id="acid-hco3-target" className="input-control-sm" style={{ fontFamily: "var(--font-mono)", fontSize: "13.5px", height: "38px" }} defaultValue="15" step="0.5" />
+                  <input type="number" id="acid-hco3-target" className={clsWithLab("input-control-sm", "acid-hco3-target")} style={{ fontFamily: "var(--font-mono)", fontSize: "13.5px", height: "38px" }} value={fields[fieldKey("acid-hco3-target")] ?? ""} step="0.5" onChange={(e) => setField("acid-hco3-target", e.target.value)} />
                 </div>
               </div>
               <div className="input-group u-mt10">
                 <label className="radio-label" style={{ display: "inline-flex" }}>
                   {' '}
-                  <input type="checkbox" id="acid-severe-switch" />
+                  <input type="checkbox" id="acid-severe-switch" checked={Boolean(fields['acid-severe-switch'])} onChange={(e) => setField('acid-severe-switch', e.target.checked)} />
                   {' '}
                   <span>{"Severe Acidemia (pH < 7.10 / Intracellular buffer saturated, f_VD = 0.8)"}</span>
                   {' '}
@@ -770,39 +840,22 @@ export default function ElectrolyteHub() {
               <div className="stat-banner" style={{ marginTop: "12px" }}>
                 <div>
                   <div className="stat-label">Calculated Total Body Deficit</div>
-                  <div id="disp-bicarb-half" style={{ fontSize: "11px", color: "var(--color-on-dark)" }}>--</div>
+                  <div id="disp-bicarb-half" style={{ fontSize: "11px", color: "var(--color-on-dark)" }}>{v.bicarbHalfText}</div>
                 </div>
-                <div id="disp-bicarb-total" className="stat-value">
-                  --{' '}
-                  <span className="stat-unit">mEq</span>
-                </div>
+                <div id="disp-bicarb-total" className="stat-value">{v.bicarbTotalText}</div>
               </div>
               {/* Slow IV Push & Continuous Infusion Cards */}
               <div className="card-sub" style={{ borderLeft: "3px solid var(--signal-amber)" }}>
                 <strong style={{ fontSize: "12px", color: "var(--ink)" }}>Acute / Slow IV Push (Undiluted in Emergencies):</strong>
-                <p id="disp-bicarb-push-dose" style={{ fontSize: "12px", margin: "4px 0 0", color: "var(--graphite)" }}>
-                  Give{' '}
-                  <strong>1 - 2 ampules (50 - 100 mL = 44.6 - 89.2 mEq of 7.5% NaHCO₃)</strong>
-                  {' '}slow IV push over 2 - 5 min for acute severe instability.
-                </p>
+                <p id="disp-bicarb-push-dose" style={{ fontSize: "12px", margin: "4px 0 0", color: "var(--graphite)" }} dangerouslySetInnerHTML={{ __html: v.bicarbPushHtml }} />
               </div>
               <div className="card-sub" style={{ borderLeft: "3px solid var(--signal-blue)", marginTop: "8px" }}>
                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "6px" }}>
                   <strong style={{ fontSize: "12px", color: "var(--ink)" }}>Isotonic Continuous Infusion Recipe (~150 mEq/L):</strong>
                   {' '}
-                  <span id="disp-bicarb-form-badge" style={{ fontSize: "11px", fontWeight: "700", color: "var(--signal-orange)" }}>7.5% GPO</span>
+                  <span id="disp-bicarb-form-badge" style={{ fontSize: "11px", fontWeight: "700", color: "var(--signal-orange)" }}>{v.bicarbFormBadge}</span>
                 </div>
-                <p id="disp-bicarb-recipe" style={{ fontSize: "12px", margin: "4px 0 0", color: "var(--graphite)", lineHeight: "1.45" }}>
-                  Add{' '}
-                  <strong>3.5 ampules (175 mL = 156 mEq) of 7.5% NaHCO₃</strong>
-                  {' '}into{' '}
-                  <strong>825-850 mL D5W</strong>
-                  {' '}(or{' '}
-                  <strong>2 ampules in 400-500 mL D5W</strong>
-                  ) to yield ~150 mEq/L. Infuse at{' '}
-                  <strong>100 - 250 mL/hr</strong>
-                  .
-                </p>
+                <p id="disp-bicarb-recipe" style={{ fontSize: "12px", margin: "4px 0 0", color: "var(--graphite)", lineHeight: "1.45" }} dangerouslySetInnerHTML={{ __html: v.bicarbRecipeHtml }} />
               </div>
             </div>
             {/* Evidence-Based Indications & BICAR-ICU Statistics */}
@@ -812,8 +865,8 @@ export default function ElectrolyteHub() {
               </div>
               <div className="input-group u-mb10">
                 <label htmlFor="acid-etiology">Clinical Syndrome</label>
-                <select id="acid-etiology" className="input-control-sm" style={{ height: "38px", width: "100%" }} defaultValue="lactic_sepsis">
-                  <option value="lactic_sepsis" data-legacy-selected>Sepsis / Lactic Acidosis</option>
+                <select id="acid-etiology" className="input-control-sm" style={{ height: "38px", width: "100%" }} value={fields["acid-etiology"]} onChange={(e) => setField("acid-etiology", e.target.value)}>
+                  <option value="lactic_sepsis">Sepsis / Lactic Acidosis</option>
                   <option value="dka">Diabetic Ketoacidosis (DKA)</option>
                   <option value="nagma_diarrhea_rta">NAGMA (Severe Diarrhea / RTA)</option>
                   <option value="toxicology_tca">Sodium Channel Blocker / TCA Toxicity</option>
@@ -825,21 +878,21 @@ export default function ElectrolyteHub() {
                 <div className="input-group">
                   <label htmlFor="acid-ph">Blood pH</label>
                   {' '}
-                  <input type="number" id="acid-ph" className="input-control-sm" style={{ fontFamily: "var(--font-mono)", fontSize: "13.5px", height: "38px" }} defaultValue="" step="0.01" min="6.5" max="7.8" />
+                  <input type="number" id="acid-ph" className={clsWithLab("input-control-sm", "acid-ph")} style={{ fontFamily: "var(--font-mono)", fontSize: "13.5px", height: "38px" }} value={fields[fieldKey("acid-ph")] ?? ""} step="0.01" min="6.5" max="7.8" onChange={(e) => setField("acid-ph", e.target.value)} />
                   <div className="chip-group">
-                    <button type="button" className="chip-btn" data-set="acid-ph" data-val="6.85">6.85</button>
+                    <button type="button" className="chip-btn" data-set="acid-ph" data-val="6.85" onClick={() => setField("acid-ph", "6.85")}>6.85</button>
                     {' '}
-                    <button type="button" className="chip-btn" data-set="acid-ph" data-val="7.05">7.05</button>
+                    <button type="button" className="chip-btn" data-set="acid-ph" data-val="7.05" onClick={() => setField("acid-ph", "7.05")}>7.05</button>
                     {' '}
-                    <button type="button" className="chip-btn" data-set="acid-ph" data-val="7.12">7.12</button>
+                    <button type="button" className="chip-btn" data-set="acid-ph" data-val="7.12" onClick={() => setField("acid-ph", "7.12")}>7.12</button>
                     {' '}
-                    <button type="button" className="chip-btn" data-set="acid-ph" data-val="7.25">7.25</button>
+                    <button type="button" className="chip-btn" data-set="acid-ph" data-val="7.25" onClick={() => setField("acid-ph", "7.25")}>7.25</button>
                   </div>
                 </div>
                 <div className="input-group">
                   <label htmlFor="acid-aki-stage">AKI Stage (KDIGO/AKIN)</label>
-                  <select id="acid-aki-stage" className="input-control-sm" style={{ height: "38px", width: "100%" }} defaultValue="">
-                    <option value="" data-legacy-selected>Not stated</option>
+                  <select id="acid-aki-stage" className="input-control-sm" style={{ height: "38px", width: "100%" }} value={fields["acid-aki-stage"]} onChange={(e) => setField("acid-aki-stage", e.target.value)}>
+                    <option value="">Not stated</option>
                     <option value="0">No AKI</option>
                     <option value="1">Stage 1</option>
                     <option value="2">Stage 2-3 (BICAR-ICU Stratum)</option>
@@ -849,11 +902,11 @@ export default function ElectrolyteHub() {
               <div className="input-group" style={{ marginTop: "8px" }}>
                 <label htmlFor="acid-pco2">Blood pCO₂ (mmHg, optional)</label>
                 {' '}
-                <input type="number" id="acid-pco2" className="input-control-sm" style={{ fontFamily: "var(--font-mono)", fontSize: "13.5px", height: "38px" }} defaultValue="" min="10" max="120" />
+                <input type="number" id="acid-pco2" className={clsWithLab("input-control-sm", "acid-pco2")} style={{ fontFamily: "var(--font-mono)", fontSize: "13.5px", height: "38px" }} value={fields[fieldKey("acid-pco2")] ?? ""} min="10" max="120" onChange={(e) => setField("acid-pco2", e.target.value)} />
               </div>
-              <div id="disp-acid-guidance" className="alert-box alert-warning" style={{ marginTop: "12px" }}></div>
+              <div id="disp-acid-guidance" className={v.acidGuidanceClass} style={{ marginTop: "12px" }} dangerouslySetInnerHTML={{ __html: v.acidGuidanceHtml }} />
               {/* Salicylate Urinary Alkalinization Dynamic Card */}
-              <div id="salicylate-protocol-card" className="card-sub" style={{ display: "none", borderLeft: "3px solid var(--clin-neuro)", background: "var(--clin-neuro-bg)" }}>
+              <div id="salicylate-protocol-card" className="card-sub" style={{ display: v.salicylateShow ? "block" : "none", borderLeft: "3px solid var(--clin-neuro)", background: "var(--clin-neuro-bg)" }}>
                 <strong style={{ color: "var(--clin-neuro-deep)", fontSize: "12px" }}>Salicylate Urinary Alkalinization Protocol (Aspirin Toxicity):</strong>
                 <ul style={{ fontSize: "12px", margin: "4px 0 0", paddingLeft: "18px", color: "var(--clin-neuro-deep)", lineHeight: "1.45" }}>
                   <li>
@@ -865,13 +918,13 @@ export default function ElectrolyteHub() {
                   <li>
                     <strong>Recipe:</strong>
                     {' '}
-                    <span id="disp-salicylate-recipe">3.5 amp (156 mEq) 7.5% NaHCO₃ + 20 - 40 mEq KCl in 850 mL D5W</span>
+                    <span id="disp-salicylate-recipe">{v.salicylateRecipe}</span>
                     .
                   </li>
                   <li>
                     <strong>Calculated Infusion Rate:</strong>
                     {' '}
-                    <strong id="disp-salicylate-rate">120 mL/hr</strong>
+                    <strong id="disp-salicylate-rate">{v.salicylateRate}</strong>
                     {' '}(1.5 - 2.0 mL/kg/hr).
                   </li>
                   <li>
@@ -950,7 +1003,7 @@ export default function ElectrolyteHub() {
         {/* ═══════════════════════════════════════
            TAB 4: CALCIUM, MAGNESIUM & PHOSPHATE
       ════════════════════════════════════════ */}
-        <div id="tab-minerals" role="tabpanel" aria-labelledby="tab-btn-minerals" className="tab-panel">
+        <div id="tab-minerals" role="tabpanel" aria-labelledby="tab-btn-minerals" className={'tab-panel' + (activeTab === 'tab-minerals' ? ' active' : '')}>
           <div className="alert-box alert-danger" style={{ marginBottom: "16px" }}>
             <span>
               <strong>IFCC/IOF/EFLM 2026 & KDIGO Consensus:</strong>
@@ -968,42 +1021,39 @@ export default function ElectrolyteHub() {
               <div className="input-group u-mb8">
                 <label htmlFor="min-ica">Direct Ionized Ca²⁺ (mmol/L) [Priority]</label>
                 {' '}
-                <input type="number" id="min-ica" className="input-control-sm" style={{ fontFamily: "var(--font-mono)", fontSize: "13.5px", height: "38px", width: "100%" }} defaultValue="" step="0.01" />
+                <input type="number" id="min-ica" className={clsWithLab("input-control-sm", "min-ica")} style={{ fontFamily: "var(--font-mono)", fontSize: "13.5px", height: "38px", width: "100%" }} value={fields[fieldKey("min-ica")] ?? ""} step="0.01" onChange={(e) => setField("min-ica", e.target.value)} />
                 <div className="chip-group">
                   <span className="u-hint">Presets:</span>
                   {' '}
-                  <button type="button" className="chip-btn" data-set="min-ica" data-val="0.80">0.80</button>
+                  <button type="button" className="chip-btn" data-set="min-ica" data-val="0.80" onClick={() => setField("min-ica", "0.80")}>0.80</button>
                   {' '}
-                  <button type="button" className="chip-btn" data-set="min-ica" data-val="1.00">1.00</button>
+                  <button type="button" className="chip-btn" data-set="min-ica" data-val="1.00" onClick={() => setField("min-ica", "1.00")}>1.00</button>
                   {' '}
-                  <button type="button" className="chip-btn" data-set="min-ica" data-val="1.22">1.22</button>
+                  <button type="button" className="chip-btn" data-set="min-ica" data-val="1.22" onClick={() => setField("min-ica", "1.22")}>1.22</button>
                   {' '}
-                  <button type="button" className="chip-btn" data-set="min-ica" data-val="1.50">1.50</button>
+                  <button type="button" className="chip-btn" data-set="min-ica" data-val="1.50" onClick={() => setField("min-ica", "1.50")}>1.50</button>
                 </div>
               </div>
               <div className="grid-2 u-mb8">
                 <div className="input-group">
                   <label htmlFor="min-total-ca">Total Calcium (mg/dL)</label>
                   {' '}
-                  <input type="number" id="min-total-ca" className="input-control-sm" style={{ fontFamily: "var(--font-mono)", fontSize: "13.5px", height: "38px", width: "100%" }} defaultValue="" step="0.1" />
+                  <input type="number" id="min-total-ca" className={clsWithLab("input-control-sm", "min-total-ca")} style={{ fontFamily: "var(--font-mono)", fontSize: "13.5px", height: "38px", width: "100%" }} value={fields[fieldKey("min-total-ca")] ?? ""} step="0.1" onChange={(e) => setField("min-total-ca", e.target.value)} />
                 </div>
                 <div className="input-group">
                   <label htmlFor="min-ca-alb">Serum Albumin (g/dL)</label>
                   {' '}
-                  <input type="number" id="min-ca-alb" className="input-control-sm" style={{ fontFamily: "var(--font-mono)", fontSize: "13.5px", height: "38px", width: "100%" }} defaultValue="" step="0.1" />
+                  <input type="number" id="min-ca-alb" className={clsWithLab("input-control-sm", "min-ca-alb")} style={{ fontFamily: "var(--font-mono)", fontSize: "13.5px", height: "38px", width: "100%" }} value={fields[fieldKey("min-ca-alb")] ?? ""} step="0.1" onChange={(e) => setField("min-ca-alb", e.target.value)} />
                 </div>
               </div>
               <div className="stat-banner" style={{ marginTop: "12px", minHeight: "48px" }}>
                 <div>
                   <div className="stat-label">Calcium Status</div>
-                  <div id="disp-ca-status-desc" style={{ fontSize: "11px", color: "var(--color-on-dark)" }}>Enter lab values</div>
+                  <div id="disp-ca-status-desc" style={{ fontSize: "11px", color: "var(--color-on-dark)" }}>{v.caDesc}</div>
                 </div>
-                <div id="disp-ca-status" className="stat-value" style={{ color: "var(--color-on-dark)", fontSize: "1.15rem" }}>--</div>
+                <div id="disp-ca-status" className="stat-value" style={{ color: v.caStatusColor, fontSize: "1.15rem" }}>{v.caStatus}</div>
               </div>
-              <div id="disp-ca-treatment-box" className="card-sub" style={{ fontSize: "12px" }}>
-                <strong>Clinical Action:</strong>
-                <p className="u-note">Enter Direct Ionized Calcium or Total Calcium to see real-time clinical protocol.</p>
-              </div>
+              <div id="disp-ca-treatment-box" className="card-sub" style={{ fontSize: "12px" }} dangerouslySetInnerHTML={{ __html: v.caTreatHtml }} />
             </div>
             {/* 2. Magnesium Module Card */}
             <div className="card" style={{ borderTop: "4px solid var(--signal-cyan)" }}>
@@ -1013,23 +1063,23 @@ export default function ElectrolyteHub() {
               <div className="input-group u-mb8">
                 <label htmlFor="min-mg">Serum Mg²⁺ (mg/dL)</label>
                 {' '}
-                <input type="number" id="min-mg" className="input-control-sm" style={{ fontFamily: "var(--font-mono)", fontSize: "13.5px", height: "38px", width: "100%" }} defaultValue="" step="0.1" />
+                <input type="number" id="min-mg" className={clsWithLab("input-control-sm", "min-mg")} style={{ fontFamily: "var(--font-mono)", fontSize: "13.5px", height: "38px", width: "100%" }} value={fields[fieldKey("min-mg")] ?? ""} step="0.1" onChange={(e) => setField("min-mg", e.target.value)} />
                 <div className="chip-group">
                   <span className="u-hint">Presets:</span>
                   {' '}
-                  <button type="button" className="chip-btn" data-set="min-mg" data-val="0.8">0.8</button>
+                  <button type="button" className="chip-btn" data-set="min-mg" data-val="0.8" onClick={() => setField("min-mg", "0.8")}>0.8</button>
                   {' '}
-                  <button type="button" className="chip-btn" data-set="min-mg" data-val="1.2">1.2</button>
+                  <button type="button" className="chip-btn" data-set="min-mg" data-val="1.2" onClick={() => setField("min-mg", "1.2")}>1.2</button>
                   {' '}
-                  <button type="button" className="chip-btn" data-set="min-mg" data-val="1.9">1.9</button>
+                  <button type="button" className="chip-btn" data-set="min-mg" data-val="1.9" onClick={() => setField("min-mg", "1.9")}>1.9</button>
                   {' '}
-                  <button type="button" className="chip-btn" data-set="min-mg" data-val="2.8">2.8</button>
+                  <button type="button" className="chip-btn" data-set="min-mg" data-val="2.8" onClick={() => setField("min-mg", "2.8")}>2.8</button>
                 </div>
               </div>
               <div className="input-group u-mb8">
                 <label className="radio-label" style={{ display: "inline-flex" }}>
                   {' '}
-                  <input type="checkbox" id="min-mg-arrhythmia" />
+                  <input type="checkbox" id="min-mg-arrhythmia" checked={Boolean(fields['min-mg-arrhythmia'])} onChange={(e) => setField('min-mg-arrhythmia', e.target.checked)} />
                   {' '}
                   <span>Torsades / Malignant Arrhythmia present</span>
                   {' '}
@@ -1038,14 +1088,11 @@ export default function ElectrolyteHub() {
               <div className="stat-banner" style={{ marginTop: "12px", background: "var(--color-accent-deep)", minHeight: "48px" }}>
                 <div>
                   <div className="stat-label">Magnesium Status</div>
-                  <div id="disp-mg-status-desc" style={{ fontSize: "11px", color: "var(--color-paper-2)" }}>Enter lab values</div>
+                  <div id="disp-mg-status-desc" style={{ fontSize: "11px", color: "var(--color-paper-2)" }}>{v.mgDesc}</div>
                 </div>
-                <div id="disp-mg-status" className="stat-value" style={{ color: "var(--color-on-dark)", fontSize: "1.15rem" }}>--</div>
+                <div id="disp-mg-status" className="stat-value" style={{ color: v.mgStatusColor, fontSize: "1.15rem" }}>{v.mgStatus}</div>
               </div>
-              <div id="disp-mg-treatment-box" className="card-sub" style={{ fontSize: "12px" }}>
-                <strong>Clinical Action:</strong>
-                <p className="u-note">Enter Serum Magnesium to calculate infusion rate and dosing.</p>
-              </div>
+              <div id="disp-mg-treatment-box" className="card-sub" style={{ fontSize: "12px" }} dangerouslySetInnerHTML={{ __html: v.mgTreatHtml }} />
             </div>
             {/* 3. Phosphate Module Card */}
             <div className="card" style={{ borderTop: "4px solid var(--signal-purple)" }}>
@@ -1055,33 +1102,33 @@ export default function ElectrolyteHub() {
               <div className="input-group u-mb8">
                 <label htmlFor="min-po4">Serum PO₄³⁻ (mg/dL)</label>
                 {' '}
-                <input type="number" id="min-po4" className="input-control-sm" style={{ fontFamily: "var(--font-mono)", fontSize: "13.5px", height: "38px", width: "100%" }} defaultValue="" step="0.1" />
+                <input type="number" id="min-po4" className={clsWithLab("input-control-sm", "min-po4")} style={{ fontFamily: "var(--font-mono)", fontSize: "13.5px", height: "38px", width: "100%" }} value={fields[fieldKey("min-po4")] ?? ""} step="0.1" onChange={(e) => setField("min-po4", e.target.value)} />
                 <div className="chip-group">
                   <span className="u-hint">Presets:</span>
                   {' '}
-                  <button type="button" className="chip-btn" data-set="min-po4" data-val="0.8">0.8</button>
+                  <button type="button" className="chip-btn" data-set="min-po4" data-val="0.8" onClick={() => setField("min-po4", "0.8")}>0.8</button>
                   {' '}
-                  <button type="button" className="chip-btn" data-set="min-po4" data-val="1.5">1.5</button>
+                  <button type="button" className="chip-btn" data-set="min-po4" data-val="1.5" onClick={() => setField("min-po4", "1.5")}>1.5</button>
                   {' '}
-                  <button type="button" className="chip-btn" data-set="min-po4" data-val="3.2">3.2</button>
+                  <button type="button" className="chip-btn" data-set="min-po4" data-val="3.2" onClick={() => setField("min-po4", "3.2")}>3.2</button>
                   {' '}
-                  <button type="button" className="chip-btn" data-set="min-po4" data-val="5.8">5.8</button>
+                  <button type="button" className="chip-btn" data-set="min-po4" data-val="5.8" onClick={() => setField("min-po4", "5.8")}>5.8</button>
                 </div>
               </div>
               <div className="stat-banner" style={{ marginTop: "12px", background: "var(--clin-neuro-dark)", minHeight: "48px" }}>
                 <div>
                   <div className="stat-label">Phosphate Status</div>
-                  <div id="disp-po4-status-desc" style={{ fontSize: "11px", color: "var(--clin-neuro-tint)" }}>Enter lab values</div>
+                  <div id="disp-po4-status-desc" style={{ fontSize: "11px", color: "var(--clin-neuro-tint)" }}>{v.po4Desc}</div>
                 </div>
-                <div id="disp-po4-status" className="stat-value" style={{ color: "var(--color-on-dark)", fontSize: "1.15rem" }}>--</div>
+                <div id="disp-po4-status" className="stat-value" style={{ color: v.po4StatusColor, fontSize: "1.15rem" }}>{v.po4Status}</div>
               </div>
               <div id="disp-po4-treatment-box" className="card-sub" style={{ fontSize: "12px" }}>
                 <div className="u-row">
                   <strong>Precipitation Gate:</strong>
                   {' '}
-                  <span id="disp-ca-po4-product" style={{ fontFamily: "var(--font-mono)", fontWeight: "700", color: "var(--signal-emerald)" }}>Ca × PO₄ = --</span>
+                  <span id="disp-ca-po4-product" style={{ fontFamily: "var(--font-mono)", fontWeight: "700", color: v.caPo4ProductColor }}>{v.caPo4ProductText}</span>
                 </div>
-                <p id="disp-po4-guidance" style={{ margin: "4px 0 0", color: "var(--graphite)" }}>Enter PO₄ to evaluate precipitation gate and weight-adjusted dose.</p>
+                <p id="disp-po4-guidance" style={{ margin: "4px 0 0", color: "var(--graphite)" }} dangerouslySetInnerHTML={{ __html: v.po4GuidanceHtml }} />
               </div>
             </div>
           </div>
@@ -1089,7 +1136,7 @@ export default function ElectrolyteHub() {
         {/* ═══════════════════════════════════════
            TAB 5: ACID-BASE, GAPS & EXCRETIONS
       ════════════════════════════════════════ */}
-        <div id="tab-gaps" role="tabpanel" aria-labelledby="tab-btn-gaps" className="tab-panel">
+        <div id="tab-gaps" role="tabpanel" aria-labelledby="tab-btn-gaps" className={'tab-panel' + (activeTab === 'tab-gaps' ? ' active' : '')}>
           <div className="grid-2">
             {/* Serum Anion Gap & Delta-Delta */}
             <div className="card">
@@ -1100,41 +1147,38 @@ export default function ElectrolyteHub() {
                 <div className="input-group">
                   <label htmlFor="gap-na">Serum Na⁺ (mEq/L)</label>
                   {' '}
-                  <input type="number" id="gap-na" className="input-control-sm" style={{ fontFamily: "var(--font-mono)", fontSize: "13.5px", height: "38px" }} defaultValue="" />
+                  <input type="number" id="gap-na" className={clsWithLab("input-control-sm", "gap-na")} style={{ fontFamily: "var(--font-mono)", fontSize: "13.5px", height: "38px" }} value={fields[fieldKey("gap-na")] ?? ""} onChange={(e) => setField("gap-na", e.target.value)} />
                 </div>
                 <div className="input-group">
                   <label htmlFor="gap-cl">Serum Cl⁻ (mEq/L)</label>
                   {' '}
-                  <input type="number" id="gap-cl" className="input-control-sm" style={{ fontFamily: "var(--font-mono)", fontSize: "13.5px", height: "38px" }} defaultValue="" />
+                  <input type="number" id="gap-cl" className={clsWithLab("input-control-sm", "gap-cl")} style={{ fontFamily: "var(--font-mono)", fontSize: "13.5px", height: "38px" }} value={fields[fieldKey("gap-cl")] ?? ""} onChange={(e) => setField("gap-cl", e.target.value)} />
                 </div>
                 <div className="input-group">
                   <label htmlFor="gap-hco3">Serum HCO₃⁻ (mEq/L)</label>
                   {' '}
-                  <input type="number" id="gap-hco3" className="input-control-sm" style={{ fontFamily: "var(--font-mono)", fontSize: "13.5px", height: "38px" }} defaultValue="" />
+                  <input type="number" id="gap-hco3" className={clsWithLab("input-control-sm", "gap-hco3")} style={{ fontFamily: "var(--font-mono)", fontSize: "13.5px", height: "38px" }} value={fields[fieldKey("gap-hco3")] ?? ""} onChange={(e) => setField("gap-hco3", e.target.value)} />
                 </div>
                 <div className="input-group">
                   <label htmlFor="gap-alb">Serum Albumin (g/dL)</label>
                   {' '}
-                  <input type="number" id="gap-alb" className="input-control-sm" style={{ fontFamily: "var(--font-mono)", fontSize: "13.5px", height: "38px" }} defaultValue="" step="0.1" />
+                  <input type="number" id="gap-alb" className={clsWithLab("input-control-sm", "gap-alb")} style={{ fontFamily: "var(--font-mono)", fontSize: "13.5px", height: "38px" }} value={fields[fieldKey("gap-alb")] ?? ""} step="0.1" onChange={(e) => setField("gap-alb", e.target.value)} />
                 </div>
               </div>
               <div className="stat-banner" style={{ marginTop: "12px" }}>
                 <div>
                   <div className="stat-label">Albumin-Corrected Anion Gap</div>
-                  <div id="disp-gap-interp" style={{ fontSize: "11px", color: "var(--color-on-dark)" }}>--</div>
+                  <div id="disp-gap-interp" style={{ fontSize: "11px", color: "var(--color-on-dark)" }}>{v.gapInterpText}</div>
                 </div>
-                <div id="disp-gap-corr" className="stat-value">
-                  --{' '}
-                  <span className="stat-unit">mEq/L</span>
-                </div>
+                <div id="disp-gap-corr" className="stat-value">{v.gapCorrText}</div>
               </div>
               <div className="card-sub">
                 <div className="u-row">
                   <strong style={{ fontSize: "12px" }}>Delta-Delta Ratio (ΔAG / ΔHCO₃):</strong>
                   {' '}
-                  <span id="disp-delta-ratio" style={{ fontFamily: "var(--font-mono)", fontWeight: "700", color: "var(--signal-orange)" }}>--</span>
+                  <span id="disp-delta-ratio" style={{ fontFamily: "var(--font-mono)", fontWeight: "700", color: "var(--signal-orange)" }}>{v.deltaRatioText}</span>
                 </div>
-                <p id="disp-delta-interp" style={{ fontSize: "12px", margin: "4px 0 0", color: "var(--graphite)" }}>Enter Na⁺, Cl⁻, and HCO₃⁻ to calculate Delta-Delta ratio.</p>
+                <p id="disp-delta-interp" style={{ fontSize: "12px", margin: "4px 0 0", color: "var(--graphite)" }}>{v.deltaInterpText}</p>
               </div>
             </div>
             {/* Osmolar Gap & Urine Gaps */}
@@ -1146,22 +1190,22 @@ export default function ElectrolyteHub() {
                 <div className="input-group">
                   <label htmlFor="gap-meas-osm">Measured Serum Osmolality</label>
                   {' '}
-                  <input type="number" id="gap-meas-osm" className="input-control-sm" style={{ fontFamily: "var(--font-mono)", fontSize: "13.5px", height: "38px" }} defaultValue="" />
+                  <input type="number" id="gap-meas-osm" className={clsWithLab("input-control-sm", "gap-meas-osm")} style={{ fontFamily: "var(--font-mono)", fontSize: "13.5px", height: "38px" }} value={fields[fieldKey("gap-meas-osm")] ?? ""} onChange={(e) => setField("gap-meas-osm", e.target.value)} />
                 </div>
                 <div className="input-group">
                   <label htmlFor="gap-bun">BUN (mg/dL)</label>
                   {' '}
-                  <input type="number" id="gap-bun" className="input-control-sm" style={{ fontFamily: "var(--font-mono)", fontSize: "13.5px", height: "38px" }} defaultValue="" />
+                  <input type="number" id="gap-bun" className={clsWithLab("input-control-sm", "gap-bun")} style={{ fontFamily: "var(--font-mono)", fontSize: "13.5px", height: "38px" }} value={fields[fieldKey("gap-bun")] ?? ""} onChange={(e) => setField("gap-bun", e.target.value)} />
                 </div>
                 <div className="input-group">
                   <label htmlFor="gap-glu">Glucose (mg/dL)</label>
                   {' '}
-                  <input type="number" id="gap-glu" className="input-control-sm" style={{ fontFamily: "var(--font-mono)", fontSize: "13.5px", height: "38px" }} defaultValue="" />
+                  <input type="number" id="gap-glu" className={clsWithLab("input-control-sm", "gap-glu")} style={{ fontFamily: "var(--font-mono)", fontSize: "13.5px", height: "38px" }} value={fields[fieldKey("gap-glu")] ?? ""} onChange={(e) => setField("gap-glu", e.target.value)} />
                 </div>
                 <div className="input-group">
                   <label htmlFor="gap-ethanol">Serum Ethanol (mg/dL, optional)</label>
                   {' '}
-                  <input type="number" id="gap-ethanol" className="input-control-sm" style={{ fontFamily: "var(--font-mono)", fontSize: "13.5px", height: "38px" }} defaultValue="" />
+                  <input type="number" id="gap-ethanol" className={clsWithLab("input-control-sm", "gap-ethanol")} style={{ fontFamily: "var(--font-mono)", fontSize: "13.5px", height: "38px" }} value={fields[fieldKey("gap-ethanol")] ?? ""} onChange={(e) => setField("gap-ethanol", e.target.value)} />
                 </div>
               </div>
               <div className="stat-banner" style={{ background: "var(--color-accent)", marginTop: "10px" }}>
@@ -1169,21 +1213,18 @@ export default function ElectrolyteHub() {
                   <div className="stat-label">Serum Osmolar Gap</div>
                   <div style={{ fontSize: "10px", color: "var(--color-on-dark)" }}>Normal ≤ 10 mOsm/kg</div>
                 </div>
-                <div id="disp-osm-gap" className="stat-value" style={{ color: "var(--color-on-dark)" }}>
-                  --{' '}
-                  <span className="stat-unit u-on-dark">mOsm</span>
-                </div>
+                <div id="disp-osm-gap" className="stat-value" style={{ color: "var(--color-on-dark)" }}>{v.osmGapText}</div>
               </div>
               <div className="card-sub">
                 <strong style={{ fontSize: "12px" }}>Urine Anion Gap (UAG = U_Na + U_K - U_Cl):</strong>
                 <div className="grid-3" style={{ marginTop: "6px" }}>
-                  <input aria-label="Urine sodium (mEq/L)" type="number" id="gap-u-na" className="input-control-sm" style={{ fontFamily: "var(--font-mono)", fontSize: "13px", height: "36px" }} defaultValue="" />
+                  <input aria-label="Urine sodium (mEq/L)" type="number" id="gap-u-na" className={clsWithLab("input-control-sm", "gap-u-na")} style={{ fontFamily: "var(--font-mono)", fontSize: "13px", height: "36px" }} value={fields[fieldKey("gap-u-na")] ?? ""} onChange={(e) => setField("gap-u-na", e.target.value)} />
                   {' '}
-                  <input aria-label="Urine potassium (mEq/L)" type="number" id="gap-u-k" className="input-control-sm" style={{ fontFamily: "var(--font-mono)", fontSize: "13px", height: "36px" }} defaultValue="" />
+                  <input aria-label="Urine potassium (mEq/L)" type="number" id="gap-u-k" className={clsWithLab("input-control-sm", "gap-u-k")} style={{ fontFamily: "var(--font-mono)", fontSize: "13px", height: "36px" }} value={fields[fieldKey("gap-u-k")] ?? ""} onChange={(e) => setField("gap-u-k", e.target.value)} />
                   {' '}
-                  <input aria-label="Urine chloride (mEq/L)" type="number" id="gap-u-cl" className="input-control-sm" style={{ fontFamily: "var(--font-mono)", fontSize: "13px", height: "36px" }} defaultValue="" />
+                  <input aria-label="Urine chloride (mEq/L)" type="number" id="gap-u-cl" className={clsWithLab("input-control-sm", "gap-u-cl")} style={{ fontFamily: "var(--font-mono)", fontSize: "13px", height: "36px" }} value={fields[fieldKey("gap-u-cl")] ?? ""} onChange={(e) => setField("gap-u-cl", e.target.value)} />
                 </div>
-                <p id="disp-uag-interp" style={{ fontSize: "12px", margin: "6px 0 0", color: "var(--graphite)" }}>Enter Urine Na⁺, K⁺, and Cl⁻ to calculate Urine Anion Gap.</p>
+                <p id="disp-uag-interp" style={{ fontSize: "12px", margin: "6px 0 0", color: "var(--graphite)" }}>{v.uagInterpText}</p>
               </div>
             </div>
           </div>
@@ -1198,42 +1239,42 @@ export default function ElectrolyteHub() {
               <div className="input-group">
                 <label htmlFor="fe-u-cr">Urine Cr (mg/dL)</label>
                 {' '}
-                <input type="number" id="fe-u-cr" className="input-control-sm" style={{ fontFamily: "var(--font-mono)", fontSize: "13px", height: "36px" }} defaultValue="" />
+                <input type="number" id="fe-u-cr" className={clsWithLab("input-control-sm", "fe-u-cr")} style={{ fontFamily: "var(--font-mono)", fontSize: "13px", height: "36px" }} value={fields[fieldKey("fe-u-cr")] ?? ""} onChange={(e) => setField("fe-u-cr", e.target.value)} />
               </div>
               <div className="input-group">
                 <label htmlFor="fe-s-cr">Serum Cr (mg/dL)</label>
                 {' '}
-                <input type="number" id="fe-s-cr" className="input-control-sm" style={{ fontFamily: "var(--font-mono)", fontSize: "13px", height: "36px" }} defaultValue="" step="0.1" />
+                <input type="number" id="fe-s-cr" className={clsWithLab("input-control-sm", "fe-s-cr")} style={{ fontFamily: "var(--font-mono)", fontSize: "13px", height: "36px" }} value={fields[fieldKey("fe-s-cr")] ?? ""} step="0.1" onChange={(e) => setField("fe-s-cr", e.target.value)} />
               </div>
               <div className="input-group">
                 <label htmlFor="fe-u-urea">Urine Urea (mg/dL)</label>
                 {' '}
-                <input type="number" id="fe-u-urea" className="input-control-sm" style={{ fontFamily: "var(--font-mono)", fontSize: "13px", height: "36px" }} defaultValue="" />
+                <input type="number" id="fe-u-urea" className={clsWithLab("input-control-sm", "fe-u-urea")} style={{ fontFamily: "var(--font-mono)", fontSize: "13px", height: "36px" }} value={fields[fieldKey("fe-u-urea")] ?? ""} onChange={(e) => setField("fe-u-urea", e.target.value)} />
               </div>
               <div className="input-group">
                 <label htmlFor="fe-s-urea">Serum Urea (mg/dL)</label>
                 {' '}
-                <input type="number" id="fe-s-urea" className="input-control-sm" style={{ fontFamily: "var(--font-mono)", fontSize: "13px", height: "36px" }} defaultValue="" />
+                <input type="number" id="fe-s-urea" className={clsWithLab("input-control-sm", "fe-s-urea")} style={{ fontFamily: "var(--font-mono)", fontSize: "13px", height: "36px" }} value={fields[fieldKey("fe-s-urea")] ?? ""} onChange={(e) => setField("fe-s-urea", e.target.value)} />
               </div>
               <div className="input-group">
                 <label htmlFor="fe-u-urate">Urine Urate (mg/dL)</label>
                 {' '}
-                <input type="number" id="fe-u-urate" className="input-control-sm" style={{ fontFamily: "var(--font-mono)", fontSize: "13px", height: "36px" }} defaultValue="" />
+                <input type="number" id="fe-u-urate" className={clsWithLab("input-control-sm", "fe-u-urate")} style={{ fontFamily: "var(--font-mono)", fontSize: "13px", height: "36px" }} value={fields[fieldKey("fe-u-urate")] ?? ""} onChange={(e) => setField("fe-u-urate", e.target.value)} />
               </div>
               <div className="input-group">
                 <label htmlFor="fe-s-urate">Serum Urate (mg/dL)</label>
                 {' '}
-                <input type="number" id="fe-s-urate" className="input-control-sm" style={{ fontFamily: "var(--font-mono)", fontSize: "13px", height: "36px" }} defaultValue="" step="0.1" />
+                <input type="number" id="fe-s-urate" className={clsWithLab("input-control-sm", "fe-s-urate")} style={{ fontFamily: "var(--font-mono)", fontSize: "13px", height: "36px" }} value={fields[fieldKey("fe-s-urate")] ?? ""} step="0.1" onChange={(e) => setField("fe-s-urate", e.target.value)} />
               </div>
               <div className="input-group">
                 <label htmlFor="fe-u-ca">Urine Ca (mg/dL)</label>
                 {' '}
-                <input type="number" id="fe-u-ca" className="input-control-sm" style={{ fontFamily: "var(--font-mono)", fontSize: "13px", height: "36px" }} defaultValue="" step="0.1" />
+                <input type="number" id="fe-u-ca" className={clsWithLab("input-control-sm", "fe-u-ca")} style={{ fontFamily: "var(--font-mono)", fontSize: "13px", height: "36px" }} value={fields[fieldKey("fe-u-ca")] ?? ""} step="0.1" onChange={(e) => setField("fe-u-ca", e.target.value)} />
               </div>
               <div className="input-group">
                 <label htmlFor="fe-s-ca">Serum Ca (mg/dL)</label>
                 {' '}
-                <input type="number" id="fe-s-ca" className="input-control-sm" style={{ fontFamily: "var(--font-mono)", fontSize: "13px", height: "36px" }} defaultValue="" step="0.1" />
+                <input type="number" id="fe-s-ca" className={clsWithLab("input-control-sm", "fe-s-ca")} style={{ fontFamily: "var(--font-mono)", fontSize: "13px", height: "36px" }} value={fields[fieldKey("fe-s-ca")] ?? ""} step="0.1" onChange={(e) => setField("fe-s-ca", e.target.value)} />
               </div>
             </div>
             <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))", gap: "12px", marginTop: "12px" }}>
@@ -1241,33 +1282,33 @@ export default function ElectrolyteHub() {
                 <div className="u-row">
                   <strong>FE_Na (Sodium):</strong>
                   {' '}
-                  <span id="disp-fe-na-val" style={{ fontFamily: "var(--font-mono)", fontWeight: "700", color: "var(--signal-blue)", fontSize: "14px" }}>-- %</span>
+                  <span id="disp-fe-na-val" style={{ fontFamily: "var(--font-mono)", fontWeight: "700", color: "var(--signal-blue)", fontSize: "14px" }}>{v.feNaVal}</span>
                 </div>
-                <p id="disp-fe-na-interp" style={{ fontSize: "11.5px", margin: "4px 0 0", color: "var(--graphite)" }}>Requires U_Na, S_Na, U_Cr, S_Cr</p>
+                <p id="disp-fe-na-interp" style={{ fontSize: "11.5px", margin: "4px 0 0", color: "var(--graphite)" }}>{v.feNaInterp}</p>
               </div>
               <div className="card-sub" style={{ borderLeft: "3px solid var(--signal-emerald)" }}>
                 <div className="u-row">
                   <strong>FE_Urea (Urea):</strong>
                   {' '}
-                  <span id="disp-fe-urea-val" style={{ fontFamily: "var(--font-mono)", fontWeight: "700", color: "var(--signal-emerald)", fontSize: "14px" }}>-- %</span>
+                  <span id="disp-fe-urea-val" style={{ fontFamily: "var(--font-mono)", fontWeight: "700", color: "var(--signal-emerald)", fontSize: "14px" }}>{v.feUreaVal}</span>
                 </div>
-                <p id="disp-fe-urea-interp" style={{ fontSize: "11.5px", margin: "4px 0 0", color: "var(--graphite)" }}>Requires U_Urea, S_Urea, U_Cr, S_Cr</p>
+                <p id="disp-fe-urea-interp" style={{ fontSize: "11.5px", margin: "4px 0 0", color: "var(--graphite)" }}>{v.feUreaInterp}</p>
               </div>
               <div className="card-sub" style={{ borderLeft: "3px solid var(--signal-purple)" }}>
                 <div className="u-row">
                   <strong>FE_Urate (SIADH vs CSW):</strong>
                   {' '}
-                  <span id="disp-fe-urate-val" style={{ fontFamily: "var(--font-mono)", fontWeight: "700", color: "var(--signal-purple)", fontSize: "14px" }}>-- %</span>
+                  <span id="disp-fe-urate-val" style={{ fontFamily: "var(--font-mono)", fontWeight: "700", color: "var(--signal-purple)", fontSize: "14px" }}>{v.feUrateVal}</span>
                 </div>
-                <p id="disp-fe-urate-interp" style={{ fontSize: "11.5px", margin: "4px 0 0", color: "var(--graphite)" }}>Requires U_Urate, S_Urate, U_Cr, S_Cr</p>
+                <p id="disp-fe-urate-interp" style={{ fontSize: "11.5px", margin: "4px 0 0", color: "var(--graphite)" }}>{v.feUrateInterp}</p>
               </div>
               <div className="card-sub" style={{ borderLeft: "3px solid var(--signal-amber)" }}>
                 <div className="u-row">
                   <strong>CCCR (Calcium Clearance):</strong>
                   {' '}
-                  <span id="disp-fe-cccr-val" style={{ fontFamily: "var(--font-mono)", fontWeight: "700", color: "var(--signal-amber)", fontSize: "14px" }}>--</span>
+                  <span id="disp-fe-cccr-val" style={{ fontFamily: "var(--font-mono)", fontWeight: "700", color: "var(--signal-amber)", fontSize: "14px" }}>{v.feCccrVal}</span>
                 </div>
-                <p id="disp-fe-cccr-interp" style={{ fontSize: "11.5px", margin: "4px 0 0", color: "var(--graphite)" }}>Requires U_Ca, S_Ca, U_Cr, S_Cr</p>
+                <p id="disp-fe-cccr-interp" style={{ fontSize: "11.5px", margin: "4px 0 0", color: "var(--graphite)" }}>{v.feCccrInterp}</p>
               </div>
             </div>
           </div>
@@ -1275,7 +1316,7 @@ export default function ElectrolyteHub() {
         {/* ═══════════════════════════════════════
            TAB 6: DIAGNOSTIC WORK-UP ENGINE
       ════════════════════════════════════════ */}
-        <div id="tab-workup" role="tabpanel" aria-labelledby="tab-btn-workup" className="tab-panel">
+        <div id="tab-workup" role="tabpanel" aria-labelledby="tab-btn-workup" className={'tab-panel' + (activeTab === 'tab-workup' ? ' active' : '')}>
           <div className="grid-2">
             {/* 1. Hyponatremia Wizard (Blue Theme) */}
             <div className="card" style={{ borderTop: "4px solid var(--signal-blue)" }}>
@@ -1284,40 +1325,34 @@ export default function ElectrolyteHub() {
               </div>
               <div className="decision-step u-edge-blue">
                 <h4>Step 1: Serum Tonicity</h4>
-                <select aria-label="Step 1: Serum Tonicity" id="w-na-tonicity" className="input-control-sm" style={{ height: "36px", width: "100%" }} defaultValue="hypo">
-                  <option value="hypo" data-legacy-selected>{"Hypotonic (Serum Osm < 275 mOsm/kg)"}</option>
+                <select aria-label="Step 1: Serum Tonicity" id="w-na-tonicity" className="input-control-sm" style={{ height: "36px", width: "100%" }} value={fields["w-na-tonicity"]} onChange={(e) => setField("w-na-tonicity", e.target.value)}>
+                  <option value="hypo">{"Hypotonic (Serum Osm < 275 mOsm/kg)"}</option>
                   <option value="hyper">{"Hypertonic (Serum Osm > 295 mOsm/kg — Hyperglycemia, Mannitol)"}</option>
                   <option value="iso">Isotonic / Pseudohyponatremia (Osm 275-295 — Lipids, Proteins)</option>
                 </select>
               </div>
               <div className="decision-step u-edge-blue">
                 <h4>Step 2: Urine Osmolality</h4>
-                <select aria-label="Step 2: Urine Osmolality" id="w-na-uosm" className="input-control-sm" style={{ height: "36px", width: "100%" }} defaultValue="concentrated">
-                  <option value="concentrated" data-legacy-selected>U_Osm ≥ 100 mOsm/kg (Impaired water excretion)</option>
+                <select aria-label="Step 2: Urine Osmolality" id="w-na-uosm" className="input-control-sm" style={{ height: "36px", width: "100%" }} value={fields["w-na-uosm"]} onChange={(e) => setField("w-na-uosm", e.target.value)}>
+                  <option value="concentrated">U_Osm ≥ 100 mOsm/kg (Impaired water excretion)</option>
                   <option value="dilute">{"U_Osm < 100 mOsm/kg (Polydipsia, Beer Potomania, Tea & Toast)"}</option>
                 </select>
               </div>
               <div className="decision-step u-edge-blue">
                 <h4>Step 3: Volume Status & Urine Na⁺</h4>
                 <div className="grid-2">
-                  <select aria-label="Step 3: Volume status" id="w-na-vol" className="input-control-sm" style={{ height: "36px", width: "100%" }} defaultValue="euvolemic">
-                    <option value="euvolemic" data-legacy-selected>Euvolemic (Normal)</option>
+                  <select aria-label="Step 3: Volume status" id="w-na-vol" className="input-control-sm" style={{ height: "36px", width: "100%" }} value={fields["w-na-vol"]} onChange={(e) => setField("w-na-vol", e.target.value)}>
+                    <option value="euvolemic">Euvolemic (Normal)</option>
                     <option value="hypovolemic">Hypovolemic (Dry)</option>
                     <option value="hypervolemic">Hypervolemic (Edematous)</option>
                   </select>
-                  <select aria-label="Step 3: Urine sodium" id="w-na-una" className="input-control-sm" style={{ height: "36px", width: "100%" }} defaultValue="high">
-                    <option value="high" data-legacy-selected>{"U_Na > 30 mEq/L"}</option>
+                  <select aria-label="Step 3: Urine sodium" id="w-na-una" className="input-control-sm" style={{ height: "36px", width: "100%" }} value={fields["w-na-una"]} onChange={(e) => setField("w-na-una", e.target.value)}>
+                    <option value="high">{"U_Na > 30 mEq/L"}</option>
                     <option value="low">{"U_Na < 20-30 mEq/L"}</option>
                   </select>
                 </div>
               </div>
-              <div id="disp-w-na-result" className="alert-box alert-info" style={{ marginTop: "12px" }}>
-                <div>
-                  <strong>Etiology: Euvolemic Hyponatremia</strong>
-                  <br />
-                  SIADH (Malignancy, CNS, Pulmonary, SSRIs), Hypothyroidism, Secondary Adrenal Insufficiency.
-                </div>
-              </div>
+              <div id="disp-w-na-result" className="alert-box alert-info" style={{ marginTop: "12px" }} dangerouslySetInnerHTML={{ __html: v.wNaHtml }} />
             </div>
             {/* 2. Hypernatremia Wizard (Red Theme) */}
             <div className="card" style={{ borderTop: "4px solid var(--signal-red)" }}>
@@ -1326,26 +1361,20 @@ export default function ElectrolyteHub() {
               </div>
               <div className="decision-step" style={{ borderLeftColor: "var(--signal-red)" }}>
                 <h4>Step 1: Urine Osmolality</h4>
-                <select aria-label="Step 1: Urine Osmolality" id="w-hyperna-uosm" className="input-control-sm" style={{ height: "36px", width: "100%" }} defaultValue="dilute">
-                  <option value="dilute" data-legacy-selected>{"U_Osm < 300 mOsm/kg (Diabetes Insipidus)"}</option>
+                <select aria-label="Step 1: Urine Osmolality" id="w-hyperna-uosm" className="input-control-sm" style={{ height: "36px", width: "100%" }} value={fields["w-hyperna-uosm"]} onChange={(e) => setField("w-hyperna-uosm", e.target.value)}>
+                  <option value="dilute">{"U_Osm < 300 mOsm/kg (Diabetes Insipidus)"}</option>
                   <option value="intermediate">U_Osm 300 - 800 mOsm/kg (Partial DI / Osmotic Diuresis)</option>
                   <option value="concentrated">{"U_Osm > 800 mOsm/kg (Extrarenal Loss / Sodium Overload)"}</option>
                 </select>
               </div>
               <div className="decision-step" style={{ borderLeftColor: "var(--signal-red)" }}>
                 <h4>Step 2: Desmopressin (DDAVP) Challenge Response</h4>
-                <select aria-label="Desmopressin (DDAVP) challenge response" id="w-hyperna-ddavp" className="input-control-sm" style={{ height: "36px", width: "100%" }} defaultValue="good">
-                  <option value="good" data-legacy-selected>{"> 50% Increase in U_Osm (Central DI)"}</option>
+                <select aria-label="Desmopressin (DDAVP) challenge response" id="w-hyperna-ddavp" className="input-control-sm" style={{ height: "36px", width: "100%" }} value={fields["w-hyperna-ddavp"]} onChange={(e) => setField("w-hyperna-ddavp", e.target.value)}>
+                  <option value="good">{"> 50% Increase in U_Osm (Central DI)"}</option>
                   <option value="poor">{"< 50% Increase in U_Osm (Nephrogenic DI - Lithium/HyperCa)"}</option>
                 </select>
               </div>
-              <div id="disp-w-hyperna-result" className="alert-box alert-danger" style={{ marginTop: "12px" }}>
-                <div>
-                  <strong>Etiology: Complete Central Diabetes Insipidus (CDI)</strong>
-                  <br />
-                  Neurosurgery, Pituitary lesion, Head trauma, Hypoxic injury. Treat with DDAVP + free water replacement.
-                </div>
-              </div>
+              <div id="disp-w-hyperna-result" className="alert-box alert-danger" style={{ marginTop: "12px" }} dangerouslySetInnerHTML={{ __html: v.wHyperNaHtml }} />
             </div>
           </div>
           <div className="grid-2 u-mt16">
@@ -1356,38 +1385,32 @@ export default function ElectrolyteHub() {
               </div>
               <div className="decision-step u-edge-cyan">
                 <h4>Step 1: Spot Urine K⁺/Cr Ratio (Replaces TTKG)</h4>
-                <select aria-label="Spot urine K⁺/Cr ratio" id="w-k-spot" className="input-control-sm" style={{ height: "36px", width: "100%" }} defaultValue="high">
-                  <option value="high" data-legacy-selected>Spot U_K/U_Cr ≥ 1.5 mmol/mmol (Renal K⁺ Wasting)</option>
+                <select aria-label="Spot urine K⁺/Cr ratio" id="w-k-spot" className="input-control-sm" style={{ height: "36px", width: "100%" }} value={fields["w-k-spot"]} onChange={(e) => setField("w-k-spot", e.target.value)}>
+                  <option value="high">Spot U_K/U_Cr ≥ 1.5 mmol/mmol (Renal K⁺ Wasting)</option>
                   <option value="low">{"Spot U_K/U_Cr < 1.5 mmol/mmol (Extrarenal loss / GI / Shift)"}</option>
                 </select>
               </div>
               <div className="decision-step u-edge-cyan">
                 <h4>Step 2: Blood Pressure Status</h4>
-                <select aria-label="Step 2: Blood Pressure Status" id="w-k-bp" className="input-control-sm" style={{ height: "36px", width: "100%" }} defaultValue="normal">
-                  <option value="normal" data-legacy-selected>Normal or Low BP</option>
+                <select aria-label="Step 2: Blood Pressure Status" id="w-k-bp" className="input-control-sm" style={{ height: "36px", width: "100%" }} value={fields["w-k-bp"]} onChange={(e) => setField("w-k-bp", e.target.value)}>
+                  <option value="normal">Normal or Low BP</option>
                   <option value="hypertensive">Hypertension (Renin/Aldosterone pathway)</option>
                 </select>
               </div>
               <div className="decision-step u-edge-cyan">
                 <h4>Step 3: Acid-Base & Urine Chloride</h4>
                 <div className="grid-2">
-                  <select aria-label="Step 3: Acid-base status" id="w-k-ab" className="input-control-sm" style={{ height: "36px", width: "100%" }} defaultValue="alkalosis">
-                    <option value="alkalosis" data-legacy-selected>Metabolic Alkalosis</option>
+                  <select aria-label="Step 3: Acid-base status" id="w-k-ab" className="input-control-sm" style={{ height: "36px", width: "100%" }} value={fields["w-k-ab"]} onChange={(e) => setField("w-k-ab", e.target.value)}>
+                    <option value="alkalosis">Metabolic Alkalosis</option>
                     <option value="acidosis">Metabolic Acidosis (RTA)</option>
                   </select>
-                  <select aria-label="Step 3: Urine chloride" id="w-k-ucl" className="input-control-sm" style={{ height: "36px", width: "100%" }} defaultValue="high">
-                    <option value="high" data-legacy-selected>{"U_Cl > 20 mEq/L (Chloride-Resistant)"}</option>
+                  <select aria-label="Step 3: Urine chloride" id="w-k-ucl" className="input-control-sm" style={{ height: "36px", width: "100%" }} value={fields["w-k-ucl"]} onChange={(e) => setField("w-k-ucl", e.target.value)}>
+                    <option value="high">{"U_Cl > 20 mEq/L (Chloride-Resistant)"}</option>
                     <option value="low">{"U_Cl < 15 mEq/L (Chloride-Responsive / Vomiting)"}</option>
                   </select>
                 </div>
               </div>
-              <div id="disp-w-k-result" className="alert-box alert-warning" style={{ marginTop: "12px" }}>
-                <div>
-                  <strong>Etiology: Chloride-Resistant Metabolic Alkalosis</strong>
-                  <br />
-                  Ongoing Diuretics, Gitelman Syndrome (Hypocalciuria), Bartter Syndrome (Hypercalciuria), Severe Hypomagnesemia.
-                </div>
-              </div>
+              <div id="disp-w-k-result" className="alert-box alert-warning" style={{ marginTop: "12px" }} dangerouslySetInnerHTML={{ __html: v.wKHtml }} />
             </div>
             {/* 4. Hyperkalemia Wizard (Amber Theme) */}
             <div className="card" style={{ borderTop: "4px solid var(--signal-amber)" }}>
@@ -1396,8 +1419,8 @@ export default function ElectrolyteHub() {
               </div>
               <div className="decision-step" style={{ borderLeftColor: "var(--signal-amber)" }}>
                 <h4>Step 1: Artifact & Shift Screen</h4>
-                <select aria-label="Step 1: Artifact & Shift Screen" id="w-hyperk-shift" className="input-control-sm" style={{ height: "36px", width: "100%" }} defaultValue="none">
-                  <option value="none" data-legacy-selected>No Hemolysis / True Sample</option>
+                <select aria-label="Step 1: Artifact & Shift Screen" id="w-hyperk-shift" className="input-control-sm" style={{ height: "36px", width: "100%" }} value={fields["w-hyperk-shift"]} onChange={(e) => setField("w-hyperk-shift", e.target.value)}>
+                  <option value="none">No Hemolysis / True Sample</option>
                   <option value="hemolysis">Hemolyzed sample / Fist clenching (Pseudohyperkalemia)</option>
                   <option value="shift">Acidosis / Hyperglycemia / Rhabdomyolysis (Transcellular Shift)</option>
                 </select>
@@ -1405,23 +1428,17 @@ export default function ElectrolyteHub() {
               <div className="decision-step" style={{ borderLeftColor: "var(--signal-amber)" }}>
                 <h4>Step 2: Renal Function & Spot U_K/U_Cr</h4>
                 <div className="grid-2">
-                  <select aria-label="Step 2: Renal function (GFR)" id="w-hyperk-gfr" className="input-control-sm" style={{ height: "36px", width: "100%" }} defaultValue="normal">
-                    <option value="normal" data-legacy-selected>{"Normal / Mild GFR (> 30 mL/min)"}</option>
+                  <select aria-label="Step 2: Renal function (GFR)" id="w-hyperk-gfr" className="input-control-sm" style={{ height: "36px", width: "100%" }} value={fields["w-hyperk-gfr"]} onChange={(e) => setField("w-hyperk-gfr", e.target.value)}>
+                    <option value="normal">{"Normal / Mild GFR (> 30 mL/min)"}</option>
                     <option value="low">{"Severe AKI / ESRD (eGFR < 30 mL/min)"}</option>
                   </select>
-                  <select aria-label="Step 2: Spot urine K⁺/Cr ratio" id="w-hyperk-spot" className="input-control-sm" style={{ height: "36px", width: "100%" }} defaultValue="low">
-                    <option value="low" data-legacy-selected>{"Spot U_K/U_Cr < 2.0 (Impaired secretion)"}</option>
+                  <select aria-label="Step 2: Spot urine K⁺/Cr ratio" id="w-hyperk-spot" className="input-control-sm" style={{ height: "36px", width: "100%" }} value={fields["w-hyperk-spot"]} onChange={(e) => setField("w-hyperk-spot", e.target.value)}>
+                    <option value="low">{"Spot U_K/U_Cr < 2.0 (Impaired secretion)"}</option>
                     <option value="high">{"Spot U_K/U_Cr > 2.0 (Intact secretion)"}</option>
                   </select>
                 </div>
               </div>
-              <div id="disp-w-hyperk-result" className="alert-box alert-warning" style={{ marginTop: "12px" }}>
-                <div>
-                  <strong>Etiology: Impaired Tubular K⁺ Secretion</strong>
-                  <br />
-                  Hypoaldosteronism (Type 4 RTA), RAAS inhibitors (ACEi, ARB, MRA), ENaC blockers (Trimethoprim), Calcineurin inhibitors.
-                </div>
-              </div>
+              <div id="disp-w-hyperk-result" className="alert-box alert-warning" style={{ marginTop: "12px" }} dangerouslySetInnerHTML={{ __html: v.wHyperKHtml }} />
             </div>
           </div>
           <div className="grid-2 u-mt16">
@@ -1432,31 +1449,25 @@ export default function ElectrolyteHub() {
               </div>
               <div className="decision-step" style={{ borderLeftColor: "var(--signal-purple)" }}>
                 <h4>Step 1: Modern ISE Anion Gap</h4>
-                <select aria-label="Step 1: Modern ISE Anion Gap" id="w-acido-ag" className="input-control-sm" style={{ height: "36px", width: "100%" }} defaultValue="high">
-                  <option value="high" data-legacy-selected>{"High AG (> 10 mEq/L) — GOLD MARK / MUDPILES"}</option>
+                <select aria-label="Step 1: Modern ISE Anion Gap" id="w-acido-ag" className="input-control-sm" style={{ height: "36px", width: "100%" }} value={fields["w-acido-ag"]} onChange={(e) => setField("w-acido-ag", e.target.value)}>
+                  <option value="high">{"High AG (> 10 mEq/L) — GOLD MARK / MUDPILES"}</option>
                   <option value="normal">Normal AG (≤ 10 mEq/L) — NAGMA / Hyperchloremic</option>
                 </select>
               </div>
               <div className="decision-step" style={{ borderLeftColor: "var(--signal-purple)" }}>
                 <h4>Step 2: Urine Anion Gap (UAG) & Urine pH</h4>
                 <div className="grid-2">
-                  <select aria-label="Step 2: Urine anion gap" id="w-acido-uag" className="input-control-sm" style={{ height: "36px", width: "100%" }} defaultValue="neg">
-                    <option value="neg" data-legacy-selected>{"Negative UAG (< 0) — Intact NH₄⁺ excretion"}</option>
+                  <select aria-label="Step 2: Urine anion gap" id="w-acido-uag" className="input-control-sm" style={{ height: "36px", width: "100%" }} value={fields["w-acido-uag"]} onChange={(e) => setField("w-acido-uag", e.target.value)}>
+                    <option value="neg">{"Negative UAG (< 0) — Intact NH₄⁺ excretion"}</option>
                     <option value="pos">{"Positive UAG (> 0) — Impaired NH₄⁺ excretion"}</option>
                   </select>
-                  <select aria-label="Step 2: Urine pH" id="w-acido-uph" className="input-control-sm" style={{ height: "36px", width: "100%" }} defaultValue="alk">
-                    <option value="alk" data-legacy-selected>{"Urine pH > 5.5 (Distal RTA Type 1)"}</option>
+                  <select aria-label="Step 2: Urine pH" id="w-acido-uph" className="input-control-sm" style={{ height: "36px", width: "100%" }} value={fields["w-acido-uph"]} onChange={(e) => setField("w-acido-uph", e.target.value)}>
+                    <option value="alk">{"Urine pH > 5.5 (Distal RTA Type 1)"}</option>
                     <option value="acid">{"Urine pH < 5.5 (Proximal / Type 4 RTA)"}</option>
                   </select>
                 </div>
               </div>
-              <div id="disp-w-acido-result" className="alert-box alert-info" style={{ marginTop: "12px" }}>
-                <div>
-                  <strong>Etiology: High Anion Gap Metabolic Acidosis (HAGMA)</strong>
-                  <br />
-                  Lactic acidosis, Ketoacidosis (DKA/AKA), Uremia, Toxic alcohols (Methanol/Ethylene glycol), Salicylates.
-                </div>
-              </div>
+              <div id="disp-w-acido-result" className="alert-box alert-info" style={{ marginTop: "12px" }} dangerouslySetInnerHTML={{ __html: v.wAcidoHtml }} />
             </div>
             {/* 6. Metabolic Alkalosis Wizard (Emerald Theme) */}
             <div className="card" style={{ borderTop: "4px solid var(--signal-emerald)" }}>
@@ -1465,25 +1476,19 @@ export default function ElectrolyteHub() {
               </div>
               <div className="decision-step" style={{ borderLeftColor: "var(--signal-emerald)" }}>
                 <h4>Step 1: Urine Chloride (U_Cl)</h4>
-                <select aria-label="Step 1: Urine Chloride (U_Cl)" id="w-alkalo-ucl" className="input-control-sm" style={{ height: "36px", width: "100%" }} defaultValue="low">
-                  <option value="low" data-legacy-selected>{"U_Cl < 15-20 mEq/L (Chloride-Responsive)"}</option>
+                <select aria-label="Step 1: Urine Chloride (U_Cl)" id="w-alkalo-ucl" className="input-control-sm" style={{ height: "36px", width: "100%" }} value={fields["w-alkalo-ucl"]} onChange={(e) => setField("w-alkalo-ucl", e.target.value)}>
+                  <option value="low">{"U_Cl < 15-20 mEq/L (Chloride-Responsive)"}</option>
                   <option value="high">{"U_Cl > 20-25 mEq/L (Chloride-Resistant)"}</option>
                 </select>
               </div>
               <div className="decision-step" style={{ borderLeftColor: "var(--signal-emerald)" }}>
                 <h4>Step 2: Blood Pressure & Volume</h4>
-                <select aria-label="Step 2: Blood Pressure & Volume" id="w-alkalo-bp" className="input-control-sm" style={{ height: "36px", width: "100%" }} defaultValue="normal">
-                  <option value="normal" data-legacy-selected>Normal / Low BP (Vomiting, Diuretics, Gitelman/Bartter)</option>
+                <select aria-label="Step 2: Blood Pressure & Volume" id="w-alkalo-bp" className="input-control-sm" style={{ height: "36px", width: "100%" }} value={fields["w-alkalo-bp"]} onChange={(e) => setField("w-alkalo-bp", e.target.value)}>
+                  <option value="normal">Normal / Low BP (Vomiting, Diuretics, Gitelman/Bartter)</option>
                   <option value="hypertensive">Hypertensive (Mineralocorticoid excess, Conn's, Cushing)</option>
                 </select>
               </div>
-              <div id="disp-w-alkalo-result" className="alert-box alert-success" style={{ marginTop: "12px" }}>
-                <div>
-                  <strong>Etiology: Chloride-Responsive Metabolic Alkalosis</strong>
-                  <br />
-                  Vomiting, Nasogastric suction, Remote diuretics, Dehydration. Expand volume with 0.9% NaCl Normal Saline.
-                </div>
-              </div>
+              <div id="disp-w-alkalo-result" className="alert-box alert-success" style={{ marginTop: "12px" }} dangerouslySetInnerHTML={{ __html: v.wAlkaloHtml }} />
             </div>
           </div>
           {/* 7. Interactive Calcium & Mineral Diagnostic Wizard */}
@@ -1496,51 +1501,45 @@ export default function ElectrolyteHub() {
             <div className="grid-3 u-mt10">
               <div className="decision-step u-edge-muted">
                 <h4>Step 1: Primary Calcium Disorder</h4>
-                <select aria-label="Step 1: Primary Calcium Disorder" id="w-ca-type" className="input-control-sm" style={{ height: "36px", width: "100%" }} defaultValue="hyper">
-                  <option value="hyper" data-legacy-selected>{"Hypercalcemia (iCa > 1.33 or Ca > 10.5)"}</option>
+                <select aria-label="Step 1: Primary Calcium Disorder" id="w-ca-type" className="input-control-sm" style={{ height: "36px", width: "100%" }} value={fields["w-ca-type"]} onChange={(e) => setField("w-ca-type", e.target.value)}>
+                  <option value="hyper">{"Hypercalcemia (iCa > 1.33 or Ca > 10.5)"}</option>
                   <option value="hypo">{"Hypocalcemia (iCa < 1.15 or Ca < 8.5)"}</option>
                 </select>
               </div>
               <div className="decision-step u-edge-muted">
                 <h4>Step 2: Intact PTH (pg/mL)</h4>
-                <select aria-label="Step 2: Intact PTH (pg/mL)" id="w-ca-pth" className="input-control-sm" style={{ height: "36px", width: "100%" }} defaultValue="high">
-                  <option value="high" data-legacy-selected>{"Elevated / Inappropriately Normal PTH (> 20 pg/mL)"}</option>
+                <select aria-label="Step 2: Intact PTH (pg/mL)" id="w-ca-pth" className="input-control-sm" style={{ height: "36px", width: "100%" }} value={fields["w-ca-pth"]} onChange={(e) => setField("w-ca-pth", e.target.value)}>
+                  <option value="high">{"Elevated / Inappropriately Normal PTH (> 20 pg/mL)"}</option>
                   <option value="suppressed">{"Suppressed PTH (< 15-20 pg/mL)"}</option>
                 </select>
               </div>
               <div className="decision-step u-edge-muted">
                 <h4>Step 3: CCCR / Vitamin D</h4>
-                <select aria-label="Step 3: CCCR / Vitamin D" id="w-ca-cccr" className="input-control-sm" style={{ height: "36px", width: "100%" }} defaultValue="high">
-                  <option value="high" data-legacy-selected>{"CCCR > 0.02 (Renal Ca Excretion High)"}</option>
+                <select aria-label="Step 3: CCCR / Vitamin D" id="w-ca-cccr" className="input-control-sm" style={{ height: "36px", width: "100%" }} value={fields["w-ca-cccr"]} onChange={(e) => setField("w-ca-cccr", e.target.value)}>
+                  <option value="high">{"CCCR > 0.02 (Renal Ca Excretion High)"}</option>
                   <option value="low">{"CCCR < 0.01 (Hypocalciuric / FHH pattern)"}</option>
                 </select>
               </div>
             </div>
-            <div id="disp-w-ca-result" className="alert-box alert-warning" style={{ marginTop: "10px" }}>
-              <div>
-                <strong>Etiology: Primary Hyperparathyroidism (PHPT)</strong>
-                <br />
-                Parathyroid Adenoma (85%), Hyperplasia (15%). Order Neck US / Sestamibi SPECT and refer for surgery.
-              </div>
-            </div>
+            <div id="disp-w-ca-result" className="alert-box alert-warning" style={{ marginTop: "10px" }} dangerouslySetInnerHTML={{ __html: v.wCaHtml }} />
           </div>
         </div>
         {/* ══ HIS Clinical Note Generator & Action Bar ══ */}
-        <div id="his-note-card">
+        <div id="his-note-card" ref={hisCardRef} style={{ display: hisNoteOpen ? 'block' : 'none' }}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "8px", flexWrap: "wrap", gap: "8px" }}>
             <strong style={{ fontSize: "12.5px", color: "var(--ink)" }}>Generated HIS Clinical Documentation (Smart Sparse Output)</strong>
             <div style={{ display: "flex", gap: "6px" }}>
-              <button type="button" id="btn-copy-note" className="btn btn-primary" style={{ padding: "5px 14px", fontSize: "11.5px" }}>Copy to Clipboard</button>
+              <button type="button" id="btn-copy-note" className="btn btn-primary" style={{ padding: "5px 14px", fontSize: "11.5px" }} onClick={copyHisNote}>Copy to Clipboard</button>
             </div>
           </div>
-          <textarea aria-label="Generated HIS note text" id="his-note-text" readOnly></textarea>
+          <textarea aria-label="Generated HIS note text" id="his-note-text" value={hisNote} readOnly></textarea>
         </div>
         <div className="action-bar">
-          <button type="button" id="btn-gen-note" className="btn btn-primary">Generate HIS Note</button>
+          <button type="button" id="btn-gen-note" className="btn btn-primary" onClick={generateHisNote}>Generate HIS Note</button>
           {' '}
-          <button type="button" id="btn-print" className="btn btn-secondary">Print Worksheet</button>
+          <button type="button" id="btn-print" className="btn btn-secondary" onClick={printWorksheet}>Print Worksheet</button>
           {' '}
-          <button type="button" id="btn-reset" className="btn btn-secondary">↺ Reset</button>
+          <button type="button" id="btn-reset" className="btn btn-secondary" onClick={resetAll}>↺ Reset</button>
         </div>
         {/* Clinical Evidence & Guidelines Drawer */}
         <div className="reference-card no-print" style={{ marginTop: "16px", padding: "14px 18px", background: "var(--color-paper)", border: "1px solid var(--color-rule)", borderRadius: "8px", fontSize: "12.5px", color: "var(--color-muted)" }}>
@@ -1574,7 +1573,7 @@ export default function ElectrolyteHub() {
         </div>
       </div>
       {/* Toast Notification Element */}
-      <div id="toast-msg">✓ Copied to Clipboard!</div>
+      <div id="toast-msg" style={{ display: toastMsg ? 'block' : 'none' }}>{toastMsg || '✓ Copied to Clipboard!'}</div>
       {/* ════════════════════════════════════════════════════════════
        DEDICATED A4 PRINT WORKSHEET (ACTIVATED VIA @media print)
     ═════════════════════════════════════════════════════════════ */}
@@ -1588,32 +1587,32 @@ export default function ElectrolyteHub() {
           <div>
             <strong>Patient HN:</strong>
             {' '}
-            <span id="p-hn-disp">--</span>
+            <span id="p-hn-disp">{String(fields['pt-hn'] ?? '').trim() || '....................'}</span>
             {' '}|{' '}
             <strong>Age:</strong>
             {' '}
-            <span id="p-age-disp">--</span>
+            <span id="p-age-disp">{fields['pt-age']}</span>
             {' '}yr &nbsp;|{' '}
             <strong>Sex:</strong>
             {' '}
-            <span id="p-sex-disp">--</span>
+            <span id="p-sex-disp">{(fields['pt-sex'] || 'male').toUpperCase()}</span>
             {' '}|{' '}
             <strong>Weight:</strong>
             {' '}
-            <span id="p-wt-disp">--</span>
+            <span id="p-wt-disp">{fields['pt-weight']}</span>
             {' '}kg
             <br />
             <strong>Estimated TBW:</strong>
             {' '}
-            <span id="p-tbw-disp">--</span>
+            <span id="p-tbw-disp">{v.tbwText}</span>
             {' '}L &nbsp;|{' '}
             <strong>eGFR:</strong>
             {' '}
-            <span id="p-egfr-disp">--</span>
+            <span id="p-egfr-disp">{fields['fs-egfr'] || '--'}</span>
             {' '}mL/min &nbsp;|{' '}
             <strong>Albumin:</strong>
             {' '}
-            <span id="p-alb-disp">--</span>
+            <span id="p-alb-disp">{fields.alb || '--'}</span>
             {' '}g/dL
           </div>
           <div style={{ textAlign: "right", borderLeft: "1px dashed var(--color-muted)", paddingLeft: "10px" }}>
@@ -1636,9 +1635,7 @@ export default function ElectrolyteHub() {
                 <th style={{ width: "15%" }}>Monitoring</th>
               </tr>
             </thead>
-            <tbody id="print-orders-body">
-              {/* Dynamically populated */}
-            </tbody>
+            <tbody id="print-orders-body" dangerouslySetInnerHTML={{ __html: v.printOrdersHtml }} />
           </table>
         </div>
         {/* Comprehensive Calculated Assessment Summary */}
@@ -1653,23 +1650,19 @@ export default function ElectrolyteHub() {
                 <th>Clinical Interpretation</th>
               </tr>
             </thead>
-            <tbody id="print-assess-body">
-              {/* Dynamically populated */}
-            </tbody>
+            <tbody id="print-assess-body" dangerouslySetInnerHTML={{ __html: v.printAssessHtml }} />
           </table>
         </div>
         {/* Diagnostic Decision Summary */}
         <div className="print-section">
           <div className="print-section-title">🧭 3. DIAGNOSTIC WORK-UP CONCLUSIONS</div>
-          <div id="print-workup-summary" style={{ fontSize: "9.5pt", lineHeight: "1.45" }}>
-            {/* Dynamically populated */}
-          </div>
+          <div id="print-workup-summary" style={{ fontSize: "9.5pt", lineHeight: "1.45" }} dangerouslySetInnerHTML={{ __html: v.printWorkupHtml }} />
         </div>
         <div style={{ display: "flex", justifyContent: "space-between", marginTop: "24px", fontSize: "10pt" }}>
           <div>
             <strong>Worksheet Generated:</strong>
             {' '}
-            <span id="p-time-disp">--</span>
+            <span id="p-time-disp">{printTime}</span>
             <br />
             <span style={{ fontSize: "8pt", color: "var(--color-muted)" }}>2026 Evidence-Based Critical Care Architecture</span>
           </div>

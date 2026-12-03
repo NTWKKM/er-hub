@@ -41,6 +41,9 @@ describe('Release', () => {
 
   test('the old hand-written service worker is gone (the PWA plugin generates sw.js)', () => {
     assert.equal(fs.existsSync(path.join(ROOT, 'service-worker.js')), false);
-    assert.match(read('vite.config.js'), /VitePWA\(/);
+    const vite = read('vite.config.js');
+    assert.match(vite, /VitePWA\(/);
+    assert.match(vite, /ignoreURLParametersMatching:\s*\[\s*\/\.\*\/\s*\]/);
+    assert.match(vite, /navigateFallbackDenylist:[\s\S]*orders\|tools/);
   });
 });

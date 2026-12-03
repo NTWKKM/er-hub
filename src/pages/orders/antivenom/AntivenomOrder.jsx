@@ -53,7 +53,7 @@ export function AntivenomOrder({ v2 }) {
   const v = useFieldErrors();
   const bp = useBlankPrint(false);
   const formRef = useRef(null);
-  const { range, clearAll, clearWarn, warn } = v;
+  const { range, clear: clearField, clearAll, clearWarn, warn } = v;
 
   const isHemato = f.snakeType === 'hematotoxin';
   const snakeKey = isHemato ? f.hematoSnake : f.neuroSnake;
@@ -70,12 +70,14 @@ export function AntivenomOrder({ v2 }) {
   const dt = orderDateTime(f.useTime, now);
   const hnText = v2 ? f.hn.trim() : (f.hn.trim() || '...');
 
-  // V1 checks weight and age as they are typed (non-blocking).
+  // V1 checks weight and age as they are typed (non-blocking, never steals focus).
   useEffect(() => {
     if (v2) return;
-    if (f.weight !== '' && !Number.isNaN(parseFloat(f.weight))) range('weight', f.weight, 10, 200, 'Weight ต้องอยู่ในช่วง 10–200 kg');
-    if (f.age !== '' && !Number.isNaN(parseFloat(f.age))) range('age', f.age, 1, 120, 'Age ต้องอยู่ในช่วง 1–120 ปี');
-  }, [v2, f.weight, f.age, range]);
+    if (f.weight === '' || Number.isNaN(parseFloat(f.weight))) clearField('weight');
+    else range('weight', f.weight, 10, 200, 'Weight ต้องอยู่ในช่วง 10–200 kg', { focus: false });
+    if (f.age === '' || Number.isNaN(parseFloat(f.age))) clearField('age');
+    else range('age', f.age, 1, 120, 'Age ต้องอยู่ในช่วง 1–120 ปี', { focus: false });
+  }, [v2, f.weight, f.age, range, clearField]);
 
   const edit = (patch) => { setF((p) => ({ ...p, ...(typeof patch === 'function' ? patch(p) : patch) })); bp.setBlank(false); };
   const set = (k) => (e) => edit({ [k]: e.target.type === 'checkbox' ? e.target.checked : e.target.value });

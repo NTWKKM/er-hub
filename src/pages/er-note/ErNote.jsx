@@ -134,6 +134,8 @@ export function DraftSidebar({ template }) {
   const [query, setQuery] = useState('');
   const [, setTick] = useState(0);
   const navigate = useNavigate();
+  const [params] = useSearchParams();
+  const activeDraftId = params.get('draft');
   useEffect(() => {
     const refresh = () => setTick((t) => t + 1);
     window.addEventListener(DRAFTS_EVENT, refresh);
@@ -180,6 +182,7 @@ export function DraftSidebar({ template }) {
                   if (!window.confirm('ลบ draft ' + (TEMPLATE_LABELS[d.template] || d.template) + ' — HN: ' + d.hn + '?')) return;
                   deleteDraft(d.template, d.id);
                   announceDrafts();
+                  if (d.template === template && d.id === activeDraftId) navigate(routeOf(template), { replace: true });
                 }}
               >&times;</button>
             </div>
@@ -281,11 +284,18 @@ export function noteText() {
  * lazy-created draft id in ?draft=, save on every edit, load when the draft id changes, Clear deletes.
  * Call it after the template's own effects, so their 'ernote:refresh' listeners exist when a draft loads.
  */
-export function useErNote(template, formRef) {
+export function useErNote(template, formRef, onRefresh) {
   const [params, setParams] = useSearchParams();
   const draftParam = params.get('draft');
   const currentId = useRef(draftParam);
+  const onRefreshRef = useRef(onRefresh);
+  onRefreshRef.current = onRefresh;
   const isIndex = template === 'index';
+
+  const notifyRefresh = useCallback((reason = 'load') => {
+    onRefreshRef.current?.(reason);
+    refreshTemplate();
+  }, []);
 
   const saveDraft = useCallback(() => {
     const form = formRef.current;
@@ -306,11 +316,21 @@ export function useErNote(template, formRef) {
     purgeExpiredDrafts();
     announceDrafts();
     const onVisible = () => {
-      if (document.visibilityState === 'visible' && purgeExpiredDrafts() > 0) announceDrafts();
+      if (document.visibilityState !== 'visible') return;
+      if (purgeExpiredDrafts() > 0) {
+        announceDrafts();
+        if (currentId.current && !draftInRegistry(template, currentId.current)) {
+          const form = formRef.current;
+          if (form) form.reset();
+          notifyRefresh('reset');
+          currentId.current = null;
+          setParams((p) => { const n = new URLSearchParams(p); n.delete('draft'); return n; }, { replace: true });
+        }
+      }
     };
     document.addEventListener('visibilitychange', onVisible);
     return () => document.removeEventListener('visibilitychange', onVisible);
-  }, []);
+  }, [formRef, template, setParams, notifyRefresh]);
 
   // Save after the edit's own handlers have run (a score that ticks another field is saved with it):
   // the document hears the event after React's root listener, still in the same dispatch.
@@ -346,14 +366,22 @@ export function useErNote(template, formRef) {
         writeForm(form, d);
       } catch { /* unreadable draft: open empty */ }
     }
-    refreshTemplate();
-  }, [draftParam, formRef, isIndex, template]);
+    notifyRefresh('load');
+  }, [draftParam, formRef, isIndex, template, notifyRefresh]);
 
   const copyNote = useCallback(() => {
     const text = noteText();
+    if (!navigator.clipboard || !navigator.clipboard.writeText) {
+      window.alert('คัดลอกไม่สำเร็จ กรุณาลองใหม่');
+      return;
+    }
     navigator.clipboard.writeText(text).then(() => {
       const btn = document.getElementById('copy-btn');
-      if (btn) { const t = btn.textContent; btn.textContent = 'คัดลอกแล้ว ✓'; setTimeout(() => { btn.textContent = t; }, 1200); }
+      if (btn) {
+        if (!btn.dataset.origText) btn.dataset.origText = btn.textContent;
+        btn.textContent = 'คัดลอกแล้ว ✓';
+        setTimeout(() => { btn.textContent = btn.dataset.origText || btn.textContent; }, 1200);
+      }
     }).catch(() => window.alert('คัดลอกไม่สำเร็จ กรุณาลองใหม่'));
   }, []);
 
@@ -361,14 +389,14 @@ export function useErNote(template, formRef) {
     if (!window.confirm('ล้างร่างทั้งหมด?')) return;
     const form = formRef.current;
     if (form) form.reset();
-    refreshTemplate();
+    notifyRefresh('reset');
     if (currentId.current) {
       deleteDraft(template, currentId.current);
       currentId.current = null;
       setParams((p) => { const n = new URLSearchParams(p); n.delete('draft'); return n; }, { replace: true });
     }
     announceDrafts();
-  }, [formRef, template, setParams]);
+  }, [formRef, template, setParams, notifyRefresh]);
 
   const printNote = useCallback(() => window.print(), []);
 

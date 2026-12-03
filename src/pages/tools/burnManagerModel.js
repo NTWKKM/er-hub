@@ -1,0 +1,317 @@
+import { BurnEngine } from '../../engines/burn-engine.js';
+
+export const MODEL_COL_CLASSES = {
+  '0': 'model-col-0',
+  '1': 'model-col-1',
+  '5': 'model-col-5',
+  '10': 'model-col-10',
+  '15': 'model-col-15',
+  adult: 'model-col-adult',
+};
+
+const COL_NAMES = {
+  '0': '<1y (Infant)',
+  '1': '1-4y (Toddler)',
+  '5': '5-9y (Child)',
+  '10': '10-14y',
+  '15': '15-17y (Adolescent)',
+  adult: 'Adult (≥18y)',
+};
+
+const SPECIAL_AREAS = [
+  'head_ant', 'head_post', 'hand_r_ant', 'hand_r_post', 'hand_l_ant', 'hand_l_post',
+  'foot_r_ant', 'foot_r_post', 'foot_l_ant', 'foot_l_post', 'genitalia',
+];
+
+const TIER_COLORS = {
+  NORMAL_OR_LOW: { bg: 'var(--color-paper-3)', color: 'var(--color-ink-2)', text: 'Normal (<10%)' },
+  MILD_EXPOSURE: { bg: 'var(--color-warn-soft)', color: 'var(--color-warn)', text: 'Mild (10-20%)' },
+  MODERATE: { bg: 'var(--color-warn-soft)', color: 'var(--color-warn)', text: 'Moderate (20-30%)' },
+  MODERATE_TO_SEVERE: { bg: 'var(--color-error-line)', color: 'var(--color-error)', text: 'Mod-Severe (30–40%)' },
+  SEVERE: { bg: 'var(--color-error-line)', color: 'var(--color-error)', text: 'Severe (40-60%)' },
+  LETHAL: { bg: 'var(--color-error)', color: 'var(--color-paper-2)', text: 'Lethal (>60%)' },
+};
+
+export const INITIAL_INHAL = {
+  stridor: false, retraction: false, coma: false, faceburn: false, neckburn: false,
+  enclosed: false, soot: false, singed: false, hoarseness: false, carbonaceous: false,
+};
+
+export const INITIAL_HBO = {
+  syncope: false, neuro: false, cardiac: false, acidosis: false,
+};
+
+export const INITIAL_ACCORDIONS = {
+  'sec-fluid': true,
+  'sec-airway': false,
+  'sec-toxico': false,
+  'sec-escharotomy': false,
+  'body-painter-section': false,
+};
+
+export function computeBurnView(s) {
+  const hasAge = String(s.age).trim() !== '' && Number(s.age) >= 0;
+  const age = hasAge ? Number(s.age) : 25;
+  const hasWeight = Number(s.weight) > 0;
+  const weight = hasWeight ? Number(s.weight) : 0;
+  const elapsed = Number(s.elapsed) || 0;
+  const prehospital = Number(s.prehospital) || 0;
+  const isElectrical = s.mechanism === 'electrical';
+  const hasPigmenturia = Boolean(s.pigmenturia) || isElectrical;
+  const isHypo = Boolean(s.hypotensive);
+
+  // 1. Lund-Browder
+  const col = BurnEngine.getLundBrowderAgeColumn(age);
+  const colName = COL_NAMES[col] || col;
+  const lundBadge = `Lund-Browder Bracket: ${colName}${hasAge ? '' : ' — ยังไม่ได้ระบุอายุ'}`;
+  const modelColClass = MODEL_COL_CLASSES[col] || 'model-col-adult';
+  const regionPcts = BurnEngine.getRegionPercentages(col);
+
+  const T = BurnEngine.LUND_BROWDER_TABLE;
+  const headTotal = T ? (T.head_ant[col] + T.head_post[col]).toFixed(1) : '0.0';
+  const refHead = T ? `${headTotal}% (Ant ${T.head_ant[col]}%, Post ${T.head_post[col]}%)` : '--';
+  const thighEach = T ? (T.thigh_r_ant[col] + T.thigh_r_post[col]).toFixed(1) : '0.0';
+  const refThigh = T ? `${(thighEach * 2).toFixed(1)}% (ข้างละ ${thighEach}%)` : '--';
+  const legEach = T ? (T.leg_lower_r_ant[col] + T.leg_lower_r_post[col]).toFixed(1) : '0.0';
+  const refLeg = T ? `${(legEach * 2).toFixed(1)}% (ข้างละ ${legEach}%)` : '--';
+
+  // 2. TBSA
+  const hasPaintedRegions = Object.keys(s.paintedRegions).length > 0;
+  const directVal = parseFloat(s.directTbsa);
+  const useDirectEntry = s.isDirectMode || (!hasPaintedRegions && !Number.isNaN(directVal) && directVal > 0);
+
+  let resuscitativeTbsa = 0;
+  let tbsaRes = null;
+  let deg2Badge; let deg3Badge; let deg1Badge; let showDeg31 = true;
+
+  if (useDirectEntry) {
+    resuscitativeTbsa = !Number.isNaN(directVal) ? Math.max(0, Math.min(100, directVal)) : 0;
+    deg2Badge = `Direct Entry: ${resuscitativeTbsa.toFixed(1)}%`;
+    deg3Badge = '';
+    deg1Badge = '';
+    showDeg31 = false;
+  } else {
+    tbsaRes = BurnEngine.calculateTBSA(age, s.paintedRegions);
+    resuscitativeTbsa = tbsaRes.tbsaResuscitative;
+    deg2Badge = `2nd Deg: ${tbsaRes.deg2Pct}%`;
+    deg3Badge = `3rd Deg: ${tbsaRes.deg3Pct}%`;
+    deg1Badge = `1st Deg (Excl): ${tbsaRes.deg1Pct}%`;
+  }
+
+  let severityClass = 'severity-minor';
+  if (resuscitativeTbsa >= 40) severityClass = 'severity-critical';
+  else if (resuscitativeTbsa >= 20) severityClass = 'severity-major';
+  else if (resuscitativeTbsa >= 10) severityClass = 'severity-moderate';
+
+  // 3. Fluid Resuscitation
+  const fluid = BurnEngine.calculateFluidRequirements({
+    weightKg: weight,
+    tbsaPct: resuscitativeTbsa,
+    ageYears: age,
+    isElectrical,
+    hoursElapsed: elapsed,
+    prehospitalFluidGivenMl: prehospital,
+    isHypotensive: isHypo,
+    shockBolusMlKg: s.bolusMlKg,
+  });
+
+  const capNote = (formulaRate) => `<br><strong style="color: var(--color-error);">จำกัดไว้ไม่เกิน 2 เท่าของอัตราตามแผน (สูตรคำนวณได้ ${formulaRate.toLocaleString()} mL/hr) ห้ามเร่งชดเชย ให้ titrate ตาม urine output</strong>`;
+
+  let timeRemainingHtml = isHypo
+    ? `<span style="color: var(--color-error); font-weight: 700;">ปรับเพิ่ม +25% สำหรับภาวะช็อก (Baseline: ${fluid.baselineFirst8hRate} mL/hr)</span>`
+    : (elapsed >= 8.0 ? 'อัตราชดเชยเวลาที่เหลือใน 24 ชม.' : 'เวลาที่เหลือใน 8 ชม. แรก (หักลบก่อนถึง รพ.)');
+  if (fluid.isFirst8hRateCapped) timeRemainingHtml += capNote(fluid.first8hFormulaRate);
+
+  let parklandTimeHtml = isHypo
+    ? `<span style="color: var(--color-error); font-weight: 700;">ปรับเพิ่ม +25% สำหรับภาวะช็อก (Baseline: ${fluid.parklandBaselineFirst8hRate} mL/hr)</span>`
+    : (elapsed >= 8.0 ? 'อัตราชดเชยเวลาที่เหลือใน 24 ชม.' : 'เวลาที่เหลือใน 8 ชม. แรก (หักลบก่อนถึง รพ.)');
+  if (fluid.isParklandFirst8hRateCapped) parklandTimeHtml += capNote(fluid.parklandFirst8hFormulaRate);
+
+  const lblFirst8hRate = elapsed >= 8.0
+    ? `อัตราชดเชยหลัง 8 ชม. (Catch-up: ${Math.max(1, 24 - elapsed)}h Left)`
+    : 'อัตรา 8 ชม. แรก (First 8h Rate)';
+
+  // 4. Urine Output & Titration
+  const targetUO = BurnEngine.getTargetUrineOutput(weight, age, isElectrical, hasPigmenturia);
+  const targetUoText = hasWeight
+    ? `${targetUO.targetMlKgHr} mL/kg/hr (${targetUO.targetMlHrMin}${targetUO.targetMlHrMin !== targetUO.targetMlHrMax ? '-' + targetUO.targetMlHrMax : ''} mL/hr)`
+    : '--';
+  const hasUO = String(s.measuredUo).trim() !== '';
+  const measuredUO = Number(s.measuredUo) || 0;
+  const titration = BurnEngine.getUrineOutputTitration(fluid.baselineFirst8hRate, measuredUO, targetUO, isHypo, weight, s.bolusMlKg);
+
+  let titrationClass = `titration-box ${titration.status === 'SHOCK_HYPOTENSION' ? 'alert-shock' : (titration.status === 'UNDER_RESUSCITATION' ? 'alert-under' : '')}`;
+  let titrationTitleHtml; let titrationDescHtml;
+  if (!hasWeight) {
+    titrationClass = 'titration-box alert-under';
+    titrationTitleHtml = 'กรุณาใส่น้ำหนักผู้ป่วย';
+    titrationDescHtml = 'ยังคำนวณอัตราสารน้ำ, bolus และเป้าหมายปัสสาวะไม่ได้';
+  } else if (!hasUO && !isHypo) {
+    titrationClass = 'titration-box';
+    titrationTitleHtml = 'ยังไม่ได้กรอกปริมาณปัสสาวะ';
+    titrationDescHtml = 'กรอกปริมาณปัสสาวะ 1 ชม. ล่าสุดเพื่อรับคำแนะนำปรับอัตราสารน้ำ';
+  } else if (isHypo) {
+    titrationTitleHtml = `<span style="color: var(--color-error);">ภาวะช็อก/ความดันตก: ให้ IV Fluid Bolus ทันที และปรับเพิ่มเรทสูตรหลักด้านบนเป็น ${fluid.first8hHourlyRate} mL/hr (+25%) แล้ว</span>`;
+    titrationDescHtml = `<strong>${titration.bolusAdvice}</strong><br><span style="color:var(--color-error); font-weight:600;">อัตราสารน้ำในการ์ดสูตรหลัก (Modified Brooke & Parkland) ด้านบนถูกปรับเพิ่มขึ้น +25% เรียบร้อยแล้ว (ช่วงปรับที่แนะนำ: ${titration.adjustedRateMin}-${titration.adjustedRateMax} mL/hr)</span>`;
+  } else {
+    titrationTitleHtml = titration.message;
+    titrationDescHtml = `${titration.bolusAdvice} | อัตราสารน้ำที่แนะนำ: ${titration.suggestedRate} mL/hr (ช่วงปรับ ${titration.adjustedRateMin}-${titration.adjustedRateMax} mL/hr)`;
+  }
+
+  // 5. Inhalation Injury Triage
+  const isLargeTbsa = resuscitativeTbsa > 40;
+  const inhalChecklist = {
+    stridor: s.inhal.stridor,
+    respiratoryDistress: s.inhal.retraction,
+    impairedReflexes: s.inhal.coma,
+    extensiveDeepFacialBurn: s.inhal.faceburn,
+    circumferentialNeckBurn: s.inhal.neckburn,
+    enclosedSpace: s.inhal.enclosed,
+    sootInMouthOrNose: s.inhal.soot,
+    singedNasalHair: s.inhal.singed,
+    hoarseness: s.inhal.hoarseness,
+    carbonaceousSputum: s.inhal.carbonaceous,
+    largeTbsaBurn: isLargeTbsa,
+  };
+  const inhalEval = BurnEngine.evaluateInhalationRisk(inhalChecklist);
+  let inhalStyle; let inhalTitleHtml; let inhalDescHtml; let inhalTitlePlain;
+  if (inhalEval.recommendation === 'IMMEDIATE_INTUBATION') {
+    inhalStyle = { background: 'var(--color-error-soft)', borderColor: 'var(--color-error-line)' };
+    inhalTitlePlain = 'ข้อบ่งชี้ใส่ท่อช่วยหายใจทันที (Immediate Intubation Indicated):';
+    inhalTitleHtml = `<span style="color:var(--color-error);">${inhalTitlePlain}</span>`;
+    inhalDescHtml = `<span style="color:var(--color-error);">พบอาการวิกฤต: ${inhalEval.criticalSigns.join(', ')}<br><strong>คำแนะนำ:</strong> ${inhalEval.ettRecommendation}</span>`;
+  } else if (inhalEval.recommendation === 'CLOSE_SERIAL_MONITORING_OR_EARLY_INTUBATION') {
+    inhalStyle = { background: 'var(--color-warn-soft)', borderColor: 'var(--color-warn-line)' };
+    inhalTitlePlain = 'มีความเสี่ยงสูดดมควันพิษ (High Suspicion Inhalation Injury):';
+    inhalTitleHtml = `<span style="color:var(--color-warn);">${inhalTitlePlain}</span>`;
+    inhalDescHtml = `<span style="color:var(--color-warn);">พบสัญญาณเตือน: ${inhalEval.warningSigns.join(', ')}<br>ให้ 100% Humidified O2 ทาง NRB และประเมินอาการทางเดินหายใจซ้ำทุก 15-30 นาที</span>`;
+  } else {
+    inhalStyle = { background: 'var(--color-paper-2)', borderColor: 'var(--color-rule-2)' };
+    inhalTitlePlain = 'ไม่พบสัญญาณวิกฤตของทางเดินหายใจส่วนบน:';
+    inhalTitleHtml = `<span style="color:var(--color-ink);">${inhalTitlePlain}</span>`;
+    inhalDescHtml = '<span style="color:var(--color-ink-2);">เฝ้าระวังอาการตามมาตรฐานและประเมินซ้ำเป็นระยะ</span>';
+  }
+
+  // 6. Smoke Toxicology: CO & Cyanide
+  const cohb = Number(s.cohb) || 0;
+  const isPreg = Boolean(s.pregnant);
+  const meetsCohbThresh = cohb >= (isPreg ? 15 : 25);
+  const manualHboCriteria = s.hboManual.syncope || s.hboManual.neuro || s.hboManual.cardiac || s.hboManual.acidosis;
+  const coAssessment = BurnEngine.getCOAssessment(cohb, isPreg, {
+    syncopeOrComa: inhalChecklist.impairedReflexes || s.hboManual.syncope,
+    neurologicDeficit: s.hboManual.neuro,
+    cardiacIschemia: s.hboManual.cardiac,
+    severeAcidosis: s.hboManual.acidosis,
+  });
+  const coClearance = BurnEngine.estimateCOClearanceTime
+    ? BurnEngine.estimateCOClearanceTime(cohb, 5, s.coO2 || 'nrb_100').timeFormatted
+    : '--';
+  const isHboIndicated = coAssessment.meetsHboCriteria || manualHboCriteria;
+  const coBadge = TIER_COLORS[coAssessment.severityTier] || TIER_COLORS.NORMAL_OR_LOW;
+  const coResultHtml = isHboIndicated
+    ? `<div style="background: var(--color-error-soft); border: 1.5px solid var(--color-error-line); border-radius: 6px; padding: 8px 10px; color: var(--color-error);"><strong style="display: block; font-size: var(--text-xs);">เข้าเกณฑ์ส่งพิจารณา Hyperbaric Oxygen (HBO)</strong><div style="margin-top: 2px; font-size: var(--text-xs); color: var(--color-error);">• อาการ: ${coAssessment.symptomsDescription}<br>• แผนรักษา: ให้ 100% High-Flow O2 ทันที และประสานส่งต่อศูนย์ HBO Therapy ที่ใกล้ที่สุด</div></div>`
+    : `<div style="background: var(--color-success-soft); border: 1.5px solid var(--color-success-line); border-radius: 6px; padding: 8px 10px; color: var(--color-success);"><strong style="display: block; font-size: var(--text-xs);">ยังไม่เข้าเกณฑ์ข้อบ่งชี้ส่ง HBO Therapy</strong><div style="margin-top: 2px; font-size: var(--text-xs); color: var(--color-success);">• อาการ: ${coAssessment.symptomsDescription}<br>• แผนรักษา: ให้ 100% High-Flow O2 ผ่าน Non-Rebreather Mask ต่อเนื่องจนระดับ COHb < 5-10%</div></div>`;
+
+  const cnDosing = BurnEngine.getCyanideAntidoteDosing(weight);
+  const cyanideDoseText = cnDosing.isValid
+    ? `${cnDosing.hydroxocobalaminG} g IV (${cnDosing.hydroxocobalaminMg.toLocaleString()} mg)`
+    : 'กรุณาใส่น้ำหนักผู้ป่วย';
+  const thiosulfateText = cnDosing.isValid
+    ? `${(cnDosing.sodiumThiosulfateMg / 1000).toFixed(1)} g (${cnDosing.sodiumThiosulfateMl} mL 25%)`
+    : '--';
+
+  const lactateVal = Number(s.lactate) || 0;
+  const cnPresumptive = BurnEngine.evaluatePresumptiveCyanideToxicity({
+    enclosedSpace: inhalChecklist.enclosedSpace,
+    alteredConsciousnessOrCPR: inhalChecklist.impairedReflexes || s.hboManual.syncope,
+    persistentHypotension: isHypo,
+    lactateGte10: lactateVal >= 10.0,
+    cohbGt10: cohb > 10,
+  });
+  const cnPresumptiveStyle = cnPresumptive.isPresumptiveCyanide
+    ? { background: 'var(--color-error-soft)', borderColor: 'var(--color-error-line)', color: 'var(--color-error)' }
+    : { background: 'var(--color-paper-2)', borderColor: 'var(--color-rule-2)', color: 'var(--color-ink-2)' };
+  const cnPresumptiveHtml = cnPresumptive.isPresumptiveCyanide
+    ? `<strong>เข้าเกณฑ์สงสัยพิษไซยาไนด์รุนแรง (ATLS 11th Ch 9):</strong> พบข้อบ่งชี้ ${cnPresumptive.criteriaMetCount} ข้อ (${cnPresumptive.criteriaList.join(', ')}) → แนะนำให้ <strong>Hydroxocobalamin (Cyanokit)</strong> ทันที`
+    : `<strong>เกณฑ์สงสัย ATLS 11th:</strong> เข้าเกณฑ์ ${cnPresumptive.criteriaMetCount}/5 ข้อ (ไฟไหม้ในที่ปิด + โคม่า/CPR + ช็อก + Lactate ≥8-10 + COHb >10%)`;
+
+  // 7. ABA Referral Criteria
+  const hasSpecialAreas = hasPaintedRegions && Object.keys(s.paintedRegions).some(
+    (k) => SPECIAL_AREAS.includes(k) && s.paintedRegions[k] > 0,
+  );
+  const has3rdDeg = hasPaintedRegions && Object.values(s.paintedRegions).some((deg) => deg >= 3);
+  const autoCriteria = {
+    aba_tbsa10: resuscitativeTbsa >= 10,
+    aba_special_areas: hasSpecialAreas,
+    aba_full_thickness: has3rdDeg || Boolean(tbsaRes && tbsaRes.deg3Pct > 0),
+    aba_electrical: isElectrical,
+    aba_chemical: s.mechanism === 'chemical',
+    aba_inhalation: inhalEval.recommendation !== 'OBSERVE',
+    aba_pediatric: age < 15,
+  };
+  const abaItems = (BurnEngine.ABA_REFERRAL_CRITERIA || []).map((item, idx) => {
+    const checked = s.abaManual[item.id] !== undefined
+      ? Boolean(s.abaManual[item.id])
+      : Boolean(autoCriteria[item.id]);
+    return { ...item, idx, checked };
+  });
+  const abaCount = abaItems.filter((i) => i.checked).length;
+
+  return {
+    col, colName, lundBadge, modelColClass, regionPcts, refHead, refThigh, refLeg,
+    resuscitativeTbsa, useDirectEntry, deg2Badge, deg3Badge, deg1Badge, showDeg31, severityClass,
+    fluid, hasWeight, isHypo,
+    first8hRate: hasWeight ? `${fluid.first8hHourlyRate} mL/hr` : '--',
+    total24h: hasWeight ? `${fluid.modifiedBrookeTotalMl.toLocaleString()} mL` : '--',
+    first8hTarget: hasWeight ? `${fluid.first8hTargetMl.toLocaleString()} mL` : '--',
+    next16hRate: hasWeight ? `${fluid.next16hHourlyRate} mL/hr` : '--',
+    parklandFirst8hRate: hasWeight ? `${fluid.parklandFirst8hHourlyRate} mL/hr` : '--',
+    parklandTotal: hasWeight ? `${fluid.parklandTotalMl.toLocaleString()} mL` : '--',
+    parklandFirst8hTarget: hasWeight ? `${fluid.parklandFirst8hTargetMl.toLocaleString()} mL` : '--',
+    parklandNext16hRate: hasWeight ? `${fluid.parklandNext16hHourlyRate} mL/hr` : '--',
+    shockBolusVol: hasWeight && isHypo && titration.bolusTotalMl != null ? `${titration.bolusTotalMl.toLocaleString()} mL` : '--',
+    prehospitalRate: `${fluid.prehospitalInitialRateMlHr} mL/hr`,
+    guidelineCoeff: `${fluid.guidelineCoefficient} mL/kg/%`,
+    pedsRate: `${fluid.pediatricMaintenance.hourlyRateMlHr} mL/hr`,
+    lblTotal24h: isHypo ? 'ยอดรวม 24 ชม. (แผนกู้ชีพ)' : 'ยอดรวม 24 ชม.',
+    lblFirst8hTarget: isHypo ? 'ยอด 8 ชม. แรก (รวม Bolus)' : 'ยอด 8 ชม. แรก (50%)',
+    lblFirst8hRate,
+    timeRemainingHtml, parklandTimeHtml,
+    targetUoText, titrationClass, titrationTitleHtml, titrationDescHtml,
+    isLargeTbsa, inhalStyle, inhalTitleHtml, inhalDescHtml, inhalTitlePlain,
+    hboThresholdLabel: isPreg ? 'เกณฑ์ COHb ≥15% (หญิงตั้งครรภ์)' : 'เกณฑ์ COHb ≥25%',
+    meetsCohbThresh, coClearance, coBadge, coResultHtml,
+    cyanideDoseText, thiosulfateText, cnPresumptiveStyle, cnPresumptiveHtml,
+    abaItems, abaCount,
+  };
+}
+
+export function buildBurnEmrNote(s, v, mechLabel) {
+  const weight = Number(s.weight) || 0;
+  const shockBolusNote = v.isHypo
+    ? `\n- Resuscitation Shock Bolus: Warmed LR ${Math.round(weight * s.bolusMlKg).toLocaleString()} mL (${s.bolusMlKg} mL/kg) IV in 15-30 min`
+    : '';
+  const pedsMaintenanceNote = (weight > 0 && weight <= 30)
+    ? `\n  * Pediatric Maintenance Fluid: D5LR ${v.pedsRate} (Holliday-Segar for <= 30 kg)`
+    : '';
+  return `[MNRH ED BURN RESUSCITATION NOTE]
+  - Patient: Age ${s.age} yo, Weight ${s.weight} kg
+  - Burn Mechanism: ${mechLabel} | Time post-burn: ${s.elapsed} hours | Prehospital fluid: ${s.prehospital} mL
+  - Total Resuscitative %TBSA: ${v.resuscitativeTbsa.toFixed(1)}% (2nd & 3rd Degree, Lund & Browder age-adjusted)${shockBolusNote}
+  - Fluid Resuscitation Plan:
+    * EMS Initial Rate: ${v.prehospitalRate} (ATLS Table 8-3)
+    * Modified Brooke / ATLS 11th (${v.guidelineCoeff}):
+      - Total 24h: ${v.total24h}
+      - 1st 8h / Catch-up Infusion Rate: ${v.first8hRate} (Warmed Lactated Ringer's)
+      - Next 16h Infusion Rate: ${v.next16hRate}
+    * Classic Parkland (4 mL/kg/%):
+      - Total 24h: ${v.parklandTotal}
+      - 1st 8h / Catch-up Infusion Rate: ${v.parklandFirst8hRate}
+      - Next 16h Infusion Rate: ${v.parklandNext16hRate}${pedsMaintenanceNote}
+    * Target Urine Output: ${v.targetUoText}
+  - Toxicology & Airway:
+    * Inhalation Risk: ${v.inhalTitlePlain}
+    * Carbon Monoxide: COHb ${s.cohb}% (${v.coBadge.text}) | Est. 100% O2 Clearance Time: ${v.coClearance}
+    * Cyanide Antidotes: Cyanokit ${v.cyanideDoseText} | Alt: Na Thiosulfate 25% ${v.thiosulfateText} (Lactate ${s.lactate || '--'} mmol/L)
+  - ABA 2023 Referral Criteria: ${v.abaCount}/10 ข้อ met`;
+}

@@ -25,7 +25,7 @@ describe('NIHSS V2', () => {
     setValue(cellOf(w, '1a-2'), '1');
     assert.equal(text(w, 'total-2'), '1');
   });
-  test('blank print clears the sheet for the dialog and restores it after', async () => {
+  test('blank print clears the sheet for the dialog and restores it on afterprint', async () => {
     const w = await load('tools/nihss-v2.html');
     setValue(cellOf(w, '1a-1'), '3');
     setValue(cellOf(w, '5a-1'), '4');
@@ -34,6 +34,8 @@ describe('NIHSS V2', () => {
     w.print = () => { atPrint = [cellOf(w, '1a-1').value, text(w, 'total-1')]; };
     click([...w.document.querySelectorAll('button')].find((b) => b.textContent === 'Print blank NIHSS'));
     assert.deepEqual(atPrint, ['', '']);
+    assert.equal(cellOf(w, '1a-1').value, '', 'stays blank until afterprint fires');
+    act(() => { w.dispatchEvent(new w.Event('afterprint')); });
     assert.equal(cellOf(w, '1a-1').value, '3');
     assert.equal(text(w, 'total-1'), '7');
   });

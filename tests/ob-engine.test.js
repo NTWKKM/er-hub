@@ -6,8 +6,6 @@ import {
     calcMgSO4IM,
     calcMgSO4RecurrentBolus,
     checkMgSO4Toxicity,
-    classifyBPSeverity,
-    evalSevereFeatures,
     MAINTENANCE_FORMULAS,
     DIAGNOSTIC_CRITERIA,
     MGSO4_CONC_50PCT,
@@ -216,10 +214,6 @@ describe('checkMgSO4Toxicity', () => {
         assert.ok(r.antidoteNote.includes('Calcium gluconate'));
     });
 });
-
-// ─── classifyBPSeverity ──────────────────────────────────────────────────────
-
-// ─── evalSevereFeatures ──────────────────────────────────────────────────────
 
 // ─── BP_PROTOCOLS & Engine Cross-Validation ────────────────────────────────────────
 
