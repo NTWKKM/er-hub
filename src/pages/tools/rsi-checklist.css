@@ -1,0 +1,68 @@
+.theme-neutral h1 { color: var(--color-ink-2); }
+        .theme-neutral h3 { border-bottom: 2px solid var(--color-ink-2); padding-bottom: 5px; }
+        
+        .section-card {
+            background: var(--color-surface);
+            border: 1px solid var(--color-rule-soft);
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 4px color-mix(in oklch, var(--color-ink) 5%, transparent);
+        }
+
+        .checklist-group { margin-bottom: 15px; }
+        .checklist-group h4 { margin: 0 0 10px 0; color: var(--color-accent-mid); }
+        .checkbox-item { display: flex; align-items: flex-start; gap: var(--space-xs); margin-bottom: var(--space-xs); font-size: 14px; }
+        .checkbox-item input[type="checkbox"] { margin-top: 3px; cursor: pointer; }
+
+        .flex-row { display: flex; gap: 15px; flex-wrap: wrap; }
+        .flex-col { flex: 1; min-width: 200px; }
+
+        .result-box {
+            background: var(--color-paper);
+            border-left: 4px solid var(--color-accent-mid);
+            padding: var(--space-sm);
+            border-radius: 4px;
+            margin-top: 10px;
+            font-size: 14px;
+        }
+
+        .drug-card {
+            background: var(--clin-ok-bg);
+            border: 2px solid var(--clin-ok-fill);
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 10px;
+            position: relative;
+        }
+        .drug-card.warning { background: var(--clin-warn-bg); border-color: var(--clin-warn-fill); }
+
+        .drug-title { font-size: 16px; font-weight: bold; margin-bottom: 5px; }
+        .drug-calc { font-size: 20px; font-weight: bold; color: var(--clin-ok); margin: 10px 0; }
+        .drug-card.warning .drug-calc { color: var(--clin-urgent); }
+
+        .copy-btn {
+            background: var(--color-ink-2);
+            color: var(--color-on-fill);
+            border: none;
+            padding: 5px 10px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 12px;
+        }
+        .copy-btn:hover { background: var(--color-muted); }
+
+        .radio-group { display: flex; flex-direction: column; gap: 5px; margin-bottom: 15px; }
+        
+        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+
+        /* the top bar is the heading on screen; kept for screen readers (h1, h2, h3) */
+        @media screen { .print-heading { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } }
+        @media print {
+            @page { size: A4 portrait; margin: 10mm; }
+            body { width: 100%; display: block !important; font-size: 12px; }
+            nav, .top-nav, .no-print, .copy-btn { display: none !important; }
+            .section-card { break-inside: avoid; margin-bottom: 10px; padding: 10px; box-shadow: none; border: 1px solid var(--color-print-ink); }
+            .drug-card { break-inside: avoid; border: 1px solid var(--color-print-ink); background: none; }
+            .drug-calc { color: var(--color-print-ink) !important; }
+        }
