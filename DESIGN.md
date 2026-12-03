@@ -1,8 +1,11 @@
 # Design System Guidelines
 
+> **Paths (ADR-50, v4.0.0):** the app is now React. Shared CSS moved from `shared/` and `tools/screen/` to `src/styles/`, pages are under `src/pages/`, and the top bar, action bar and validation are React components and hooks. Historical notes below may still name the old static files.
+
+
 ## 0. Portal Hub (`index.html`), Dose System
 
-The portal no longer uses the Braun palette. It runs on the Hallmark **Dose** theme (warm paper) with its accent recoloured navy by request through `shared/ui/`: `fonts.css` (self-hosted `@font-face`), `tokens.css` (OKLCH colour, type, space, motion and radius tokens), `base.css` (Floor rules: `overflow-x: clip`, `:focus-visible`, reduced motion) and `portal.css` (the page, stamped on line 1). Order pages and tools keep their own systems below until they are redesigned.
+The portal no longer uses the Braun palette. It runs on the Hallmark **Dose** theme (warm paper) with its accent recoloured navy by request through `src/styles/ui/`: `fonts.css` (self-hosted `@font-face`), `tokens.css` (OKLCH colour, type, space, motion and radius tokens), `base.css` (Floor rules: `overflow-x: clip`, `:focus-visible`, reduced motion) and `portal.css` (the page, stamped on line 1). Order pages and tools keep their own systems below until they are redesigned.
 
 - **Tokens:** paper `--color-paper` `oklch(95% 0.007 88)`, surface `--color-surface` (white), ink `--color-ink` `oklch(21% 0.03 260)`, muted `--color-muted`, hairline `--color-rule`, navy accent `--color-accent` `oklch(36% 0.1 262)` (focus, the open search button, the update button), pale navy `--color-accent-soft` `oklch(90% 0.04 255)`; paper tints `--color-paper-2/3` lean the same hue. No green. No signal orange and no red on the portal: the fixed order carries priority, not colour.
 - **Type:** `--font-display` Inter Tight 700 (Sarabun for Thai), `--font-body` Sarabun 400/700, `--font-outlier` JetBrains Mono 500 for codes (`01`, `T3`), version and `V1`/`V2`. The theme's own faces (Schibsted Grotesk, Instrument Sans, DM Mono) are swapped for these because the PWA must work offline under CSP `font-src 'self'` and needs Thai glyphs.
@@ -18,7 +21,7 @@ The portal no longer uses the Braun palette. It runs on the Hallmark **Dose** th
 
 ### Order Action Bar (`#order-action-bar`, all 11 standing orders)
 
-`ED_COMPONENTS.injectActionBar(cfg)` in `shared/components.js`, styled by `shared/ui/action-bar.css` (imports the portal's `tokens.css`; navy accent). Each order page links the stylesheet and mounts the bar on `DOMContentLoaded` behind a `typeof … === 'function'` guard, so an older cached `components.js` leaves the page's own buttons in place.
+The `ActionBar` component (`src/components/ActionBar.jsx`), styled by `src/styles/ui/action-bar.css` (imports the portal's `tokens.css`; navy accent). Each order renders it with its Clear, blank-form and Print handlers; the page's own buttons are gone (ADR-50).
 
 - **Layout:** fixed to the bottom of the screen, paper with a hairline top edge. Left: `Clear` (text button). Middle: a polite status line (`#oab-status`). Right: the page's blank-form buttons (`Blank order`, `Blank NIHSS`, `Blank PDF`, `Original PDF`) as outline buttons, then `Print order` (`#oab-print`, navy, printer icon, 44px). Under 40rem the primary takes a full-width row. Hidden in print.
 - **Proxy mode** (rt-PA V1/V2, NSTEMI V1/V2, Antivenom V1/V2): `Print order` clicks the page's own button (`#form-print-btn` or `#create-order-btn`), so every validation, unusual-weight confirm and print guard runs unchanged. The bar mirrors that button's `disabled` state (MutationObserver) and shows `cfg.disabledHint` (rt-PA: `Enter HN and weight to print`).
@@ -30,7 +33,7 @@ The portal no longer uses the Braun palette. It runs on the Hallmark **Dose** th
 
 ### One System Across Every Page (2026-11-29)
 
-Order pages and tools now share the portal's tokens. `shared/base.css` begins with `@import url("./ui/tokens.css")` and maps every legacy name onto them, so pages keep their layout and markup but take the navy system:
+Order pages and tools now share the portal's tokens. `src/styles/base.css` begins with `@import url("./ui/tokens.css")` and maps every legacy name onto them, so pages keep their layout and markup but take the navy system:
 
 | Legacy token | Now |
 | --- | --- |
@@ -40,15 +43,15 @@ Order pages and tools now share the portal's tokens. `shared/base.css` begins wi
 | `--stroke-primary`, `--cardiac-primary`, `--success-primary` (and `-hover`) | navy `--color-accent` / `--color-accent-deep`; the blue stroke, red cardiac and green print themes are one navy theme |
 | `--font-ui` | `--font-body` (Sarabun; Inter Tight for display) |
 
-- **Top bar (`ED_COMPONENTS.injectNavBar`, `header.top-nav`, `shared/ui/top-bar.css`):** the portal's bar: solid navy `--bar-bg` `oklch(29% 0.085 264)` (deeper than the accent, so it never reads as a button), 56px minimum, logo 36px with no plate (`docs/logo-top-bar.png`, transparent, cropped to the mark, cross filled white). All bar colours are `--bar-*` tokens (`-ink`, `-ink-2`, `-muted`, `-rule`, `-hover`, `-active`, `-focus`); in print they return to paper and ink. Home link (`.nav-home`: chevron, logo, `MNRH-ED Hub`), hairline, page name (`h1.nav-title`, display 700), guideline and version under it (`.nav-detail`, `--bar-muted` `--text-xs`), then version and `Online` / `Offline` as on the portal. `.nav-inner` lines up with the page's content: pages set `--bar-max` when theirs is not 1100px, and `--page-pad` for the body padding the bar breaks out of. At 900px and below: chevron, logo, short title; pages with `data-bar-source` on `body` (MgSO4, Burn, ABX, Resus) keep the source line. At 40rem the app version hides. rt-PA, NSTEMI, Antivenom and NIHSS carry a V1/V2 switch (`.nav-switch`, two links, `aria-current` on the open version in the portal's colours) beside the version text; the name then drops `V2`. A switch is stored in `er-hub-ver-<key>`, so the portal row follows, and asks first when the user has entered data, since nothing is carried over. The bar is the only page heading on screen; a heading the printed sheet needs is `@media screen` hidden.
+- **Top bar (`TopBar` in `src/components/TopBar.jsx`, `header.top-nav`, `src/styles/ui/top-bar.css`):** the portal's bar: solid navy `--bar-bg` `oklch(29% 0.085 264)` (deeper than the accent, so it never reads as a button), 56px minimum, logo 36px with no plate (`docs/logo-top-bar.png`, transparent, cropped to the mark, cross filled white). All bar colours are `--bar-*` tokens (`-ink`, `-ink-2`, `-muted`, `-rule`, `-hover`, `-active`, `-focus`); in print they return to paper and ink. Home link (`.nav-home`: chevron, logo, `MNRH-ED Hub`), hairline, page name (`h1.nav-title`, display 700), guideline and version under it (`.nav-detail`, `--bar-muted` `--text-xs`), then version and `Online` / `Offline` as on the portal. `.nav-inner` lines up with the page's content: pages set `--bar-max` when theirs is not 1100px, and `--page-pad` for the body padding the bar breaks out of. At 900px and below: chevron, logo, short title; pages with `data-bar-source` on `body` (MgSO4, Burn, ABX, Resus) keep the source line. At 40rem the app version hides. rt-PA, NSTEMI, Antivenom and NIHSS carry a V1/V2 switch (`.nav-switch`, two links, `aria-current` on the open version in the portal's colours) beside the version text; the name then drops `V2`. A switch is stored in `er-hub-ver-<key>`, so the portal row follows, and asks first when the user has entered data, since nothing is carried over. The bar is the only page heading on screen; a heading the printed sheet needs is `@media screen` hidden.
 - **Controls:** inputs take a `--color-muted` edge and a navy focus ring; `.btn` uses `--radius-input` (10px); `.container` uses `--radius-card` (14px) and `--shadow-card`.
-- **Page literals:** `#007BFF`, `#0056b3`, `#1e3c72`, `#2a5298`, the nav gradient and the rt-PA green `#24963e`/`#1e7e34` are replaced with tokens in `orders/*.html`, `tools/*.html` and `shared/rtpa-order.css`. Pages that redefined `--paper`, `--ink`, `--graphite`, `--rule` or `--font-ui` locally (Electrolyte, Score Hub, Resus Timer, NIHSS V2, ABX) now inherit the shared values; Electrolyte and Score Hub use navy for their accent role.
-- **Tool screens (`tools/screen/tokens.css`, MgSO4 and Burn):** paper, ink, rule, accent, focus, fonts, radii and card shadow match the portal; the OB and Burn accents are navy. Burn depth grades (`--color-deg1..3`) and warn, error and success tiers are unchanged.
+- **Page literals:** `#007BFF`, `#0056b3`, `#1e3c72`, `#2a5298`, the nav gradient and the rt-PA green `#24963e`/`#1e7e34` are replaced with tokens in `orders/*.html`, `tools/*.html` and `src/styles/rtpa-order.css`. Pages that redefined `--paper`, `--ink`, `--graphite`, `--rule` or `--font-ui` locally (Electrolyte, Score Hub, Resus Timer, NIHSS V2, ABX) now inherit the shared values; Electrolyte and Score Hub use navy for their accent role.
+- **Tool screens (`src/styles/screen/tokens.css`, MgSO4 and Burn):** paper, ink, rule, accent, focus, fonts, radii and card shadow match the portal; the OB and Burn accents are navy. Burn depth grades (`--color-deg1..3`) and warn, error and success tiers are unchanged.
 - **Kept on purpose:** red, amber and green that carry clinical meaning (contraindications, `.clinical-warning`, field errors, risk badges, drip safety tiers, burn depth), the printed A4 output, and ER NOTE's own stylesheet (Asset Isolation Rule); its bar repeats the `top-bar.css` rules on its own `--bar-*` tokens in `er-note.css`.
 
 ### Machine-Made Tells Removed (2026-11-29, Hallmark polish)
 
-Check stamp on line 1 of `shared/base.css`. Rules for orders and tools from here on:
+Check stamp on line 1 of `src/styles/base.css`. Rules for orders and tools from here on:
 
 - **No emoji as icons on screen.** Buttons, tabs, `<summary>`, labels and warning boxes carry words; colour and the box carry the warning. Use an inline SVG with `aria-hidden="true"` where an icon earns its place (the search magnifier, same path as the portal's). Exceptions: ☐ / ☑ in printed orders, warnings inside the printed A4 grid, plain-text EMR and clipboard notes, and the rt-PA `⚠ Max dose capped` badge, pinned by tests.
 - **No `transition: all`.** List the properties; animate `transform` and `opacity`, never `width` (the Resus cycle bar uses `scaleX`).
@@ -61,14 +64,14 @@ Check stamp on line 1 of `shared/base.css`. Rules for orders and tools from here
 ### Contrast Steps (2026-12-01)
 
 - **Screen:** paper 95%, paper-2 94.5%, paper-3 90%, `--color-rule` 77%, `--color-rule-soft` 84% (inner dividers, quiet card edges), `--color-muted` 43% (OKLCH lightness). Cards and fields are `--color-surface` on paper. Do not use `--color-paper-2/3` or `--color-accent-soft` as an edge.
-- **Print:** an `@media print` block at the end of `shared/ui/tokens.css`, `tools/screen/tokens.css` and near the top of `er-note.css` restores the lighter values. Change screen contrast in the first block only.
+- **Print:** an `@media print` block at the end of `src/styles/ui/tokens.css`, `src/styles/screen/tokens.css` and near the top of `er-note.css` restores the lighter values. Change screen contrast in the first block only.
 - **Dark panels:** secondary text is `--color-on-dark`; never `--color-rule`, `--color-muted` or an `-edge` token.
 - **Edge tokens are for edges.** A filled band uses `-tint` or `--clin-danger-band`.
 - **Disabled controls** keep readable text: `--color-paper-3` ground, `--color-muted` text (Resus adds a dashed edge), no opacity fade.
 
 ### Clinical Semantic Tokens (2026-11-29)
 
-Every colour in orders and tools goes through a token. `shared/ui/tokens.css` adds a second `:root` block:
+Every colour in orders and tools goes through a token. `src/styles/ui/tokens.css` adds a second `:root` block:
 
 | Family | Meaning | Steps |
 | --- | --- | --- |
@@ -83,9 +86,9 @@ Plus `--color-surface` (card white, faintly tinted), `--color-on-fill` (text on 
 - **Rules:** text on a light ground uses a family's base or `-deep`; white text sits on base or darker, never on `-fill`. Pale tinted backgrounds keep their hue (`-bg`); warm greys (Braun paper, rules) map to the neutral paper and rule tokens. Pure black is print ink.
 - **Page tokens:** local `:root` names (`--accent-red`, `--brand-green`, `--signal-amber`, `--alert-red-text`, `--safety-*`) now point at the `--clin-*` family their name says (amber is warn, orange is urgent); `--rule-dark` is `--color-muted`.
 - **Field edges:** every text field, select and textarea on a `base.css` page draws its edge in `--color-muted` (3:1), except error and invalid states.
-- **ER NOTE** keeps its own copies of these tokens in `er-note.css` (Asset Isolation Rule), plus `--anat-*` for the wound illustration's skin layers. Home Medication uses them through `er-note.css`. NIHSS (print sheet) links `shared/ui/tokens.css` and keeps its cream and `--font-sheet`.
+- **ER NOTE** keeps its own copies of these tokens in `er-note.css` (Asset Isolation Rule), plus `--anat-*` for the wound illustration's skin layers. Home Medication uses them through `er-note.css`. NIHSS (print sheet) links `src/styles/ui/tokens.css` and keeps its cream and `--font-sheet`.
 - **Spacing:** padding, margin and gap values equal to a `--space-*` step use the token.
-- **rt-PA V1 and V2 (2026-11-30 polish):** every page colour is a token: `--clin-*`, `--color-surface` for the card and on-screen order sheet, and page-level `--rtpa-*` in each page's `:root` (`--rtpa-canvas #ECECEE`, `--rtpa-card-edge #D8D8DC`, `--rtpa-dose-edge #C9C6B8`, `--rtpa-dose-ink #55524B`, `--rtpa-total-bg #FEF08A`, `--rtpa-push #0066CC`, `--rtpa-drip #187C2B`). Tests assert the token names and their values. The blank-form buttons read `Blank Order` and `Blank NIHSS` (no printer emoji). Below 420px the V1 dose buttons put the cap on its own line (`.dose-name` over `.dose-max`). `shared/rtpa-order.css` carries the Hallmark stamp.
+- **rt-PA V1 and V2 (2026-11-30 polish):** every page colour is a token: `--clin-*`, `--color-surface` for the card and on-screen order sheet, and page-level `--rtpa-*` in each page's `:root` (`--rtpa-canvas #ECECEE`, `--rtpa-card-edge #D8D8DC`, `--rtpa-dose-edge #C9C6B8`, `--rtpa-dose-ink #55524B`, `--rtpa-total-bg #FEF08A`, `--rtpa-push #0066CC`, `--rtpa-drip #187C2B`). Tests assert the token names and their values. The blank-form buttons read `Blank Order` and `Blank NIHSS` (no printer emoji). Below 420px the V1 dose buttons put the cap on its own line (`.dose-name` over `.dose-max`). `src/styles/rtpa-order.css` carries the Hallmark stamp.
 - **Kept as a literal, pinned by tests:** ABX `--surface-card: #ffffff`.
 - **Heparin:** the bleeding-risk checklist shows every item (no inner scroll box hiding contraindications).
 
@@ -93,7 +96,7 @@ Plus `--color-surface` (card white, faintly tinted), `--color-on-fill` (text on 
 
 ### Color Palette
 
-*Note: superseded for screen by "One System Across Every Page" above; the hex values below are the historical Braun palette, now mapped onto `shared/ui/tokens.css`.*
+*Note: superseded for screen by "One System Across Every Page" above; the hex values below are the historical Braun palette, now mapped onto `src/styles/ui/tokens.css`.*
 
 - **Background:** `#f0f2f5` (Clinical order sheets screen background) | Warm grey `#ebe7df` (Portal homepage background / Paper — deepened from previous `#f4f2ec` for richer Braun surface warmth)
 - **Container Background:** `#ffffff` (Card background / worksheets)
@@ -158,11 +161,11 @@ Custom properties declared under `:root` in `base.css` for standing-order form p
 
 | Component | Role / Target | States & Props |
 | --- | --- | --- |
-| **Portal List Row** | Superseded by § 0 (`.row` in `shared/ui/portal.css`). | See § 0. |
+| **Portal List Row** | Superseded by § 0 (`.row` in `src/styles/ui/portal.css`). | See § 0. |
 | **Portal V1/V2 Control** | Replaces the 3D flip card. Two toggle buttons (`.ver-btn`) per dual-version item; a press selects, the row opens the selected one. | See § 0. |
 | **Form Headers / In-page Titles** | None on screen on orders and tools: the top bar is the single page heading. Printed sheets that hide the bar keep their own (`.screen-head`, `.title-bar`, `.print-title`, `.print-heading`). | N/A |
-| **Top Navigation Bar** | `ED_COMPONENTS.injectNavBar(homeHref, logoSrc, title, shortTitle)`. `title` is `Name — guideline \| Version x.y`: `splitTitle()` puts the name in the `h1` (use the portal row name) and the rest, without the `MNRH-ED` prefix, in `.nav-detail`. `parseTitle()` makes the short title (drops `Standing Order`, `Protocol`, `FAST TRACK` and similar; a `V2` name does not repeat its version) unless `shortTitle` is given. `#nav-ver-text` reads `CACHE_VERSION` and `CACHE_DATE` (cached as `er-hub-cached-version`). | `shared/ui/top-bar.css`, see section 0. Each page decides whether it prints: orders, worksheets and ER NOTE hide it; Score Hub, ABX, TB and Drip print it as their heading. |
-| **rt-PA Live Order (V1/V2)** | `shared/rtpa-order.css`. Form row: `.action-button-row` pairs `#form-print-btn` (Print Order, printer SVG, `.btn-calculate` #007BFF, `flex: 3`) with outline `#clear-btn` (`flex: 1`); Blank Order / Blank NIHSS row below. Inline `.error-msg` under HN and weight (`aria-invalid`, `aria-describedby`). Results: full-width `#preview-toggle-btn` (Live Preview / Hide Preview, rotating chevron) above `#print-area`; sticky bottom `.sticky-print-bar` with `#print-btn` shows only while the preview is open. Pages 2–4 use `.chk-sq` / `.chk-circle` CSS boxes and cloned header logos. | **Collapsed** (default, screen only): `#print-area` and sticky bar hidden; Page 1–4 DOM still live. **Incomplete**: both Print buttons disabled (#6c757d, 55% opacity). **Print**: `.is-order-incomplete` / `.is-print-unauthorized` replace the order with a bordered warning; `.is-blank-print` prints the blank sheet. |
+| **Top Navigation Bar** | `<TopBar title shortTitle versions>` (through `PageShell`). `title` is `Name — guideline \| Version x.y`: `splitTitle()` puts the name in the `h1` (use the portal row name) and the rest, without the `MNRH-ED` prefix, in `.nav-detail`. `parseTitle()` makes the short title (drops `Standing Order`, `Protocol`, `FAST TRACK` and similar; a `V2` name does not repeat its version) unless `shortTitle` is given. `#nav-ver-text` shows the app version and build date (`src/lib/version.js`). | `src/styles/ui/top-bar.css`, see section 0. Each page decides whether it prints: orders, worksheets and ER NOTE hide it; Score Hub, ABX, TB and Drip print it as their heading. |
+| **rt-PA Live Order (V1/V2)** | `src/styles/rtpa-order.css`. Form row: `.action-button-row` pairs `#form-print-btn` (Print Order, printer SVG, `.btn-calculate` #007BFF, `flex: 3`) with outline `#clear-btn` (`flex: 1`); Blank Order / Blank NIHSS row below. Inline `.error-msg` under HN and weight (`aria-invalid`, `aria-describedby`). Results: full-width `#preview-toggle-btn` (Live Preview / Hide Preview, rotating chevron) above `#print-area`; sticky bottom `.sticky-print-bar` with `#print-btn` shows only while the preview is open. Pages 2–4 use `.chk-sq` / `.chk-circle` CSS boxes and cloned header logos. | **Collapsed** (default, screen only): `#print-area` and sticky bar hidden; Page 1–4 DOM still live. **Incomplete**: both Print buttons disabled (#6c757d, 55% opacity). **Print**: `.is-order-incomplete` / `.is-print-unauthorized` replace the order with a bordered warning; `.is-blank-print` prints the blank sheet. |
 | **Field Error State** | Red border highlight for empty/invalid required fields. | `.field-error` class: `border-color: #c0392b; box-shadow: 0 0 5px rgba(192,57,43,0.4)`. |
 | **Fibrinolytic / Drug Card** | Card layout to select drugs. | `.selected` (Red border + light red BG), `.hover` (Muted red border), Default (Light gray border) |
 | **Print Order Grid** | 5-column grid mapping to hospital medical chart layout. | `grid-template-columns: 2fr 1fr 3fr 1fr 3fr;` |
@@ -192,7 +195,7 @@ Screen-only button (`.btn-rescue-tips`, outline, full width) below the Blank Ord
 - **Accessible Names:** Every visible form control has an accessible name. Prefer `<label for="id">` (or a wrapping `<label>`) when visible label text exists; otherwise add a descriptive `aria-label` that names the clinical item and, for repeated cells (NIHSS assessments, Home Medication quantities), the column or drug (e.g. `NIHSS 5a. แขนซ้าย — score, assessment 2`, `Amoxicillin syrup quantity`). Enforced by `tests/a11y-label-guard.test.js`.
 - **Focus Indicators:** Interactive inputs feature a clear outline focus state (`border-color: #c0392b` or `#007bff` with `box-shadow` glow).
 - **Contrasts:** Minimum contrast ratio of 4.5:1 maintained for clinical text labels.
-- **Form Validation:** Non-blocking validation via `ED_VALIDATE` (`shared/form-validate.js`). Inline `.field-error` + `.inline-error-msg` for field-level errors. `.clinical-warning` banner for safety alerts (SK contraindication, absolute CI). Zero `alert()` calls in `orders/*.html` (ER NOTE and NIHSS are a separate, decoupled subsystem and use native `alert()`/`confirm()` — see Asset Isolation Rule).
+- **Form Validation:** Non-blocking validation via `useFieldErrors` (`src/lib/useFieldErrors.jsx`). Inline `.field-error` + `.inline-error-msg` for field-level errors. `.clinical-warning` banner for safety alerts (SK contraindication, absolute CI). Zero `alert()` calls in the orders (`src/pages/orders/`) (ER NOTE and NIHSS are a separate, decoupled subsystem and use native `alert()`/`confirm()` — see Asset Isolation Rule).
 
 ### Printing Constraints (A4 Layout)
 
@@ -218,7 +221,7 @@ Screen-only button (`.btn-rescue-tips`, outline, full width) below the Blank Ord
 
 ## 5. NIHSS Score Tool Visual Language
 
-The NIHSS tool (`tools/nihss.html`) is a standalone stroke severity scoring worksheet. It uses the cream/paper design system (not the dark glassmorphism of ER NOTE), through inline `<style>`. V1 and V2 load `shared/components.js` for the top bar only; V1 has no `shared/base.css`, neither has `shared/form-validate.js`. The sheet's `.title-bar` prints; on screen it and the toolbar's home link show only when the top bar was not inserted.
+The NIHSS tool (`/tools/nihss`, `/tools/nihss-v2`) is a standalone stroke severity scoring worksheet. It uses the cream/paper design system (not the dark glassmorphism of ER NOTE), through inline `<style>`. V1 and V2 use the shared top bar only; V1 mounts no `src/styles/base.css`.js`. The sheet's `.title-bar` prints; on screen it and the toolbar's home link show only when the top bar was not inserted.
 
 ### Design Tokens (NIHSS)
 
@@ -269,7 +272,7 @@ The NIHSS tool (`tools/nihss.html`) is a standalone stroke severity scoring work
 
 ## 6. ER NOTE Tool Visual Language
 
-The ER NOTE tool (`tools/er-note/`) is a separate clinical-note worksheet family. It deliberately does **not** reuse the standing-order `shared/base.css`, `shared/components.js`, or `shared/form-validate.js` contracts; its visual language and behaviour are self-contained in `er-note.css` and `er-note.js`.
+The ER NOTE tool (`src/pages/er-note/`) is a separate clinical-note worksheet family. It deliberately does **not** reuse the standing-order base stylesheet, top bar component or validation; its visual language and behaviour are self-contained in `src/styles/er-note.css` and `src/pages/er-note/`.
 
 ### Design Tokens (ER NOTE)
 
@@ -334,7 +337,7 @@ The ER NOTE tool (`tools/er-note/`) is a separate clinical-note worksheet family
 - **Print:** `window.print()` with an `@media print` stylesheet that inverts the dark UI to black-on-white, removes nav/tab/action/patient-strip/sidebar elements, and prints each card as a clean section.
 - **Clear:** `form.reset()` + removes the current draft key + registry entry after confirmation.
 - **Template calculators:** Score logic (qSOFA/SIRS, HEART, Alvarado, etc.) is embedded directly in each template file and updates read-only `.score-box` / `.hint` elements in real time.
-- **Investigation/Treatment modules:** `ErNote.renderInvestigation(container, template)` and `ErNote.renderTreatment(container, template)` render structured checkbox groups + free-text from per-template presets defined in `er-note.js`. `loadDraft()` is deferred via `setTimeout` so these containers exist before draft values are restored.
+- **Investigation/Treatment modules:** `<Investigation template>` and `<Treatment template>` (`src/pages/er-note/ErNote.jsx`) render structured checkbox groups + free-text from per-template presets defined in `er-note.js`. `loadDraft()` is deferred via `setTimeout` so these containers exist before draft values are restored.
 - **Vital→Score auto-link (sepsis):** Typing vital sign values in the compact vitals row auto-checks corresponding SIRS checkboxes and auto-selects NEWS2/MEWS radio bands. Auto-linked radios carry a `data-auto-linked` flag so manual user selections are preserved — the auto-link only overrides previously auto-linked selections, never manual ones. The `updateScores()` function calls `autoLinkVitals()` before computing totals.
 - **Float status box (sepsis):** A fixed top-right box shows overall sepsis risk (LOW/MEDIUM/HIGH) plus 3 per-score rows (SIRS, NEWS2, MEWS) with per-score risk color coding. `updateFloatStatus()` determines the overall risk level: SIRS ≥2 + high NEWS2/MEWS → HIGH; SIRS ≥2 → MEDIUM; medium NEWS2/MEWS → MEDIUM; otherwise LOW. Each score row gets an `s-risk-*` class (green/amber/red) based on its own severity. All score boxes in the form also get `risk-*` classes (SIRS: ≥2 high, 1 medium; NEWS2/MEWS per their existing thresholds).
 - **Float status box (mammalian-bite):** A fixed top-right box shows overall bite risk (LOW/MEDIUM/HIGH) plus 3 rows: Rabies (No PEP/Vax/RIG+Vax), Tetanus (None/Booster/Td+TIG), WHO Category (I/II/III). `updateBiteFloatStatus()` reads the rabies and tetanus plan text to determine per-row urgency: RIG+Vaccine → high, Vaccine-only → medium, No PEP/None → low. Overall = highest of the two. Called from `updateRabies()` and `updateTetanus()` on every input change.
@@ -342,7 +345,7 @@ The ER NOTE tool (`tools/er-note/`) is a separate clinical-note worksheet family
 
 ### Asset Isolation Rule
 
-ER NOTE pages must not import `shared/base.css`, `shared/components.js`, or `shared/form-validate.js`. Shared style and behaviour are provided only by the local `tools/er-note/er-note.css` and `tools/er-note/er-note.js` files. This keeps the narrative-note UX decoupled from the standing-order print/action-bar lifecycle.
+ER NOTE pages must not use `src/styles/base.css`, the order components or `useFieldErrors`. Shared style and behaviour come only from `src/styles/er-note.css` and `src/pages/er-note/`, which keeps the narrative-note UX decoupled from the standing-order print and action-bar lifecycle.
 
 ## 7. Standalone Tools Visual Language & Behavior
 
@@ -365,9 +368,9 @@ Standalone worksheets located directly in `tools/` (e.g., `nihss.html`, `Urgent-
 - **Dynamic Medication Tracker**: Live Epinephrine 3–5 min countdown pill with auto-updating color status (green <3m, amber 3–5m, flashing red >5m). Antiarrhythmic (Amiodarone/Lidocaine) max dose clamping and special resuscitation medication quick logs.
 - **Collapsible Clinical Drawers**: Interactive accessible accordions (`role="button"`, `tabindex="0"`, `aria-expanded`) for (1) Resuscitation Drug Indications Guide, (2) 5 H's & 5 T's Diagnostic Checklist, and (3) Post-Cardiac Arrest Care Protocol (Part 11) with auto-open on ROSC.
 - **Timeline & EMR Export**: Real-time event log with timestamps, quick-event text input, undo function, one-click EMR summary copying, and clean black-and-white A4 print stylesheet.
-### Tool Screen System (`tools/screen/`)
+### Tool Screen System (`src/styles/screen/`)
 
-Hallmark-redesigned app screens (`tools/mgso4-calculator.html`, `tools/burn-manager.html`) share `tools/screen/tool-screen.css`, which imports `tokens.css` (colour, type, space, motion tokens in OKLCH, filled from the Braun palette above) and `base.css` (Floor rules: `overflow-x: clip`, instant `:focus-visible`, reduced-motion fallback). They still load `shared/base.css` for fonts and the injected nav.
+Hallmark-redesigned app screens (`tools/mgso4-calculator.html`, `tools/burn-manager.html`) share `tools/screen/tool-screen.css`, which imports `tokens.css` (colour, type, space, motion tokens in OKLCH, filled from the Braun palette above) and `base.css` (Floor rules: `overflow-x: clip`, instant `:focus-visible`, reduced-motion fallback). They still load `src/styles/base.css` for fonts and the injected nav.
 
 - **Palette**: paper `oklch(93% 0.012 85)` (≈ `#ebe7df`), paper-2 surfaces, ink `oklch(22% 0 0)`, one accent per screen set by `[data-screen]`: OB brick `oklch(46% 0.12 30)`, Burn flame `oklch(54% 0.17 45)`. Status colours (`--color-error`, `--color-warn`, `--color-success` with `-soft`/`-line` variants) carry state only. Burn depth swatches use `--color-deg1/2/3`.
 - **Type**: Inter Tight + Sarabun, one family; fixed 1.2 ratio scale; labels sentence case, never tracked capitals; figures in tabular numerals, never mono.

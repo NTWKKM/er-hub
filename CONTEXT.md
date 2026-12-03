@@ -435,3 +435,23 @@ Similarly, standalone tools in `tools/` (like `nihss.html` and `Urgent-Clinic-Ho
 - **Not changed**: epinephrine dose and ceiling, IV fluid volume, adult dose tables, reference files in `docs/`.
 - **Open**: TCA at pH ≥ 7.45 (ADR-48) still awaits the physician. PALS weight-based doses in the Resus Timer and the infant ETT sizes in RSI are from general knowledge and need checking against the hospital's PALS card (acknowledged by the physician).
 - **Accepted** (2026-12-02): famotidine as the only pediatric H2 blocker; UK and CHOP sources for pediatric anaphylaxis doses.
+
+## ADR-50: React Single-Page App on Vite (2026-12-03)
+
+- **Context**: The hub was 33 static pages with inline scripts and a hand-written service worker. Every move between pages reloaded the document and its scripts, and the network-first service worker revalidated code on each navigation, so the hub felt slow on the ED network. The physician asked for React (or similar) for a smoother hub that still deploys to GitHub Pages, and chose a full rewrite over an incremental one.
+- **Decision**:
+  1. One React single-page app built with Vite, hash routes (`#/orders/rtpa`), one lazy chunk per page, every chunk fetched in the background after the first screen. GitHub Actions builds and publishes `dist/` to Pages (`.github/workflows/deploy.yml`).
+  2. Offline through `vite-plugin-pwa`: hashed chunks, fonts and the referenced source PDFs are precached; a new deploy waits for the user's **Update**. The app version is `package.json` `version`, shown with the build date; `CACHE_VERSION` is gone.
+  3. Every former page path forwards to its route (bookmarks, QR codes, `?print-blank-direct=true`), and `index.html?order=` still opens an order.
+  4. A page mounts its own stylesheets only while it is on screen, so the different page systems never mix.
+  5. Orders, the portal, drip, NIHSS, MgSO4 and RSI are React state. TB, electrolyte, burn, antimicrobial, score hub, resus timer and home medication keep their original, tested DOM script, run on the React-rendered page with a cleanup on unmount; ER NOTE keeps its score scripts the same way, with React owning drafts and the sidebar. These pages can move to React state one at a time.
+  6. Clinical engines are ES modules in `src/engines/`, unchanged in content. ER NOTE drafts keep schema v2 and their storage keys, so drafts open after the upgrade.
+  7. Tests run on Vitest and render the real pages in jsdom; tests of the retired static architecture were removed and replaced by guards over every rendered route.
+- **Behaviour changes**, each reviewed against the static page:
+  - Antivenom V1: a filled order ticks ☑ NPO and ☑ Record vital signs, as the form's markup intended; the static page showed ☐ after its blank-first load.
+  - Antivenom V2: a missing indication shows the non-blocking warning banner instead of `alert()` (no `alert()` in orders).
+  - NIHSS V1: a text examiner signature is no longer cleared when the field loses focus.
+  - Portal: an inherited name such as `toString` in the stored recent list is ignored.
+  - ER NOTE: the investigation, treatment and narrative free-text fields and the draft search have accessible names.
+- **Not changed**: every dose, formula, threshold, printed wording and layout. Each page's text was compared word for word with the static page at load (the only differences are whitespace between SVG text nodes in the burn body map and the mammalian bite illustration).
+- **Open**: moving the DOM-script pages to React state; the GitHub Pages source must be switched to GitHub Actions in the repository settings before the first deploy.
