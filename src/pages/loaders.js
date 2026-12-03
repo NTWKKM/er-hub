@@ -15,4 +15,6 @@ export const PAGE_LOADERS = {
   '/tools/mgso4-calculator': () => import('./tools/Mgso4Calculator.jsx'),
   '/tools/rsi-checklist': () => import('./tools/RsiChecklist.jsx'),
   '/tools/drip-calculator': () => import('./tools/DripCalculator.jsx'),
+  '/tools/nihss': () => import('./tools/NihssV1.jsx'),
+  '/tools/nihss-v2': () => import('./tools/NihssV2.jsx'),
 };
