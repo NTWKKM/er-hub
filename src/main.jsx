@@ -1,3 +1,4 @@
+import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { App } from './App.jsx';
 import { LEGACY_ORDER_SLUGS } from './route-table.js';
@@ -25,6 +26,8 @@ if ('caches' in window && !controllerUrl.endsWith('/service-worker.js')) {
     .catch(() => {});
 }
 
-// No StrictMode: several tools run their original DOM script once per page (src/pages/tools/scripts),
-// and StrictMode's development double-mount would run those scripts twice on the same DOM.
-createRoot(document.getElementById('root')).render(<App />);
+createRoot(document.getElementById('root')).render(
+  <StrictMode>
+    <App />
+  </StrictMode>,
+);
