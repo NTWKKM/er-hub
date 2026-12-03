@@ -685,11 +685,12 @@ export function mount() {
 
   function copyPrescriptionNote() {
       const noteText = document.getElementById('clinical-note-text').textContent || document.getElementById('clinical-note-text').innerText;
+      if (!navigator.clipboard || !navigator.clipboard.writeText) return;
       navigator.clipboard.writeText(noteText).then(() => {
           const toast = document.getElementById('toast');
           toast.style.display = 'block';
           setTimeout(() => toast.style.display = 'none', 2500);
-      });
+      }).catch(() => {});
   }
 
   const weightInput = document.getElementById('tb-weight');

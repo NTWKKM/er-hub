@@ -134,6 +134,8 @@ export function DraftSidebar({ template }) {
   const [query, setQuery] = useState('');
   const [, setTick] = useState(0);
   const navigate = useNavigate();
+  const [params] = useSearchParams();
+  const activeDraftId = params.get('draft');
   useEffect(() => {
     const refresh = () => setTick((t) => t + 1);
     window.addEventListener(DRAFTS_EVENT, refresh);
@@ -180,6 +182,7 @@ export function DraftSidebar({ template }) {
                   if (!window.confirm('ลบ draft ' + (TEMPLATE_LABELS[d.template] || d.template) + ' — HN: ' + d.hn + '?')) return;
                   deleteDraft(d.template, d.id);
                   announceDrafts();
+                  if (d.template === template && d.id === activeDraftId) navigate(routeOf(template), { replace: true });
                 }}
               >&times;</button>
             </div>
@@ -306,11 +309,21 @@ export function useErNote(template, formRef) {
     purgeExpiredDrafts();
     announceDrafts();
     const onVisible = () => {
-      if (document.visibilityState === 'visible' && purgeExpiredDrafts() > 0) announceDrafts();
+      if (document.visibilityState !== 'visible') return;
+      if (purgeExpiredDrafts() > 0) {
+        announceDrafts();
+        if (currentId.current && !draftInRegistry(template, currentId.current)) {
+          const form = formRef.current;
+          if (form) form.reset();
+          refreshTemplate();
+          currentId.current = null;
+          setParams((p) => { const n = new URLSearchParams(p); n.delete('draft'); return n; }, { replace: true });
+        }
+      }
     };
     document.addEventListener('visibilitychange', onVisible);
     return () => document.removeEventListener('visibilitychange', onVisible);
-  }, []);
+  }, [formRef, template, setParams]);
 
   // Save after the edit's own handlers have run (a score that ticks another field is saved with it):
   // the document hears the event after React's root listener, still in the same dispatch.
@@ -351,9 +364,17 @@ export function useErNote(template, formRef) {
 
   const copyNote = useCallback(() => {
     const text = noteText();
+    if (!navigator.clipboard || !navigator.clipboard.writeText) {
+      window.alert('คัดลอกไม่สำเร็จ กรุณาลองใหม่');
+      return;
+    }
     navigator.clipboard.writeText(text).then(() => {
       const btn = document.getElementById('copy-btn');
-      if (btn) { const t = btn.textContent; btn.textContent = 'คัดลอกแล้ว ✓'; setTimeout(() => { btn.textContent = t; }, 1200); }
+      if (btn) {
+        if (!btn.dataset.origText) btn.dataset.origText = btn.textContent;
+        btn.textContent = 'คัดลอกแล้ว ✓';
+        setTimeout(() => { btn.textContent = btn.dataset.origText || btn.textContent; }, 1200);
+      }
     }).catch(() => window.alert('คัดลอกไม่สำเร็จ กรุณาลองใหม่'));
   }, []);
 

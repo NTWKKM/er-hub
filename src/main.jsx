@@ -15,8 +15,11 @@ import './styles/app.css';
   if (slug) window.history.replaceState(null, '', window.location.pathname + '#/orders/' + slug);
 })();
 
-// Caches of the hand-written service worker (er-hub-v1 … v146) are not used any more.
-if ('caches' in window) {
+// Caches of the hand-written service worker (er-hub-v1 … v146) are removed only once
+// the legacy service-worker.js is no longer controlling the page, so offline fallback
+// stays intact until the user activates the new sw.js.
+const controllerUrl = navigator.serviceWorker?.controller?.scriptURL || '';
+if ('caches' in window && !controllerUrl.endsWith('/service-worker.js')) {
   caches.keys()
     .then((keys) => Promise.all(keys.filter((k) => /^er-hub-v\d+$/.test(k)).map((k) => caches.delete(k))))
     .catch(() => {});

@@ -110,7 +110,8 @@ export default function RsiChecklist() {
     document.querySelectorAll('.drug-card').forEach((card) => {
       out += `- ${card.querySelector('.drug-title').textContent}: ${card.querySelector('.drug-calc').textContent.replace('→', '->')}\n`;
     });
-    navigator.clipboard.writeText(out).then(() => window.alert('Copied to clipboard!'));
+    if (!navigator.clipboard || !navigator.clipboard.writeText) return;
+    navigator.clipboard.writeText(out).then(() => window.alert('Copied to clipboard!')).catch(() => {});
   };
 
   return (
@@ -404,7 +405,7 @@ export default function RsiChecklist() {
                     <label className="checkbox-item">
                       <input type="checkbox" />
                       {' '}Sedation initiated{' '}
-                      <a href="../orders/sedation.html" target="_blank">(Link to Sedation Order)</a>
+                      <a href="#/orders/sedation" target="_blank" rel="noopener">(Link to Sedation Order)</a>
                     </label>
                     {' '}
                     <label className="checkbox-item">

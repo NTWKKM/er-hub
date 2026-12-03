@@ -1080,9 +1080,10 @@ export function mount() {
 
   document.getElementById('btn-copy-note').addEventListener('click', () => {
       const text = document.getElementById('his-note-text').value;
+      if (!navigator.clipboard || !navigator.clipboard.writeText) return;
       navigator.clipboard.writeText(text).then(() => {
           showToast('✓ HIS Note Copied to Clipboard!');
-      });
+      }).catch(() => {});
   }, { signal });
 
   // ═══════════════════════════════════════

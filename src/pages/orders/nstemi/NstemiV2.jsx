@@ -7,6 +7,7 @@ import { CLINICAL_ENGINE } from '../../../engines/clinical-engine.js';
 import { NSTEMI_ANTICOAG } from '../../../engines/nstemi-anticoag.js';
 import { orderDateTime } from '../../../lib/format.js';
 import { useBlankPrint, BLANK_DATE_TIME } from '../../../lib/useBlankPrint.js';
+import { usePrintBlankDirect } from '../../../lib/usePrintBlankDirect.js';
 import { ORDER_SHEETS } from '../sheets.js';
 import pageCss from './nstemi-v2.css?inline';
 import {
@@ -137,8 +138,10 @@ export default function NstemiV2() {
   const clear = () => {
     v.clearAll();
     setF(INITIAL);
-    bp.setBlank(false);
+    bp.setBlank(true);
+    document.getElementById('hn')?.focus();
   };
+  usePrintBlankDirect(bp.printBlank);
 
   return (
     <PageShell

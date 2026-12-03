@@ -1,0 +1,147 @@
+// @vitest-environment jsdom
+/**
+ * Regression suite for React migration review findings:
+ * ResusTimer hash-link guard, NSTEMI/Antivenom live validation focus & clear,
+ * RSI Checklist Sedation route, NSTEMI V2 blank print & Clear, Heparin titration clear,
+ * ER NOTE expired-draft form reset, TopBar VersionSwitch guard, and rt-PA print-guard CSS.
+ */
+import { describe, test, afterAll } from 'vitest';
+import assert from 'node:assert/strict';
+import { act } from 'react';
+import { load, unload, $, text, set, click, flush } from './helpers/page.jsx';
+import { parseTitle, splitTitle } from '../src/components/TopBar.jsx';
+
+afterAll(unload);
+
+describe('ResusTimer hash-anchor guard', () => {
+  test('clicking ดูข้อบ่งชี้ prevents default hash navigation and opens the drug guide drawer', async () => {
+    const w = await load('tools/resus-timer.html');
+    const link = w.document.querySelector('a[href="#drug-guide-drawer"]');
+    assert.ok(link);
+    const ev = new w.MouseEvent('click', { bubbles: true, cancelable: true });
+    act(() => { link.dispatchEvent(ev); });
+    assert.equal(ev.defaultPrevented, true, 'must prevent HashRouter from navigating to #drug-guide-drawer');
+    assert.ok($(w, 'drug-guide-drawer').querySelector('.drawer-body').classList.contains('open'));
+  });
+});
+
+describe('NSTEMI V1 & Antivenom V1 non-stealing live validation', () => {
+  test('NSTEMI V1 does not steal focus from #age when #weight is out of range, and clears error when emptied', async () => {
+    const w = await load('orders/nstemi.html');
+    set(w, 'weight', '5');
+    await flush(10);
+    assert.ok($(w, 'weight').classList.contains('field-error'));
+
+    $(w, 'age').focus();
+    set(w, 'age', '65');
+    await flush(10);
+    assert.equal(w.document.activeElement, $(w, 'age'), 'typing in age must not yank focus back to weight');
+
+    set(w, 'weight', '');
+    await flush(10);
+    assert.equal($(w, 'weight').classList.contains('field-error'), false, 'clearing weight clears the error');
+  });
+
+  test('Antivenom V1 does not steal focus from #age when #weight is out of range, and clears error when emptied', async () => {
+    const w = await load('orders/antivenom.html');
+    set(w, 'weight', '5');
+    await flush(10);
+    assert.ok($(w, 'weight').classList.contains('field-error'));
+
+    $(w, 'age').focus();
+    set(w, 'age', '40');
+    await flush(10);
+    assert.equal(w.document.activeElement, $(w, 'age'));
+
+    set(w, 'weight', '');
+    await flush(10);
+    assert.equal($(w, 'weight').classList.contains('field-error'), false);
+  });
+});
+
+describe('RSI Checklist Sedation link', () => {
+  test('links to hash route #/orders/sedation instead of ../orders/sedation.html', async () => {
+    const w = await load('tools/rsi-checklist.html');
+    const link = [...w.document.querySelectorAll('a')].find((a) => /Sedation Order/i.test(a.textContent));
+    assert.ok(link);
+    assert.equal(link.getAttribute('href'), '#/orders/sedation');
+  });
+});
+
+describe('NSTEMI V2 blank print & Clear', () => {
+  test('?print-blank-direct=true triggers blank print on NSTEMI V2', async () => {
+    const w = await load('orders/nstemi-v2.html', { search: '?print-blank-direct=true' });
+    await flush(80);
+    assert.equal(w.prints.length, 1);
+  });
+
+  test('Clear resets NSTEMI V2 sheet to blank template (no default Killip Class I)', async () => {
+    const w = await load('orders/nstemi-v2.html');
+    set(w, 'hn', '123456');
+    set(w, 'weight', '70');
+    click($(w, 'oab-clear'));
+    assert.match(text(w, 'p-killip'), /\.\.\./);
+    assert.doesNotMatch(text(w, 'p-killip'), /Class I/);
+  });
+});
+
+describe('Heparin Clear', () => {
+  test('Clear resets aPTT titration inputs as well as initial dosing fields', async () => {
+    const w = await load('orders/heparin.html');
+    set(w, 'aptt-ratio', '2.5');
+    set(w, 'current-rate-ml', '12');
+    click($(w, 'oab-clear'));
+    assert.equal($(w, 'aptt-ratio').value, '');
+    assert.equal($(w, 'current-rate-ml').value, '');
+  });
+});
+
+describe('ER NOTE expired draft DOM reset', () => {
+  test('visibilitychange after 24 h expiry clears #ernote-hn from the open form', async () => {
+    const w = await load('tools/er-note/general-er-note.html');
+    set(w, 'ernote-hn', '7771234');
+    const id = w.ErNote.getCurrentDraftId();
+    assert.ok(id);
+
+    const reg = JSON.parse(w.localStorage.getItem('ernote-registry'));
+    reg.drafts[0].updatedAt = Date.now() - (25 * 60 * 60 * 1000);
+    w.localStorage.setItem('ernote-registry', JSON.stringify(reg));
+
+    Object.defineProperty(w.document, 'visibilityState', { value: 'visible', configurable: true });
+    act(() => { w.document.dispatchEvent(new w.Event('visibilitychange')); });
+
+    assert.equal($(w, 'ernote-hn').value, '', 'expired patient HN must be wiped from the visible form');
+    assert.equal(w.ErNote.getCurrentDraftId(), null);
+  });
+});
+
+describe('TopBar & VersionSwitch', () => {
+  test('parseTitle and splitTitle format guideline titles cleanly', () => {
+    assert.equal(parseTitle('STEMI Standing Order — MNRH-ED | Version 2.1').titleShort, 'STEMI V2.1');
+    assert.deepEqual(splitTitle('NSTEMI Standing Order — MNRH-ED Guideline: ESC 2023 | V2'), {
+      name: 'NSTEMI Standing Order',
+      detail: 'ESC 2023, V2',
+    });
+  });
+
+  test('switching V1 to V2 after entering data asks window.confirm and stays if declined', async () => {
+    const w = await load('orders/nstemi.html');
+    set(w, 'hn', '111222');
+    let prompted = false;
+    w.confirm = () => { prompted = true; return false; };
+    const v2Link = w.document.querySelector('.nav-switch-link[data-ver="v2"]');
+    assert.ok(v2Link);
+    click(v2Link);
+    assert.equal(prompted, true, 'must prompt before discarding entered patient data');
+    assert.equal($(w, 'hn').value, '111222');
+  });
+});
+
+describe('rt-PA print-guard CSS', () => {
+  test('mounted stylesheets hide #print-area / .stroke-page under @media print when incomplete or unauthorized', async () => {
+    const w = await load('orders/rtpa-v2.html');
+    const css = [...w.document.querySelectorAll('style[data-page-style]')].map((st) => st.textContent).join('\n');
+    assert.match(css, /@media print[\s\S]*is-order-incomplete[\s\S]*display:\s*none/);
+    assert.match(css, /@media print[\s\S]*is-print-unauthorized[\s\S]*display:\s*none/);
+  });
+});

@@ -7,14 +7,19 @@ import { docUrl } from './assets.js';
 export function usePrintBlankDirect(printBlank) {
   const [params] = useSearchParams();
   const done = useRef(false);
+  const fnRef = useRef(printBlank);
+  fnRef.current = printBlank;
   const direct = params.get('print-blank-direct') === 'true';
   useEffect(() => {
     if (!direct || done.current) return;
-    done.current = true;
     // After the page has painted, so the blank template is what prints.
-    const id = setTimeout(() => printBlank(), 50);
+    const id = setTimeout(() => {
+      if (done.current) return;
+      done.current = true;
+      fnRef.current();
+    }, 50);
     return () => clearTimeout(id);
-  }, [direct, printBlank]);
+  }, [direct]);
   return direct;
 }
 

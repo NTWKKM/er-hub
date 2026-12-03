@@ -87,18 +87,18 @@ export function mount() {
   }, { signal });
 
   // Action buttons handlers
-  window.clearNote = function() {
+  function clearNote() {
     if (confirm('ต้องการล้างข้อมูลทั้งหมดหรือไม่?')) {
       document.getElementById('er-form').reset();
       try { localStorage.removeItem(storageKey); } catch(e) {}
     }
-  };
+  }
 
-  window.printNote = function() {
+  function printNote() {
     window.print();
-  };
+  }
 
-  window.printBlank = function() {
+  function printBlank() {
     const saved = {};
     // Save and clear all text/number inputs
     document.querySelectorAll('input[type="text"], input[type="number"]').forEach(el => {
@@ -110,21 +110,23 @@ export function mount() {
         saved[el.id] = el.checked;
         el.checked = false;
     });
-  
+
+    const restore = () => {
+      document.querySelectorAll('input[type="text"], input[type="number"]').forEach(el => {
+          if (saved[el.id] !== undefined) el.value = saved[el.id];
+      });
+      document.querySelectorAll('input[type="checkbox"]').forEach(el => {
+          if (saved[el.id] !== undefined) el.checked = saved[el.id];
+      });
+    };
+    window.addEventListener('afterprint', restore, { once: true, signal });
+
     // Trigger print
     window.print();
-  
-    // Restore all inputs
-    document.querySelectorAll('input[type="text"], input[type="number"]').forEach(el => {
-        if (saved[el.id] !== undefined) el.value = saved[el.id];
-    });
-    document.querySelectorAll('input[type="checkbox"]').forEach(el => {
-        if (saved[el.id] !== undefined) el.checked = saved[el.id];
-    });
-  };
+  }
 
   // Custom clipboard note compiler optimized for this checkbox checklist
-  window.copyNote = function() {
+  function copyNote() {
     var lines = [];
     var hn = document.getElementById('ernote-hn') ? document.getElementById('ernote-hn').value.trim() : '';
     if (hn) lines.push('HN: ' + hn, '');
@@ -263,24 +265,47 @@ export function mount() {
     if (doctor) lines.push('', 'แพทย์ผู้สั่งการรักษา: ' + doctor);
 
     var text = lines.join('\n').trim() || '(no content)';
+    if (!navigator.clipboard || !navigator.clipboard.writeText) {
+      alert('คัดลอกไม่สำเร็จ กรุณาลองใหม่');
+      return;
+    }
     navigator.clipboard.writeText(text).then(function() {
       var btn = document.getElementById('copy-btn');
       if (btn) {
-        var t = btn.textContent;
+        if (!btn.dataset.origText) btn.dataset.origText = btn.textContent;
         btn.textContent = 'คัดลอกแล้ว ✓';
-        setTimeout(function() { btn.textContent = t; }, 1200);
+        setTimeout(function() { btn.textContent = btn.dataset.origText || btn.textContent; }, 1200);
       }
     }).catch(function() {
       alert('คัดลอกไม่สำเร็จ กรุณาลองใหม่');
     });
-  };
+  }
+
+  // Purge expired draft if the tab stays open across a 24 h shift boundary.
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState !== 'visible') return;
+    let saved = null;
+    try { saved = localStorage.getItem(storageKey); } catch(e) {}
+    if (!saved) return;
+    try {
+      const parsed = JSON.parse(saved);
+      const age = Date.now() - Number(parsed && parsed.savedAt);
+      if (!parsed || !parsed.fields || !(age >= 0 && age < DRAFT_TTL_MS)) {
+        try { localStorage.removeItem(storageKey); } catch (_) {}
+        const form = document.getElementById('er-form');
+        if (form) form.reset();
+      }
+    } catch (_) {
+      try { localStorage.removeItem(storageKey); } catch (__) {}
+    }
+  }, { signal });
 
   // Run on load
   loadDraft();
   readyQueue.forEach((fn) => fn());
 
   // Page functions stay reachable as globals, as on the static page (console, tests)
-  const exposed = { saveDraft, loadDraft };
+  const exposed = { saveDraft, loadDraft, clearNote, printNote, printBlank, copyNote };
   Object.assign(window, exposed);
 
   const handlers = {

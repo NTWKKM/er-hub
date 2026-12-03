@@ -1,7 +1,7 @@
-import { useCallback, useState } from 'react';
-import { flushSync } from 'react-dom';
+import { useState } from 'react';
 import { Link } from 'react-router';
 import { PageShell } from '../../components/PageShell.jsx';
+import { useBlankPrint } from '../../lib/useBlankPrint.js';
 import { usePrintBlankDirect } from '../../lib/usePrintBlankDirect.js';
 import topBarCss from '../../styles/ui/top-bar.css?inline';
 import pageCss from './nihss-v1.css?inline';
@@ -12,20 +12,17 @@ import { nihssTotals, clampNihss } from './nihssModel.js';
 
 export default function NihssV1() {
   const [cells, setCells] = useState({});
-  const [blank, setBlank] = useState(false);
+  const bp = useBlankPrint(false);
+  const blank = bp.blank;
   const cell = (k) => (blank ? '' : cells[k] || '');
-  const onCell = (k) => (e) => { const v = e.target.value; setCells((p) => ({ ...p, [k]: v })); };
+  const onCell = (k) => (e) => { const v = e.target.value; bp.setBlank(false); setCells((p) => ({ ...p, [k]: v })); };
   const onBlurClamp = (k) => (e) => {
     const next = clampNihss(k, e.target.value);
     if (next !== e.target.value) setCells((p) => ({ ...p, [k]: next }));
   };
   const totals = nihssTotals(blank ? {} : cells, { strict: false });
-  const printWithData = () => window.print();
-  const printBlank = useCallback(() => {
-    flushSync(() => setBlank(true));
-    window.print();
-    setBlank(false);
-  }, []);
+  const printWithData = () => bp.printFilled();
+  const printBlank = bp.printBlank;
   const clearAll = () => { if (window.confirm('ต้องการล้างข้อมูลทั้งหมดในแบบฟอร์มนี้หรือไม่?')) setCells({}); };
   usePrintBlankDirect(printBlank);
 

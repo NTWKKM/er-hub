@@ -87,6 +87,7 @@ export default function Heparin() {
   const clear = () => {
     v.clearAll();
     setF(INITIAL);
+    setTit({ ratio: '', rate: '' });
     setOrder(null);
     setTitration(null);
     flow.invalidate();

@@ -172,6 +172,7 @@ export function mount() {
     if (el && el.type === 'radio') { delete el.dataset.autoLinked; flagReview(el.name, false); }
     if (el) storeOwnership();
     autoLinkVitals();
+    if (evt && evt.type === 'input') storeOwnership();
 
     const s = sumChecked(sirsIds);
     document.getElementById('sirs-score').textContent = s;

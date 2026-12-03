@@ -666,7 +666,7 @@ export function mount() {
     h11(event) { giveEpi(); },
     h12(event) { giveAmio(); },
     h13(event) { giveLidocaine(); },
-    h14(event) { openDrawer('drug-guide-drawer'); },
+    h14(event) { event.preventDefault(); openDrawer('drug-guide-drawer'); },
     h15(event) { giveQuickMed('Calcium Gluconate 10% 10-20 mL', 'Hyperkalemia / CCB toxicity'); },
     h16(event) { giveQuickMed('Sodium Bicarbonate 50 mEq', 'Acidosis / Hyperkalemia / TCA'); },
     h17(event) { giveQuickMed('Magnesium Sulfate 2g IV', 'Torsades de Pointes / HypoMg'); },
@@ -704,6 +704,13 @@ export function mount() {
       timers.interval.forEach((id) => window.clearInterval(id));
       timers.timeout.forEach((id) => window.clearTimeout(id));
       timers.frame.forEach((id) => window.cancelAnimationFrame(id));
+      if (audioCtx && typeof audioCtx.close === 'function') {
+        try { audioCtx.close().catch(() => {}); } catch (_) {}
+        audioCtx = null;
+      }
+      if (typeof navigator !== 'undefined' && typeof navigator.clearAppBadge === 'function') {
+        try { navigator.clearAppBadge(); } catch (_) {}
+      }
       Object.keys(exposed).forEach((k) => { if (window[k] === exposed[k]) delete window[k]; });
     },
   };

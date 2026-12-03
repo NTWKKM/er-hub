@@ -113,9 +113,10 @@ export default defineConfig({
         // Everything offline: the app shell, every page chunk, fonts, and the source PDFs and images.
         globPatterns: ['**/*.{js,css,html,woff2,png,webmanifest}', ...PRECACHE_DOCS],
         globIgnores: ['docs/**/*.{jpg,jpeg}'],
+        ignoreURLParametersMatching: [/.*/],
         maximumFileSizeToCacheInBytes: 4 * 1024 * 1024,
         navigateFallback: 'index.html',
-        navigateFallbackDenylist: [/\.pdf$/i, /^\/(?:.*\/)?docs\//],
+        navigateFallbackDenylist: [/\.pdf$/i, /^\/(?:.*\/)?docs\//, /^\/(?:.*\/)?(?:orders|tools)\//],
         cleanupOutdatedCaches: true,
         runtimeCaching: [{
           urlPattern: ({ url }) => url.pathname.includes('/docs/'),
