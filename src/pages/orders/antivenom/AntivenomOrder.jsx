@@ -368,7 +368,7 @@ export function AntivenomOrder({ v2 }) {
             </div>
             <div>
               <div className={v2 && !breakdown ? 'risk-badge' : badgeClass} id="screen-venom-badge" style={v2 ? { display: breakdown ? 'inline-flex' : 'none' } : undefined}>
-                <span id="screen-venom-label">{snake ? (snake.venom === 'hematotoxin' ? 'HEMATOTOXIN' : 'NEUROTOXIN') : '--'}</span>
+                <span id="screen-venom-label">{snake && (!v2 || breakdown) ? (snake.venom === 'hematotoxin' ? 'HEMATOTOXIN' : 'NEUROTOXIN') : '--'}</span>
               </div>
             </div>
             <div id="screen-allergy-alert" className="note-pill warn" style={{ display: horseAllergy ? (v2 ? 'block' : 'inline-block') : 'none' }}>
