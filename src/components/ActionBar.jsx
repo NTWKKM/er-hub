@@ -39,7 +39,7 @@ export function ActionBar({ onClear, secondary = [], onPrint, printDisabled = fa
         {onClear && <button type="button" id="oab-clear" className="oab-btn oab-clear" onClick={onClear}>Clear</button>}
         <p className="oab-status" id="oab-status" aria-live="polite">{status}</p>
         {secondary.map((s) => (
-          <button key={s.label} type="button" className="oab-btn oab-secondary" data-source={s.id} onClick={s.onClick}>{s.label}</button>
+          <button key={s.label} type="button" id={s.id} className="oab-btn oab-secondary" onClick={s.onClick}>{s.label}</button>
         ))}
         <button
           type="button"

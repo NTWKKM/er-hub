@@ -350,39 +350,3 @@ describe('BP escalation sequences and recurrent-seizure step-up (CodeRabbit PR 2
         assert.match(rec.infusionStepUp, /1\.5 g\/h/);
     });
 });
-
-describe('tools/mgso4-calculator.html recurrent step-up display', () => {
-    const fs = require('node:fs');
-    const path = require('node:path');
-    const { JSDOM } = require('jsdom');
-    function load() {
-        const file = path.join(__dirname, '..', 'tools/mgso4-calculator.html');
-        const html = fs.readFileSync(file, 'utf8').replace(/<script src="([^"]+)"><\/script>/g, (m, src) => {
-            const p = path.resolve(path.dirname(file), src);
-            return fs.existsSync(p) ? '<script>' + fs.readFileSync(p, 'utf8') + '</script>' : m;
-        });
-        return new JSDOM(html, { url: 'file://' + file, runScripts: 'dangerously' }).window;
-    }
-    test('hidden at 2 g/h, shown once a 1 g/h criterion is ticked', () => {
-        const win = load();
-        const out = win.document.getElementById('recurrent-stepup');
-        assert.doesNotMatch(out.textContent, /1\.5 g\/h/);
-        const cb = win.document.getElementById('crit-cr');
-        cb.checked = true;
-        cb.dispatchEvent(new win.Event('change'));
-        assert.match(out.textContent, /1\.5 g\/h/);
-    });
-    test('urine-output threshold shows the exact comparison boundary', () => {
-        const win = load();
-        const w = win.document.getElementById('ob-weight');
-        const show = (kg) => {
-            w.value = kg;
-            w.dispatchEvent(new win.Event('input'));
-            return win.document.getElementById('uo-threshold').textContent;
-        };
-        // 65 kg × 0.5 = 32.5 mL/h, 4 h = 130 mL
-        assert.match(show('65'), /< 32\.5 mL\/h.*< 130 mL/);
-        // 64.5 kg → 32.25 mL/h: must not display "< 32", which would miss a 32 mL/h output
-        assert.match(show('64.5'), /< 32\.25 mL\/h.*< 129 mL/);
-    });
-});

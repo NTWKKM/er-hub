@@ -16,8 +16,8 @@ export function StickerBox({ hn = '--' }) {
   return (
     <div className="sticker-box-container">
       <div className="sticker-area">
-        <strong>ติดสติกเกอร์ผู้ป่วย</strong>
-        <small>(Patient Sticker)</small>
+        <strong>ติดสติกเกอร์ผู้ป่วย</strong>{' '}
+        <small>(Patient Sticker)</small>{' '}
         <span id="sticker-hn-text" style={{ fontWeight: 'bold', fontSize: '10px', marginTop: '1px' }}>{'HN: ' + hn}</span>
       </div>
     </div>

@@ -1,0 +1,214 @@
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
+import { STROKE_ENGINE } from '../../../engines/stroke-engine.js';
+
+/**
+ * Live rt-PA order controller shared by V1 and V2 (was ED_RTPA_ORDER, ADR-41).
+ * Page 1 and Pages 2–4 follow every keystroke; Print stays disabled until HN and a
+ * 10–250 kg weight are valid; < 35 kg or > 150 kg needs a confirm for this HN + weight +
+ * regimen; raw Ctrl+P on an incomplete or unconfirmed order prints only the guard warning
+ * (.is-order-incomplete / .is-print-unauthorized); Blank order sets .is-blank-print until the
+ * next edit or afterprint.
+ *
+ * @param {object} o
+ * @param {(weight:string, regimen:string) => object|null} o.compute
+ * @param {string} o.defaultRegimen
+ */
+export function useRtpaOrder({ compute, defaultRegimen = '0.9' }) {
+  const [hn, setHnRaw] = useState('');
+  const [weight, setWeightRaw] = useState('');
+  const [regimen, setRegimenRaw] = useState(defaultRegimen);
+  const [useTime, setUseTimeRaw] = useState(true);
+  const [hnInvalid, setHnInvalid] = useState(false);
+  const [weightInvalid, setWeightInvalid] = useState(false);
+  const [authKey, setAuthKey] = useState(null);
+  const [blank, setBlank] = useState(false);
+  const [previewOpen, setPreviewOpen] = useState(false);
+  const [announcement, setAnnouncement] = useState('');
+  const [, setTick] = useState(0);
+  const touched = useRef({ hn: false, weight: false });
+  const badInput = useRef(false);
+  const announceTimer = useRef(null);
+  const hnRef = useRef(null);
+  const weightRef = useRef(null);
+
+  const hnTrim = hn.trim();
+  const dose = badInput.current ? null : compute(weight, regimen);
+  const isComplete = Boolean(hnTrim && dose);
+  const needsConfirm = Boolean(dose && (dose.isLowAdultWeight || dose.isHighAdultWeight));
+  const key = dose ? `${hnTrim}|${dose.formatted.weight}|${regimen}` : null;
+  const isAuthorized = isComplete && (!needsConfirm || authKey === key);
+  const now = new Date();
+  const { dateStr, timeStr } = STROKE_ENGINE.formatOrderDateTime(useTime, now);
+
+  const clearAnnouncement = useCallback(() => {
+    if (announceTimer.current) clearTimeout(announceTimer.current);
+    announceTimer.current = null;
+    setAnnouncement('');
+  }, []);
+
+  // A field error is read out once the user pauses (polite live region, 450 ms).
+  const announce = useCallback((text) => {
+    clearAnnouncement();
+    announceTimer.current = setTimeout(() => { announceTimer.current = null; setAnnouncement(text); }, 450);
+  }, [clearAnnouncement]);
+
+  useEffect(() => () => clearAnnouncement(), [clearAnnouncement]);
+
+  // Timestamps are taken again just before the dialog opens; a blank sheet returns to the order after it.
+  useEffect(() => {
+    const before = () => { if (!blank) flushSync(() => setTick((t) => t + 1)); };
+    const after = () => setBlank(false);
+    window.addEventListener('beforeprint', before);
+    window.addEventListener('afterprint', after);
+    return () => {
+      window.removeEventListener('beforeprint', before);
+      window.removeEventListener('afterprint', after);
+    };
+  }, [blank]);
+
+  const edited = () => { setAuthKey(null); setBlank(false); };
+
+  const setHn = (value) => {
+    edited();
+    setHnRaw(value);
+    if (value.trim()) setHnInvalid(false);
+    else if (touched.current.hn) setHnInvalid(true);
+  };
+  const setWeight = (value, isBad = false) => {
+    edited();
+    badInput.current = isBad;
+    setWeightRaw(value);
+    const valid = !isBad && Boolean(compute(value, regimen));
+    if (valid) setWeightInvalid(false);
+    else if (touched.current.weight) setWeightInvalid(true);
+  };
+  const setRegimen = (value) => { edited(); setRegimenRaw(value); };
+  const setUseTime = (on) => { setBlank(false); setUseTimeRaw(on); };
+
+  const HN_ERROR = 'กรุณากรอก HN ของผู้ป่วย';
+  const WEIGHT_ERROR = 'กรุณากรอกน้ำหนักให้ถูกต้อง (ระหว่าง 10 ถึง 250 kg)';
+
+  const onHnBlur = () => {
+    if (hn.length > 0) {
+      touched.current.hn = true;
+      const bad = !hn.trim();
+      setHnInvalid(bad);
+      if (bad) announce(HN_ERROR);
+    }
+  };
+  const onWeightBlur = (e) => {
+    const isBad = Boolean(e.target.validity && e.target.validity.badInput);
+    if (weight.trim() !== '' || isBad) {
+      touched.current.weight = true;
+      const bad = isBad || !compute(weight, regimen);
+      setWeightInvalid(bad);
+      if (bad) announce(WEIGHT_ERROR);
+    }
+  };
+
+  const print = () => {
+    touched.current = { hn: true, weight: true };
+    if (!hnTrim) {
+      setHnInvalid(true);
+      setWeightInvalid(!dose);
+      announce(HN_ERROR);
+      hnRef.current?.focus();
+      return false;
+    }
+    setHnInvalid(false);
+    if (!dose) {
+      setWeightInvalid(true);
+      announce(WEIGHT_ERROR);
+      weightRef.current?.focus();
+      return false;
+    }
+    setWeightInvalid(false);
+    if (needsConfirm && authKey !== key) {
+      const msg = dose.isLowAdultWeight
+        ? `น้ำหนัก ${dose.formatted.weight} kg ต่ำกว่าเกณฑ์ปกติสำหรับผู้ป่วยผู้ใหญ่ (< 35 kg)\nยืนยันว่าข้อมูลถูกต้องหรือไม่?`
+        : `น้ำหนัก ${dose.formatted.weight} kg สูงกว่า 150 kg (โปรดตรวจสอบว่าหน่วยเป็น kg ไม่ใช่ lbs)\nยืนยันว่าข้อมูลถูกต้องหรือไม่?`;
+      if (!window.confirm(msg)) {
+        setAuthKey(null);
+        weightRef.current?.focus();
+        return false;
+      }
+      flushSync(() => setAuthKey(key));
+    }
+    flushSync(() => setBlank(false));
+    window.print();
+    return true;
+  };
+
+  // Enter moves on or prints; an IME composing Enter keeps its default action.
+  const onEnter = (fn) => (e) => {
+    if (e.key !== 'Enter') return;
+    if (e.nativeEvent.isComposing || e.keyCode === 229) return;
+    e.preventDefault();
+    fn();
+  };
+  const onHnKeyDown = onEnter(() => {
+    if (hnTrim && !weight.trim()) weightRef.current?.focus();
+    else print();
+  });
+  const onWeightKeyDown = onEnter(print);
+
+  // A scroll wheel over the focused weight field never changes the number.
+  useEffect(() => {
+    const el = weightRef.current;
+    if (!el) return undefined;
+    const onWheel = (e) => {
+      if (document.activeElement === el) { e.preventDefault(); el.blur(); }
+    };
+    el.addEventListener('wheel', onWheel, { passive: false });
+    return () => el.removeEventListener('wheel', onWheel);
+  }, []);
+
+  const printBlank = () => {
+    flushSync(() => setBlank(true));
+    window.print();
+  };
+
+  const clear = (resetRegimen) => {
+    setHnRaw('');
+    setWeightRaw('');
+    badInput.current = false;
+    setUseTimeRaw(true);
+    touched.current = { hn: false, weight: false };
+    setAuthKey(null);
+    setBlank(false);
+    clearAnnouncement();
+    setHnInvalid(false);
+    setWeightInvalid(false);
+    setPreviewOpen(false);
+    setRegimenRaw(defaultRegimen);
+    if (resetRegimen) resetRegimen();
+    hnRef.current?.focus();
+  };
+
+  const showTime = isComplete && useTime;
+  const resultsClass = [
+    'results-container',
+    !blank && !isComplete && 'is-order-incomplete',
+    !blank && isComplete && !isAuthorized && 'is-print-unauthorized',
+    blank && 'is-blank-print',
+    !previewOpen && 'is-preview-collapsed',
+  ].filter(Boolean).join(' ');
+
+  return {
+    hn, weight, regimen, useTime, dose, isComplete, isAuthorized, blank, previewOpen, announcement,
+    hnInvalid, weightInvalid, hnRef, weightRef, dateStr, timeStr, showTime, resultsClass,
+    setHn, setWeight, setRegimen, setUseTime, setPreviewOpen, onHnBlur, onWeightBlur, onHnKeyDown, onWeightKeyDown,
+    print, printBlank, clear,
+    // Pages 2–4 stickers and dates
+    syncHn: blank ? '........' : (hnTrim || '........'),
+    syncDate: blank || !showTime ? '' : dateStr,
+    syncTime: blank || !showTime ? '' : timeStr,
+    stickerHn: blank ? '....................' : (hnTrim || '--'),
+  };
+}
+
+// Field validity attributes: aria-invalid and aria-describedby pointing at the error once invalid.
+export function fieldAria(invalid, errorId) {
+  return { 'aria-invalid': invalid ? 'true' : 'false', 'aria-describedby': invalid ? errorId : undefined };
+}
