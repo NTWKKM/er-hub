@@ -6,3 +6,7 @@ import toolScreenCss from '../../styles/screen/tool-screen.css?inline';
 export const BASE_SHEETS = [baseCss];
 export const BASE_PRINT_SHEETS = [baseCss, printCss];
 export const TOOL_SCREEN_SHEETS = [baseCss, toolScreenCss];
+import erNoteCss from '../../styles/er-note.css?inline';
+
+// The Home Medication sheet used the ER NOTE stylesheet only.
+export const ER_NOTE_SHEETS = [erNoteCss];

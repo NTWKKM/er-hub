@@ -1,0 +1,305 @@
+/* The top bar is the heading on screen; these two print on paper only. */
+@media screen { .print-title, .strip-label { display: none; } }
+
+/* Local CSS overrides to adapt the clinical table for ER Note dark screen style */
+.med-card {
+  margin-bottom: 80px; /* Space for fixed bottom action bar */
+  padding: var(--space-md);
+}
+/* Screen only: a scroll box does not paginate, so print keeps visible overflow. */
+@media screen { .med-card { overflow-x: auto; } }
+.med-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12.5px;
+  background: var(--paper-1);
+  color: var(--text);
+  border: 1px solid var(--line);
+}
+.med-table td, .med-table th {
+  border: 1px solid var(--line);
+  padding: 6px;
+  vertical-align: top;
+}
+.med-table th {
+  background-color: var(--accent);
+  color: var(--on-fill);
+  font-weight: 700;
+  text-align: center;
+}
+.med-table td.side-header {
+  background-color: var(--paper-2);
+  color: var(--text);
+  font-weight: 700;
+  text-align: center;
+  vertical-align: middle;
+}
+.med-table input[type="text"], .med-table input[type="number"] {
+  border: 1px solid var(--muted);
+  background-color: var(--bg);
+  color: var(--text);
+  border-radius: 4px;
+  padding: 3px 6px;
+  font-family: inherit;
+  font-size: 12px;
+}
+.med-table input[type="text"]:focus, .med-table input[type="number"]:focus {
+  border-color: var(--accent-2);
+  outline: none;
+}
+.med-table label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  font-weight: 500;
+}
+.med-table label input[type="checkbox"] {
+  accent-color: var(--accent);
+}
+.med-table .sub-table {
+  width: 100%;
+  border-collapse: collapse;
+  border: none;
+}
+.med-table .sub-table td {
+  border: none;
+  padding: var(--space-2xs);
+}
+.med-table .sub-table tr:not(:last-child) td {
+  border-bottom: 1px dashed var(--line);
+}
+
+/* Custom interactive input layout for patient strip & diagnosis fields */
+.meta-input-group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  margin-bottom: var(--space-md);
+}
+.meta-row {
+  display: flex;
+  gap: var(--space-md);
+  flex-wrap: wrap;
+}
+.meta-field {
+  flex: 1 1 200px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2xs);
+}
+.meta-field label {
+  font-size: 12px;
+  color: var(--muted);
+  font-weight: 600;
+}
+.meta-field input {
+  padding: 6px 10px;
+  border: 1px solid var(--muted);
+  background-color: var(--surface);
+  color: var(--text);
+  border-radius: 4px;
+  font-family: inherit;
+}
+.meta-field input:not([type="checkbox"]) {
+  min-width: 0;
+  width: 100%;
+}
+.meta-field input:focus {
+  border-color: var(--accent-2);
+  outline: none;
+}
+
+/* Print layout overrides to enforce pure black-and-white A4 paper style */
+@media print {
+  .top-nav, .skip-link, .no-print {
+    display: none !important;
+  }
+  @page {
+    size: A4 portrait;
+    margin: 6mm 8mm;
+  }
+  body {
+    background: var(--print-paper) !important;
+    color: var(--print-ink) !important;
+    font-size: 10px !important;
+    line-height: 1.15 !important;
+  }
+  .main {
+    padding: 0 !important;
+    margin: 0 !important;
+    width: 100% !important;
+  }
+  .card, .med-card {
+    background: transparent !important;
+    border: none !important;
+    border-bottom: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    box-shadow: none !important;
+  }
+  
+  /* Compact title and patient strip */
+  .print-title {
+    font-size: 13.5px !important;
+    margin-bottom: 6px !important;
+    color: var(--print-ink) !important;
+    text-align: center !important;
+    font-weight: bold !important;
+  }
+  
+  .patient-strip {
+    display: flex !important;
+    border: 1px solid var(--print-ink) !important;
+    border-radius: 0 !important;
+    padding: var(--space-2xs) 6px !important;
+    margin-bottom: 6px !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    align-items: center !important;
+  }
+  .patient-strip input {
+    border: none !important;
+    border-bottom: 1px dotted var(--print-ink) !important;
+    background: transparent !important;
+    color: var(--print-ink) !important;
+    font-size: 12px !important;
+    font-weight: bold !important;
+    width: 110px !important;
+    padding: 0 !important;
+  }
+  .strip-label {
+    font-size: 11px !important;
+    color: var(--print-ink) !important;
+    font-weight: bold !important;
+    margin-left: auto !important;
+  }
+
+  /* Compact metadata group */
+  .meta-input-group {
+    gap: var(--space-2xs) !important;
+    margin-bottom: 6px !important;
+  }
+  .meta-row {
+    gap: 10px !important;
+    margin-bottom: 0 !important;
+  }
+  .meta-field {
+    gap: 1px !important;
+  }
+  .meta-field label {
+    font-size: 10.5px !important;
+    color: var(--print-ink) !important;
+  }
+  .meta-field input {
+    background-color: var(--paper-2); /* no !important: the print checkbox rule below must win */
+    font-size: 11px !important;
+    padding: 1px var(--space-3xs) !important;
+    height: 18px !important;
+  }
+  
+  /* Compact table */
+  .med-table {
+    border: 1px solid var(--print-ink) !important;
+    background: var(--print-paper) !important;
+    color: var(--print-ink) !important;
+    font-size: 10px !important;
+  }
+  .med-table td, .med-table th {
+    border: 1px solid var(--print-ink) !important;
+    color: var(--print-ink) !important;
+    padding: 1.5px 3px !important;
+  }
+  .med-table th {
+    background-color: var(--print-ink) !important;
+    color: var(--on-fill) !important;
+    font-size: 11px !important;
+  }
+  .med-table td.side-header {
+    background-color: var(--paper) !important;
+    color: var(--print-ink) !important;
+    font-size: 9.5px !important;
+    padding: 1px !important;
+  }
+  .med-table td.side-header div {
+    letter-spacing: 1px !important;
+  }
+  
+  /* Inputs inside table */
+  .med-table input[type="text"], .med-table input[type="number"] {
+    border: none !important;
+    border-bottom: 1px dotted var(--print-ink) !important;
+    background: transparent !important;
+    color: var(--print-ink) !important;
+    border-radius: 0 !important;
+    padding: 0 1px !important;
+    height: 16px !important;
+    font-size: 10px !important;
+  }
+
+  .med-table td.no-padding-print {
+    padding: 0 !important;
+  }
+
+  /* Sub-table styling in print */
+  .med-table .sub-table thead tr.header-row {
+    background-color: var(--print-ink) !important;
+    color: var(--on-fill) !important;
+  }
+  .med-table .sub-table thead th {
+    background-color: var(--print-ink) !important;
+    color: var(--on-fill) !important;
+    border: none !important;
+    border-bottom: 1px solid var(--print-ink) !important;
+    font-size: 9.5px !important;
+    padding: 1.5px !important;
+  }
+  .med-table .sub-table thead th:not(:last-child) {
+    border-right: 1px solid var(--print-ink) !important;
+  }
+  .med-table .sub-table td {
+    border: none !important;
+    padding: var(--space-3xs) 3px !important;
+  }
+  .med-table .sub-table td:not(:last-child) {
+    border-right: 1px solid var(--print-ink) !important;
+  }
+  .med-table .sub-table tr:not(:last-child) td {
+    border-bottom: 1px dashed var(--print-ink) !important;
+  }
+  
+  /* Checkboxes style for printing */
+  input[type="checkbox"] {
+    appearance: none;
+    -webkit-appearance: none;
+    width: 10px;
+    height: 10px;
+    border: 1px solid var(--print-ink);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-right: 3px;
+    background: var(--print-paper);
+    vertical-align: middle;
+  }
+  input[type="checkbox"]:checked::before {
+    content: "✓";
+    font-size: 8px;
+    font-weight: bold;
+    color: var(--print-ink);
+  }
+  
+  /* Signature */
+  .med-card div[style*="text-align: right; margin-top:"] {
+    margin-top: var(--space-xs) !important;
+    font-size: 11px !important;
+  }
+  #home-med-doctor {
+    width: 130px !important;
+    font-size: 11px !important;
+    border: none !important;
+    border-bottom: 1px dotted var(--print-ink) !important;
+    background: transparent !important;
+  }
+}

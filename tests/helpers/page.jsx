@@ -37,7 +37,7 @@ function prepareWindow(w, storage) {
   w.sessionStorage.clear();
   Object.entries(storage).forEach(([k, v]) => w.localStorage.setItem(k, v));
   w.copied = '';
-  Object.defineProperty(w.navigator, 'clipboard', { configurable: true, value: { writeText: (t) => { w.copied = t; return Promise.resolve(); } } });
+  Object.defineProperty(w.navigator, 'clipboard', { configurable: true, writable: true, value: { writeText: (t) => { w.copied = t; return Promise.resolve(); } } });
   w.prints = [];
   w.print = () => w.prints.push(sheet(w));
   if (!('innerText' in w.HTMLElement.prototype) || !Object.getOwnPropertyDescriptor(w.HTMLElement.prototype, 'innerText')?.get) {
@@ -125,4 +125,34 @@ export async function flush(ms = 0) {
 
 export function submit(w, id) {
   act(() => { $(w, id).dispatchEvent(new w.Event('submit', { bubbles: true, cancelable: true })); });
+}
+
+/**
+ * Synchronous load for suites written against the static pages' synchronous JSDOM loads:
+ * the page component is imported by the test, so rendering needs no await.
+ */
+export function loadSync(Page, relPath, { search = '', storage = {} } = {}) {
+  if (root) { const r = root; root = null; act(() => r.unmount()); }
+  if (host) { host.remove(); host = null; }
+  document.body.className = '';
+  const w = window;
+  prepareWindow(w, storage);
+  const path = routeOf(relPath);
+  host = document.createElement('div');
+  host.id = 'root';
+  document.body.appendChild(host);
+  root = createRoot(host);
+  act(() => {
+    root.render(
+      <MemoryRouter initialEntries={[path + search]}>
+        <Routes><Route path={path} element={<Page />} /></Routes>
+      </MemoryRouter>,
+    );
+  });
+  return w;
+}
+
+/** The rendered page as HTML text, entities decoded (for suites that searched the page source). */
+export function renderedHtml(w) {
+  return w.document.documentElement.outerHTML.replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"');
 }

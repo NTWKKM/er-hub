@@ -156,3 +156,30 @@ describe('PE', () => {
     assert.match(w.document.querySelector('.clinical-warning').textContent, /Absolute Exclusion/);
   });
 });
+
+describe('Heparin wording', () => {
+  const order = async (indication, weight, conc = '100') => {
+    const w = await load('orders/heparin.html');
+    setAll(w, { hn: 'TEST', weight, 'indication-select': indication, 'concentration-select': conc });
+    submit(w, 'heparin-form');
+    return text(w, 'p-hep-calculation-box');
+  };
+  test('names the ceiling only when it applies', async () => {
+    assert.match(await order('dvt_arterial', 60), /4800 units \(80 units\/kg\) - IV drip 1000 units\/hr = 10 mL\/hr \(18 units\/kg\/hr, max 1000 units\/hr\)/);
+    assert.match(await order('pe_thrombus', 60), /4800 units \(80 units\/kg\) - IV drip 1080 units\/hr = 10\.8 mL\/hr \(18 units\/kg\/hr\)/);
+    assert.match(await order('ami_fibrinolytic', 90), /4000 units \(60 units\/kg, max 4000 units\) - IV drip 1000 units\/hr = 10 mL\/hr \(12 units\/kg\/hr, max 1000 units\/hr\)/);
+  });
+  test('bag, concentration and mL/hr agree for every concentration and indication', async () => {
+    for (const conc of ['100', '50']) {
+      for (const indication of ['acs_valve', 'ami_fibrinolytic', 'pe_thrombus', 'dvt_arterial']) {
+        const t = await order(indication, 60, conc);
+        const m = t.match(/Heparin ([\d,]+) units \+ NSS 100 mL \((\d+) units\/mL\).*IV drip (\d+) units\/hr = ([\d.]+) mL\/hr/);
+        assert.ok(m, t);
+        const bag = Number(m[1].replace(/,/g, ''));
+        assert.equal(m[2], conc);
+        assert.equal(bag / 100, Number(conc));
+        assert.ok(Math.abs(Number(m[4]) * bag / 100 - Number(m[3])) <= 0.05 * Number(conc) + 1e-9, `${indication} ${conc}`);
+      }
+    }
+  });
+});

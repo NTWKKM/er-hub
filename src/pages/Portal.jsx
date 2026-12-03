@@ -26,7 +26,7 @@ function readVersions() {
 function readRecent() {
   try {
     const list = JSON.parse(store.get(RECENT_KEY) || '[]');
-    return Array.isArray(list) ? list.filter((k) => typeof k === 'string' && BY_KEY[k]).slice(0, RECENT_MAX) : [];
+    return Array.isArray(list) ? list.filter((k) => typeof k === 'string' && Object.hasOwn(BY_KEY, k)).slice(0, RECENT_MAX) : [];
   } catch { return []; }
 }
 

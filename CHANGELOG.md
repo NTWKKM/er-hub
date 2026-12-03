@@ -1,5 +1,15 @@
 # Changelog
 
+## [4.0.0] — 2026-12-03
+
+- **Platform (ADR-50):** the hub is now a React single-page app built with Vite. Pages open at once from the portal and from each other (hash routes, every page prefetched after the first screen); bookmarks, QR codes and `?print-blank-direct=true` links to the old `.html` paths still open the same page. GitHub Actions builds and publishes the site to GitHub Pages; the repository's Pages source must be set to GitHub Actions.
+- **Offline:** the service worker is generated at build time and precaches every page, the fonts and the source PDFs the orders open. A new version waits for **Update**. The version in the top bar is the app version with its build date.
+- **Orders:** rt-PA V1/V2, NSTEMI V1/V2, STEMI, PE, heparin, antivenom V1/V2, sedation and anaphylaxis are React pages with the same doses, wording and print sheets, checked word for word against the static pages. Antivenom V1 prints ☑ NPO and ☑ Record vital signs on a filled order; Antivenom V2 warns about a missing indication on the page instead of a dialog.
+- **Tools:** drip, NIHSS, MgSO4 and RSI are React pages; TB, electrolyte, burn, antimicrobial, score hub, resus timer and home medication run their original logic inside React. NIHSS V1 no longer clears a typed examiner signature.
+- **ER NOTE:** drafts keep their format, so open drafts survive the upgrade. Free-text fields and the draft search are labelled for screen readers.
+- **Portal:** a corrupt recent list can no longer show an item for an inherited name.
+- **Tests:** 634 pass on Vitest (pages rendered in jsdom, plus guards that render every route). Tests of the retired static architecture were removed.
+
 ## [3.13.1] — 2026-12-02
 
 - **TB:** choosing "ตับอักเสบ" under Liver Function now switches the regimen instead of warning over the standard one. The standard 2HRZE choice is disabled while liver function is abnormal, the regimen select moves to "ช่วงตับอักเสบ (Hepatitis / DILI)" starting on the interim E + Lfx + S/Am, and setting liver function back to normal returns to the standard regimen. The hepatitis box no longer shows the general liver warning or the "H/R/Z affects the liver" line, and the copied note no longer says to avoid H, R, Z while prescribing 2HRE/7HR or 6–9 RZE. A hepatitis regimen picked with normal liver function (after DILI has resolved) stays as chosen. TPT, H-monoresistance and MDR-TB keep their own regimen with the liver warning.

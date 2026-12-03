@@ -69,7 +69,7 @@ export function Investigation({ template }) {
     <>
       {p.labs.length > 0 && <div className="field-row"><label>Labs</label><CheckboxGroup id={`ix-${template}-labs`} items={p.labs} /></div>}
       {p.imaging.length > 0 && <div className="field-row"><label>Imaging</label><CheckboxGroup id={`ix-${template}-imaging`} items={p.imaging} /></div>}
-      <div className="field-row"><label>Investigation (free text)</label><input type="text" id={`ix-${template}-free`} placeholder="แลบ/ฟิล์มอื่นๆ นอกเหนือจากด้านบน" /></div>
+      <div className="field-row"><label htmlFor={`ix-${template}-free`}>Investigation (free text)</label><input type="text" id={`ix-${template}-free`} placeholder="แลบ/ฟิล์มอื่นๆ นอกเหนือจากด้านบน" /></div>
     </>
   );
 }
@@ -81,7 +81,7 @@ export function Treatment({ template }) {
   return (
     <>
       {p.checks.length > 0 && <div className="field-row"><label>Treatment given</label><CheckboxGroup id={`tx-${template}-checks`} items={p.checks} /></div>}
-      {p.freeText && <div className="field-row"><label>Treatment (free text)</label><textarea id={`tx-${template}-free`} placeholder="เพิ่มเติม/รายละเอียดที่ checkbox ไม่ครอบคลุม"></textarea></div>}
+      {p.freeText && <div className="field-row"><label htmlFor={`tx-${template}-free`}>Treatment (free text)</label><textarea id={`tx-${template}-free`} placeholder="เพิ่มเติม/รายละเอียดที่ checkbox ไม่ครอบคลุม"></textarea></div>}
     </>
   );
 }
@@ -108,7 +108,7 @@ export function Narrative({ template }) {
           </div>
         )}
         <div className="field-row">
-          <label>{SUB_TITLES[key]} detail</label>
+          <label htmlFor={`${safeId}-free`}>{SUB_TITLES[key]} detail</label>
           {sec.freeText
             ? <textarea id={`${safeId}-free`} placeholder={sec.placeholder} autoFocus={key === 'hpi' && sec.autoFocus}></textarea>
             : <input type="text" id={`${safeId}-free`} placeholder={sec.placeholder} autoFocus={key === 'hpi' && sec.autoFocus} />}
@@ -161,7 +161,7 @@ export function DraftSidebar({ template }) {
           <button type="button" className="sidebar-close" title="Close" onClick={() => setOpen(false)}>&times;</button>
         </div>
         <button type="button" className="sidebar-new" onClick={newDraft}>+ New Draft (this template)</button>
-        <div className="sidebar-filter"><input type="text" placeholder="ค้นหา HN หรือ CC..." id="sidebar-search" value={query} onChange={(e) => setQuery(e.target.value)} /></div>
+        <div className="sidebar-filter"><input type="text" placeholder="ค้นหา HN หรือ CC..." aria-label="ค้นหา draft ด้วย HN หรือ CC" id="sidebar-search" value={query} onChange={(e) => setQuery(e.target.value)} /></div>
         <div className="sidebar-list" id="sidebar-list">
           {!drafts.length && <div className="sidebar-empty">{q ? 'ไม่พบ draft ที่ตรง' : 'ยังไม่มี draft — พิมพ์ HN แล้วเริ่ม note'}</div>}
           {drafts.map((d) => (

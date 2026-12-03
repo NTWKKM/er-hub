@@ -1,0 +1,902 @@
+:root {
+            /* Braun Paper Palette & Tokens matching index.html & DESIGN.md */
+            --rule-dark: var(--color-muted);
+            --signal-orange: var(--clin-urgent);
+
+            /* Surface Cards */
+            --surface-card: var(--color-surface);
+            --surface-sub: var(--color-paper);
+            --surface-hover: var(--color-paper-2);
+            --surface-inset: var(--color-paper-3);
+
+            /* Clinical Emergency Action Accents */
+            --accent-red: var(--clin-danger);
+            --accent-red-bright: var(--clin-danger-fill);
+            --accent-red-bg: var(--clin-danger-bg);
+            --accent-red-border: var(--clin-danger-edge);
+            --accent-red-hover: var(--clin-danger-deep);
+
+            --accent-green: var(--clin-ok);
+            --accent-green-bright: var(--clin-ok-fill);
+            --accent-green-bg: var(--clin-ok-bg);
+            --accent-green-border: var(--clin-ok-edge);
+            --accent-green-hover: var(--clin-ok-deep);
+
+            --accent-blue: var(--color-accent);
+            --accent-blue-bright: var(--color-accent-mid);
+            --accent-blue-bg: var(--color-paper-2);
+            --accent-blue-border: var(--color-accent-edge);
+            --accent-blue-hover: var(--color-accent-deep);
+
+            --accent-amber: var(--clin-warn);
+            --accent-amber-bright: var(--clin-warn-fill);
+            --accent-amber-bg: var(--clin-warn-bg);
+            --accent-amber-border: var(--clin-warn-edge);
+            --accent-amber-hover: var(--clin-warn-deep);
+
+            --accent-purple: var(--clin-neuro);
+            --accent-purple-bright: var(--clin-neuro-fill);
+            --accent-purple-bg: var(--clin-neuro-bg);
+            --accent-purple-border: var(--clin-neuro-edge);
+
+            --accent-cyan: var(--color-accent);
+            --accent-cyan-bright: var(--color-accent-mid);
+            --accent-cyan-bg: var(--color-paper-2);
+            --accent-cyan-border: var(--color-rule-soft);
+
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            --page-pad: 0px; /* body has no padding for the top bar to break out of */
+            --bar-max: 1072px;
+            background-color: var(--paper);
+            color: var(--ink);
+            font-family: var(--font-ui);
+            margin: 0;
+            padding: 0;
+            line-height: 1.45;
+            min-height: 100vh;
+            display: block;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1120px;
+            margin: 0 auto;
+            padding: var(--space-md) var(--space-lg) 48px;
+            box-sizing: border-box;
+            position: relative;
+            background: transparent;
+            box-shadow: none;
+            border-radius: 0;
+        }
+
+        /* Top Header & Toolbar */
+        .resus-header {
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: var(--space-sm);
+            margin-bottom: var(--space-md);
+        }
+
+        .header-tools {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: flex-end;
+            min-width: 0;
+            align-items: center;
+            gap: var(--space-xs);
+        }
+
+        .tool-btn {
+            background: var(--surface-card);
+            border: 1px solid var(--rule);
+            color: var(--ink);
+            padding: var(--space-xs) 14px;
+            border-radius: 6px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: var(--space-xs);
+            font-family: var(--font-ui);
+            transition: color 0.15s ease, background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease, opacity 0.15s ease;
+            box-shadow: 0 1px 3px color-mix(in oklch, var(--color-ink) 4%, transparent);
+        }
+        .tool-btn:hover {
+            background: var(--surface-hover);
+            border-color: var(--rule-dark);
+        }
+        .tool-btn:active {
+            transform: translateY(1px);
+        }
+        .tool-btn.active {
+            background: var(--color-accent);
+            border-color: var(--color-accent);
+            color: var(--braun-white);
+        }
+
+        /* Metronome visualizer */
+        .metro-pulse {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: var(--color-rule);
+            display: inline-block;
+            transition: transform 0.05s ease, background-color 0.05s ease;
+        }
+        .metro-pulse.beat {
+            background: var(--signal-orange);
+            transform: scale(1.5);
+            box-shadow: 0 0 10px var(--signal-orange);
+        }
+
+        /* Main Resus Dashboard Deck */
+        .resus-dashboard {
+            background: var(--surface-card);
+            border: 1px solid var(--rule);
+            border-radius: 12px;
+            padding: 20px var(--space-lg);
+            margin: 0 0 18px 0;
+            box-shadow: 0 4px 16px color-mix(in oklch, var(--color-ink) 5%, transparent);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .resus-dashboard.cycle-alert-flash {
+            animation: alertStrobe 0.8s ease-in-out infinite alternate;
+        }
+
+        @keyframes alertStrobe {
+            from { border-color: var(--rule); box-shadow: 0 4px 16px color-mix(in oklch, var(--color-ink) 5%, transparent); }
+            to { border-color: var(--accent-red-bright); box-shadow: 0 0 24px color-mix(in oklch, var(--clin-danger-fill) 35%, transparent); background: var(--clin-danger-bg); }
+        }
+
+        .timer-hero-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            align-items: center;
+            border-bottom: 1px solid var(--rule);
+            padding-bottom: 18px;
+        }
+        @media (max-width: 680px) {
+            .timer-hero-grid { grid-template-columns: 1fr; text-align: center; }
+        }
+
+        .total-time-box {
+            display: flex;
+            flex-direction: column;
+        }
+        .timer-label {
+            font-size: 12px;
+            color: var(--graphite);
+            font-weight: 700;
+            margin-bottom: var(--space-2xs);
+            font-family: var(--font-ui);
+        }
+        .digital-clock {
+            font-family: var(--font-ui);
+            font-variant-numeric: tabular-nums;
+            font-size: 58px;
+            font-weight: 800;
+            line-height: 1;
+            letter-spacing: -0.02em;
+            color: var(--ink);
+        }
+
+        .cycle-time-box {
+            display: flex;
+            flex-direction: column;
+            background: var(--surface-sub);
+            padding: 14px 18px;
+            border-radius: 8px;
+            border: 1px solid var(--rule);
+        }
+
+        .cycle-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 6px;
+        }
+        .cycle-title {
+            font-size: 13px;
+            font-weight: 800;
+            color: var(--accent-amber);
+            font-family: var(--font-ui);
+        }
+        .cycle-clock {
+            font-family: var(--font-ui);
+            font-variant-numeric: tabular-nums;
+            font-size: 32px;
+            font-weight: 800;
+            color: var(--ink);
+            line-height: 1;
+        }
+        .cycle-progress-bar-wrap {
+            width: 100%;
+            height: 8px;
+            background: var(--color-paper-3);
+            border-radius: 4px;
+            overflow: hidden;
+            margin-top: var(--space-xs);
+        }
+        .cycle-progress-bar {
+            height: 100%;
+            width: 100%;
+            transform: scaleX(0);
+            transform-origin: left center;
+            background: linear-gradient(90deg, var(--clin-ok-fill), var(--clin-urgent-fill), var(--clin-danger-fill));
+            transition: transform 0.2s linear;
+        }
+
+        /* Cycle Alert Banner */
+        .cycle-alert-banner {
+            background: var(--clin-danger);
+            color: var(--color-on-fill);
+            padding: var(--space-sm) 18px;
+            border-radius: 8px;
+            margin-top: var(--space-md);
+            font-weight: 700;
+            font-size: 14.5px;
+            display: none;
+            align-items: center;
+            justify-content: space-between;
+            gap: var(--space-sm);
+            box-shadow: 0 4px 14px color-mix(in oklch, var(--clin-danger-fill) 30%, transparent);
+            animation: pulseAlert 1s infinite alternate;
+        }
+        @keyframes pulseAlert {
+            from { opacity: 0.94; transform: scale(0.995); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        /* Primary Controls Deck */
+        .main-controls {
+            display: flex;
+            gap: var(--space-sm);
+            margin-top: 18px;
+            flex-wrap: wrap;
+        }
+        .btn-ctrl {
+            font-family: var(--font-ui);
+            font-weight: 700;
+            font-size: 15px;
+            padding: 14px 20px;
+            border-radius: 8px;
+            border: 1px solid transparent;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: var(--space-xs);
+            transition: color 0.15s ease, background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease, opacity 0.15s ease;
+            box-shadow: 0 2px 6px color-mix(in oklch, var(--color-ink) 6%, transparent);
+        }
+        /* disabled: one flat, readable grey, never a faded version of a live colour */
+        :is(.btn-ctrl, .btn-rhythm, .btn-shock-fire, .btn-med, .btn-quick-med):disabled {
+            background: var(--color-paper-3); border: 1px dashed var(--color-muted); color: var(--color-muted); box-shadow: none;
+        }
+        :is(.btn-ctrl, .btn-rhythm, .btn-shock-fire, .btn-med, .btn-quick-med):disabled * { color: inherit; }
+        .btn-ctrl:active:not(:disabled) {
+            transform: translateY(1px);
+        }
+        .btn-ctrl:disabled {
+            cursor: not-allowed;
+            box-shadow: none;
+        }
+        .btn-start-code {
+            background: var(--clin-ok);
+            color: var(--color-on-fill);
+            flex: 2;
+            min-width: 170px;
+        }
+        .btn-start-code:hover:not(:disabled) {
+            background: var(--clin-ok-deep);
+        }
+        .btn-pause-code {
+            background: var(--clin-urgent-deep);
+            color: var(--color-on-fill);
+            flex: 1;
+            min-width: 120px;
+        }
+        .btn-pause-code:hover:not(:disabled) {
+            background: var(--clin-urgent);
+        }
+        .btn-rosc-code {
+            background: var(--clin-ok);
+            color: var(--color-on-fill);
+            flex: 2;
+            min-width: 170px;
+            box-shadow: 0 4px 14px color-mix(in oklch, var(--color-accent-mid) 25%, transparent);
+        }
+        .btn-rosc-code:hover:not(:disabled) {
+            background: var(--clin-ok-deep);
+        }
+        .btn-reset-code {
+            background: var(--surface-sub);
+            border-color: var(--rule);
+            color: var(--graphite);
+            flex: 0.6;
+            min-width: 90px;
+        }
+        .btn-reset-code:hover:not(:disabled) {
+            background: var(--surface-hover);
+            color: var(--ink);
+            border-color: var(--rule-dark);
+        }
+
+        /* Dynamic Clinical Guidance Bar */
+        .guidance-bar {
+            background: var(--surface-sub);
+            border: 1px solid var(--rule);
+            border-left: 4px solid var(--accent-blue-bright);
+            padding: var(--space-sm) var(--space-md);
+            border-radius: 6px;
+            margin-top: var(--space-md);
+            font-size: 13.5px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: var(--space-sm);
+            flex-wrap: wrap;
+            color: var(--ink);
+        }
+        .guidance-bar strong { color: var(--ink); }
+
+        /* Action Panels Grid */
+        .action-columns {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+            gap: 18px;
+            margin-top: 18px;
+        }
+
+        .card-panel {
+            background: var(--surface-card);
+            border: 1px solid var(--rule);
+            border-radius: 10px;
+            padding: var(--space-md) 18px;
+            box-shadow: 0 2px 8px color-mix(in oklch, var(--color-ink) 4%, transparent);
+        }
+
+        .card-panel-title {
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--graphite);
+            margin-bottom: 14px;
+            padding-bottom: var(--space-xs);
+            border-bottom: 1px solid var(--rule);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-family: var(--font-ui);
+        }
+
+        /* Rhythm & Defib Buttons */
+        .rhythm-toggle-group {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 14px;
+        }
+        .btn-rhythm {
+            font-family: var(--font-ui);
+            font-weight: 700;
+            font-size: 13.5px;
+            padding: var(--space-sm) 10px;
+            border-radius: 8px;
+            border: 2px solid transparent;
+            cursor: pointer;
+            transition: color 0.15s ease, background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease, opacity 0.15s ease;
+            text-align: center;
+        }
+        .btn-rhythm:disabled { cursor: not-allowed; }
+        .btn-rhythm-shockable {
+            background: var(--clin-danger-bg);
+            color: var(--clin-danger);
+            border-color: var(--clin-danger-edge);
+        }
+        .btn-rhythm-shockable:hover:not(:disabled) {
+            background: var(--clin-danger-bg);
+            border-color: var(--accent-red-bright);
+            color: var(--clin-danger-deep);
+        }
+        .btn-rhythm-nonshockable {
+            background: var(--color-paper-2);
+            color: var(--color-focus);
+            border-color: var(--color-rule-soft);
+        }
+        .btn-rhythm-nonshockable:hover:not(:disabled) {
+            background: var(--color-paper-3);
+            border-color: var(--accent-blue-bright);
+            color: var(--color-accent);
+        }
+
+        .shock-dock {
+            display: flex;
+            gap: var(--space-xs);
+            margin-bottom: var(--space-xs);
+        }
+        .shock-energy-select {
+            flex: 1;
+            background: var(--surface-card);
+            color: var(--ink);
+            border: 1px solid var(--rule-dark);
+            border-radius: 6px;
+            padding: 10px;
+            font-size: 13.5px;
+            font-weight: 600;
+            font-family: var(--font-ui);
+        }
+        .btn-shock-fire {
+            flex: 2;
+            background: var(--clin-danger);
+            color: var(--color-on-fill);
+            border: none;
+            border-radius: 6px;
+            font-weight: 800;
+            font-size: 14.5px;
+            padding: 10px 14px;
+            cursor: pointer;
+            transition: color 0.15s ease, background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease, opacity 0.15s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            box-shadow: 0 4px 12px color-mix(in oklch, var(--clin-danger-fill) 25%, transparent);
+            font-family: var(--font-ui);
+        }
+        .btn-shock-fire:hover:not(:disabled) {
+            background: var(--clin-danger-deep);
+        }
+        .btn-shock-fire:disabled {
+            cursor: not-allowed;
+            box-shadow: none;
+        }
+
+        .persisting-vf-alert {
+            background: var(--clin-danger-bg);
+            border: 1px dashed var(--accent-red-bright);
+            color: var(--clin-danger-deep);
+            padding: 9px var(--space-sm);
+            border-radius: 6px;
+            font-size: 12.5px;
+            margin-top: 10px;
+            display: none;
+            line-height: 1.4;
+        }
+
+        /* Medication Buttons & Dynamic Badges */
+        .med-action-block {
+            margin-bottom: var(--space-sm);
+        }
+        .med-row {
+            display: flex;
+            gap: var(--space-xs);
+            align-items: center;
+        }
+        .btn-med {
+            flex: 1;
+            font-family: var(--font-ui);
+            font-weight: 700;
+            font-size: 13.5px;
+            padding: 10px 14px;
+            border-radius: 6px;
+            border: 1px solid transparent;
+            cursor: pointer;
+            transition: color 0.15s ease, background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease, opacity 0.15s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            box-shadow: 0 1px 3px color-mix(in oklch, var(--color-ink) 4%, transparent);
+        }
+        .btn-med:disabled { cursor: not-allowed; box-shadow: none; }
+        .btn-med-epi {
+            background: var(--clin-neuro-bg);
+            color: var(--clin-neuro-deep);
+            border-color: var(--clin-neuro-edge);
+        }
+        .btn-med-epi:hover:not(:disabled) {
+            background: var(--clin-neuro-tint);
+            border-color: var(--clin-neuro-fill);
+        }
+        .btn-med-amio {
+            background: var(--color-paper-2);
+            color: var(--color-accent-mid);
+            border-color: var(--color-rule-soft);
+        }
+        .btn-med-amio:hover:not(:disabled) {
+            background: var(--color-paper-2);
+            border-color: var(--color-rule-soft);
+        }
+        .btn-med-lido {
+            background: var(--color-paper-2);
+            color: var(--color-accent-mid);
+            border-color: var(--color-rule-soft);
+            font-size: 12.5px;
+        }
+        .btn-med-lido:hover:not(:disabled) {
+            background: var(--color-paper-3);
+            border-color: var(--color-accent-edge);
+        }
+
+        /* Dynamic Epinephrine Timer Indicator */
+        .epi-timer-pill {
+            background: var(--surface-card);
+            border: 1px solid var(--rule);
+            padding: var(--space-2xs) 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            margin-top: 6px;
+            font-family: var(--font-ui);
+            font-variant-numeric: tabular-nums;
+        }
+        .epi-timer-pill.green { background: var(--clin-ok-bg); border-color: var(--clin-ok-edge); color: var(--clin-ok-deep); }
+        .epi-timer-pill.amber { background: var(--clin-warn-bg); border-color: var(--clin-warn-tint); color: var(--clin-urgent); animation: pulseAmber 1s infinite alternate; }
+        .epi-timer-pill.red { background: var(--clin-danger-bg); border-color: var(--clin-danger-edge); color: var(--clin-danger-deep); animation: pulseRed 0.6s infinite alternate; }
+
+        @keyframes pulseAmber { from { opacity: 0.85; } to { opacity: 1; } }
+        @keyframes pulseRed { from { opacity: 0.85; } to { opacity: 1; transform: scale(1.02); } }
+
+        /* Special Meds Quick-Log & Indications Guide */
+        .special-meds-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
+            gap: var(--space-xs);
+            margin-top: 10px;
+        }
+        .btn-quick-med {
+            background: var(--surface-sub);
+            border: 1px solid var(--rule);
+            color: var(--ink);
+            font-size: 12px;
+            font-weight: 600;
+            padding: 9px var(--space-xs);
+            border-radius: 6px;
+            cursor: pointer;
+            text-align: left;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            transition: color 0.15s ease, background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease, opacity 0.15s ease;
+            font-family: var(--font-ui);
+        }
+        .btn-quick-med:hover:not(:disabled) {
+            background: var(--surface-hover);
+            border-color: var(--rule-dark);
+        }
+        .btn-quick-med:disabled { cursor: not-allowed; }
+        .btn-quick-med span.dose-sub { font-size: 10.5px; color: var(--graphite); font-weight: normal; margin-top: 3px; }
+
+        /* Accordion Collapsible Sections */
+        .collapsible-drawer {
+            background: var(--surface-card);
+            border: 1px solid var(--rule);
+            border-radius: 8px;
+            margin-top: 18px;
+            overflow: hidden;
+            box-shadow: 0 2px 6px color-mix(in oklch, var(--color-ink) 3%, transparent);
+            transition: border-color 150ms ease;
+        }
+        .collapsible-drawer:hover {
+            border-color: var(--rule-dark);
+        }
+        .drawer-header {
+            padding: 13px 18px;
+            background: var(--surface-sub);
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            user-select: none;
+            font-size: 14.5px;
+            font-weight: 700;
+            color: var(--ink);
+            font-family: var(--font-ui);
+            transition: background 150ms ease, color 150ms ease;
+            outline: none;
+        }
+        .drawer-header:hover { background: var(--surface-hover); color: var(--signal-orange); }
+        .drawer-header:focus-visible { outline: 2px solid var(--ink); outline-offset: -2px; }
+        .drawer-header .drawer-toggle-icon {
+            font-size: 12px;
+            font-family: monospace;
+            color: var(--graphite);
+            transition: transform 200ms ease;
+        }
+        .drawer-body {
+            padding: 18px;
+            display: none;
+            background: var(--surface-card);
+            border-top: 1px solid var(--rule);
+        }
+        .drawer-body.open {
+            display: block;
+            animation: drawerReveal 220ms ease-out;
+        }
+        @keyframes drawerReveal {
+            from { opacity: 0; transform: translateY(-4px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Drug Indications Guide Cards */
+        .drug-guide-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 14px;
+        }
+        .drug-guide-card {
+            background: var(--surface-sub);
+            border: 1px solid var(--rule);
+            border-radius: 8px;
+            padding: 14px var(--space-md);
+        }
+        .drug-guide-card h4 {
+            margin: 0 0 6px 0;
+            font-size: 14.5px;
+            color: var(--accent-cyan);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-family: var(--font-ui);
+        }
+        .drug-guide-card p {
+            margin: 0 0 6px 0;
+            font-size: 13px;
+            color: var(--ink);
+            line-height: 1.45;
+        }
+        .drug-guide-card .indication-tag {
+            background: var(--color-paper-2);
+            color: var(--color-accent-mid);
+            font-size: 11px;
+            font-weight: 700;
+            padding: 3px var(--space-xs);
+            border-radius: 4px;
+            display: inline-block;
+            margin-bottom: 6px;
+            font-family: var(--font-ui);
+        }
+
+        /* 5 H's and 5 T's Checklist */
+        .ht-checklist-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 18px;
+        }
+        @media (max-width: 600px) {
+            .ht-checklist-grid { grid-template-columns: 1fr; }
+        }
+        .ht-column h4 {
+            font-size: 14.5px;
+            color: var(--accent-amber);
+            margin: 0 0 10px 0;
+            border-bottom: 1.5px solid var(--rule);
+            padding-bottom: 6px;
+            font-family: var(--font-ui);
+            font-weight: 700;
+        }
+        .ht-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            margin-bottom: 10px;
+            font-size: 13.5px;
+            cursor: pointer;
+            color: var(--ink);
+            line-height: 1.4;
+        }
+        .ht-item input[type="checkbox"] {
+            margin-top: 3px;
+            accent-color: var(--accent-amber-bright);
+            cursor: pointer;
+            width: 16px;
+            height: 16px;
+        }
+
+        /* Post-ROSC Bundle (ACLS 2025/2026 Part 11) */
+        .rosc-bundle-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 14px;
+        }
+        .rosc-item {
+            background: var(--clin-ok-bg);
+            border: 1px solid var(--clin-ok-tint);
+            border-left: 4px solid var(--accent-green);
+            padding: var(--space-sm) 14px;
+            border-radius: 6px;
+            font-size: 13px;
+            color: var(--ink);
+            line-height: 1.45;
+        }
+        .rosc-item strong { color: var(--accent-green); display: block; margin-bottom: 3px; font-size: 13.5px; }
+
+        /* Timeline Log & Quick-Event Entry */
+        .timeline-dock {
+            background: var(--surface-card);
+            border: 1px solid var(--rule);
+            border-radius: 10px;
+            padding: 18px;
+            margin-top: 18px;
+            box-shadow: 0 2px 8px color-mix(in oklch, var(--color-ink) 4%, transparent);
+        }
+        .custom-note-bar {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 14px;
+        }
+        .custom-note-input {
+            flex: 1;
+            background: var(--surface-sub);
+            border: 1px solid var(--rule-dark);
+            color: var(--ink);
+            padding: 9px 14px;
+            border-radius: 6px;
+            font-size: 13.5px;
+            font-family: inherit;
+        }
+        .custom-note-input:focus {
+            outline: 2px solid var(--ink);
+            outline-offset: -1px;
+            background: var(--color-surface);
+        }
+        .btn-note-add {
+            background: var(--color-accent);
+            border: 1px solid var(--color-accent);
+            color: var(--braun-white);
+            padding: 9px 18px;
+            border-radius: 6px;
+            font-weight: 700;
+            font-size: 13.5px;
+            cursor: pointer;
+            font-family: var(--font-ui);
+            transition: color 0.15s ease, background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease, opacity 0.15s ease;
+        }
+        .btn-note-add:hover { background: var(--color-accent-deep); }
+
+        .timeline-scroll {
+            max-height: 360px;
+            overflow-y: auto;
+            border: 1px solid var(--rule);
+            border-radius: 6px;
+            background: var(--surface-sub);
+            padding: 10px 14px;
+        }
+        .timeline-row {
+            display: flex;
+            align-items: baseline;
+            gap: var(--space-sm);
+            padding: 7px 0;
+            border-bottom: 1px solid var(--color-rule-soft);
+            font-size: 13.5px;
+            color: var(--ink);
+        }
+        .timeline-row:last-child { border-bottom: none; }
+        .time-badge {
+            font-family: var(--font-ui);
+            font-variant-numeric: tabular-nums;
+            font-size: 12.5px;
+            font-weight: 700;
+            color: var(--graphite);
+            width: 58px;
+            flex-shrink: 0;
+        }
+        .time-real {
+            font-family: var(--font-ui);
+            font-variant-numeric: tabular-nums;
+            font-size: 11px;
+            color: var(--muted);
+            width: 62px;
+            flex-shrink: 0;
+        }
+        .event-text { flex-grow: 1; }
+        .event-text.ev-start { color: var(--clin-ok); font-weight: 700; }
+        .event-text.ev-rhythm { color: var(--color-accent-mid); font-weight: 600; }
+        .event-text.ev-shock { color: var(--clin-danger); font-weight: 700; }
+        .event-text.ev-epi { color: var(--clin-neuro-deep); font-weight: 700; }
+        .event-text.ev-amio { color: var(--color-accent-mid); font-weight: 600; }
+        .event-text.ev-rosc { color: var(--clin-ok); font-weight: 800; font-size: 14.5px; }
+        .event-text.ev-med { color: var(--clin-urgent); }
+
+        /* Summary Stats & Export */
+        .summary-ribbon {
+            display: flex;
+            gap: var(--space-md);
+            background: var(--surface-sub);
+            border: 1px solid var(--rule);
+            padding: var(--space-sm) 18px;
+            border-radius: 8px;
+            margin-top: 14px;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .stat-item {
+            font-size: 13px;
+            color: var(--graphite);
+            font-family: var(--font-ui);
+        }
+        .stat-item strong {
+            color: var(--ink);
+            font-size: 15px;
+            margin-left: var(--space-2xs);
+            font-variant-numeric: tabular-nums;
+        }
+
+        .export-actions {
+            display: flex;
+            gap: var(--space-xs);
+        }
+        .btn-export {
+            background: var(--surface-card);
+            border: 1px solid var(--rule);
+            color: var(--ink);
+            padding: 7px 14px;
+            border-radius: 6px;
+            font-size: 12.5px;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-family: var(--font-ui);
+            transition: color 0.15s ease, background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease, opacity 0.15s ease;
+            box-shadow: 0 1px 3px color-mix(in oklch, var(--color-ink) 3%, transparent);
+        }
+        .btn-export:hover {
+            background: var(--surface-hover);
+            border-color: var(--rule-dark);
+        }
+
+        /* Print Specific Styles */
+        @media print {
+            @page { size: A4 portrait; margin: 15mm; }
+            body { background: var(--color-print-paper) !important; color: var(--color-print-ink) !important; }
+            .no-print, nav, .top-nav, .resus-header, .resus-dashboard, .main-controls, .action-columns, .collapsible-drawer, .custom-note-bar, .export-actions {
+                display: none !important;
+            }
+            .container {
+                max-width: 100% !important;
+                padding: 0 !important;
+            }
+            .timeline-dock {
+                border: none !important;
+                background: none !important;
+                padding: 0 !important;
+                box-shadow: none !important;
+            }
+            .timeline-scroll {
+                max-height: none !important;
+                border: 1px solid var(--color-rule) !important;
+                background: var(--color-print-paper) !important;
+                overflow: visible !important;
+            }
+            .timeline-row {
+                border-bottom: 1px solid var(--color-paper-3) !important;
+                color: var(--color-print-ink) !important;
+            }
+            .time-badge, .time-real, .event-text {
+                color: var(--color-print-ink) !important;
+            }
+            .print-only-header {
+                display: block !important;
+                text-align: center;
+                margin-bottom: var(--space-md);
+            }
+        }
+        .print-only-header { display: none; }
