@@ -1,0 +1,283 @@
+/* Specific Antivenom style additions */
+        .patient-field {
+            display: flex;
+            flex-direction: column;
+            gap: var(--space-2xs);
+            flex: 1 1 0;
+            min-width: 0;
+        }
+        .patient-field label {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--color-muted);
+            white-space: nowrap;
+        }
+        .patient-field input[type="text"],
+        .patient-field input[type="number"],
+        .patient-field select {
+            width: 100%;
+            padding: 6px var(--space-xs);
+            border: 1px solid var(--color-rule);
+            border-radius: 4px;
+            font-size: 14px;
+            box-sizing: border-box;
+        }
+        .patient-field input {
+            max-width: 120px;
+        }
+
+        /* ══ Snake Category Selection Cards ══ */
+        .snake-category-box {
+            border: 2px solid var(--color-rule-soft);
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: var(--space-sm);
+            cursor: pointer;
+            transition: color 0.2s, background-color 0.2s, border-color 0.2s, box-shadow 0.2s, transform 0.2s, opacity 0.2s;
+        }
+        .snake-category-box.selected {
+            border-color: var(--cardiac-primary);
+            background: var(--clin-danger-bg);
+        }
+        .indication-block {
+            background: var(--color-surface);
+            padding: 10px;
+            border-radius: 6px;
+            margin-top: var(--space-xs);
+            border: 1px solid var(--color-rule-soft);
+        }
+
+        /* ══ Summary banner — dose display ══ */
+        .dose-summary {
+            background: var(--clin-danger-bg);
+            border: 2px solid var(--cardiac-primary);
+            border-radius: 8px;
+            padding: var(--space-md);
+            margin: 20px auto;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            align-items: center;
+            gap: var(--space-lg);
+        }
+        .dose-summary > div {
+            flex: 0 1 auto;
+        }
+        .dose-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            background: var(--clin-warn-tint);
+            padding: 10px 18px;
+            border-radius: 8px;
+        }
+        .dose-num { font-size: 2.2em; font-weight: bold; color: var(--cardiac-primary); font-variant-numeric: tabular-nums; }
+        .dose-label { font-size: 13px; color: var(--color-muted); }
+
+        .risk-badge {
+            display: inline-block;
+            padding: 10px 18px;
+            border-radius: 8px;
+            font-weight: bold;
+            font-size: 1em;
+            margin-top: 0;
+        }
+        .badge-hemato { background: var(--clin-danger); color: var(--color-on-fill); }
+        .badge-neuro  { background: var(--clin-neuro); color: var(--color-on-fill); }
+
+        /* ══ Allergy alert pill ══ */
+        .note-pill.warn {
+            background: var(--clin-warn-tint);
+            color: var(--clin-danger);
+            font-weight: bold;
+        }
+
+        /* ══ Allergy panel ══ */
+        .allergy-panel {
+            background: var(--color-paper);
+            padding: 10px;
+            border-radius: 6px;
+            margin-top: 10px;
+        }
+        .allergy-panel-title {
+            font-size: 13.5px;
+            font-weight: bold;
+            display: block;
+            margin-bottom: 6px;
+        }
+        .allergy-radio-row {
+            display: flex;
+            gap: 15px;
+            font-size: 13.5px;
+        }
+        .allergy-radio-row label {
+            cursor: pointer;
+        }
+        .allergy-detail-input {
+            width: 100%;
+            margin-top: 5px;
+            font-size: 13px;
+        }
+
+        /* ══ Tetanus select ══ */
+        .tetanus-panel {
+            background: var(--color-paper);
+            padding: 10px;
+            border-radius: 6px;
+            margin-top: 14px;
+        }
+        .tetanus-panel select {
+            width: 100%;
+        }
+
+        /* ══ Dose breakdown table ══ */
+        .dose-breakdown {
+            font-size: 12px;
+            background: var(--color-surface);
+            border: 1px solid var(--rule);
+            border-radius: 4px;
+            padding: var(--space-xs) var(--space-sm);
+            min-width: 210px;
+        }
+        .dose-breakdown table { border-collapse: collapse; width: 100%; }
+        .dose-breakdown td { padding: var(--space-3xs) var(--space-2xs); }
+
+        /* ===== 2-row input layout ===== */
+        .patient-section { margin-bottom: 20px; }
+        .patient-fields {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px var(--space-lg);
+            align-items: flex-start;
+        }
+        .patient-fields .inline-input-group { flex: 1 1 300px; margin-bottom: 11px; }
+
+        /* ══ Indication hint box ══ */
+        .ind-hint-box {
+            margin-top: 6px;
+            padding: var(--space-xs);
+            background: var(--clin-warn-bg);
+            border: 1px solid var(--clin-warn-edge);
+            border-radius: 4px;
+            font-size: 11px;
+            display: none;
+        }
+
+        /* ══ All antivenom options display ══ */
+        .antivenom-options-box {
+            display: flex;
+            flex-direction: column;
+            gap: var(--space-2xs);
+        }
+        .antivenom-opt {
+            border: 1px solid var(--color-rule);
+            border-radius: 3px;
+            padding: var(--space-2xs) var(--space-xs);
+            font-size: 10.5px;
+        }
+        .antivenom-opt.chosen {
+            border: 2px solid var(--clin-danger);
+            background: var(--color-paper);
+        }
+
+        /* Remove bullets from all order lists — screen + print */
+        .order-list {
+            list-style: none !important;
+            padding-left: 0 !important;
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed !important;
+            pointer-events: none;
+        }
+
+        .order-grid-5col {
+            display: grid;
+            grid-template-columns: 1.7fr 0.65fr 3.5fr 0.65fr 3.5fr;
+            border: 1px solid var(--color-print-ink);
+            min-width: 900px;
+            background: var(--color-surface);
+            color: var(--color-print-ink);
+        }
+
+        @media (max-width: 900px) {
+            .dose-summary { flex-direction: column; }
+        }
+
+        @media (max-width: 600px) {
+            .patient-fields {
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+                gap: var(--space-xs) var(--space-sm);
+                align-items: start;
+            }
+            .patient-field input {
+                max-width: none;
+                width: 100%;
+            }
+            .patient-fields > .patient-field:nth-child(odd)  { grid-column: 1; }
+            .patient-fields > .patient-field:nth-child(even) { grid-column: 2; }
+        }
+
+        @media print {
+            .dose-summary { display: none !important; }
+
+            /* A4 print layout optimization */
+            html, body {
+                height: 297mm !important;
+                box-sizing: border-box;
+            }
+            #print-area {
+                height: 285mm;
+                display: flex;
+                flex-direction: column;
+                justify-content: space-between;
+                box-sizing: border-box;
+            }
+            .order-grid-5col {
+                flex-grow: 1;
+                height: calc(100% - 30mm);
+                grid-template-columns: 1.7fr 0.65fr 3.5fr 0.65fr 3.5fr !important;
+                grid-template-rows: auto 1fr;
+                font-size: 9.5pt !important;
+                min-width: auto !important;
+                width: 100% !important;
+            }
+            .grid-cell {
+                display: flex;
+                flex-direction: column;
+                height: 100%;
+                box-sizing: border-box;
+                font-size: 9pt !important;
+                line-height: 1.45 !important;
+                overflow-wrap: break-word;
+            }
+            .order-list li {
+                margin-bottom: var(--space-2xs);
+            }
+            .antivenom-opt {
+                font-size: 8pt;
+                padding: 3px 6px;
+            }
+            .antivenom-opt.chosen {
+                border: 2px solid var(--color-print-ink) !important;
+                background: var(--color-paper-2) !important;
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+            .antivenom-opt:not(.chosen) {
+                color: var(--color-muted) !important;
+            }
+            .order-blank-space {
+                flex-grow: 1;
+                min-height: 20px;
+            }
+            .print-signature-block {
+                margin-top: auto;
+            }
+            .snake-category-box,
+            .indication-block {
+                display: none !important;
+            }
+        }
