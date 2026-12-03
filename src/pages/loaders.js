@@ -2,4 +2,8 @@
 // background after the first screen, so moving between pages never waits on the network.
 export const PAGE_LOADERS = {
   '/orders/sedation': () => import('./orders/Sedation.jsx'),
+  '/orders/stemi': () => import('./orders/Stemi.jsx'),
+  '/orders/pe': () => import('./orders/Pe.jsx'),
+  '/orders/heparin': () => import('./orders/Heparin.jsx'),
+  '/orders/anaphylaxis': () => import('./orders/Anaphylaxis.jsx'),
 };

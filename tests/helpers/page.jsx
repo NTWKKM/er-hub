@@ -122,3 +122,7 @@ export function pick(w, name, value) {
 export async function flush(ms = 0) {
   await act(async () => { await new Promise((r) => setTimeout(r, ms)); });
 }
+
+export function submit(w, id) {
+  act(() => { $(w, id).dispatchEvent(new w.Event('submit', { bubbles: true, cancelable: true })); });
+}
