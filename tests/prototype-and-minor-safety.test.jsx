@@ -22,10 +22,7 @@ function savedDraft(w) {
 
 
 describe('TB in severe renal impairment (NTP 2021 Table 5.9)', () => {
-    const run = (w, values) => {
-        Object.entries(values).forEach(([id, v]) => { $(w, id).value = String(v); });
-        w.calculateTBDoses();
-    };
+    const run = (w, values) => setAll(w, values);
     test('screen and note show one dose, inside Z 20-30 and E 15-20 mg/kg', async () => {
         const w = await load('tools/tb-calculator.html');
         for (const kg of [35, 45, 50, 60, 69, 75, 80]) {

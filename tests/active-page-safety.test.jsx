@@ -30,10 +30,7 @@ describe('Score Hub GRACE', () => {
 
 
 describe('TB calculator', () => {
-    const run = (w, values) => {
-        Object.entries(values).forEach(([id, v]) => { $(w, id).value = String(v); });
-        w.calculateTBDoses();
-    };
+    const run = (w, values) => setAll(w, values);
     const ped = { 'tb-patient-type': 'pediatric', 'tb-renal': 'normal' };
 
     test('a child between two 3HP bands takes the lighter band; below 10 kg gets no dose', async () => {
