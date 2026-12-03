@@ -1,6 +1,6 @@
-const { test, describe } = require('node:test');
-const assert = require('node:assert/strict');
-const { EMERGENCY_DRUG_DATA } = require('../shared/drug-data.js');
+import { test, describe } from 'vitest';
+import assert from 'node:assert/strict';
+import { EMERGENCY_DRUG_DATA } from '../src/engines/drug-data.js';
 
 describe('EMERGENCY_DRUG_DATA structure', () => {
   test('has 17 drugs', () => {

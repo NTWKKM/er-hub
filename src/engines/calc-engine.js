@@ -60,18 +60,5 @@ function calcDropIntervalSeconds({ mlPerHour, dropFactor = 20 }) {
     return 60 / gttPerMin;
 }
 
-// Attach to window for browser client-side usage
-if (typeof window !== 'undefined') {
-    window.calcDripRate = calcDripRate;
-    window.calcDropRate = calcDropRate;
-    window.calcDropIntervalSeconds = calcDropIntervalSeconds;
-}
 
-// Export for Node testing environment if applicable
-if (typeof module !== 'undefined' && module.exports) {
-    module.exports = {
-        calcDripRate,
-        calcDropRate,
-        calcDropIntervalSeconds
-    };
-}
+export { calcDripRate, calcDropRate, calcDropIntervalSeconds };

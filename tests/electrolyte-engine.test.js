@@ -1,6 +1,6 @@
-const { test, describe } = require('node:test');
-const assert = require('node:assert/strict');
-const { ELECTROLYTE_ENGINE } = require('../shared/electrolyte-engine.js');
+import { test, describe } from 'vitest';
+import assert from 'node:assert/strict';
+import { ELECTROLYTE_ENGINE } from '../src/engines/electrolyte-engine.js';
 
 describe('ELECTROLYTE_ENGINE: TBW & Sodium Calculations', () => {
     test('TBW calculation by sex and age', () => {

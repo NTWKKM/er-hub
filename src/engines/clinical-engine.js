@@ -87,6 +87,4 @@ const CLINICAL_ENGINE = {
     }
 };
 
-if (typeof module !== 'undefined' && module.exports) {
-    module.exports = { CLINICAL_ENGINE };
-}
+export { CLINICAL_ENGINE };

@@ -1,0 +1,39 @@
+/* App-wide rules that every page shares: the skip link and the update toast.
+ * Page systems (portal, orders, tool screens, ER NOTE) mount their own sheets per route (src/lib/useStyles.js). */
+.skip-link {
+  position: absolute; top: -60px; left: 0;
+  background: var(--color-accent-deep, #1e3c72); color: var(--color-accent-ink, #F0EDE5);
+  padding: 8px 16px; z-index: 9999;
+  font-family: var(--font-ui, 'Inter Tight', -apple-system, BlinkMacSystemFont, sans-serif); font-size: 14px;
+  text-decoration: none; transition: top 200ms ease;
+}
+.skip-link:focus { top: 0; }
+#main-content:focus { outline: none; }
+
+#sw-update-toast {
+  position: fixed; right: 24px; bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+  display: flex; align-items: center; gap: var(--space-md, 16px);
+  padding: var(--space-sm, 12px) var(--space-sm, 12px) var(--space-sm, 12px) var(--space-lg, 24px);
+  border-radius: var(--radius-card, 12px);
+  background: var(--color-ink, #12161f); color: var(--color-paper, #f9f6ef);
+  box-shadow: var(--shadow-lift, 0 12px 32px -12px rgba(0, 0, 0, 0.45));
+  font-family: var(--font-body, 'Inter Tight', Sarabun, sans-serif); font-size: var(--text-sm, 14px);
+  z-index: 100000; animation: sw-toast-in 240ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+@keyframes sw-toast-in { from { transform: translateY(120%); } to { transform: translateY(0); } }
+#sw-refresh-btn {
+  min-height: 44px; padding: 0 20px; border: 0; border-radius: var(--radius-input, 8px);
+  background: var(--color-accent, #24408f); color: var(--color-accent-ink, #fff);
+  font: inherit; font-weight: 700; white-space: nowrap; cursor: pointer;
+}
+#sw-refresh-btn:hover { background: var(--color-accent-deep, #1e3c72); }
+#sw-refresh-btn:active { transform: translateY(2px); }
+#sw-refresh-btn:focus-visible { outline: 2px solid var(--color-accent-soft, #9db4ff); outline-offset: 2px; }
+#sw-refresh-btn:disabled { cursor: wait; opacity: 0.75; }
+@media (max-width: 600px) { #sw-update-toast { left: 16px; right: 16px; justify-content: space-between; } }
+
+.route-loading { min-height: 60vh; }
+
+@media print {
+  .skip-link, #sw-update-toast { display: none !important; }
+}

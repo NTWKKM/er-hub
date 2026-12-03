@@ -1,6 +1,6 @@
-const { test, describe } = require('node:test');
-const assert = require('node:assert/strict');
-const { calcDripRate, calcDropRate, calcDropIntervalSeconds } = require('../shared/calc-engine.js');
+import { test, describe } from 'vitest';
+import assert from 'node:assert/strict';
+import { calcDripRate, calcDropRate, calcDropIntervalSeconds } from '../src/engines/calc-engine.js';
 
 describe('calcDripRate', () => {
   test('weight-based per-minute dose: 0.1 mcg/kg/min, 70kg, 100 mcg/mL', () => {

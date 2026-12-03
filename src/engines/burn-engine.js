@@ -13,15 +13,7 @@
  * - Strict 6-age-column Lund-Browder sum-to-100% invariant preservation.
  */
 
-(function (root, factory) {
-    if (typeof exports === 'object' && typeof module === 'object') {
-        module.exports = factory();
-    } else if (typeof define === 'function' && define.amd) {
-        define([], factory);
-    } else {
-        root.BurnEngine = factory();
-    }
-})(typeof globalThis !== 'undefined' ? globalThis : typeof self !== 'undefined' ? self : this, function () {
+const BurnEngine = (function () {
     'use strict';
 
     /**
@@ -932,4 +924,7 @@
         evaluateInhalationRisk,
         getRegionPercentages
     };
-});
+})();
+
+export { BurnEngine };
+export default BurnEngine;

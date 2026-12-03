@@ -4,7 +4,7 @@
  */
 
 // eGFR comes from the one shared implementation (CONTEXT.md, eGFR)
-const CLINICAL = typeof CLINICAL_ENGINE !== 'undefined' ? CLINICAL_ENGINE : require('./clinical-engine.js').CLINICAL_ENGINE;
+import { CLINICAL_ENGINE as CLINICAL } from './clinical-engine.js';
 
 const ABX_ENGINE = {
     // ------------------------------------------------------------------------
@@ -1332,13 +1332,8 @@ Object.values(ABX_ENGINE.STANFORD_ABX_DB).forEach(d => {
     }
 });
 
-// Dual export: CommonJS (Node.js test runner) & Browser Window
-if (typeof window !== 'undefined') {
-    window.ABX_ENGINE = ABX_ENGINE;
-}
 if (typeof globalThis !== 'undefined') {
     globalThis.ABX_ENGINE = ABX_ENGINE;
 }
-if (typeof module !== 'undefined' && typeof module.exports !== 'undefined') {
-    module.exports = ABX_ENGINE;
-}
+export { ABX_ENGINE };
+export default ABX_ENGINE;

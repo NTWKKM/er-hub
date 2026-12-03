@@ -542,9 +542,4 @@ const EMERGENCY_DRUG_DATA = [
   }
 ];
 
-// Export for Node testing
-if (typeof module !== 'undefined' && module.exports) {
-    module.exports = {
-        EMERGENCY_DRUG_DATA
-    };
-}
+export { EMERGENCY_DRUG_DATA };

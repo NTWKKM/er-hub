@@ -37,7 +37,4 @@ const STEMI_ENGINE = {
     }
 };
 
-// Export for Node testing environment
-if (typeof module !== 'undefined' && module.exports) {
-    module.exports = { STEMI_ENGINE };
-}
+export { STEMI_ENGINE };

@@ -149,11 +149,4 @@ function getHeparinTitration(apttRatio, currentRateUnitsHr, concentration) {
     };
 }
 
-// Export for Node testing environment
-if (typeof module !== 'undefined' && module.exports) {
-    module.exports = {
-        calcHeparinInitialDose,
-        getHeparinTitration,
-        HEPARIN_STANDALONE_PROTOCOLS
-    };
-}
+export { calcHeparinInitialDose, getHeparinTitration, HEPARIN_STANDALONE_PROTOCOLS };
