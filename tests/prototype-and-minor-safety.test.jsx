@@ -53,19 +53,22 @@ describe('TB in severe renal impairment (NTP 2021 Table 5.9)', () => {
     });
 });
 
+import { ABX_ENGINE } from '../src/engines/abx-engine.js';
+
 describe('Antimicrobial renal dosing on RRT', () => {
     const open = async rrt => {
         const w = await load('tools/abx-renal-dosing.html');
         setAll(w, { 'in-age': 60, 'in-weight': 60, 'in-height': 165, 'in-scr': 1.2 });
-        w.setRRT(rrt);
+        click($(w, `btn-rrt-${rrt}`));
         return w;
     };
+    const selectDrug = (w, id) => click(w.document.querySelector(`#abx-table-body tr[data-drug="${id}"] .btn-table-action.primary`));
     test('note and card give the RRT dose, not the clearance dose', async () => {
         for (const [rrt, label] of [['hd', 'Hemodialysis'], ['crrt', 'CRRT']]) {
             const w = await open(rrt);
             for (const id of ['cefepime', 'vancomycin', 'meropenem']) {
-                const tier = w.ABX_ENGINE.STANFORD_ABX_DB[id].renalTiers[rrt];
-                w.selectAndCopyDrug(id);
+                const tier = ABX_ENGINE.STANFORD_ABX_DB[id].renalTiers[rrt];
+                selectDrug(w, id);
                 const note = text(w, 'rx-note-text');
                 assert.ok(note.includes(tier.dose) && note.includes(tier.freq), `${rrt} ${id}: ${note.slice(0, 160)}`);
                 assert.ok(note.includes('RRT: ' + label));
@@ -75,11 +78,11 @@ describe('Antimicrobial renal dosing on RRT', () => {
     });
     test('rejected inputs give no dose and no prescription', async () => {
         const w = await open('none');
-        w.selectAndCopyDrug('meropenem');
+        selectDrug(w, 'meropenem');
         assert.match(text(w, 'rx-note-text'), /Rx: Meropenem/);
         set(w, 'in-weight', 10);
         assert.doesNotMatch(text(w, 'rx-note-text'), /Rx:/);
-        const row = [...w.document.querySelectorAll('#abx-table-body tr')].find(r => r.innerHTML.includes("'meropenem'"));
+        const row = w.document.querySelector('#abx-table-body tr[data-drug="meropenem"]');
         assert.equal(row.children[2].querySelector('.dose-pill-crcl').textContent, '--');
         assert.doesNotMatch(row.textContent, /สอดคล้อง/);
     });

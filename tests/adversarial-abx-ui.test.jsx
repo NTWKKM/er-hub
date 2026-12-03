@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { describe, test, afterAll } from 'vitest';
 import assert from 'node:assert/strict';
-import { loadSync, unload } from './helpers/page.jsx';
+import { loadSync, unload, setValue, click } from './helpers/page.jsx';
 import AbxRenalDosing from '../src/pages/tools/AbxRenalDosing.jsx';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -58,63 +58,63 @@ describe('M2 Adversarial UI & PWA Challenge: tools/abx-renal-dosing.html', () =>
         // Fuzz each field individually
         for (const inputId of inputs) {
             for (const val of stressValues) {
-                const el = doc.getElementById(inputId);
-                el.value = val;
-                el.dispatchEvent(new win.Event('input', { bubbles: true }));
-                el.dispatchEvent(new win.Event('change', { bubbles: true }));
+                setValue(doc.getElementById(inputId), val);
             }
         }
 
         // Fuzz all fields simultaneously
         for (const val of stressValues) {
-            inputs.forEach(id => { doc.getElementById(id).value = val; });
-            win.calculateAll();
+            inputs.forEach(id => { setValue(doc.getElementById(id), val); });
         }
 
         assert.equal(unhandledErrors.length, 0, `Unhandled exceptions occurred during input fuzzing: ${JSON.stringify(unhandledErrors)}`);
     });
 
     test('3. Tactile Stepper Clamping: Minus buttons do not drive values below biological minimums', (t) => {
-        const { win, doc } = loadAbxUiDom(t);
+        const { doc } = loadAbxUiDom(t);
+
+        const ageDec = doc.querySelector('button[aria-label="Decrease age"]');
+        const ageInc = doc.querySelector('button[aria-label="Increase age"]');
+        const wtDec = doc.querySelector('button[aria-label="Decrease weight"]');
+        const htDec = doc.querySelector('button[aria-label="Decrease height"]');
+        const scrDec = doc.querySelector('button[aria-label="Decrease creatinine"]');
 
         // Step Age down past min (initial 65 -> set to 2 -> step -1 twice -> min 1)
-        doc.getElementById('in-age').value = '2';
-        win.stepVal('in-age', -1, 1, 120);
+        setValue(doc.getElementById('in-age'), '2');
+        click(ageDec);
         assert.equal(doc.getElementById('in-age').value, '1', 'Age reaches min 1');
-        win.stepVal('in-age', -1, 1, 120);
+        click(ageDec);
         assert.equal(doc.getElementById('in-age').value, '1', 'Age clamps at min 1');
 
         // Step Age up past max (set to 119 -> step +1 twice -> max 120)
-        doc.getElementById('in-age').value = '119';
-        win.stepVal('in-age', 1, 1, 120);
+        setValue(doc.getElementById('in-age'), '119');
+        click(ageInc);
         assert.equal(doc.getElementById('in-age').value, '120', 'Age reaches max 120');
-        win.stepVal('in-age', 1, 1, 120);
+        click(ageInc);
         assert.equal(doc.getElementById('in-age').value, '120', 'Age clamps at max 120');
 
         // Step Weight down past min (set to 21 -> step -1 twice -> min 20)
-        doc.getElementById('in-weight').value = '21';
-        win.stepVal('in-weight', -1, 20, 300);
-        win.stepVal('in-weight', -1, 20, 300);
+        setValue(doc.getElementById('in-weight'), '21');
+        click(wtDec);
+        click(wtDec);
         assert.equal(doc.getElementById('in-weight').value, '20', 'Weight clamps at min 20');
 
         // Step Height down past min (set to 81 -> step -1 twice -> min 80)
-        doc.getElementById('in-height').value = '81';
-        win.stepVal('in-height', -1, 80, 250);
-        win.stepVal('in-height', -1, 80, 250);
+        setValue(doc.getElementById('in-height'), '81');
+        click(htDec);
+        click(htDec);
         assert.equal(doc.getElementById('in-height').value, '80', 'Height clamps at min 80');
 
         // Step SCr down past min (set to 0.2 -> step -0.1 twice -> min 0.1)
-        doc.getElementById('in-scr').value = '0.2';
-        const scrDecBtn = doc.querySelector('button.btn-step[onclick*="in-scr"][onclick*="-0.1"]') ||
-                          doc.querySelector('button[aria-label="Decrease creatinine"]');
-        assert.ok(scrDecBtn, 'Decrement button for in-scr must exist');
-        scrDecBtn.dispatchEvent(new win.MouseEvent('click', { bubbles: true }));
-        scrDecBtn.dispatchEvent(new win.MouseEvent('click', { bubbles: true }));
+        setValue(doc.getElementById('in-scr'), '0.2');
+        assert.ok(scrDec, 'Decrement button for in-scr must exist');
+        click(scrDec);
+        click(scrDec);
         assert.equal(doc.getElementById('in-scr').value, '0.1', 'SCr clamps at min 0.1');
     });
 
     test('4. Discordance Banner Activation: Triggers when CrCl and eGFR place patient in different dosage tiers', (t) => {
-        const { win, doc } = loadAbxUiDom(t);
+        const { doc } = loadAbxUiDom(t);
         const banner = doc.getElementById('discordance-banner');
         const heading = doc.getElementById('discordance-heading');
         const text = doc.getElementById('discordance-text');
@@ -122,11 +122,11 @@ describe('M2 Adversarial UI & PWA Challenge: tools/abx-renal-dosing.html', () =>
         // Discordant Clinical Case: Elderly, low weight female with borderline high SCr
         // Age 75, Female, Weight 45kg, Height 150cm, SCr 1.2 mg/dL
         // CrCl ~ 28.8 mL/min (Tier 10-29: Severe) vs eGFR ~ 47.2 mL/min/1.73m² (Tier 30-50: Moderate)
-        doc.getElementById('in-age').value = '75';
-        doc.getElementById('in-weight').value = '45';
-        doc.getElementById('in-height').value = '150';
-        doc.getElementById('in-scr').value = '1.2';
-        win.setSex('F');
+        setValue(doc.getElementById('in-age'), '75');
+        setValue(doc.getElementById('in-weight'), '45');
+        setValue(doc.getElementById('in-height'), '150');
+        setValue(doc.getElementById('in-scr'), '1.2');
+        click(doc.getElementById('btn-sex-f'));
 
         assert.ok(banner.classList.contains('active-discordant'), 'Banner must have active-discordant class');
         assert.notEqual(banner.style.display, 'none', 'Banner must be visible when discordant');
@@ -136,28 +136,28 @@ describe('M2 Adversarial UI & PWA Challenge: tools/abx-renal-dosing.html', () =>
 
         // Concordant Clinical Case: Young healthy male with normal parameters
         // Age 30, Male, Weight 70kg, Height 175cm, SCr 0.9 mg/dL
-        doc.getElementById('in-age').value = '30';
-        doc.getElementById('in-weight').value = '70';
-        doc.getElementById('in-height').value = '175';
-        doc.getElementById('in-scr').value = '0.9';
-        win.setSex('M');
+        setValue(doc.getElementById('in-age'), '30');
+        setValue(doc.getElementById('in-weight'), '70');
+        setValue(doc.getElementById('in-height'), '175');
+        setValue(doc.getElementById('in-scr'), '0.9');
+        click(doc.getElementById('btn-sex-m'));
 
         assert.ok(banner.classList.contains('concordant'), 'Banner must have concordant class');
         assert.ok(heading.textContent.includes('Concordant'), 'Heading confirms concordance');
 
         // Dialysis Case: HD suppresses discordance banner (fixed clearance mode)
-        win.setRRT('hd');
+        click(doc.getElementById('btn-rrt-hd'));
         assert.equal(banner.style.display, 'none', 'HD suppresses discordance banner');
 
-        win.setRRT('crrt');
+        click(doc.getElementById('btn-rrt-crrt'));
         assert.equal(banner.style.display, 'none', 'CRRT suppresses discordance banner');
     });
 
     test('5. Indication Filtering Engine & Overrides in UI', (t) => {
-        const { win, doc } = loadAbxUiDom(t);
+        const { doc } = loadAbxUiDom(t);
 
         // 1. Filter by Meningitis
-        win.selectIndicationFilter('meningitis_ca');
+        click(doc.getElementById('chip-meningitis'));
         assert.equal(doc.getElementById('active-indication-badge').textContent, 'Community-Acquired Meningitis / CNS Infection');
         assert.equal(doc.getElementById('indication-guidance-box').style.display, 'block');
 
@@ -170,13 +170,13 @@ describe('M2 Adversarial UI & PWA Challenge: tools/abx-renal-dosing.html', () =>
         assert.equal(ceftFreqHud, 'q12h', 'Meningitis overrides Ceftriaxone frequency to q12h');
 
         // 2. Filter by CAP
-        win.selectIndicationFilter('cap');
+        click(doc.getElementById('chip-cap'));
         assert.equal(doc.getElementById('active-indication-badge').textContent, 'Community-Acquired Pneumonia (CAP)');
         const capCards = doc.querySelectorAll('.abx-card');
         assert.ok(capCards.length >= 2, 'CAP should display indicated drugs');
 
         // 3. Filter by All
-        win.selectIndicationFilter('all');
+        click(doc.getElementById('chip-all'));
         assert.equal(doc.getElementById('active-indication-badge').textContent, 'All Antimicrobials');
         assert.equal(doc.getElementById('indication-guidance-box').style.display, 'none');
         const allCards = doc.querySelectorAll('.abx-card');
@@ -190,7 +190,7 @@ describe('M2 Adversarial UI & PWA Challenge: tools/abx-renal-dosing.html', () =>
     });
 
     test('6. 6-Tier Stanford Table Expand/Collapse & Dynamic Tier Highlighting', (t) => {
-        const { win, doc } = loadAbxUiDom(t);
+        const { doc } = loadAbxUiDom(t);
 
         const btn = doc.getElementById('btn-exp-ceftriaxone');
         const exp = doc.getElementById('exp-ceftriaxone');
@@ -199,7 +199,7 @@ describe('M2 Adversarial UI & PWA Challenge: tools/abx-renal-dosing.html', () =>
         assert.ok(!exp.classList.contains('open'));
 
         // Toggle open
-        win.toggleExpand('ceftriaxone');
+        click(btn);
         assert.equal(btn.getAttribute('aria-expanded'), 'true');
         assert.ok(exp.classList.contains('open'));
 
@@ -208,7 +208,7 @@ describe('M2 Adversarial UI & PWA Challenge: tools/abx-renal-dosing.html', () =>
         assert.ok(activeRow, 'Active renal tier row must have class active-tier');
 
         // Toggle closed
-        win.toggleExpand('ceftriaxone');
+        click(btn);
         assert.equal(btn.getAttribute('aria-expanded'), 'false');
         assert.ok(!exp.classList.contains('open'));
     });
@@ -217,8 +217,8 @@ describe('M2 Adversarial UI & PWA Challenge: tools/abx-renal-dosing.html', () =>
         const { win, doc } = loadAbxUiDom(t);
 
         // Explicitly select an indication and antimicrobial (per clinical safety gate)
-        win.selectIndicationFilter('cap');
-        win.selectAndCopyDrug('ceftriaxone');
+        click(doc.getElementById('chip-cap'));
+        click(doc.querySelector('#abx-table-body tr[data-drug="ceftriaxone"] .btn-table-action.primary'));
         const note = doc.getElementById('rx-note-text').textContent;
 
         // Strict Zero-PHI Check (HIPAA / PDPA invariants)
@@ -250,7 +250,7 @@ describe('M2 Adversarial UI & PWA Challenge: tools/abx-renal-dosing.html', () =>
             }
         };
 
-        win.copyPrescriptionNote();
+        click(doc.getElementById('btn-copy-rx-note'));
         // Allow microtasks to execute
         await new Promise(resolve => setTimeout(resolve, 20));
 
@@ -259,10 +259,8 @@ describe('M2 Adversarial UI & PWA Challenge: tools/abx-renal-dosing.html', () =>
 
         // Test fallback copy when clipboard fails
         const toast = doc.getElementById('toast-msg');
-        toast.style.display = 'none';
-        toast.textContent = '';
         win.navigator.clipboard.writeText = () => Promise.reject(new Error('Permission denied'));
-        win.copyPrescriptionNote();
+        click(doc.getElementById('btn-copy-rx-note'));
         await new Promise(resolve => setTimeout(resolve, 20));
         assert.notEqual(toast.style.display, 'none', 'Fallback path shows the toast');
         assert.ok(toast.textContent.length > 0, 'Fallback path sets a toast message');
