@@ -1,17 +1,83 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { PageShell } from '../../components/PageShell.jsx';
 import { BASE_SHEETS } from './sheets.js';
 import pageCss from './score-hub.css?inline';
-import { mount } from './scripts/score-hub.js';
+import {
+  SCORE_REGISTRY, INITIAL_CHOICES, INITIAL_CHECKS, INITIAL_GRACE, SEPSIS_ABX,
+  evalAWS, evalSIRS, evalNEWS2, evalMEWS, evalABCD2, evalHEART, evalGRACE,
+  evalWells, evalGeneva, evalPERC,
+} from './scoreHubModel.js';
 
-// Clinical score and risk hub: CIWA-Ar, sepsis screens, ABCD2, HEART, GRACE, PE scores.
+const html = (s) => ({ __html: s });
+
+// Clinical score and risk hub: CIWA-Ar, sepsis screens, ABCD2, HEART, GRACE, PE scores (React state).
 export default function ScoreHub() {
-  const h = useRef(null);
+  const [tab, setTab] = useState('aws');
+  const [sepsisSub, setSepsisSub] = useState('news2');
+  const [peSub, setPeSub] = useState('wells');
+  const [query, setQuery] = useState('');
+  const [dropdownOpen, setDropdownOpen] = useState(false);
+  const [choices, setChoices] = useState(INITIAL_CHOICES);
+  const [checks, setChecks] = useState(INITIAL_CHECKS);
+  const [grace, setGrace] = useState(INITIAL_GRACE);
+  const searchWrapRef = useRef(null);
+  const searchInputRef = useRef(null);
+
   useEffect(() => {
-    const m = mount();
-    h.current = m.handlers;
-    return () => { h.current = null; m.cleanup(); };
+    const onDocClick = (e) => {
+      if (searchWrapRef.current && !searchWrapRef.current.contains(e.target)) {
+        setDropdownOpen(false);
+      }
+    };
+    document.addEventListener('click', onDocClick);
+    return () => document.removeEventListener('click', onDocClick);
   }, []);
+
+  const setChoice = (id, val) => setChoices((p) => ({ ...p, [id]: val }));
+  const toggleCheck = (id) => (e) => setChecks((p) => ({ ...p, [id]: e.target.checked }));
+  const setGraceField = (id) => (e) => setGrace((p) => ({ ...p, [id]: e.target.value }));
+
+  const trimmedQuery = query.trim().toLowerCase();
+  const matches = useMemo(() => {
+    if (!trimmedQuery) return [];
+    return SCORE_REGISTRY.filter((item) =>
+      item.title.toLowerCase().includes(trimmedQuery)
+      || item.desc.toLowerCase().includes(trimmedQuery)
+      || item.keywords.some((k) => k.toLowerCase().includes(trimmedQuery)),
+    );
+  }, [trimmedQuery]);
+
+  const selectScoreItem = (item) => {
+    if (!item) return;
+    setTab(item.tabKey);
+    if (item.tabKey === 'sepsis' && item.subKey) setSepsisSub(item.subKey);
+    else if (item.tabKey === 'pe' && item.subKey) setPeSub(item.subKey);
+    setQuery(item.title);
+    setDropdownOpen(false);
+    const targetPanel = document.getElementById('panel-' + item.tabKey);
+    if (targetPanel && typeof targetPanel.scrollIntoView === 'function') {
+      targetPanel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+  };
+
+  const aws = evalAWS(choices);
+  const sirs = evalSIRS(checks);
+  const news2 = evalNEWS2(choices);
+  const mews = evalMEWS(choices);
+  const abx = SEPSIS_ABX[choices['sepsis-source-select']] || SEPSIS_ABX.unknown;
+  const abcd2 = evalABCD2(choices);
+  const heart = evalHEART(choices);
+  const graceRes = evalGRACE(grace, choices, checks);
+  const wells = evalWells(checks);
+  const geneva = evalGeneva(choices, checks);
+  const perc = evalPERC(checks);
+
+  const choiceProps = (id, val) => ({
+    className: 'choice-btn' + (choices[id] === val ? ' selected' : ''),
+    'data-field': id,
+    'data-val': val,
+    onClick: () => setChoice(id, val),
+  });
   return (
     <PageShell
       title="Clinical Score Hub — ED MNRH"
@@ -22,7 +88,7 @@ export default function ScoreHub() {
       <div className="container">
         <div className="form-container">
           {/* Instant Score Search Bar */}
-          <div className="search-container" role="search">
+          <div className="search-container" role="search" ref={searchWrapRef}>
             <div className="search-input-wrap">
               <span className="search-icon" aria-hidden="true">
                 <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false">
@@ -31,28 +97,67 @@ export default function ScoreHub() {
                 </svg>
               </span>
               {' '}
-              <input type="text" id="score-search" placeholder="ค้นหาคะแนนประเมิน (เช่น AWS, Sepsis, NEWS2, MEWS, SIRS, ABCD2, HEART, GRACE, PE, Wells, Geneva, PERC, Abx)..." aria-label="ค้นหาคะแนนประเมินทางการแพทย์" autoComplete="off" />
+              <input
+                ref={searchInputRef}
+                type="text"
+                id="score-search"
+                placeholder="ค้นหาคะแนนประเมิน (เช่น AWS, Sepsis, NEWS2, MEWS, SIRS, ABCD2, HEART, GRACE, PE, Wells, Geneva, PERC, Abx)..."
+                aria-label="ค้นหาคะแนนประเมินทางการแพทย์"
+                autoComplete="off"
+                value={query}
+                onChange={(e) => { setQuery(e.target.value); setDropdownOpen(Boolean(e.target.value.trim())); }}
+                onFocus={() => { if (query.trim()) setDropdownOpen(true); }}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') {
+                    e.preventDefault();
+                    if (matches.length > 0) selectScoreItem(matches[0]);
+                  } else if (e.key === 'Escape') {
+                    setDropdownOpen(false);
+                  }
+                }}
+              />
               {' '}
-              <button type="button" id="score-search-clear" style={{ display: "none" }} aria-label="Clear search">✕</button>
+              <button
+                type="button"
+                id="score-search-clear"
+                style={{ display: trimmedQuery ? 'inline-block' : 'none' }}
+                aria-label="Clear search"
+                onClick={() => { setQuery(''); setDropdownOpen(false); searchInputRef.current?.focus(); }}
+              >✕</button>
             </div>
-            <div id="search-results-dropdown" className="search-results-dropdown" role="listbox" aria-label="ผลการค้นหาคะแนน"></div>
+            <div id="search-results-dropdown" className="search-results-dropdown" role="listbox" aria-label="ผลการค้นหาคะแนน" style={{ display: dropdownOpen && trimmedQuery ? 'block' : 'none' }}>
+              {dropdownOpen && trimmedQuery && (
+                matches.length === 0
+                  ? <div style={{ padding: '12px', color: 'var(--color-muted)', fontSize: '13px', textAlign: 'center' }}>ไม่พบคะแนนที่ตรงกับคำค้นหา</div>
+                  : matches.map((item, idx) => (
+                    <div
+                      key={item.tabKey + (item.subKey || '')}
+                      className={'search-result-item' + (idx === 0 ? ' highlighted' : '')}
+                      onClick={() => selectScoreItem(item)}
+                    >
+                      <div className="search-result-title">{item.title}</div>
+                      <div className="search-result-desc">{item.desc}</div>
+                    </div>
+                  ))
+              )}
+            </div>
           </div>
           {/* Navigation Tabs */}
           <div className="tab-bar" role="tablist">
-            <button className="tab-btn active" onClick={(event) => h.current && h.current.h0(event)} id="tab-btn-aws" role="tab" aria-selected="true">AWS Score (CIWA-Ar)</button>
+            <button className={'tab-btn' + (tab === 'aws' ? ' active' : '')} onClick={() => setTab('aws')} id="tab-btn-aws" role="tab" aria-selected={tab === 'aws' ? 'true' : 'false'}>AWS Score (CIWA-Ar)</button>
             {' '}
-            <button className="tab-btn" onClick={(event) => h.current && h.current.h1(event)} id="tab-btn-sepsis" role="tab">Sepsis Screening</button>
+            <button className={'tab-btn' + (tab === 'sepsis' ? ' active' : '')} onClick={() => setTab('sepsis')} id="tab-btn-sepsis" role="tab" aria-selected={tab === 'sepsis' ? 'true' : 'false'}>Sepsis Screening</button>
             {' '}
-            <button className="tab-btn" onClick={(event) => h.current && h.current.h2(event)} id="tab-btn-abcd2" role="tab">ABCD2 Score (TIA)</button>
+            <button className={'tab-btn' + (tab === 'abcd2' ? ' active' : '')} onClick={() => setTab('abcd2')} id="tab-btn-abcd2" role="tab" aria-selected={tab === 'abcd2' ? 'true' : 'false'}>ABCD2 Score (TIA)</button>
             {' '}
-            <button className="tab-btn" onClick={(event) => h.current && h.current.h3(event)} id="tab-btn-heart" role="tab">HEART Score</button>
+            <button className={'tab-btn' + (tab === 'heart' ? ' active' : '')} onClick={() => setTab('heart')} id="tab-btn-heart" role="tab" aria-selected={tab === 'heart' ? 'true' : 'false'}>HEART Score</button>
             {' '}
-            <button className="tab-btn" onClick={(event) => h.current && h.current.h4(event)} id="tab-btn-grace" role="tab">GRACE Score</button>
+            <button className={'tab-btn' + (tab === 'grace' ? ' active' : '')} onClick={() => setTab('grace')} id="tab-btn-grace" role="tab" aria-selected={tab === 'grace' ? 'true' : 'false'}>GRACE Score</button>
             {' '}
-            <button className="tab-btn" onClick={(event) => h.current && h.current.h5(event)} id="tab-btn-pe" role="tab">PE Risk & Probability</button>
+            <button className={'tab-btn' + (tab === 'pe' ? ' active' : '')} onClick={() => setTab('pe')} id="tab-btn-pe" role="tab" aria-selected={tab === 'pe' ? 'true' : 'false'}>PE Risk & Probability</button>
           </div>
           {/* TAB 1: AWS / CIWA-Ar Score */}
-          <div className="tab-panel active" id="panel-aws">
+          <div className={'tab-panel' + (tab === 'aws' ? ' active' : '')} id="panel-aws">
             <div className="calc-card">
               <div className="calc-card-title">
                 <span>Clinical Institute Withdrawal Assessment for Alcohol (CIWA-Ar)</span>
@@ -63,143 +168,143 @@ export default function ScoreHub() {
                 <div className="input-group">
                   <label>1. Nausea & Vomiting (คลื่นไส้อาเจียน)</label>
                   {' '}
-                  <input type="hidden" id="aws-nausea" defaultValue="0" />
+                  <input type="hidden" id="aws-nausea" value={choices['aws-nausea']} readOnly />
                   <div className="choice-group vertical">
-                    <button type="button" className="choice-btn selected" onClick={(event) => h.current && h.current.h6(event)}>0 - None (ไม่มีอาการ)</button>
+                    <button type="button" {...choiceProps('aws-nausea', '0')}>0 - None (ไม่มีอาการ)</button>
                     {' '}
-                    <button type="button" className="choice-btn" onClick={(event) => h.current && h.current.h7(event)}>1 - Mild nausea, no vomiting (คลื่นไส้เล็กน้อย)</button>
+                    <button type="button" {...choiceProps('aws-nausea', '1')}>1 - Mild nausea, no vomiting (คลื่นไส้เล็กน้อย)</button>
                     {' '}
-                    <button type="button" className="choice-btn" onClick={(event) => h.current && h.current.h8(event)}>4 - Intermittent nausea with dry heaves (ผะอืดผะอมเป็นพักๆ)</button>
+                    <button type="button" {...choiceProps('aws-nausea', '4')}>4 - Intermittent nausea with dry heaves (ผะอืดผะอมเป็นพักๆ)</button>
                     {' '}
-                    <button type="button" className="choice-btn" onClick={(event) => h.current && h.current.h9(event)}>7 - Constant nausea / frequent vomiting (คลื่นไส้ตลอดเวลา/อาเจียนบ่อย)</button>
+                    <button type="button" {...choiceProps('aws-nausea', '7')}>7 - Constant nausea / frequent vomiting (คลื่นไส้ตลอดเวลา/อาเจียนบ่อย)</button>
                   </div>
                 </div>
                 <div className="input-group">
                   <label>2. Tremor (มือสั่น - เหยียดมือออก)</label>
                   {' '}
-                  <input type="hidden" id="aws-tremor" defaultValue="0" />
+                  <input type="hidden" id="aws-tremor" value={choices['aws-tremor']} readOnly />
                   <div className="choice-group vertical">
-                    <button type="button" className="choice-btn selected" onClick={(event) => h.current && h.current.h10(event)}>0 - No tremor (ไม่สั่น)</button>
+                    <button type="button" {...choiceProps('aws-tremor', '0')}>0 - No tremor (ไม่สั่น)</button>
                     {' '}
-                    <button type="button" className="choice-btn" onClick={(event) => h.current && h.current.h11(event)}>1 - Not visible, felt at fingertips (สัมผัสได้ที่ปลายนิ้ว)</button>
+                    <button type="button" {...choiceProps('aws-tremor', '1')}>1 - Not visible, felt at fingertips (สัมผัสได้ที่ปลายนิ้ว)</button>
                     {' '}
-                    <button type="button" className="choice-btn" onClick={(event) => h.current && h.current.h12(event)}>4 - Moderate with arms extended (สั่นปานกลาง)</button>
+                    <button type="button" {...choiceProps('aws-tremor', '4')}>4 - Moderate with arms extended (สั่นปานกลาง)</button>
                     {' '}
-                    <button type="button" className="choice-btn" onClick={(event) => h.current && h.current.h13(event)}>7 - Severe, even arms not extended (สั่นรุนแรง)</button>
+                    <button type="button" {...choiceProps('aws-tremor', '7')}>7 - Severe, even arms not extended (สั่นรุนแรง)</button>
                   </div>
                 </div>
                 <div className="input-group">
                   <label>3. Paroxysmal Sweats (เหงื่อแตก)</label>
                   {' '}
-                  <input type="hidden" id="aws-sweats" defaultValue="0" />
+                  <input type="hidden" id="aws-sweats" value={choices['aws-sweats']} readOnly />
                   <div className="choice-group vertical">
-                    <button type="button" className="choice-btn selected" onClick={(event) => h.current && h.current.h14(event)}>0 - No sweat visible (ไม่มีเหงื่อออก)</button>
+                    <button type="button" {...choiceProps('aws-sweats', '0')}>0 - No sweat visible (ไม่มีเหงื่อออก)</button>
                     {' '}
-                    <button type="button" className="choice-btn" onClick={(event) => h.current && h.current.h15(event)}>1 - Barely perceptible, palms moist (ชื้นที่ฝ่ามือ)</button>
+                    <button type="button" {...choiceProps('aws-sweats', '1')}>1 - Barely perceptible, palms moist (ชื้นที่ฝ่ามือ)</button>
                     {' '}
-                    <button type="button" className="choice-btn" onClick={(event) => h.current && h.current.h16(event)}>4 - Beads of sweat visible on forehead (เหงื่อผุดเป็นเม็ด)</button>
+                    <button type="button" {...choiceProps('aws-sweats', '4')}>4 - Beads of sweat visible on forehead (เหงื่อผุดเป็นเม็ด)</button>
                     {' '}
-                    <button type="button" className="choice-btn" onClick={(event) => h.current && h.current.h17(event)}>7 - Drenching sweats (เหงื่อโซมตัว เปียกโชก)</button>
+                    <button type="button" {...choiceProps('aws-sweats', '7')}>7 - Drenching sweats (เหงื่อโซมตัว เปียกโชก)</button>
                   </div>
                 </div>
                 <div className="input-group">
                   <label>4. Anxiety (ความวิตกกังวล)</label>
                   {' '}
-                  <input type="hidden" id="aws-anxiety" defaultValue="0" />
+                  <input type="hidden" id="aws-anxiety" value={choices['aws-anxiety']} readOnly />
                   <div className="choice-group vertical">
-                    <button type="button" className="choice-btn selected" onClick={(event) => h.current && h.current.h18(event)}>0 - No anxiety, at ease (ปกติ ผ่อนคลาย)</button>
+                    <button type="button" {...choiceProps('aws-anxiety', '0')}>0 - No anxiety, at ease (ปกติ ผ่อนคลาย)</button>
                     {' '}
-                    <button type="button" className="choice-btn" onClick={(event) => h.current && h.current.h19(event)}>1 - Mildly anxious (วิตกกังวลเล็กน้อย)</button>
+                    <button type="button" {...choiceProps('aws-anxiety', '1')}>1 - Mildly anxious (วิตกกังวลเล็กน้อย)</button>
                     {' '}
-                    <button type="button" className="choice-btn" onClick={(event) => h.current && h.current.h20(event)}>4 - Moderately anxious (กังวลปานกลาง/กระสับกระส่าย)</button>
+                    <button type="button" {...choiceProps('aws-anxiety', '4')}>4 - Moderately anxious (กังวลปานกลาง/กระสับกระส่าย)</button>
                     {' '}
-                    <button type="button" className="choice-btn" onClick={(event) => h.current && h.current.h21(event)}>7 - Acute panic states (ตื่นตระหนกรุนแรง Panic)</button>
+                    <button type="button" {...choiceProps('aws-anxiety', '7')}>7 - Acute panic states (ตื่นตระหนกรุนแรง Panic)</button>
                   </div>
                 </div>
                 <div className="input-group">
                   <label>5. Agitation (กระวนกระวาย อยู่นิ่งไม่ได้)</label>
                   {' '}
-                  <input type="hidden" id="aws-agitation" defaultValue="0" />
+                  <input type="hidden" id="aws-agitation" value={choices['aws-agitation']} readOnly />
                   <div className="choice-group vertical">
-                    <button type="button" className="choice-btn selected" onClick={(event) => h.current && h.current.h22(event)}>0 - Normal activity (ปกติ)</button>
+                    <button type="button" {...choiceProps('aws-agitation', '0')}>0 - Normal activity (ปกติ)</button>
                     {' '}
-                    <button type="button" className="choice-btn" onClick={(event) => h.current && h.current.h23(event)}>1 - Slightly more than normal (ขยับตัวมากกว่าปกติ)</button>
+                    <button type="button" {...choiceProps('aws-agitation', '1')}>1 - Slightly more than normal (ขยับตัวมากกว่าปกติ)</button>
                     {' '}
-                    <button type="button" className="choice-btn" onClick={(event) => h.current && h.current.h24(event)}>4 - Moderately fidgety / restless (ผุดลุกผุดนั่ง)</button>
+                    <button type="button" {...choiceProps('aws-agitation', '4')}>4 - Moderately fidgety / restless (ผุดลุกผุดนั่ง)</button>
                     {' '}
-                    <button type="button" className="choice-btn" onClick={(event) => h.current && h.current.h25(event)}>7 - Paces back & forth / thrashing (ดิ้นรนตลอดเวลา)</button>
+                    <button type="button" {...choiceProps('aws-agitation', '7')}>7 - Paces back & forth / thrashing (ดิ้นรนตลอดเวลา)</button>
                   </div>
                 </div>
                 <div className="input-group">
                   <label>6. Tactile Disturbances (ประสาทสัมผัสหลอน)</label>
                   {' '}
-                  <input type="hidden" id="aws-tactile" defaultValue="0" />
+                  <input type="hidden" id="aws-tactile" value={choices['aws-tactile']} readOnly />
                   <div className="choice-group vertical">
-                    <button type="button" className="choice-btn selected" onClick={(event) => h.current && h.current.h26(event)}>0 - None (ปกติ)</button>
+                    <button type="button" {...choiceProps('aws-tactile', '0')}>0 - None (ปกติ)</button>
                     {' '}
-                    <button type="button" className="choice-btn" onClick={(event) => h.current && h.current.h27(event)}>1 - Mild itching, pins & needles (คัน/ชาเล็กน้อย)</button>
+                    <button type="button" {...choiceProps('aws-tactile', '1')}>1 - Mild itching, pins & needles (คัน/ชาเล็กน้อย)</button>
                     {' '}
-                    <button type="button" className="choice-btn" onClick={(event) => h.current && h.current.h28(event)}>4 - Moderate hallucinations (รู้สึกมีแมลงไต่ตามตัว)</button>
+                    <button type="button" {...choiceProps('aws-tactile', '4')}>4 - Moderate hallucinations (รู้สึกมีแมลงไต่ตามตัว)</button>
                     {' '}
-                    <button type="button" className="choice-btn" onClick={(event) => h.current && h.current.h29(event)}>7 - Continuous hallucinations (สัมผัสหลอนตลอดเวลา)</button>
+                    <button type="button" {...choiceProps('aws-tactile', '7')}>7 - Continuous hallucinations (สัมผัสหลอนตลอดเวลา)</button>
                   </div>
                 </div>
                 <div className="input-group">
                   <label>7. Auditory Disturbances (หูแว่ว)</label>
                   {' '}
-                  <input type="hidden" id="aws-auditory" defaultValue="0" />
+                  <input type="hidden" id="aws-auditory" value={choices['aws-auditory']} readOnly />
                   <div className="choice-group vertical">
-                    <button type="button" className="choice-btn selected" onClick={(event) => h.current && h.current.h30(event)}>0 - Not present (ปกติ)</button>
+                    <button type="button" {...choiceProps('aws-auditory', '0')}>0 - Not present (ปกติ)</button>
                     {' '}
-                    <button type="button" className="choice-btn" onClick={(event) => h.current && h.current.h31(event)}>1 - Mild harshness (ได้ยินเสียงดังเกินจริง)</button>
+                    <button type="button" {...choiceProps('aws-auditory', '1')}>1 - Mild harshness (ได้ยินเสียงดังเกินจริง)</button>
                     {' '}
-                    <button type="button" className="choice-btn" onClick={(event) => h.current && h.current.h32(event)}>4 - Moderate hallucinations (ได้ยินเสียงพูด/หูแว่ว)</button>
+                    <button type="button" {...choiceProps('aws-auditory', '4')}>4 - Moderate hallucinations (ได้ยินเสียงพูด/หูแว่ว)</button>
                     {' '}
-                    <button type="button" className="choice-btn" onClick={(event) => h.current && h.current.h33(event)}>7 - Continuous hallucinations (หูแว่วรุนแรง)</button>
+                    <button type="button" {...choiceProps('aws-auditory', '7')}>7 - Continuous hallucinations (หูแว่วรุนแรง)</button>
                   </div>
                 </div>
                 <div className="input-group">
                   <label>8. Visual Disturbances (เห็นภาพหลอน)</label>
                   {' '}
-                  <input type="hidden" id="aws-visual" defaultValue="0" />
+                  <input type="hidden" id="aws-visual" value={choices['aws-visual']} readOnly />
                   <div className="choice-group vertical">
-                    <button type="button" className="choice-btn selected" onClick={(event) => h.current && h.current.h34(event)}>0 - Not present (ปกติ)</button>
+                    <button type="button" {...choiceProps('aws-visual', '0')}>0 - Not present (ปกติ)</button>
                     {' '}
-                    <button type="button" className="choice-btn" onClick={(event) => h.current && h.current.h35(event)}>1 - Mild sensitivity to light (สู้แสงไม่ได้)</button>
+                    <button type="button" {...choiceProps('aws-visual', '1')}>1 - Mild sensitivity to light (สู้แสงไม่ได้)</button>
                     {' '}
-                    <button type="button" className="choice-btn" onClick={(event) => h.current && h.current.h36(event)}>4 - Moderate hallucinations (เห็นภาพหลอนปานกลาง)</button>
+                    <button type="button" {...choiceProps('aws-visual', '4')}>4 - Moderate hallucinations (เห็นภาพหลอนปานกลาง)</button>
                     {' '}
-                    <button type="button" className="choice-btn" onClick={(event) => h.current && h.current.h37(event)}>7 - Continuous hallucinations (ภาพหลอนตลอดเวลา)</button>
+                    <button type="button" {...choiceProps('aws-visual', '7')}>7 - Continuous hallucinations (ภาพหลอนตลอดเวลา)</button>
                   </div>
                 </div>
                 <div className="input-group">
                   <label>9. Headache & Fullness in Head (ปวดศีรษะ)</label>
                   {' '}
-                  <input type="hidden" id="aws-headache" defaultValue="0" />
+                  <input type="hidden" id="aws-headache" value={choices['aws-headache']} readOnly />
                   <div className="choice-group vertical">
-                    <button type="button" className="choice-btn selected" onClick={(event) => h.current && h.current.h38(event)}>0 - Not present (ไม่ปวด)</button>
+                    <button type="button" {...choiceProps('aws-headache', '0')}>0 - Not present (ไม่ปวด)</button>
                     {' '}
-                    <button type="button" className="choice-btn" onClick={(event) => h.current && h.current.h39(event)}>1 - Very mild (ปวดตึงเล็กน้อย)</button>
+                    <button type="button" {...choiceProps('aws-headache', '1')}>1 - Very mild (ปวดตึงเล็กน้อย)</button>
                     {' '}
-                    <button type="button" className="choice-btn" onClick={(event) => h.current && h.current.h40(event)}>4 - Moderate (ปวดปานกลาง)</button>
+                    <button type="button" {...choiceProps('aws-headache', '4')}>4 - Moderate (ปวดปานกลาง)</button>
                     {' '}
-                    <button type="button" className="choice-btn" onClick={(event) => h.current && h.current.h41(event)}>7 - Extremely severe (ปวดรุนแรงมาก)</button>
+                    <button type="button" {...choiceProps('aws-headache', '7')}>7 - Extremely severe (ปวดรุนแรงมาก)</button>
                   </div>
                 </div>
                 <div className="input-group">
                   <label>10. Orientation & Sensorium (การรับรู้วันเวลาสถานที่)</label>
                   {' '}
-                  <input type="hidden" id="aws-orientation" defaultValue="0" />
+                  <input type="hidden" id="aws-orientation" value={choices['aws-orientation']} readOnly />
                   <div className="choice-group vertical">
-                    <button type="button" className="choice-btn selected" onClick={(event) => h.current && h.current.h42(event)}>0 - Oriented (รับรู้ครบถ้วน)</button>
+                    <button type="button" {...choiceProps('aws-orientation', '0')}>0 - Oriented (รับรู้ครบถ้วน)</button>
                     {' '}
-                    <button type="button" className="choice-btn" onClick={(event) => h.current && h.current.h43(event)}>1 - Uncertain about date (สับสนเรื่องวันที่)</button>
+                    <button type="button" {...choiceProps('aws-orientation', '1')}>1 - Uncertain about date (สับสนเรื่องวันที่)</button>
                     {' '}
-                    <button type="button" className="choice-btn" onClick={(event) => h.current && h.current.h44(event)}>2 - Disoriented date 1-2 days (สับสนวันที่ 1-2 วัน)</button>
+                    <button type="button" {...choiceProps('aws-orientation', '2')}>2 - Disoriented date 1-2 days (สับสนวันที่ 1-2 วัน)</button>
                     {' '}
-                    <button type="button" className="choice-btn" onClick={(event) => h.current && h.current.h45(event)}>{"3 - Disoriented date >2 days (สับสนวันที่ >2 วัน)"}</button>
+                    <button type="button" {...choiceProps('aws-orientation', '3')}>{"3 - Disoriented date >2 days (สับสนวันที่ >2 วัน)"}</button>
                     {' '}
-                    <button type="button" className="choice-btn" onClick={(event) => h.current && h.current.h46(event)}>4 - Disoriented place/person (สับสนสถานที่/บุคคล)</button>
+                    <button type="button" {...choiceProps('aws-orientation', '4')}>4 - Disoriented place/person (สับสนสถานที่/บุคคล)</button>
                   </div>
                 </div>
               </div>
@@ -209,38 +314,36 @@ export default function ScoreHub() {
               <div className="result-header-row">
                 <div>
                   <span style={{ fontWeight: "700", color: "var(--graphite)" }}>CIWA-Ar Total Score:</span>
-                  <div className="score-val-large" id="aws-score-display">0 / 67</div>
+                  <div className="score-val-large" id="aws-score-display">{aws.display}</div>
                 </div>
                 <div>
-                  <span className="risk-badge risk-low" id="aws-risk-badge">Mild Withdrawal</span>
+                  <span className={aws.badgeClass} id="aws-risk-badge">{aws.badgeText}</span>
                 </div>
               </div>
               <div className="clinical-guidance-box" id="aws-guidance">
                 <h5>แนวทางการรักษา (Symptom-Triggered Benzodiazepine Protocol):</h5>
-                <div id="aws-treatment-text">
-                  {"คะแนน < 10: Mild alcohol withdrawal — ไม่จำเป็นต้องให้ Benzodiazepines ทันที ติดตามอาการและประเมิน CIWA-Ar ทุก 4-8 ชั่วโมง"}
-                </div>
+                <div id="aws-treatment-text" dangerouslySetInnerHTML={html(aws.html)} />
               </div>
             </div>
           </div>
           {/* TAB 2: Sepsis Screening & Early Warning Scores */}
-          <div className="tab-panel" id="panel-sepsis">
+          <div className={'tab-panel' + (tab === 'sepsis' ? ' active' : '')} id="panel-sepsis">
             <div className="sub-nav">
-              <button className="sub-btn active" id="sub-btn-news2" onClick={(event) => h.current && h.current.h47(event)}>NEWS2 Score (SSC 2026 Primary Screen)</button>
+              <button className={'sub-btn' + (sepsisSub === 'news2' ? ' active' : '')} id="sub-btn-news2" onClick={() => setSepsisSub('news2')}>NEWS2 Score (SSC 2026 Primary Screen)</button>
               {' '}
-              <button className="sub-btn" id="sub-btn-mews" onClick={(event) => h.current && h.current.h48(event)}>MEWS Score</button>
+              <button className={'sub-btn' + (sepsisSub === 'mews' ? ' active' : '')} id="sub-btn-mews" onClick={() => setSepsisSub('mews')}>MEWS Score</button>
               {' '}
-              <button className="sub-btn" id="sub-btn-sirs" onClick={(event) => h.current && h.current.h49(event)}>SIRS Criteria</button>
+              <button className={'sub-btn' + (sepsisSub === 'sirs' ? ' active' : '')} id="sub-btn-sirs" onClick={() => setSepsisSub('sirs')}>SIRS Criteria</button>
               {' '}
-              <button className="sub-btn" id="sub-btn-abx" onClick={(event) => h.current && h.current.h50(event)}>Initial Antibiotics by Source</button>
+              <button className={'sub-btn' + (sepsisSub === 'abx' ? ' active' : '')} id="sub-btn-abx" onClick={() => setSepsisSub('abx')}>Initial Antibiotics by Source</button>
             </div>
             {/* Sub panel: SIRS Criteria */}
-            <div id="sepsis-sub-sirs" style={{ display: "none" }}>
+            <div id="sepsis-sub-sirs" style={{ display: sepsisSub === 'sirs' ? 'block' : 'none' }}>
               <div className="calc-card">
                 <div className="calc-card-title">SIRS Criteria (Systemic Inflammatory Response Syndrome)</div>
                 <div style={{ display: "flex", flexDirection: "column", gap: "10px" }}>
                   <div className="check-item">
-                    <input type="checkbox" id="sirs-temp" onChange={(event) => h.current && h.current.h51(event)} />
+                    <input type="checkbox" id="sirs-temp" checked={checks['sirs-temp']} onChange={toggleCheck('sirs-temp')} />
                     {' '}
                     <label htmlFor="sirs-temp">
                       <strong>{"Body Temp > 38°C or < 36°C"}</strong>
@@ -248,7 +351,7 @@ export default function ScoreHub() {
                     </label>
                   </div>
                   <div className="check-item">
-                    <input type="checkbox" id="sirs-hr" onChange={(event) => h.current && h.current.h51(event)} />
+                    <input type="checkbox" id="sirs-hr" checked={checks['sirs-hr']} onChange={toggleCheck('sirs-hr')} />
                     {' '}
                     <label htmlFor="sirs-hr">
                       <strong>{"Heart Rate > 90 bpm"}</strong>
@@ -256,7 +359,7 @@ export default function ScoreHub() {
                     </label>
                   </div>
                   <div className="check-item">
-                    <input type="checkbox" id="sirs-rr" onChange={(event) => h.current && h.current.h51(event)} />
+                    <input type="checkbox" id="sirs-rr" checked={checks['sirs-rr']} onChange={toggleCheck('sirs-rr')} />
                     {' '}
                     <label htmlFor="sirs-rr">
                       <strong>{"Respiratory Rate > 20 /min or PaCO2 < 32 mmHg"}</strong>
@@ -264,7 +367,7 @@ export default function ScoreHub() {
                     </label>
                   </div>
                   <div className="check-item">
-                    <input type="checkbox" id="sirs-wbc" onChange={(event) => h.current && h.current.h51(event)} />
+                    <input type="checkbox" id="sirs-wbc" checked={checks['sirs-wbc']} onChange={toggleCheck('sirs-wbc')} />
                     {' '}
                     <label htmlFor="sirs-wbc">
                       <strong>{"WBC > 12,000 or < 4,000 /mm³ or Band form > 10%"}</strong>
@@ -278,11 +381,9 @@ export default function ScoreHub() {
                   <div>
                     <span style={{ fontWeight: "700", color: "var(--graphite)" }}>SIRS Score Total:</span>
                     {' '}
-                    <span id="sirs-score" style={{ fontSize: "1.5em", fontWeight: "700" }}>0 / 4</span>
+                    <span id="sirs-score" style={{ fontSize: "1.5em", fontWeight: "700" }}>{sirs.display}</span>
                   </div>
-                  <div id="sepsis-status-badge">
-                    <span className="risk-badge risk-low">Low Risk</span>
-                  </div>
+                  <div id="sepsis-status-badge"><span className={sirs.badgeClass}>{sirs.badgeText}</span></div>
                 </div>
                 <div className="clinical-guidance-box" id="sepsis-guidance">
                   <h5>Sepsis Resuscitation Bundle Checklist (1-Hour Bundle):</h5>
@@ -305,84 +406,84 @@ export default function ScoreHub() {
               </div>
             </div>
             {/* Sub panel: MEWS */}
-            <div id="sepsis-sub-mews" style={{ display: "none" }}>
+            <div id="sepsis-sub-mews" style={{ display: sepsisSub === 'mews' ? 'block' : 'none' }}>
               <div className="calc-card">
                 <div className="calc-card-title">MEWS (Modified Early Warning Score)</div>
                 <div className="item-grid">
                   <div className="input-group">
                     <label>Systolic BP (mmHg)</label>
                     {' '}
-                    <input type="hidden" id="mews-sbp" defaultValue="0" />
+                    <input type="hidden" id="mews-sbp" value={choices['mews-sbp']} readOnly />
                     <div className="choice-group">
-                      <button type="button" className="choice-btn" onClick={(event) => h.current && h.current.h52(event)}>≤ 70 (+3)</button>
+                      <button type="button" {...choiceProps('mews-sbp', '3')}>≤ 70 (+3)</button>
                       {' '}
-                      <button type="button" className="choice-btn" onClick={(event) => h.current && h.current.h53(event)}>71-80 (+2)</button>
+                      <button type="button" {...choiceProps('mews-sbp', '2')}>71-80 (+2)</button>
                       {' '}
-                      <button type="button" className="choice-btn" onClick={(event) => h.current && h.current.h54(event)}>81-100 (+1)</button>
+                      <button type="button" {...choiceProps('mews-sbp', '1')}>81-100 (+1)</button>
                       {' '}
-                      <button type="button" className="choice-btn selected" onClick={(event) => h.current && h.current.h55(event)}>101-199 (0)</button>
+                      <button type="button" {...choiceProps('mews-sbp', '0')}>101-199 (0)</button>
                       {' '}
-                      <button type="button" className="choice-btn" onClick={(event) => h.current && h.current.h53(event)}>≥ 200 (+2)</button>
+                      <button type="button" {...choiceProps('mews-sbp', '2')}>≥ 200 (+2)</button>
                     </div>
                   </div>
                   <div className="input-group">
                     <label>Heart Rate (bpm)</label>
                     {' '}
-                    <input type="hidden" id="mews-hr" defaultValue="0" />
+                    <input type="hidden" id="mews-hr" value={choices['mews-hr']} readOnly />
                     <div className="choice-group">
-                      <button type="button" className="choice-btn" onClick={(event) => h.current && h.current.h56(event)}>≤ 40 (+2)</button>
+                      <button type="button" {...choiceProps('mews-hr', '2')}>≤ 40 (+2)</button>
                       {' '}
-                      <button type="button" className="choice-btn" onClick={(event) => h.current && h.current.h57(event)}>41-50 (+1)</button>
+                      <button type="button" {...choiceProps('mews-hr', '1')}>41-50 (+1)</button>
                       {' '}
-                      <button type="button" className="choice-btn selected" onClick={(event) => h.current && h.current.h58(event)}>51-100 (0)</button>
+                      <button type="button" {...choiceProps('mews-hr', '0')}>51-100 (0)</button>
                       {' '}
-                      <button type="button" className="choice-btn" onClick={(event) => h.current && h.current.h57(event)}>101-110 (+1)</button>
+                      <button type="button" {...choiceProps('mews-hr', '1')}>101-110 (+1)</button>
                       {' '}
-                      <button type="button" className="choice-btn" onClick={(event) => h.current && h.current.h56(event)}>111-129 (+2)</button>
+                      <button type="button" {...choiceProps('mews-hr', '2')}>111-129 (+2)</button>
                       {' '}
-                      <button type="button" className="choice-btn" onClick={(event) => h.current && h.current.h59(event)}>≥ 130 (+3)</button>
+                      <button type="button" {...choiceProps('mews-hr', '3')}>≥ 130 (+3)</button>
                     </div>
                   </div>
                   <div className="input-group">
                     <label>Respiratory Rate (/min)</label>
                     {' '}
-                    <input type="hidden" id="mews-rr" defaultValue="0" />
+                    <input type="hidden" id="mews-rr" value={choices['mews-rr']} readOnly />
                     <div className="choice-group">
-                      <button type="button" className="choice-btn" onClick={(event) => h.current && h.current.h60(event)}>{"< 9 (+2)"}</button>
+                      <button type="button" {...choiceProps('mews-rr', '2')}>{"< 9 (+2)"}</button>
                       {' '}
-                      <button type="button" className="choice-btn selected" onClick={(event) => h.current && h.current.h61(event)}>9-14 (0)</button>
+                      <button type="button" {...choiceProps('mews-rr', '0')}>9-14 (0)</button>
                       {' '}
-                      <button type="button" className="choice-btn" onClick={(event) => h.current && h.current.h62(event)}>15-20 (+1)</button>
+                      <button type="button" {...choiceProps('mews-rr', '1')}>15-20 (+1)</button>
                       {' '}
-                      <button type="button" className="choice-btn" onClick={(event) => h.current && h.current.h60(event)}>21-29 (+2)</button>
+                      <button type="button" {...choiceProps('mews-rr', '2')}>21-29 (+2)</button>
                       {' '}
-                      <button type="button" className="choice-btn" onClick={(event) => h.current && h.current.h63(event)}>≥ 30 (+3)</button>
+                      <button type="button" {...choiceProps('mews-rr', '3')}>≥ 30 (+3)</button>
                     </div>
                   </div>
                   <div className="input-group">
                     <label>Temperature (°C)</label>
                     {' '}
-                    <input type="hidden" id="mews-temp" defaultValue="0" />
+                    <input type="hidden" id="mews-temp" value={choices['mews-temp']} readOnly />
                     <div className="choice-group">
-                      <button type="button" className="choice-btn" onClick={(event) => h.current && h.current.h64(event)}>{"< 35.0 (+2)"}</button>
+                      <button type="button" {...choiceProps('mews-temp', '2')}>{"< 35.0 (+2)"}</button>
                       {' '}
-                      <button type="button" className="choice-btn selected" onClick={(event) => h.current && h.current.h65(event)}>35.0-38.4 (0)</button>
+                      <button type="button" {...choiceProps('mews-temp', '0')}>35.0-38.4 (0)</button>
                       {' '}
-                      <button type="button" className="choice-btn" onClick={(event) => h.current && h.current.h64(event)}>≥ 38.5 (+2)</button>
+                      <button type="button" {...choiceProps('mews-temp', '2')}>≥ 38.5 (+2)</button>
                     </div>
                   </div>
                   <div className="input-group">
                     <label>Consciousness (AVPU)</label>
                     {' '}
-                    <input type="hidden" id="mews-avpu" defaultValue="0" />
+                    <input type="hidden" id="mews-avpu" value={choices['mews-avpu']} readOnly />
                     <div className="choice-group">
-                      <button type="button" className="choice-btn selected" onClick={(event) => h.current && h.current.h66(event)}>Alert (0)</button>
+                      <button type="button" {...choiceProps('mews-avpu', '0')}>Alert (0)</button>
                       {' '}
-                      <button type="button" className="choice-btn" onClick={(event) => h.current && h.current.h67(event)}>Voice (+1)</button>
+                      <button type="button" {...choiceProps('mews-avpu', '1')}>Voice (+1)</button>
                       {' '}
-                      <button type="button" className="choice-btn" onClick={(event) => h.current && h.current.h68(event)}>Pain (+2)</button>
+                      <button type="button" {...choiceProps('mews-avpu', '2')}>Pain (+2)</button>
                       {' '}
-                      <button type="button" className="choice-btn" onClick={(event) => h.current && h.current.h69(event)}>Unresponsive (+3)</button>
+                      <button type="button" {...choiceProps('mews-avpu', '3')}>Unresponsive (+3)</button>
                     </div>
                   </div>
                 </div>
@@ -391,121 +492,118 @@ export default function ScoreHub() {
                 <div className="result-header-row">
                   <div>
                     <span style={{ fontWeight: "700", color: "var(--graphite)" }}>MEWS Score Total:</span>
-                    <div className="score-val-large" id="mews-score-val">0</div>
+                    <div className="score-val-large" id="mews-score-val">{mews.display}</div>
                   </div>
                   <div>
-                    <span className="risk-badge risk-low" id="mews-risk-badge">Low Risk (0-1)</span>
+                    <span className={mews.badgeClass} id="mews-risk-badge">{mews.badgeText}</span>
                   </div>
                 </div>
-                <div className="clinical-guidance-box" id="mews-guidance">
-                  <strong>MEWS 0-1: Low Risk</strong>
-                  {' '}— ประเมินสัญญาณชีพตามรอบปกติทุก 4-6 ชั่วโมง
-                </div>
+                <div className="clinical-guidance-box" id="mews-guidance" dangerouslySetInnerHTML={html(mews.html)} />
               </div>
             </div>
             {/* Sub panel: NEWS2 */}
-            <div id="sepsis-sub-news2">
+            <div id="sepsis-sub-news2" style={{ display: sepsisSub === 'news2' ? 'block' : 'none' }}>
               <div className="calc-card">
                 <div className="calc-card-title">NEWS2 (National Early Warning Score 2)</div>
                 <div className="item-grid">
                   <div className="input-group">
                     <label>Respirations (/min)</label>
                     {' '}
-                    <input type="hidden" id="news-rr" defaultValue="0" />
+                    <input type="hidden" id="news-rr" value={choices['news-rr']} readOnly />
                     <div className="choice-group">
-                      <button type="button" className="choice-btn" onClick={(event) => h.current && h.current.h70(event)}>≤ 8 (+3)</button>
+                      <button type="button" {...choiceProps('news-rr', '3')}>≤ 8 (+3)</button>
                       {' '}
-                      <button type="button" className="choice-btn" onClick={(event) => h.current && h.current.h71(event)}>9-11 (+1)</button>
+                      <button type="button" {...choiceProps('news-rr', '1')}>9-11 (+1)</button>
                       {' '}
-                      <button type="button" className="choice-btn selected" onClick={(event) => h.current && h.current.h72(event)}>12-20 (0)</button>
+                      <button type="button" {...choiceProps('news-rr', '0')}>12-20 (0)</button>
                       {' '}
-                      <button type="button" className="choice-btn" onClick={(event) => h.current && h.current.h73(event)}>21-24 (+2)</button>
+                      <button type="button" {...choiceProps('news-rr', '2')}>21-24 (+2)</button>
                       {' '}
-                      <button type="button" className="choice-btn" onClick={(event) => h.current && h.current.h70(event)}>≥ 25 (+3)</button>
+                      <button type="button" {...choiceProps('news-rr', '3')}>≥ 25 (+3)</button>
                     </div>
                   </div>
                   <div className="input-group">
                     <label>SpO2 Scale 1 (%)</label>
                     {' '}
-                    <input type="hidden" id="news-spo2" defaultValue="0" />
+                    <input type="hidden" id="news-spo2" value={choices['news-spo2']} readOnly />
                     <div className="choice-group">
-                      <button type="button" className="choice-btn" onClick={(event) => h.current && h.current.h74(event)}>≤ 91 (+3)</button>
+                      <button type="button" {...choiceProps('news-spo2', '3')}>≤ 91 (+3)</button>
                       {' '}
-                      <button type="button" className="choice-btn" onClick={(event) => h.current && h.current.h75(event)}>92-93 (+2)</button>
+                      <button type="button" {...choiceProps('news-spo2', '2')}>92-93 (+2)</button>
                       {' '}
-                      <button type="button" className="choice-btn" onClick={(event) => h.current && h.current.h76(event)}>94-95 (+1)</button>
+                      <button type="button" {...choiceProps('news-spo2', '1')}>94-95 (+1)</button>
                       {' '}
-                      <button type="button" className="choice-btn selected" onClick={(event) => h.current && h.current.h77(event)}>≥ 96 (0)</button>
+                      <button type="button" {...choiceProps('news-spo2', '0')}>≥ 96 (0)</button>
                     </div>
                   </div>
                   <div className="input-group">
                     <label>Air or Oxygen</label>
                     {' '}
-                    <input type="hidden" id="news-o2" defaultValue="0" />
+                    <input type="hidden" id="news-o2" value={choices['news-o2']} readOnly />
                     <div className="choice-group">
-                      <button type="button" className="choice-btn selected" onClick={(event) => h.current && h.current.h78(event)}>Room Air (0)</button>
+                      <button type="button" {...choiceProps('news-o2', '0')}>Room Air (0)</button>
                       {' '}
-                      <button type="button" className="choice-btn" onClick={(event) => h.current && h.current.h79(event)}>Supplemental O2 (+2)</button>
+                      <button type="button" {...choiceProps('news-o2', '2')}>Supplemental O2 (+2)</button>
                     </div>
                   </div>
                   <div className="input-group">
                     <label>Systolic BP (mmHg)</label>
                     {' '}
-                    <input type="hidden" id="news-sbp" defaultValue="0" />
+                    <input type="hidden" id="news-sbp" value={choices['news-sbp']} readOnly />
                     <div className="choice-group">
-                      <button type="button" className="choice-btn" onClick={(event) => h.current && h.current.h80(event)}>≤ 90 (+3)</button>
+                      <button type="button" {...choiceProps('news-sbp', '3')}>≤ 90 (+3)</button>
                       {' '}
-                      <button type="button" className="choice-btn" onClick={(event) => h.current && h.current.h81(event)}>91-100 (+2)</button>
+                      <button type="button" {...choiceProps('news-sbp', '2')}>91-100 (+2)</button>
                       {' '}
-                      <button type="button" className="choice-btn" onClick={(event) => h.current && h.current.h82(event)}>101-110 (+1)</button>
+                      <button type="button" {...choiceProps('news-sbp', '1')}>101-110 (+1)</button>
                       {' '}
-                      <button type="button" className="choice-btn selected" onClick={(event) => h.current && h.current.h83(event)}>111-219 (0)</button>
+                      <button type="button" {...choiceProps('news-sbp', '0')}>111-219 (0)</button>
                       {' '}
-                      <button type="button" className="choice-btn" onClick={(event) => h.current && h.current.h80(event)}>≥ 220 (+3)</button>
+                      <button type="button" {...choiceProps('news-sbp', '3')}>≥ 220 (+3)</button>
                     </div>
                   </div>
                   <div className="input-group">
                     <label>Pulse Rate (bpm)</label>
                     {' '}
-                    <input type="hidden" id="news-hr" defaultValue="0" />
+                    <input type="hidden" id="news-hr" value={choices['news-hr']} readOnly />
                     <div className="choice-group">
-                      <button type="button" className="choice-btn" onClick={(event) => h.current && h.current.h84(event)}>≤ 40 (+3)</button>
+                      <button type="button" {...choiceProps('news-hr', '3')}>≤ 40 (+3)</button>
                       {' '}
-                      <button type="button" className="choice-btn" onClick={(event) => h.current && h.current.h85(event)}>41-50 (+1)</button>
+                      <button type="button" {...choiceProps('news-hr', '1')}>41-50 (+1)</button>
                       {' '}
-                      <button type="button" className="choice-btn selected" onClick={(event) => h.current && h.current.h86(event)}>51-90 (0)</button>
+                      <button type="button" {...choiceProps('news-hr', '0')}>51-90 (0)</button>
                       {' '}
-                      <button type="button" className="choice-btn" onClick={(event) => h.current && h.current.h85(event)}>91-110 (+1)</button>
+                      <button type="button" {...choiceProps('news-hr', '1')}>91-110 (+1)</button>
                       {' '}
-                      <button type="button" className="choice-btn" onClick={(event) => h.current && h.current.h87(event)}>111-130 (+2)</button>
+                      <button type="button" {...choiceProps('news-hr', '2')}>111-130 (+2)</button>
                       {' '}
-                      <button type="button" className="choice-btn" onClick={(event) => h.current && h.current.h84(event)}>≥ 131 (+3)</button>
+                      <button type="button" {...choiceProps('news-hr', '3')}>≥ 131 (+3)</button>
                     </div>
                   </div>
                   <div className="input-group">
                     <label>Consciousness (AVPU)</label>
                     {' '}
-                    <input type="hidden" id="news-avpu" defaultValue="0" />
+                    <input type="hidden" id="news-avpu" value={choices['news-avpu']} readOnly />
                     <div className="choice-group vertical">
-                      <button type="button" className="choice-btn selected" onClick={(event) => h.current && h.current.h88(event)}>Alert (0)</button>
+                      <button type="button" {...choiceProps('news-avpu', '0')}>Alert (0)</button>
                       {' '}
-                      <button type="button" className="choice-btn" onClick={(event) => h.current && h.current.h89(event)}>CVPU / New Confusion / Voice / Pain / Unresponsive (+3)</button>
+                      <button type="button" {...choiceProps('news-avpu', '3')}>CVPU / New Confusion / Voice / Pain / Unresponsive (+3)</button>
                     </div>
                   </div>
                   <div className="input-group">
                     <label>Temperature (°C)</label>
                     {' '}
-                    <input type="hidden" id="news-temp" defaultValue="0" />
+                    <input type="hidden" id="news-temp" value={choices['news-temp']} readOnly />
                     <div className="choice-group">
-                      <button type="button" className="choice-btn" onClick={(event) => h.current && h.current.h90(event)}>≤ 35.0 (+3)</button>
+                      <button type="button" {...choiceProps('news-temp', '3')}>≤ 35.0 (+3)</button>
                       {' '}
-                      <button type="button" className="choice-btn" onClick={(event) => h.current && h.current.h91(event)}>35.1-36.0 (+1)</button>
+                      <button type="button" {...choiceProps('news-temp', '1')}>35.1-36.0 (+1)</button>
                       {' '}
-                      <button type="button" className="choice-btn selected" onClick={(event) => h.current && h.current.h92(event)}>36.1-38.0 (0)</button>
+                      <button type="button" {...choiceProps('news-temp', '0')}>36.1-38.0 (0)</button>
                       {' '}
-                      <button type="button" className="choice-btn" onClick={(event) => h.current && h.current.h91(event)}>38.1-39.0 (+1)</button>
+                      <button type="button" {...choiceProps('news-temp', '1')}>38.1-39.0 (+1)</button>
                       {' '}
-                      <button type="button" className="choice-btn" onClick={(event) => h.current && h.current.h93(event)}>≥ 39.1 (+2)</button>
+                      <button type="button" {...choiceProps('news-temp', '2')}>≥ 39.1 (+2)</button>
                     </div>
                   </div>
                 </div>
@@ -514,110 +612,101 @@ export default function ScoreHub() {
                 <div className="result-header-row">
                   <div>
                     <span style={{ fontWeight: "700", color: "var(--graphite)" }}>NEWS2 Score Total:</span>
-                    <div className="score-val-large" id="news2-score-val">0</div>
+                    <div className="score-val-large" id="news2-score-val">{news2.display}</div>
                   </div>
                   <div>
-                    <span className="risk-badge risk-low" id="news2-risk-badge">Low Clinical Risk</span>
+                    <span className={news2.badgeClass} id="news2-risk-badge">{news2.badgeText}</span>
                   </div>
                 </div>
-                <div className="clinical-guidance-box" id="news2-guidance">NEWS2 0-4: ประเมินสัญญาณชีพตามรอบปกติทุก 4-6 ชั่วโมง</div>
+                <div className="clinical-guidance-box" id="news2-guidance" dangerouslySetInnerHTML={html(news2.html)} />
               </div>
             </div>
             {/* Sub panel: Antibiotics */}
-            <div id="sepsis-sub-abx" style={{ display: "none" }}>
+            <div id="sepsis-sub-abx" style={{ display: sepsisSub === 'abx' ? 'block' : 'none' }}>
               <div className="calc-card">
                 <div className="calc-card-title">Initial Empiric Antibiotics Selection by Infection Source</div>
                 <div className="input-group" style={{ marginBottom: "16px" }}>
                   <label>เลือกตำแหน่งหรือจุดกำเนิดการติดเชื้อ (Source of Infection):</label>
                   {' '}
-                  <input type="hidden" id="sepsis-source-select" defaultValue="unknown" />
+                  <input type="hidden" id="sepsis-source-select" value={choices['sepsis-source-select']} readOnly />
                   <div className="choice-group vertical">
-                    <button type="button" className="choice-btn selected" onClick={(event) => h.current && h.current.h94(event)}>1. Unknown / Undifferentiated Sepsis (ไม่ทราบสาเหตุชัดเจน)</button>
+                    <button type="button" {...choiceProps('sepsis-source-select', 'unknown')}>1. Unknown / Undifferentiated Sepsis (ไม่ทราบสาเหตุชัดเจน)</button>
                     {' '}
-                    <button type="button" className="choice-btn" onClick={(event) => h.current && h.current.h95(event)}>2. Pulmonary (Community-Acquired Pneumonia / HAP)</button>
+                    <button type="button" {...choiceProps('sepsis-source-select', 'pulmonary')}>2. Pulmonary (Community-Acquired Pneumonia / HAP)</button>
                     {' '}
-                    <button type="button" className="choice-btn" onClick={(event) => h.current && h.current.h96(event)}>3. Intra-abdominal Infection / Peritonitis / Cholangitis</button>
+                    <button type="button" {...choiceProps('sepsis-source-select', 'intraabdominal')}>3. Intra-abdominal Infection / Peritonitis / Cholangitis</button>
                     {' '}
-                    <button type="button" className="choice-btn" onClick={(event) => h.current && h.current.h97(event)}>4. Urinary Tract Infection / Pyelonephritis / Urosepsis</button>
+                    <button type="button" {...choiceProps('sepsis-source-select', 'uti')}>4. Urinary Tract Infection / Pyelonephritis / Urosepsis</button>
                     {' '}
-                    <button type="button" className="choice-btn" onClick={(event) => h.current && h.current.h98(event)}>5. Skin & Soft Tissue / Cellulitis / Necrotizing Fasciitis</button>
+                    <button type="button" {...choiceProps('sepsis-source-select', 'softtissue')}>5. Skin & Soft Tissue / Cellulitis / Necrotizing Fasciitis</button>
                     {' '}
-                    <button type="button" className="choice-btn" onClick={(event) => h.current && h.current.h99(event)}>6. Central Nervous System (Acute Bacterial Meningitis)</button>
+                    <button type="button" {...choiceProps('sepsis-source-select', 'cns')}>6. Central Nervous System (Acute Bacterial Meningitis)</button>
                   </div>
                 </div>
                 <div className="clinical-guidance-box" id="abx-recommendation-box" style={{ borderLeftColor: "var(--signal-orange)" }}>
-                  <h4 style={{ margin: "0 0 8px 0", color: "var(--ink)" }} id="abx-title">Unknown / Undifferentiated Sepsis:</h4>
-                  <div id="abx-detail-text">
-                    <strong>Empiric First-line:</strong>
-                    {' '}Ceftriaxone 2 g IV OD
-                    <br />
-                    <em>หากมีภาวะเสี่ยงต่อ Pseudomonas infection (เช่น Neutropenia, Structural lung disease, Recent ICU):</em>
-                    {' '}Cefepime 2 g IV q 8h หรือ Piperacillin/Tazobactam 4.5 g IV q 6h
-                    <br />
-                    <em>หากสงสัย MRSA (เช่น มีสายสวนหลอดเลือดดำ, ผื่นติดเชื้อ):</em>
-                    {' '}เพิ่ม Vancomycin 15-20 mg/kg IV q 8-12h
-                  </div>
+                  <h4 style={{ margin: "0 0 8px 0", color: "var(--ink)" }} id="abx-title">{abx.title}</h4>
+                  <div id="abx-detail-text" dangerouslySetInnerHTML={html(abx.html)} />
                 </div>
               </div>
             </div>
           </div>
           {/* TAB 3: ABCD2 Score */}
-          <div className="tab-panel" id="panel-abcd2">
+          <div className={'tab-panel' + (tab === 'abcd2' ? ' active' : '')} id="panel-abcd2">
             <div className="calc-card">
               <div className="calc-card-title">ABCD2 Score for TIA Stroke Risk Stratification</div>
               <div className="item-grid">
                 <div className="input-group">
                   <label>A - Age (อายุ)</label>
                   {' '}
-                  <input type="hidden" id="abcd2-age" defaultValue="0" />
+                  <input type="hidden" id="abcd2-age" value={choices['abcd2-age']} readOnly />
                   <div className="choice-group vertical">
-                    <button type="button" className="choice-btn selected" onClick={(event) => h.current && h.current.h100(event)}>{"< 60 ปี (0 คะแนน)"}</button>
+                    <button type="button" {...choiceProps('abcd2-age', '0')}>{"< 60 ปี (0 คะแนน)"}</button>
                     {' '}
-                    <button type="button" className="choice-btn" onClick={(event) => h.current && h.current.h101(event)}>≥ 60 ปี (+1 คะแนน)</button>
+                    <button type="button" {...choiceProps('abcd2-age', '1')}>≥ 60 ปี (+1 คะแนน)</button>
                   </div>
                 </div>
                 <div className="input-group">
                   <label>B - Blood Pressure (ความดันโลหิต)</label>
                   {' '}
-                  <input type="hidden" id="abcd2-bp" defaultValue="0" />
+                  <input type="hidden" id="abcd2-bp" value={choices['abcd2-bp']} readOnly />
                   <div className="choice-group vertical">
-                    <button type="button" className="choice-btn selected" onClick={(event) => h.current && h.current.h102(event)}>{"SBP < 140 และ DBP < 90 mmHg (0 คะแนน)"}</button>
+                    <button type="button" {...choiceProps('abcd2-bp', '0')}>{"SBP < 140 และ DBP < 90 mmHg (0 คะแนน)"}</button>
                     {' '}
-                    <button type="button" className="choice-btn" onClick={(event) => h.current && h.current.h103(event)}>SBP ≥ 140 หรือ DBP ≥ 90 mmHg (+1 คะแนน)</button>
+                    <button type="button" {...choiceProps('abcd2-bp', '1')}>SBP ≥ 140 หรือ DBP ≥ 90 mmHg (+1 คะแนน)</button>
                   </div>
                 </div>
                 <div className="input-group">
                   <label>C - Clinical Features (อาการทางคลินิก)</label>
                   {' '}
-                  <input type="hidden" id="abcd2-clinical" defaultValue="0" />
+                  <input type="hidden" id="abcd2-clinical" value={choices['abcd2-clinical']} readOnly />
                   <div className="choice-group vertical">
-                    <button type="button" className="choice-btn selected" onClick={(event) => h.current && h.current.h104(event)}>อาการอื่นๆ (0 คะแนน)</button>
+                    <button type="button" {...choiceProps('abcd2-clinical', '0')}>อาการอื่นๆ (0 คะแนน)</button>
                     {' '}
-                    <button type="button" className="choice-btn" onClick={(event) => h.current && h.current.h105(event)}>พูดไม่ชัด/สื่อความหมายไม่ได้ โดยไม่มีแขนขาอ่อนแรง (+1 คะแนน)</button>
+                    <button type="button" {...choiceProps('abcd2-clinical', '1')}>พูดไม่ชัด/สื่อความหมายไม่ได้ โดยไม่มีแขนขาอ่อนแรง (+1 คะแนน)</button>
                     {' '}
-                    <button type="button" className="choice-btn" onClick={(event) => h.current && h.current.h106(event)}>แขนหรือขาอ่อนแรงซีกใดซีกหนึ่ง (Unilateral weakness) (+2 คะแนน)</button>
+                    <button type="button" {...choiceProps('abcd2-clinical', '2')}>แขนหรือขาอ่อนแรงซีกใดซีกหนึ่ง (Unilateral weakness) (+2 คะแนน)</button>
                   </div>
                 </div>
                 <div className="input-group">
                   <label>D - Duration of Symptoms (ระยะเวลาที่มีอาการ)</label>
                   {' '}
-                  <input type="hidden" id="abcd2-duration" defaultValue="0" />
+                  <input type="hidden" id="abcd2-duration" value={choices['abcd2-duration']} readOnly />
                   <div className="choice-group vertical">
-                    <button type="button" className="choice-btn selected" onClick={(event) => h.current && h.current.h107(event)}>{"< 10 นาที (0 คะแนน)"}</button>
+                    <button type="button" {...choiceProps('abcd2-duration', '0')}>{"< 10 นาที (0 คะแนน)"}</button>
                     {' '}
-                    <button type="button" className="choice-btn" onClick={(event) => h.current && h.current.h108(event)}>10 - 59 นาที (+1 คะแนน)</button>
+                    <button type="button" {...choiceProps('abcd2-duration', '1')}>10 - 59 นาที (+1 คะแนน)</button>
                     {' '}
-                    <button type="button" className="choice-btn" onClick={(event) => h.current && h.current.h109(event)}>≥ 60 นาที (+2 คะแนน)</button>
+                    <button type="button" {...choiceProps('abcd2-duration', '2')}>≥ 60 นาที (+2 คะแนน)</button>
                   </div>
                 </div>
                 <div className="input-group">
                   <label>D - Diabetes Mellitus (เบาหวาน)</label>
                   {' '}
-                  <input type="hidden" id="abcd2-dm" defaultValue="0" />
+                  <input type="hidden" id="abcd2-dm" value={choices['abcd2-dm']} readOnly />
                   <div className="choice-group vertical">
-                    <button type="button" className="choice-btn selected" onClick={(event) => h.current && h.current.h110(event)}>ไม่มีประวัติเบาหวาน (0 คะแนน)</button>
+                    <button type="button" {...choiceProps('abcd2-dm', '0')}>ไม่มีประวัติเบาหวาน (0 คะแนน)</button>
                     {' '}
-                    <button type="button" className="choice-btn" onClick={(event) => h.current && h.current.h111(event)}>มีประวัติเบาหวาน (+1 คะแนน)</button>
+                    <button type="button" {...choiceProps('abcd2-dm', '1')}>มีประวัติเบาหวาน (+1 คะแนน)</button>
                   </div>
                 </div>
               </div>
@@ -626,81 +715,78 @@ export default function ScoreHub() {
               <div className="result-header-row">
                 <div>
                   <span style={{ fontWeight: "700", color: "var(--graphite)" }}>ABCD2 Total Score:</span>
-                  <div className="score-val-large" id="abcd2-score-val">0 / 7</div>
+                  <div className="score-val-large" id="abcd2-score-val">{abcd2.display}</div>
                 </div>
                 <div>
-                  <span className="risk-badge risk-low" id="abcd2-risk-badge">Low 2-Day Stroke Risk (1.0%)</span>
+                  <span className={abcd2.badgeClass} id="abcd2-risk-badge">{abcd2.badgeText}</span>
                 </div>
               </div>
-              <div className="clinical-guidance-box" id="abcd2-guidance">
-                <strong>แนวทางดูแลรักษา TIA:</strong>
-                {' '}คะแนน 0-3 ความเสี่ยงต่ำ พิจารณาตรวจหาสาเหตุ TIA (Carotid Doppler, Echo, Holter) และเริ่ม Antiplatelet single agent (Aspirin 81-325 mg/day)
-              </div>
+              <div className="clinical-guidance-box" id="abcd2-guidance" dangerouslySetInnerHTML={html(abcd2.html)} />
             </div>
           </div>
           {/* TAB 4: HEART Score */}
-          <div className="tab-panel" id="panel-heart">
+          <div className={'tab-panel' + (tab === 'heart' ? ' active' : '')} id="panel-heart">
             <div className="calc-card">
               <div className="calc-card-title">HEART Score for ED Chest Pain Evaluation</div>
               <div className="item-grid">
                 <div className="input-group">
                   <label>H - History (ประวัติเจ็บแน่นหน้าอก)</label>
                   {' '}
-                  <input type="hidden" id="heart-history" defaultValue="0" />
+                  <input type="hidden" id="heart-history" value={choices['heart-history']} readOnly />
                   <div className="choice-group vertical">
-                    <button type="button" className="choice-btn selected" onClick={(event) => h.current && h.current.h112(event)}>0 - Slightly suspicious (สงสัยน้อยมาก)</button>
+                    <button type="button" {...choiceProps('heart-history', '0')}>0 - Slightly suspicious (สงสัยน้อยมาก)</button>
                     {' '}
-                    <button type="button" className="choice-btn" onClick={(event) => h.current && h.current.h113(event)}>1 - Moderately suspicious (สงสัยปานกลาง)</button>
+                    <button type="button" {...choiceProps('heart-history', '1')}>1 - Moderately suspicious (สงสัยปานกลาง)</button>
                     {' '}
-                    <button type="button" className="choice-btn" onClick={(event) => h.current && h.current.h114(event)}>2 - Highly suspicious (สงสัยสูง แน่นหน้าอกร้าวไปแขน/กราม)</button>
+                    <button type="button" {...choiceProps('heart-history', '2')}>2 - Highly suspicious (สงสัยสูง แน่นหน้าอกร้าวไปแขน/กราม)</button>
                   </div>
                 </div>
                 <div className="input-group">
                   <label>E - ECG (คลื่นไฟฟ้าหัวใจ)</label>
                   {' '}
-                  <input type="hidden" id="heart-ecg" defaultValue="0" />
+                  <input type="hidden" id="heart-ecg" value={choices['heart-ecg']} readOnly />
                   <div className="choice-group vertical">
-                    <button type="button" className="choice-btn selected" onClick={(event) => h.current && h.current.h115(event)}>0 - Normal (ปกติ)</button>
+                    <button type="button" {...choiceProps('heart-ecg', '0')}>0 - Normal (ปกติ)</button>
                     {' '}
-                    <button type="button" className="choice-btn" onClick={(event) => h.current && h.current.h116(event)}>1 - Non-specific repolarization / LBBB / Pacemaker</button>
+                    <button type="button" {...choiceProps('heart-ecg', '1')}>1 - Non-specific repolarization / LBBB / Pacemaker</button>
                     {' '}
-                    <button type="button" className="choice-btn" onClick={(event) => h.current && h.current.h117(event)}>2 - Significant ST-depression (ST-segment ลดลงชัดเจน)</button>
+                    <button type="button" {...choiceProps('heart-ecg', '2')}>2 - Significant ST-depression (ST-segment ลดลงชัดเจน)</button>
                   </div>
                 </div>
                 <div className="input-group">
                   <label>A - Age (อายุ)</label>
                   {' '}
-                  <input type="hidden" id="heart-age" defaultValue="0" />
+                  <input type="hidden" id="heart-age" value={choices['heart-age']} readOnly />
                   <div className="choice-group">
-                    <button type="button" className="choice-btn selected" onClick={(event) => h.current && h.current.h118(event)}>{"0 - < 45 ปี"}</button>
+                    <button type="button" {...choiceProps('heart-age', '0')}>{"0 - < 45 ปี"}</button>
                     {' '}
-                    <button type="button" className="choice-btn" onClick={(event) => h.current && h.current.h119(event)}>1 - 45 - 64 ปี</button>
+                    <button type="button" {...choiceProps('heart-age', '1')}>1 - 45 - 64 ปี</button>
                     {' '}
-                    <button type="button" className="choice-btn" onClick={(event) => h.current && h.current.h120(event)}>2 - ≥ 65 ปี</button>
+                    <button type="button" {...choiceProps('heart-age', '2')}>2 - ≥ 65 ปี</button>
                   </div>
                 </div>
                 <div className="input-group">
                   <label>R - Risk Factors (ปัจจัยเสี่ยง CAD)</label>
                   {' '}
-                  <input type="hidden" id="heart-risk" defaultValue="0" />
+                  <input type="hidden" id="heart-risk" value={choices['heart-risk']} readOnly />
                   <div className="choice-group vertical">
-                    <button type="button" className="choice-btn selected" onClick={(event) => h.current && h.current.h121(event)}>0 - No known risk factors (ไม่มีปัจจัยเสี่ยง)</button>
+                    <button type="button" {...choiceProps('heart-risk', '0')}>0 - No known risk factors (ไม่มีปัจจัยเสี่ยง)</button>
                     {' '}
-                    <button type="button" className="choice-btn" onClick={(event) => h.current && h.current.h122(event)}>1 - 1 or 2 risk factors (มีปัจจัยเสี่ยง 1-2 ข้อ)</button>
+                    <button type="button" {...choiceProps('heart-risk', '1')}>1 - 1 or 2 risk factors (มีปัจจัยเสี่ยง 1-2 ข้อ)</button>
                     {' '}
-                    <button type="button" className="choice-btn" onClick={(event) => h.current && h.current.h123(event)}>2 - ≥ 3 risk factors or history of CAD (มี ≥3 ข้อ หรือมีประวัติ CAD)</button>
+                    <button type="button" {...choiceProps('heart-risk', '2')}>2 - ≥ 3 risk factors or history of CAD (มี ≥3 ข้อ หรือมีประวัติ CAD)</button>
                   </div>
                 </div>
                 <div className="input-group">
                   <label>T - Initial Troponin (ผล Troponin แรกรับ)</label>
                   {' '}
-                  <input type="hidden" id="heart-trop" defaultValue="0" />
+                  <input type="hidden" id="heart-trop" value={choices['heart-trop']} readOnly />
                   <div className="choice-group vertical">
-                    <button type="button" className="choice-btn selected" onClick={(event) => h.current && h.current.h124(event)}>0 - Normal limit (ปกติ ≤ Normal limit)</button>
+                    <button type="button" {...choiceProps('heart-trop', '0')}>0 - Normal limit (ปกติ ≤ Normal limit)</button>
                     {' '}
-                    <button type="button" className="choice-btn" onClick={(event) => h.current && h.current.h125(event)}>1 - 1-3x normal limit (สูงกว่าปกติ 1-3 เท่า)</button>
+                    <button type="button" {...choiceProps('heart-trop', '1')}>1 - 1-3x normal limit (สูงกว่าปกติ 1-3 เท่า)</button>
                     {' '}
-                    <button type="button" className="choice-btn" onClick={(event) => h.current && h.current.h126(event)}>{"2 - > 3x normal limit (สูงกว่าปกติ > 3 เท่า)"}</button>
+                    <button type="button" {...choiceProps('heart-trop', '2')}>{"2 - > 3x normal limit (สูงกว่าปกติ > 3 เท่า)"}</button>
                   </div>
                 </div>
               </div>
@@ -709,71 +795,68 @@ export default function ScoreHub() {
               <div className="result-header-row">
                 <div>
                   <span style={{ fontWeight: "700", color: "var(--graphite)" }}>HEART Score Total:</span>
-                  <div className="score-val-large" id="heart-score-val">0 / 10</div>
+                  <div className="score-val-large" id="heart-score-val">{heart.display}</div>
                 </div>
                 <div>
-                  <span className="risk-badge risk-low" id="heart-risk-badge">Low Risk (0.9-1.7% MACE)</span>
+                  <span className={heart.badgeClass} id="heart-risk-badge">{heart.badgeText}</span>
                 </div>
               </div>
-              <div className="clinical-guidance-box" id="heart-guidance">
-                <strong>ข้อแนะนำ:</strong>
-                {' '}คะแนน 0-3 ความเสี่ยงต่ำ โอกาสเกิด MACE ใน 6 สัปดาห์ต่ำ สามารถพิจารณาให้กลับบ้านได้พร้อมนัดตรวจติดตาม
-              </div>
+              <div className="clinical-guidance-box" id="heart-guidance" dangerouslySetInnerHTML={html(heart.html)} />
             </div>
           </div>
           {/* TAB 5: GRACE Score */}
-          <div className="tab-panel" id="panel-grace">
+          <div className={'tab-panel' + (tab === 'grace' ? ' active' : '')} id="panel-grace">
             <div className="calc-card">
               <div className="calc-card-title">GRACE Risk Score (Global Registry of Acute Coronary Events)</div>
               <div className="item-grid">
                 <div className="input-group">
                   <label htmlFor="grace-age">Age (อายุ - ปี)</label>
                   {' '}
-                  <input type="number" id="grace-age" defaultValue="60" min="18" max="110" onInput={(event) => h.current && h.current.h127(event)} />
+                  <input type="number" id="grace-age" min="18" max="110" value={grace['grace-age']} onChange={setGraceField('grace-age')} />
                 </div>
                 <div className="input-group">
                   <label htmlFor="grace-hr">Heart Rate (ชีพจร - bpm)</label>
                   {' '}
-                  <input type="number" id="grace-hr" defaultValue="80" min="30" max="220" onInput={(event) => h.current && h.current.h127(event)} />
+                  <input type="number" id="grace-hr" min="30" max="220" value={grace['grace-hr']} onChange={setGraceField('grace-hr')} />
                 </div>
                 <div className="input-group">
                   <label htmlFor="grace-sbp">Systolic BP (mmHg)</label>
                   {' '}
-                  <input type="number" id="grace-sbp" defaultValue="120" min="50" max="260" onInput={(event) => h.current && h.current.h127(event)} />
+                  <input type="number" id="grace-sbp" min="50" max="260" value={grace['grace-sbp']} onChange={setGraceField('grace-sbp')} />
                 </div>
                 <div className="input-group">
                   <label htmlFor="grace-cr">Serum Creatinine (mg/dL)</label>
                   {' '}
-                  <input type="number" id="grace-cr" defaultValue="1.0" step="0.1" min="0.2" max="15.0" onInput={(event) => h.current && h.current.h127(event)} />
+                  <input type="number" id="grace-cr" step="0.1" min="0.2" max="15.0" value={grace['grace-cr']} onChange={setGraceField('grace-cr')} />
                 </div>
                 <div className="input-group">
                   <label>Killip Class</label>
                   {' '}
-                  <input type="hidden" id="grace-killip" defaultValue="1" />
+                  <input type="hidden" id="grace-killip" value={choices['grace-killip']} readOnly />
                   <div className="choice-group vertical">
-                    <button type="button" className="choice-btn selected" onClick={(event) => h.current && h.current.h128(event)}>Class I - No heart failure</button>
+                    <button type="button" {...choiceProps('grace-killip', '1')}>Class I - No heart failure</button>
                     {' '}
-                    <button type="button" className="choice-btn" onClick={(event) => h.current && h.current.h129(event)}>Class II - Rales, JVD, S3 gallop</button>
+                    <button type="button" {...choiceProps('grace-killip', '2')}>Class II - Rales, JVD, S3 gallop</button>
                     {' '}
-                    <button type="button" className="choice-btn" onClick={(event) => h.current && h.current.h130(event)}>Class III - Frank pulmonary edema</button>
+                    <button type="button" {...choiceProps('grace-killip', '3')}>Class III - Frank pulmonary edema</button>
                     {' '}
-                    <button type="button" className="choice-btn" onClick={(event) => h.current && h.current.h131(event)}>Class IV - Cardiogenic shock</button>
+                    <button type="button" {...choiceProps('grace-killip', '4')}>Class IV - Cardiogenic shock</button>
                   </div>
                 </div>
               </div>
               <div style={{ display: "flex", flexWrap: "wrap", gap: "16px", marginTop: "16px" }}>
                 <div className="check-item">
-                  <input type="checkbox" id="grace-arrest" onChange={(event) => h.current && h.current.h127(event)} />
+                  <input type="checkbox" id="grace-arrest" checked={checks['grace-arrest']} onChange={toggleCheck('grace-arrest')} />
                   {' '}
                   <label htmlFor="grace-arrest">Cardiac Arrest at Admission (+39)</label>
                 </div>
                 <div className="check-item">
-                  <input type="checkbox" id="grace-st" onChange={(event) => h.current && h.current.h127(event)} />
+                  <input type="checkbox" id="grace-st" checked={checks['grace-st']} onChange={toggleCheck('grace-st')} />
                   {' '}
                   <label htmlFor="grace-st">ST-segment Deviation (+28)</label>
                 </div>
                 <div className="check-item">
-                  <input type="checkbox" id="grace-enzyme" onChange={(event) => h.current && h.current.h127(event)} defaultChecked />
+                  <input type="checkbox" id="grace-enzyme" checked={checks['grace-enzyme']} onChange={toggleCheck('grace-enzyme')} />
                   {' '}
                   <label htmlFor="grace-enzyme">Elevated Cardiac Enzymes/Troponin (+14)</label>
                 </div>
@@ -783,34 +866,31 @@ export default function ScoreHub() {
               <div className="result-header-row">
                 <div>
                   <span style={{ fontWeight: "700", color: "var(--graphite)" }}>GRACE Score:</span>
-                  <div className="score-val-large" id="grace-score-val">122</div>
+                  <div className="score-val-large" id="grace-score-val">{graceRes.display}</div>
                 </div>
                 <div>
-                  <span className="risk-badge risk-mod" id="grace-risk-badge">Intermediate Risk (109-140)</span>
+                  <span className={graceRes.badgeClass} id="grace-risk-badge">{graceRes.badgeText}</span>
                 </div>
               </div>
-              <div className="clinical-guidance-box" id="grace-guidance">
-                <strong>การจัดกลุ่มความเสี่ยง NSTEMI:</strong>
-                {' '}คะแนน 109-140 ความเสี่ยงปานกลาง (In-hospital mortality 1-3%) — แนะนำ Invasive Strategy ภายใน 72 ชั่วโมง
-              </div>
+              <div className="clinical-guidance-box" id="grace-guidance" dangerouslySetInnerHTML={html(graceRes.html)} />
             </div>
           </div>
           {/* TAB 6: PE Risk & Probability */}
-          <div className="tab-panel" id="panel-pe">
+          <div className={'tab-panel' + (tab === 'pe' ? ' active' : '')} id="panel-pe">
             <div className="sub-nav">
-              <button className="sub-btn active" id="sub-btn-wells" onClick={(event) => h.current && h.current.h132(event)}>Wells' Criteria for PE</button>
+              <button className={'sub-btn' + (peSub === 'wells' ? ' active' : '')} id="sub-btn-wells" onClick={() => setPeSub('wells')}>Wells' Criteria for PE</button>
               {' '}
-              <button className="sub-btn" id="sub-btn-geneva" onClick={(event) => h.current && h.current.h133(event)}>Revised Geneva Score</button>
+              <button className={'sub-btn' + (peSub === 'geneva' ? ' active' : '')} id="sub-btn-geneva" onClick={() => setPeSub('geneva')}>Revised Geneva Score</button>
               {' '}
-              <button className="sub-btn" id="sub-btn-perc" onClick={(event) => h.current && h.current.h134(event)}>PERC Rule (Rule-Out)</button>
+              <button className={'sub-btn' + (peSub === 'perc' ? ' active' : '')} id="sub-btn-perc" onClick={() => setPeSub('perc')}>PERC Rule (Rule-Out)</button>
             </div>
             {/* Wells Criteria */}
-            <div id="pe-sub-wells">
+            <div id="pe-sub-wells" style={{ display: peSub === 'wells' ? 'block' : 'none' }}>
               <div className="calc-card">
                 <div className="calc-card-title">Wells' Criteria for Pulmonary Embolism</div>
                 <div style={{ display: "flex", flexDirection: "column", gap: "10px" }}>
                   <div className="check-item">
-                    <input type="checkbox" id="wells-dvt" onChange={(event) => h.current && h.current.h135(event)} />
+                    <input type="checkbox" id="wells-dvt" checked={checks['wells-dvt']} onChange={toggleCheck('wells-dvt')} />
                     {' '}
                     <label htmlFor="wells-dvt">
                       Clinical signs and symptoms of DVT (ขาบวม ปวด ขาโตข้างเดียว){' '}
@@ -818,7 +898,7 @@ export default function ScoreHub() {
                     </label>
                   </div>
                   <div className="check-item">
-                    <input type="checkbox" id="wells-alt" onChange={(event) => h.current && h.current.h135(event)} />
+                    <input type="checkbox" id="wells-alt" checked={checks['wells-alt']} onChange={toggleCheck('wells-alt')} />
                     {' '}
                     <label htmlFor="wells-alt">
                       PE is #1 diagnosis OR equally likely as other diagnosis{' '}
@@ -826,7 +906,7 @@ export default function ScoreHub() {
                     </label>
                   </div>
                   <div className="check-item">
-                    <input type="checkbox" id="wells-hr" onChange={(event) => h.current && h.current.h135(event)} />
+                    <input type="checkbox" id="wells-hr" checked={checks['wells-hr']} onChange={toggleCheck('wells-hr')} />
                     {' '}
                     <label htmlFor="wells-hr">
                       {"Heart rate > 100 bpm"}{' '}
@@ -834,7 +914,7 @@ export default function ScoreHub() {
                     </label>
                   </div>
                   <div className="check-item">
-                    <input type="checkbox" id="wells-immob" onChange={(event) => h.current && h.current.h135(event)} />
+                    <input type="checkbox" id="wells-immob" checked={checks['wells-immob']} onChange={toggleCheck('wells-immob')} />
                     {' '}
                     <label htmlFor="wells-immob">
                       Immobilization ≥ 3 days OR surgery in past 4 weeks{' '}
@@ -842,7 +922,7 @@ export default function ScoreHub() {
                     </label>
                   </div>
                   <div className="check-item">
-                    <input type="checkbox" id="wells-prev" onChange={(event) => h.current && h.current.h135(event)} />
+                    <input type="checkbox" id="wells-prev" checked={checks['wells-prev']} onChange={toggleCheck('wells-prev')} />
                     {' '}
                     <label htmlFor="wells-prev">
                       Previous objectively diagnosed PE or DVT{' '}
@@ -850,7 +930,7 @@ export default function ScoreHub() {
                     </label>
                   </div>
                   <div className="check-item">
-                    <input type="checkbox" id="wells-hemo" onChange={(event) => h.current && h.current.h135(event)} />
+                    <input type="checkbox" id="wells-hemo" checked={checks['wells-hemo']} onChange={toggleCheck('wells-hemo')} />
                     {' '}
                     <label htmlFor="wells-hemo">
                       Hemoptysis (ไอเป็นเลือด){' '}
@@ -858,7 +938,7 @@ export default function ScoreHub() {
                     </label>
                   </div>
                   <div className="check-item">
-                    <input type="checkbox" id="wells-ca" onChange={(event) => h.current && h.current.h135(event)} />
+                    <input type="checkbox" id="wells-ca" checked={checks['wells-ca']} onChange={toggleCheck('wells-ca')} />
                     {' '}
                     <label htmlFor="wells-ca">
                       Malignancy with active treatment within 6 months or palliative{' '}
@@ -871,74 +951,71 @@ export default function ScoreHub() {
                 <div className="result-header-row">
                   <div>
                     <span style={{ fontWeight: "700", color: "var(--graphite)" }}>Wells' PE Score:</span>
-                    <div className="score-val-large" id="wells-score-val">0.0</div>
+                    <div className="score-val-large" id="wells-score-val">{wells.display}</div>
                   </div>
                   <div>
-                    <span className="risk-badge risk-low" id="wells-risk-badge">PE Unlikely (≤ 4.0)</span>
+                    <span className={wells.badgeClass} id="wells-risk-badge">{wells.badgeText}</span>
                   </div>
                 </div>
-                <div className="clinical-guidance-box" id="wells-guidance">
-                  <strong>คำแนะนำ 2-Tier Strategy:</strong>
-                  {' '}คะแนน ≤ 4.0 (PE Unlikely) — แนะนำส่งตรวจ High Sensitivity D-dimer หาก D-dimer ปกติ สามารถ Rule out PE ได้โดยไม่ต้องทำ CTA
-                </div>
+                <div className="clinical-guidance-box" id="wells-guidance" dangerouslySetInnerHTML={html(wells.html)} />
               </div>
             </div>
             {/* Geneva Score */}
-            <div id="pe-sub-geneva" style={{ display: "none" }}>
+            <div id="pe-sub-geneva" style={{ display: peSub === 'geneva' ? 'block' : 'none' }}>
               <div className="calc-card">
                 <div className="calc-card-title">Revised Geneva Score for PE</div>
                 <div className="item-grid">
                   <div className="input-group">
                     <label>Age (อายุ)</label>
                     {' '}
-                    <input type="hidden" id="geneva-age" defaultValue="0" />
+                    <input type="hidden" id="geneva-age" value={choices['geneva-age']} readOnly />
                     <div className="choice-group">
-                      <button type="button" className="choice-btn selected" onClick={(event) => h.current && h.current.h136(event)}>{"< 65 ปี (0 คะแนน)"}</button>
+                      <button type="button" {...choiceProps('geneva-age', '0')}>{"< 65 ปี (0 คะแนน)"}</button>
                       {' '}
-                      <button type="button" className="choice-btn" onClick={(event) => h.current && h.current.h137(event)}>≥ 65 ปี (+1 คะแนน)</button>
+                      <button type="button" {...choiceProps('geneva-age', '1')}>≥ 65 ปี (+1 คะแนน)</button>
                     </div>
                   </div>
                   <div className="input-group">
                     <label>Heart Rate (ชีพจร)</label>
                     {' '}
-                    <input type="hidden" id="geneva-hr" defaultValue="0" />
+                    <input type="hidden" id="geneva-hr" value={choices['geneva-hr']} readOnly />
                     <div className="choice-group">
-                      <button type="button" className="choice-btn selected" onClick={(event) => h.current && h.current.h138(event)}>{"< 75 bpm (0 คะแนน)"}</button>
+                      <button type="button" {...choiceProps('geneva-hr', '0')}>{"< 75 bpm (0 คะแนน)"}</button>
                       {' '}
-                      <button type="button" className="choice-btn" onClick={(event) => h.current && h.current.h139(event)}>75 - 94 bpm (+3 คะแนน)</button>
+                      <button type="button" {...choiceProps('geneva-hr', '3')}>75 - 94 bpm (+3 คะแนน)</button>
                       {' '}
-                      <button type="button" className="choice-btn" onClick={(event) => h.current && h.current.h140(event)}>≥ 95 bpm (+5 คะแนน)</button>
+                      <button type="button" {...choiceProps('geneva-hr', '5')}>≥ 95 bpm (+5 คะแนน)</button>
                     </div>
                   </div>
                 </div>
                 <div style={{ display: "flex", flexDirection: "column", gap: "10px", marginTop: "14px" }}>
                   <div className="check-item">
-                    <input type="checkbox" id="geneva-prev" onChange={(event) => h.current && h.current.h141(event)} />
+                    <input type="checkbox" id="geneva-prev" checked={checks['geneva-prev']} onChange={toggleCheck('geneva-prev')} />
                     {' '}
                     <label htmlFor="geneva-prev">Previous DVT or PE (+3)</label>
                   </div>
                   <div className="check-item">
-                    <input type="checkbox" id="geneva-surg" onChange={(event) => h.current && h.current.h141(event)} />
+                    <input type="checkbox" id="geneva-surg" checked={checks['geneva-surg']} onChange={toggleCheck('geneva-surg')} />
                     {' '}
                     <label htmlFor="geneva-surg">Surgery or lower limb fracture in past month (+2)</label>
                   </div>
                   <div className="check-item">
-                    <input type="checkbox" id="geneva-ca" onChange={(event) => h.current && h.current.h141(event)} />
+                    <input type="checkbox" id="geneva-ca" checked={checks['geneva-ca']} onChange={toggleCheck('geneva-ca')} />
                     {' '}
                     <label htmlFor="geneva-ca">Active malignant solid tumor or hematologic malignancy (+2)</label>
                   </div>
                   <div className="check-item">
-                    <input type="checkbox" id="geneva-leg-pain" onChange={(event) => h.current && h.current.h141(event)} />
+                    <input type="checkbox" id="geneva-leg-pain" checked={checks['geneva-leg-pain']} onChange={toggleCheck('geneva-leg-pain')} />
                     {' '}
                     <label htmlFor="geneva-leg-pain">Unilateral lower limb pain (+3)</label>
                   </div>
                   <div className="check-item">
-                    <input type="checkbox" id="geneva-hemo" onChange={(event) => h.current && h.current.h141(event)} />
+                    <input type="checkbox" id="geneva-hemo" checked={checks['geneva-hemo']} onChange={toggleCheck('geneva-hemo')} />
                     {' '}
                     <label htmlFor="geneva-hemo">Hemoptysis (+2)</label>
                   </div>
                   <div className="check-item">
-                    <input type="checkbox" id="geneva-palp" onChange={(event) => h.current && h.current.h141(event)} />
+                    <input type="checkbox" id="geneva-palp" checked={checks['geneva-palp']} onChange={toggleCheck('geneva-palp')} />
                     {' '}
                     <label htmlFor="geneva-palp">Pain on deep vein palpation & unilateral edema (+4)</label>
                   </div>
@@ -948,17 +1025,17 @@ export default function ScoreHub() {
                 <div className="result-header-row">
                   <div>
                     <span style={{ fontWeight: "700", color: "var(--graphite)" }}>Geneva Score Total:</span>
-                    <div className="score-val-large" id="geneva-score-val">0</div>
+                    <div className="score-val-large" id="geneva-score-val">{geneva.display}</div>
                   </div>
                   <div>
-                    <span className="risk-badge risk-low" id="geneva-risk-badge">Low Risk (8% PE Probability)</span>
+                    <span className={geneva.badgeClass} id="geneva-risk-badge">{geneva.badgeText}</span>
                   </div>
                 </div>
-                <div className="clinical-guidance-box" id="geneva-guidance">Geneva Score 0-3 (Low Risk): พิจารณาตรวจ D-dimer เพื่อ Rule-out</div>
+                <div className="clinical-guidance-box" id="geneva-guidance" dangerouslySetInnerHTML={html(geneva.html)} />
               </div>
             </div>
             {/* PERC Rule */}
-            <div id="pe-sub-perc" style={{ display: "none" }}>
+            <div id="pe-sub-perc" style={{ display: peSub === 'perc' ? 'block' : 'none' }}>
               <div className="calc-card">
                 <div className="calc-card-title">Pulmonary Embolism Rule-out Criteria (PERC Rule)</div>
                 <p style={{ fontSize: "13px", color: "var(--graphite)", marginTop: "-8px", marginBottom: "14px" }}>
@@ -966,42 +1043,42 @@ export default function ScoreHub() {
                 </p>
                 <div style={{ display: "flex", flexDirection: "column", gap: "10px" }}>
                   <div className="check-item">
-                    <input type="checkbox" id="perc-age" onChange={(event) => h.current && h.current.h142(event)} />
+                    <input type="checkbox" id="perc-age" checked={checks['perc-age']} onChange={toggleCheck('perc-age')} />
                     {' '}
                     <label htmlFor="perc-age">{"1. Age < 50 years (อายุ < 50 ปี)"}</label>
                   </div>
                   <div className="check-item">
-                    <input type="checkbox" id="perc-hr" onChange={(event) => h.current && h.current.h142(event)} />
+                    <input type="checkbox" id="perc-hr" checked={checks['perc-hr']} onChange={toggleCheck('perc-hr')} />
                     {' '}
                     <label htmlFor="perc-hr">{"2. Pulse < 100 bpm (ชีพจร < 100 ครั้ง/นาที)"}</label>
                   </div>
                   <div className="check-item">
-                    <input type="checkbox" id="perc-spo2" onChange={(event) => h.current && h.current.h142(event)} />
+                    <input type="checkbox" id="perc-spo2" checked={checks['perc-spo2']} onChange={toggleCheck('perc-spo2')} />
                     {' '}
                     <label htmlFor="perc-spo2">3. SaO2 ≥ 95% on room air (ความอิ่มตัวออกซิเจนในเลือด ≥ 95% ในอากาศปกติ)</label>
                   </div>
                   <div className="check-item">
-                    <input type="checkbox" id="perc-prev" onChange={(event) => h.current && h.current.h142(event)} />
+                    <input type="checkbox" id="perc-prev" checked={checks['perc-prev']} onChange={toggleCheck('perc-prev')} />
                     {' '}
                     <label htmlFor="perc-prev">4. No prior DVT or PE (ไม่มีประวัติ DVT หรือ PE ในอดีต)</label>
                   </div>
                   <div className="check-item">
-                    <input type="checkbox" id="perc-surg" onChange={(event) => h.current && h.current.h142(event)} />
+                    <input type="checkbox" id="perc-surg" checked={checks['perc-surg']} onChange={toggleCheck('perc-surg')} />
                     {' '}
                     <label htmlFor="perc-surg">5. No recent surgery or trauma ≤ 4 weeks (ไม่มีผ่าตัด/อุบัติเหตุใน 4 สัปดาห์)</label>
                   </div>
                   <div className="check-item">
-                    <input type="checkbox" id="perc-hemo" onChange={(event) => h.current && h.current.h142(event)} />
+                    <input type="checkbox" id="perc-hemo" checked={checks['perc-hemo']} onChange={toggleCheck('perc-hemo')} />
                     {' '}
                     <label htmlFor="perc-hemo">6. No hemoptysis (ไม่มีอาการไอเป็นเลือด)</label>
                   </div>
                   <div className="check-item">
-                    <input type="checkbox" id="perc-estrogen" onChange={(event) => h.current && h.current.h142(event)} />
+                    <input type="checkbox" id="perc-estrogen" checked={checks['perc-estrogen']} onChange={toggleCheck('perc-estrogen')} />
                     {' '}
                     <label htmlFor="perc-estrogen">7. No estrogen use (ไม่ได้ใช้ยาคุมกำเนิดชนิดฮอร์โมน/Estrogen)</label>
                   </div>
                   <div className="check-item">
-                    <input type="checkbox" id="perc-leg" onChange={(event) => h.current && h.current.h142(event)} />
+                    <input type="checkbox" id="perc-leg" checked={checks['perc-leg']} onChange={toggleCheck('perc-leg')} />
                     {' '}
                     <label htmlFor="perc-leg">8. No unilateral leg swelling (ไม่มีขาบวมโตข้างเดียว)</label>
                   </div>
@@ -1011,15 +1088,13 @@ export default function ScoreHub() {
                 <div className="result-header-row">
                   <div>
                     <span style={{ fontWeight: "700", color: "var(--graphite)" }}>PERC Criteria Met:</span>
-                    <div className="score-val-large" id="perc-score-val">0 / 8</div>
+                    <div className="score-val-large" id="perc-score-val">{perc.display}</div>
                   </div>
                   <div>
-                    <span className="risk-badge risk-high" id="perc-risk-badge">PERC Positive (Rule-out failed)</span>
+                    <span className={perc.badgeClass} id="perc-risk-badge">{perc.badgeText}</span>
                   </div>
                 </div>
-                <div className="clinical-guidance-box" id="perc-guidance">
-                  เข้าเกณฑ์ไม่ครบ 8 ข้อ (0/8): มีปัจจัยเสี่ยง (PERC Positive) ไม่สามารถ Rule out PE ได้ แนะนำพิจารณาตรวจ D-dimer เพิ่มเติม
-                </div>
+                <div className="clinical-guidance-box" id="perc-guidance" dangerouslySetInnerHTML={html(perc.html)} />
               </div>
             </div>
           </div>
