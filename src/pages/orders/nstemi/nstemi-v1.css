@@ -1,0 +1,320 @@
+/* Specific NSTEMI style additions */
+        .patient-field {
+            display: flex;
+            flex-direction: column;
+            gap: var(--space-2xs);
+            flex: 1 1 0;
+            min-width: 0;
+        }
+        .patient-field label {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--color-muted);
+            white-space: nowrap;
+        }
+        .patient-field input[type="text"],
+        .patient-field input[type="number"],
+        .patient-field select {
+            width: 100%;
+            padding: 6px var(--space-xs);
+            border: 1px solid var(--color-rule);
+            border-radius: 4px;
+            font-size: 14px;
+            box-sizing: border-box;
+        }
+        .patient-field input {
+            max-width: 120px;
+        }
+        .sub-section {
+            font-weight: bold;
+            font-size: 13px;
+            margin: 10px 0 5px;
+            padding: 5px var(--space-xs);
+            border-radius: 3px;
+        }
+        .sub-vh  { background: var(--clin-warn-tint); }
+        .sub-h1  { background: var(--clin-danger-band); }
+
+
+
+        .killip-group-vertical {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            margin-top: 6px;
+        }
+        .killip-group-vertical label {
+            display: flex;
+            align-items: center;
+            gap: var(--space-xs);
+            padding: 6px var(--space-sm);
+            border: 1px solid var(--color-rule-soft);
+            border-radius: 4px;
+            cursor: pointer;
+            transition: background-color 0.2s, border-color 0.2s, color 0.2s, box-shadow 0.2s;
+            font-size: 13px;
+        }
+        .killip-group-vertical label:hover {
+            background: var(--clin-danger-bg);
+            border-color: var(--clin-danger);
+        }
+        .killip-group-vertical input[type="radio"] {
+            margin: 0;
+        }
+
+
+        .grace-summary {
+            background: var(--clin-danger-bg);
+            border: 2px solid var(--clin-danger);
+            border-radius: 8px;
+            padding: var(--space-md);
+            margin: 20px auto;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            align-items: center;
+            gap: var(--space-lg);
+        }
+        .grace-summary > div {
+            flex: 0 1 auto;
+        }
+        .dapt-anticoag-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: var(--space-md);
+            margin: 0 0 20px 0;
+        }
+        .grace-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            background: var(--clin-warn-tint);
+            padding: 10px 18px;
+            border-radius: 8px;
+        }
+        .grace-num { font-size: 2.2em; font-weight: bold; color: var(--clin-danger); font-variant-numeric: tabular-nums; }
+        .grace-label { font-size: 13px; color: var(--color-muted); }
+
+        .risk-badge {
+            display: inline-block;
+            padding: 10px 18px;
+            border-radius: 8px;
+            font-weight: bold;
+            font-size: 1em;
+            margin-top: 0;
+        }
+        .risk-very-high { background: var(--clin-danger); color: var(--color-on-fill); }
+        .risk-high      { background: var(--clin-urgent); color: var(--color-on-fill); }
+        .risk-non-high  { background: var(--clin-ok); color: var(--color-on-fill); }
+
+
+
+
+        /* ── Anticoag option states ── */
+        .ac-radio-label {
+            cursor: pointer; display: flex; align-items: flex-start;
+            gap: 6px; margin: 0; border-radius: 4px; padding: var(--space-2xs) var(--space-3xs);
+            transition: background 0.15s;
+        }
+        .ac-radio-label:hover { background: var(--clin-danger-bg); }
+        .ac-radio-label.ac-disabled {
+            opacity: 0.45; cursor: not-allowed;
+        }
+        .ac-radio-label.ac-disabled input[type="radio"] { cursor: not-allowed; }
+        .ac-radio-label.ac-override-pending {
+            outline: 2px dashed var(--clin-urgent-fill);
+            background: var(--clin-warn-bg);
+        }
+        .ac-badge {
+            display: inline-block;
+            font-size: 11px;
+            font-weight: 700;
+            padding: var(--space-3xs) 6px;
+            border-radius: 2px;
+            vertical-align: middle;
+            margin-left: var(--space-2xs);
+        }
+        .ac-badge-rec  { background: var(--clin-ok-tint); color: var(--clin-ok); }
+        .ac-badge-ci   { background: var(--clin-danger-tint); color: var(--clin-danger); }
+
+        .grace-breakdown {
+            font-size: 12px;
+            background: var(--color-surface);
+            border: 1px solid var(--rule);
+            border-radius: 4px;
+            padding: var(--space-xs) var(--space-sm);
+            min-width: 210px;
+        }
+        .grace-breakdown table { border-collapse: collapse; width: 100%; }
+        .grace-breakdown td { padding: var(--space-3xs) var(--space-2xs); }
+        .grace-breakdown .total-row { border-top: 1px solid var(--color-rule); font-weight: bold; }
+        .pts-pos  { color: var(--clin-danger); text-align: right; }
+        .pts-zero { color: var(--color-muted);    text-align: right; }
+
+        /* ===== 2-row input layout ===== */
+        .patient-section { margin-bottom: 20px; }
+        .patient-fields {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px var(--space-lg);
+            align-items: flex-start;
+        }
+        .patient-fields .inline-input-group { flex: 1 1 300px; margin-bottom: 11px; }
+
+        @media (max-width: 900px) {
+            .dapt-anticoag-row { grid-template-columns: 1fr; }
+            /* Troponin inputs: stack into 3 rows on tablet/mobile */
+            .troponin-inputs {
+                flex-direction: column !important;
+                align-items: stretch !important;
+                gap: var(--space-xs) !important;
+            }
+            .troponin-inputs .inline-input-group {
+                width: 100% !important;
+            }
+            .troponin-inputs .inline-input-group input {
+                width: 100% !important;
+                flex: none !important;
+            }
+        }
+
+        /* ── Mobile: data-input section ── */
+        @media (max-width: 600px) {
+            /* Patient info row: 2-column grid */
+            .patient-fields {
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+                gap: var(--space-xs) var(--space-sm);
+                align-items: start;
+            }
+
+            /* Remove the fixed max-width on inputs so they fill their cell */
+            .patient-field input {
+                max-width: none;
+                width: 100%;
+            }
+
+            /*
+             * DOM order: 1=HN 2=Weight 3=Age 4=Sex 5=Cr 6=eGFR 7=ASA
+             * Default: odd→col1, even→col2
+             * Override: eGFR(6th,even)→col1; ASA(7th,odd)→col2
+             */
+            .patient-fields > .patient-field:nth-child(odd)  { grid-column: 1; }
+            .patient-fields > .patient-field:nth-child(even) { grid-column: 2; }
+            .patient-field.egfr-field {
+                grid-column: 1;
+                max-width: none !important;
+                margin-left: 0 !important;
+            }
+            .patient-field.asa-field {
+                grid-column: 2;
+                display: flex;
+                flex-wrap: wrap;
+                align-items: flex-start;
+                gap: var(--space-2xs) var(--space-xs);
+            }
+
+            /* Sex radio: stack vertically, never overflow cell */
+            .patient-field .gender-radio {
+                font-size: 13px;
+                display: flex;
+                align-items: center;
+                gap: var(--space-2xs);
+                white-space: normal;
+                overflow: hidden;
+            }
+
+            /* Sex field (4th child): stack radios vertically, clip to cell */
+            .patient-fields > .patient-field:nth-child(4) {
+                display: flex;
+                flex-direction: column;
+                align-items: flex-start;
+                overflow: hidden;
+                min-width: 0;
+            }
+
+            /* GRACE Score: short labels + inline layout */
+            .grace-label-full  { display: none; }
+            .grace-label-short { display: inline; }
+            /* Make each GRACE row horizontal: label left, input right */
+            .grace-inline-row {
+                display: flex;
+                flex-direction: row;
+                align-items: center;
+                gap: var(--space-xs);
+            }
+            .grace-inline-row label {
+                white-space: nowrap;
+                min-width: 36px;
+                width: auto !important;
+            }
+            .grace-inline-row input {
+                flex: 1;
+                min-width: 0;
+            }
+        }
+
+        @media (min-width: 601px) {
+            .grace-label-short { display: none; }
+            .grace-label-full  { display: inline; }
+        }
+
+        @media print {
+            .grace-summary { display: none !important; }
+            .dapt-anticoag-row { display: none !important; }
+
+            /* A4 print layout optimization */
+            html, body {
+                height: 297mm !important;
+                box-sizing: border-box;
+            }
+            #print-area {
+                height: 285mm;
+                display: flex;
+                flex-direction: column;
+                justify-content: space-between;
+                box-sizing: border-box;
+            }
+            .order-grid-5col {
+                flex-grow: 1;
+                height: calc(100% - 30mm);
+                grid-template-rows: auto 1fr;
+                font-size: 9.5pt !important;
+            }
+            .grid-cell {
+                display: flex;
+                flex-direction: column;
+                height: 100%;
+                box-sizing: border-box;
+                font-size: 9pt !important;
+                line-height: 1.45 !important;
+            }
+            .order-list li {
+                margin-bottom: var(--space-2xs);
+            }
+            .order-list-plain {
+                list-style: none;
+                padding-left: 0;
+            }
+            .order-blank-space {
+                flex-grow: 1;
+                min-height: 20px;
+            }
+            .print-signature-block {
+                margin-top: auto;
+            }
+        }
+
+        /* Remove bullets from all order lists — screen + print */
+        .order-list {
+            list-style: none !important;
+            padding-left: 0 !important;
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed !important;
+            pointer-events: none;
+        }
+            button { white-space: nowrap; }
+        [hidden] { display: none !important; }

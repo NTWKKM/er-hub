@@ -6,6 +6,8 @@ export const PAGE_LOADERS = {
   '/orders/pe': () => import('./orders/Pe.jsx'),
   '/orders/heparin': () => import('./orders/Heparin.jsx'),
   '/orders/anaphylaxis': () => import('./orders/Anaphylaxis.jsx'),
+  '/orders/nstemi': () => import('./orders/nstemi/NstemiV1.jsx'),
+  '/orders/nstemi-v2': () => import('./orders/nstemi/NstemiV2.jsx'),
   '/orders/antivenom': () => import('./orders/antivenom/AntivenomV1.jsx'),
   '/orders/antivenom-v2': () => import('./orders/antivenom/AntivenomV2.jsx'),
 };

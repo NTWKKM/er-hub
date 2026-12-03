@@ -1,0 +1,309 @@
+/* ══ NSTEMI V2 Unified Layout ══ */
+        .patient-section {
+            background: var(--color-paper);
+            border: 1px solid var(--rule);
+            border-radius: 8px;
+            padding: var(--space-md);
+            margin-bottom: 20px;
+        }
+
+        .patient-header-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: var(--space-sm);
+            padding-bottom: var(--space-xs);
+            border-bottom: 1px solid var(--color-rule-soft);
+        }
+
+        .patient-header-row h3 {
+            margin: 0;
+            padding: 0;
+            border: none;
+            font-size: 15px;
+            font-weight: 700;
+            color: var(--ink);
+        }
+
+        .patient-fields {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+            gap: var(--space-sm);
+            align-items: end;
+        }
+
+        .patient-field {
+            display: flex;
+            flex-direction: column;
+            gap: var(--space-2xs);
+            min-width: 0;
+        }
+
+        .patient-field label {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--graphite);
+            white-space: nowrap;
+        }
+
+        .patient-field input[type="text"],
+        .patient-field input[type="number"],
+        .patient-field select {
+            width: 100%;
+            padding: var(--space-xs) 10px;
+            border: 1px solid var(--rule);
+            border-radius: 6px;
+            background: var(--color-surface);
+            font-size: 14px;
+            box-sizing: border-box;
+            font-family: inherit;
+        }
+
+        .patient-field input:focus {
+            border-color: var(--cardiac-primary);
+            box-shadow: 0 0 0 3px color-mix(in oklch, var(--clin-danger) 15%, transparent);
+            outline: none;
+        }
+
+        .egfr-badge-box {
+            padding: 7px 10px;
+            font-weight: 700;
+            color: var(--cardiac-primary);
+            font-size: 14px;
+            background: var(--clin-danger-bg);
+            border: 1px solid var(--clin-danger-edge);
+            border-radius: 6px;
+            text-align: center;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .troponin-box {
+            margin-top: 14px;
+            padding: var(--space-sm);
+            background: var(--color-surface);
+            border: 1px solid var(--rule);
+            border-radius: 6px;
+        }
+
+        .troponin-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            margin-bottom: var(--space-xs);
+            gap: var(--space-xs);
+        }
+
+        .troponin-inputs {
+            display: flex;
+            gap: var(--space-sm);
+            align-items: center;
+        }
+
+        .troponin-inputs .inline-input-group {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex: 1;
+            margin: 0;
+        }
+
+        .troponin-inputs .inline-input-group label {
+            width: auto;
+            text-align: left;
+            padding: 0;
+            font-size: 12.5px;
+            white-space: nowrap;
+        }
+
+        .troponin-inputs .inline-input-group input {
+            flex: 1;
+            padding: 6px var(--space-xs);
+            border-radius: 4px;
+            border: 1px solid var(--rule);
+        }
+
+        /* 3-Column Inputs Section */
+        .sub-section {
+            font-weight: bold;
+            font-size: 12.5px;
+            margin: 10px 0 6px;
+            padding: 6px 10px;
+            border-radius: 4px;
+        }
+        .sub-vh { background: var(--clin-warn-tint); color: var(--clin-warn); }
+        .sub-h1 { background: var(--clin-danger-band); color: var(--clin-danger-deep); }
+
+        .killip-group-vertical {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            margin-top: 6px;
+        }
+
+        .killip-group-vertical label {
+            display: flex;
+            align-items: center;
+            gap: var(--space-xs);
+            padding: var(--space-xs) var(--space-sm);
+            border: 1px solid var(--rule);
+            border-radius: 6px;
+            background: var(--color-surface);
+            cursor: pointer;
+            transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease, box-shadow 150ms ease;
+            font-size: 13px;
+        }
+
+        .killip-group-vertical label:hover {
+            background: var(--clin-danger-bg);
+            border-color: var(--cardiac-primary);
+        }
+
+        .killip-group-vertical input[type="radio"] {
+            margin: 0;
+        }
+
+        /* GRACE Summary HUD */
+        .grace-summary {
+            background: var(--color-surface);
+            border: 2px solid var(--cardiac-primary);
+            border-radius: 8px;
+            padding: var(--space-md);
+            margin: 20px auto;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            align-items: center;
+            gap: var(--space-lg);
+        }
+
+        .grace-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: var(--space-sm);
+            background: var(--clin-danger-bg);
+            border: 1px solid var(--clin-danger-edge);
+            padding: 10px 18px;
+            border-radius: 8px;
+        }
+
+        .grace-num {
+            font-size: 2.2em;
+            font-weight: 700;
+            color: var(--cardiac-primary);
+            font-variant-numeric: tabular-nums;
+            line-height: 1;
+        }
+
+        .grace-label {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--graphite);
+        }
+
+        .risk-badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 10px 18px;
+            border-radius: 8px;
+            font-weight: bold;
+            font-size: 1.1em;
+        }
+        .risk-low-mod   { background: var(--clin-ok-bg); color: var(--clin-ok); border: 1px solid var(--clin-ok-edge); }
+        .risk-high      { background: var(--clin-warn-bg); color: var(--clin-urgent); border: 1px solid var(--clin-warn-tint); }
+        .risk-very-high { background: var(--clin-danger-tint); color: var(--clin-danger); border: 1px solid var(--clin-danger-edge); }
+
+        .grace-breakdown {
+            font-size: 12px;
+            background: var(--color-surface);
+            border: 1px solid var(--rule);
+            border-radius: 6px;
+            padding: var(--space-xs) var(--space-sm);
+            min-width: 220px;
+        }
+
+        .grace-breakdown table { border-collapse: collapse; width: 100%; }
+        .grace-breakdown td { padding: var(--space-3xs) var(--space-2xs); }
+        .grace-breakdown .total-row { border-top: 1px solid var(--rule); font-weight: bold; }
+        .pts-pos { color: var(--cardiac-primary); text-align: right; font-weight: bold; }
+        .pts-zero { color: var(--color-muted); text-align: right; }
+
+        /* Panels: DAPT & Anticoagulant */
+        .dapt-anticoag-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: var(--space-md);
+            margin: 0 0 20px 0;
+        }
+
+        .panel-card {
+            background: var(--color-surface);
+            border: 1px solid var(--rule);
+            border-radius: 8px;
+            padding: 14px;
+            position: relative;
+        }
+
+        .panel-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+            padding-bottom: 6px;
+            border-bottom: 1px solid var(--color-rule-soft);
+        }
+
+        .panel-header strong {
+            font-size: 13px;
+            color: var(--ink);
+        }
+
+        .ac-radio-label {
+            display: flex;
+            align-items: flex-start;
+            gap: var(--space-xs);
+            padding: var(--space-xs) 10px;
+            border: 1px solid var(--color-rule-soft);
+            border-radius: 6px;
+            cursor: pointer;
+            transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease, box-shadow 150ms ease;
+            margin-bottom: 6px;
+        }
+
+        .ac-radio-label:hover {
+            border-color: var(--cardiac-primary);
+            background: var(--clin-danger-bg);
+        }
+
+        .ac-badge {
+            font-size: 11px;
+            font-weight: 700;
+            padding: var(--space-3xs) 6px;
+            border-radius: 4px;
+            margin-left: 6px;
+            display: inline-block;
+        }
+        .ac-badge-rec { background: var(--clin-ok-tint); color: var(--clin-ok); }
+        .ac-badge-ci { background: var(--clin-danger-tint); color: var(--clin-danger); }
+
+        @media (max-width: 900px) {
+            .dapt-anticoag-row { grid-template-columns: 1fr; }
+            .troponin-inputs { flex-direction: column; align-items: stretch; gap: var(--space-xs); }
+            .troponin-inputs .inline-input-group { width: 100%; }
+        }
+
+        @media print {
+            .grace-summary, .dapt-anticoag-row { display: none !important; }
+            html, body { height: 297mm !important; box-sizing: border-box; }
+            #print-area { height: 285mm; display: flex; flex-direction: column; justify-content: space-between; box-sizing: border-box; }
+            .order-grid-5col { flex-grow: 1; height: calc(100% - 30mm); grid-template-rows: auto 1fr; font-size: 9.5pt !important; }
+            .grid-cell { display: flex; flex-direction: column; height: 100%; box-sizing: border-box; font-size: 9pt !important; line-height: 1.45 !important; }
+            .order-list li { margin-bottom: var(--space-2xs); }
+            .order-list-plain { list-style: none; padding-left: 0; }
+            .order-blank-space { flex-grow: 1; min-height: 20px; }
+            .print-signature-block { margin-top: auto; }
+        }
+
+        .order-list { list-style: none !important; padding-left: 0 !important; }
+            button { white-space: nowrap; }
+        [hidden] { display: none !important; }
