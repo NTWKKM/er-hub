@@ -5,7 +5,7 @@
  */
 import { test, describe, afterAll } from 'vitest';
 import assert from 'node:assert/strict';
-import { load, unload, $, text, set, setAll, pick } from './helpers/page.jsx';
+import { load, unload, $, text, set, setAll, pick, click } from './helpers/page.jsx';
 import BurnEngine from '../src/engines/burn-engine.js';
 import { ELECTROLYTE_ENGINE } from '../src/engines/electrolyte-engine.js';
 
@@ -132,7 +132,7 @@ describe('Electrolyte Hub', () => {
         $(w, 'btn-print').click();
         assert.match(rows(w), /KCl NOT ORDERED/);
         assert.doesNotMatch(rows(w), /800 mL\/hr/);
-        $(w, 'btn-gen-note').click();
+        click($(w, 'btn-gen-note'));
         assert.match($(w, 'his-note-text').value, /NOT ORDERED/);
     });
 
@@ -157,7 +157,7 @@ describe('Electrolyte Hub', () => {
         assert.match(rows(w), /Enter blood pH/);
         assert.match(rows(w), /eGFR --/);
         assert.doesNotMatch(text(w, 'p-hn-disp'), /MOCK/);
-        $(w, 'btn-gen-note').click();
+        click($(w, 'btn-gen-note'));
         assert.match($(w, 'his-note-text').value, /HN: -- /);
         assert.match(text(w, 'disp-bicarb-half'), /Enter weight/);
     });
@@ -182,7 +182,7 @@ describe('Electrolyte Hub', () => {
 
     test('the normal template reads as normal, and delta-delta needs a raised gap', async () => {
         const w = await load('tools/electrolyte-hub.html');
-        $(w, 'btn-load-normal-labs').click();
+        click($(w, 'btn-load-normal-labs'));
         assert.match(text(w, 'disp-gap-interp'), /^Normal Anion Gap/);
         assert.match(text(w, 'disp-delta-interp'), /Not applicable/);
         assert.match(ELECTROLYTE_ENGINE.calcDeltaDelta(8, 12).interpretation, /Not applicable/);

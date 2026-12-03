@@ -183,10 +183,10 @@ describe('Tools', () => {
         setAll(w, { 'fe-u-cr': 100, 'fe-s-cr': 2, 'fe-u-urea': 400, 'fe-s-urea': 20 });
         assert.match(text(w, 'disp-fe-urea-interp'), /Indeterminate/);
         set(w, 'fs-k', 5.4);
-        $(w, 'min-mg-arrhythmia').click();
-        $(w, 'btn-print').click();
+        click($(w, 'min-mg-arrhythmia'));
+        click($(w, 'btn-print'));
         assert.match(text(w, 'print-orders-body'), /Mild hyperkalemia/);
-        $(w, 'btn-reset').click();
+        click($(w, 'btn-reset'));
         assert.equal($(w, 'min-mg-arrhythmia').checked, false);
         assert.equal($(w, 'fs-k').value, '');
     });
@@ -244,7 +244,7 @@ describe('Lactic acidosis: NaHCO3 at pH 7.15, or 7.20 with AKI (ADR-49)', () => 
 
     test('Clear forgets the AKI stage of the previous patient', async () => {
         const w = await open({ ...base, 'fs-ph': 7.18, 'acid-aki-stage': 2 });
-        $(w, 'btn-clear-labs').click();
+        click($(w, 'btn-clear-labs'));
         assert.equal($(w, 'acid-aki-stage').value, '');
         setAll(w, { ...base, 'fs-ph': 7.18 });
         assert.doesNotMatch(printed(w), /100 - 250 mL\/hr/);
