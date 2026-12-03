@@ -17,4 +17,12 @@ export const PAGE_LOADERS = {
   '/tools/drip-calculator': () => import('./tools/DripCalculator.jsx'),
   '/tools/nihss': () => import('./tools/NihssV1.jsx'),
   '/tools/nihss-v2': () => import('./tools/NihssV2.jsx'),
+  '/tools/er-note': () => import('./er-note/ErNoteIndex.jsx'),
+  '/tools/er-note/general-er-note': () => import('./er-note/GeneralErNote.jsx'),
+  '/tools/er-note/sepsis': () => import('./er-note/Sepsis.jsx'),
+  '/tools/er-note/trauma': () => import('./er-note/Trauma.jsx'),
+  '/tools/er-note/mammalian-bite': () => import('./er-note/MammalianBite.jsx'),
+  '/tools/er-note/chest-pain': () => import('./er-note/ChestPain.jsx'),
+  '/tools/er-note/abdominal-pain': () => import('./er-note/AbdominalPain.jsx'),
+  '/tools/er-note/eye-injury': () => import('./er-note/EyeInjury.jsx'),
 };
