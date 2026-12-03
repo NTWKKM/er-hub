@@ -25,4 +25,5 @@ export const PAGE_LOADERS = {
   '/tools/er-note/chest-pain': () => import('./er-note/ChestPain.jsx'),
   '/tools/er-note/abdominal-pain': () => import('./er-note/AbdominalPain.jsx'),
   '/tools/er-note/eye-injury': () => import('./er-note/EyeInjury.jsx'),
+  '/tools/tb-calculator': () => import('./tools/TbCalculator.jsx'),
 };

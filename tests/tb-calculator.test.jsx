@@ -1,23 +1,20 @@
-// tests/tb-calculator.test.js
-// Clinical unit tests and Thailand CPG 2018 & 2022 dosing execution verification for TB Weight-Based Dosing Calculator
+// @vitest-environment jsdom
+// Clinical unit tests and Thailand CPG 2018 & 2022 dosing execution verification for the TB Weight-Based Dosing Calculator.
+// The page keeps its original DOM script (src/pages/tools/scripts/tb-calculator.js), so the suite drives the rendered page.
+import { describe, test, afterAll } from 'vitest';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { loadSync, unload, renderedHtml } from './helpers/page.jsx';
+import TbCalculator from '../src/pages/tools/TbCalculator.jsx';
 
-const test = require('node:test');
-const assert = require('node:assert/strict');
-const fs = require('node:fs');
-const path = require('node:path');
-const { JSDOM } = require('jsdom');
+afterAll(unload);
 
-const ROOT_DIR = path.resolve(__dirname, '..');
-const TB_CALC_PATH = path.join(ROOT_DIR, 'tools', 'tb-calculator.html');
+describe('TB Weight-Based Dosing Calculator Clinical Verification', () => {
 
-test('TB Weight-Based Dosing Calculator Clinical Verification', async (t) => {
-
-    await t.test('tb-calculator.html exists on disk', () => {
-        assert.strictEqual(fs.existsSync(TB_CALC_PATH), true, 'tools/tb-calculator.html should exist');
-    });
-
-    await t.test('tb-calculator.html contains required Thailand CPG 2018 & 2022 clinical elements', () => {
-        const html = fs.readFileSync(TB_CALC_PATH, 'utf8');
+    test('the page and its script carry the Thailand CPG 2018 & 2022 clinical elements', () => {
+        // Text the page writes only for some inputs lives in its script, as it did in the static page source
+        const html = renderedHtml(loadSync(TbCalculator, 'tools/tb-calculator.html')) + fs.readFileSync(path.join(__dirname, '../src/pages/tools/scripts/tb-calculator.js'), 'utf8');
 
         // Check CPG citation
         assert.ok(html.includes('2561 & 2565 (2022)'), 'Should cite Thailand CPG 2018 & 2022');
@@ -59,11 +56,11 @@ test('TB Weight-Based Dosing Calculator Clinical Verification', async (t) => {
         assert.ok(!html.includes('value="mdr"'), 'Should remove legacy value="mdr" dropdown option');
     });
 
-    await t.test('Execution Test: Adult 4-FDC tablet weight boundaries calculation correctness', () => {
-        const html = fs.readFileSync(TB_CALC_PATH, 'utf8');
+    test('Execution Test: Adult 4-FDC tablet weight boundaries calculation correctness', () => {
+        const html = renderedHtml(loadSync(TbCalculator, 'tools/tb-calculator.html'));
 
         function runCalcAtWeight(w, patientType = 'adult-standard') {
-            const dom = new JSDOM(html, { runScripts: 'dangerously' });
+            const dom = { window: loadSync(TbCalculator, 'tools/tb-calculator.html') };
             const doc = dom.window.document;
             const wInput = doc.getElementById('tb-weight');
             const typeSelect = doc.getElementById('tb-patient-type');
@@ -107,11 +104,11 @@ test('TB Weight-Based Dosing Calculator Clinical Verification', async (t) => {
         assert.ok(b70.fdcText.includes('70 kg'), `Weight 70kg should specify individual calculation (≥ 70 kg), got: ${b70.fdcText}`);
     });
 
-    await t.test('Execution Test: Pediatric dispersible FDC, LFX max cap (1500mg), and TPT 3HP patient type branch', () => {
-        const html = fs.readFileSync(TB_CALC_PATH, 'utf8');
+    test('Execution Test: Pediatric dispersible FDC, LFX max cap (1500mg), and TPT 3HP patient type branch', () => {
+        const html = renderedHtml(loadSync(TbCalculator, 'tools/tb-calculator.html'));
 
         function runChildCalc(w, patientType = 'pediatric') {
-            const dom = new JSDOM(html, { runScripts: 'dangerously' });
+            const dom = { window: loadSync(TbCalculator, 'tools/tb-calculator.html') };
             const doc = dom.window.document;
             doc.getElementById('tb-weight').value = w;
             doc.getElementById('tb-patient-type').value = patientType;
@@ -130,7 +127,7 @@ test('TB Weight-Based Dosing Calculator Clinical Verification', async (t) => {
         assert.ok(runChildCalc(20).rhzVal.includes('4 เม็ด'), 'Child 20kg should get 4 tabs');
 
         // Test Pediatric LFX max cap = 1500 mg (CPG 2022 Table 7.1)
-        const domH = new JSDOM(html, { runScripts: 'dangerously' });
+        const domH = { window: loadSync(TbCalculator, 'tools/tb-calculator.html') };
         const docH = domH.window.document;
         docH.getElementById('tb-weight').value = 110;
         docH.getElementById('tb-patient-type').value = 'pediatric';
@@ -146,11 +143,11 @@ test('TB Weight-Based Dosing Calculator Clinical Verification', async (t) => {
         assert.strictEqual(adultOver30.tpt3hp, 'H 900 mg + Rpt 900 mg', 'Adult 35kg should get H 900 mg + Rpt 900 mg');
     });
 
-    await t.test('Execution Test: H-monoresistance 6(H)RZELfx regimen dosage table (CPG 2022 Section 5.3)', () => {
-        const html = fs.readFileSync(TB_CALC_PATH, 'utf8');
+    test('Execution Test: H-monoresistance 6(H)RZELfx regimen dosage table (CPG 2022 Section 5.3)', () => {
+        const html = renderedHtml(loadSync(TbCalculator, 'tools/tb-calculator.html'));
 
         function runHMonoCalc(w, patientType = 'adult-standard') {
-            const dom = new JSDOM(html, { runScripts: 'dangerously' });
+            const dom = { window: loadSync(TbCalculator, 'tools/tb-calculator.html') };
             const doc = dom.window.document;
             doc.getElementById('tb-weight').value = w;
             doc.getElementById('tb-patient-type').value = patientType;
@@ -203,11 +200,11 @@ test('TB Weight-Based Dosing Calculator Clinical Verification', async (t) => {
         assert.strictEqual(c20.rVal, '300 mg/day');
     });
 
-    await t.test('Execution Test: Multi-warning stacking and universal EMR note renal/liver alerts', () => {
-        const html = fs.readFileSync(TB_CALC_PATH, 'utf8');
+    test('Execution Test: Multi-warning stacking and universal EMR note renal/liver alerts', () => {
+        const html = renderedHtml(loadSync(TbCalculator, 'tools/tb-calculator.html'));
 
         // Test 1: H-mono + ckd-severe + abnormal liver stacking
-        const dom1 = new JSDOM(html, { runScripts: 'dangerously' });
+        const dom1 = { window: loadSync(TbCalculator, 'tools/tb-calculator.html') };
         const doc1 = dom1.window.document;
         doc1.getElementById('tb-weight').value = 50;
         doc1.getElementById('tb-special').value = 'h-mono';
@@ -225,7 +222,7 @@ test('TB Weight-Based Dosing Calculator Clinical Verification', async (t) => {
         assert.ok(noteText.includes('⚠️ หมายเหตุภาวะตับ'), 'EMR note should contain liver warning note');
 
         // Test 2: MDR-longer + Amikacin checked + ckd-severe
-        const dom2 = new JSDOM(html, { runScripts: 'dangerously' });
+        const dom2 = { window: loadSync(TbCalculator, 'tools/tb-calculator.html') };
         const doc2 = dom2.window.document;
         doc2.getElementById('tb-weight').value = 50;
         doc2.getElementById('tb-special').value = 'mdr-longer';
@@ -241,11 +238,11 @@ test('TB Weight-Based Dosing Calculator Clinical Verification', async (t) => {
         assert.ok(noteText2.includes('Amikacin (Nephrotoxic)'), 'EMR note should contain Amikacin renal adjustment note');
     });
 
-    await t.test('Execution Test: Context-aware inline table warnings & drug specificity', () => {
-        const html = fs.readFileSync(TB_CALC_PATH, 'utf8');
+    test('Execution Test: Context-aware inline table warnings & drug specificity', () => {
+        const html = renderedHtml(loadSync(TbCalculator, 'tools/tb-calculator.html'));
 
         // Test 1: TPT Drug Specificity — TPT has H, so ckd-severe gives NO renal warning, but abnormal liver gives liver warning
-        const domTPT = new JSDOM(html, { runScripts: 'dangerously' });
+        const domTPT = { window: loadSync(TbCalculator, 'tools/tb-calculator.html') };
         const docTPT = domTPT.window.document;
         docTPT.getElementById('tb-weight').value = 50;
         docTPT.getElementById('tb-special').value = 'tpt';
@@ -258,7 +255,7 @@ test('TB Weight-Based Dosing Calculator Clinical Verification', async (t) => {
         assert.ok(tptWarnHTML.includes('ตับอักเสบ'), 'TPT inline warning should contain liver alert for H');
 
         // Test 2: H-mono inline warning — shows both Z/E renal and liver alerts
-        const domHMono = new JSDOM(html, { runScripts: 'dangerously' });
+        const domHMono = { window: loadSync(TbCalculator, 'tools/tb-calculator.html') };
         const docHMono = domHMono.window.document;
         docHMono.getElementById('tb-weight').value = 50;
         docHMono.getElementById('tb-special').value = 'h-mono';
@@ -283,7 +280,7 @@ test('TB Weight-Based Dosing Calculator Clinical Verification', async (t) => {
         assert.ok(hmonoNote.includes('- EMB (750mg) [3 วัน/สัปดาห์]:'), 'H-mono rxNote EMB line should specify [3 วัน/สัปดาห์]');
 
         // Test 3: MDR-longer dynamic checkbox update
-        const domLonger = new JSDOM(html, { runScripts: 'dangerously' });
+        const domLonger = { window: loadSync(TbCalculator, 'tools/tb-calculator.html') };
         const docLonger = domLonger.window.document;
         docLonger.getElementById('tb-weight').value = 50;
         docLonger.getElementById('tb-special').value = 'mdr-longer';
@@ -306,11 +303,11 @@ test('TB Weight-Based Dosing Calculator Clinical Verification', async (t) => {
         assert.ok(longerWarnHTML.includes('AM ในสูตรนี้ต้องปรับเป็น 3 วัน/สัปดาห์'), 'MDR-longer inline warning should dynamically include AM when checked');
     });
 
-    await t.test('Execution Test: MDR/RR-TB Shorter Bdq Regimen weight boundaries (CPG 2022 Table 6.3)', () => {
-        const html = fs.readFileSync(TB_CALC_PATH, 'utf8');
+    test('Execution Test: MDR/RR-TB Shorter Bdq Regimen weight boundaries (CPG 2022 Table 6.3)', () => {
+        const html = renderedHtml(loadSync(TbCalculator, 'tools/tb-calculator.html'));
 
         function runShorterCalc(w) {
-            const dom = new JSDOM(html, { runScripts: 'dangerously' });
+            const dom = { window: loadSync(TbCalculator, 'tools/tb-calculator.html') };
             const doc = dom.window.document;
             doc.getElementById('tb-weight').value = w;
             doc.getElementById('tb-special').value = 'mdr-shorter';
@@ -357,11 +354,11 @@ test('TB Weight-Based Dosing Calculator Clinical Verification', async (t) => {
         assert.ok(w71.html.includes('1200 mg/day'), 'E at 71kg should be 1200mg');
     });
 
-    await t.test('Execution Test: MDR/RR-TB Individualized Longer Regimen dosage table & selection validator (CPG 2022 Tables 6.4-6.6)', () => {
-        const html = fs.readFileSync(TB_CALC_PATH, 'utf8');
+    test('Execution Test: MDR/RR-TB Individualized Longer Regimen dosage table & selection validator (CPG 2022 Tables 6.4-6.6)', () => {
+        const html = renderedHtml(loadSync(TbCalculator, 'tools/tb-calculator.html'));
 
         function runLongerCalc(w, checkedDrugs = []) {
-            const dom = new JSDOM(html, { runScripts: 'dangerously' });
+            const dom = { window: loadSync(TbCalculator, 'tools/tb-calculator.html') };
             const doc = dom.window.document;
             doc.getElementById('tb-weight').value = w;
             doc.getElementById('tb-special').value = 'mdr-longer';
@@ -432,9 +429,9 @@ test('TB Weight-Based Dosing Calculator Clinical Verification', async (t) => {
         assert.ok(d71.doseHtml.includes('4 เม็ด (250mg)'), 'Eto at 71kg should be 4 tabs');
     });
 
-    await t.test('Execution Test: MDR/RR-TB BPaL / BPaLM WHO 2025/2026 6-month regimen display & EMR note generation', () => {
-        const html = fs.readFileSync(TB_CALC_PATH, 'utf8');
-        const dom = new JSDOM(html, { runScripts: 'dangerously' });
+    test('Execution Test: MDR/RR-TB BPaL / BPaLM WHO 2025/2026 6-month regimen display & EMR note generation', () => {
+        const html = renderedHtml(loadSync(TbCalculator, 'tools/tb-calculator.html'));
+        const dom = { window: loadSync(TbCalculator, 'tools/tb-calculator.html') };
         const doc = dom.window.document;
 
         doc.getElementById('tb-weight').value = 55;
@@ -455,10 +452,10 @@ test('TB Weight-Based Dosing Calculator Clinical Verification', async (t) => {
         assert.ok(note.includes('Linezolid: 600 mg OD'), 'Clinical note should include Linezolid dose');
     });
 
-    await t.test('Execution Test: Hepatitis / DILI regimen options (WHO 2010 sections 8.3-8.4)', () => {
-        const html = fs.readFileSync(TB_CALC_PATH, 'utf8');
+    test('Execution Test: Hepatitis / DILI regimen options (WHO 2010 sections 8.3-8.4)', () => {
+        const html = renderedHtml(loadSync(TbCalculator, 'tools/tb-calculator.html'));
         function runHep(regimen, { weight = 50, renal = 'normal', type = 'adult-standard' } = {}) {
-            const dom = new JSDOM(html, { runScripts: 'dangerously' });
+            const dom = { window: loadSync(TbCalculator, 'tools/tb-calculator.html') };
             const doc = dom.window.document;
             doc.getElementById('tb-weight').value = weight;
             doc.getElementById('tb-patient-type').value = type;
@@ -557,7 +554,7 @@ test('TB Weight-Based Dosing Calculator Clinical Verification', async (t) => {
         assert.strictEqual(runHep('interim', { weight: 20, type: 'pediatric' }).rows.lfx.rx, '15 mg/kg/day • max 1,500 mg');
 
         // Hepatitis on the standard regimen switches to the hepatitis regimen instead of warning over 2HRZE
-        const dom = new JSDOM(html, { runScripts: 'dangerously' });
+        const dom = { window: loadSync(TbCalculator, 'tools/tb-calculator.html') };
         const doc = dom.window.document;
         doc.getElementById('tb-weight').value = 50;
         dom.window.calculateTBDoses();

@@ -1,0 +1,476 @@
+:root {
+            --brand-navy: var(--color-accent);
+            --brand-navy-dark: var(--color-accent-deep);
+            --surface-bg: var(--color-paper);
+            --card-border: var(--color-rule-soft);
+            --text-main: var(--color-ink);
+            --text-muted: var(--color-muted);
+            --alert-amber-bg: var(--clin-warn-bg);
+            --alert-amber-border: var(--clin-warn-edge);
+            --alert-amber-text: var(--clin-warn-deep);
+            --alert-red-bg: var(--clin-danger-bg);
+            --alert-red-border: var(--clin-danger-edge);
+            --alert-red-text: var(--clin-danger-deep);
+        }
+
+        body.theme-neutral {
+            background-color: var(--paper);
+            color: var(--text-main);
+            font-family: var(--font-ui), 'Sarabun', sans-serif;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+            background: var(--color-surface);
+            border: 1px solid var(--rule);
+            box-shadow: 0 4px 16px color-mix(in oklch, var(--color-ink) 4%, transparent);
+            border-radius: 8px;
+            overflow: visible;
+        }
+
+        .meta-badge {
+            background: var(--color-paper-3);
+            color: var(--color-ink-2);
+            font-size: 12px;
+            font-weight: 600;
+            padding: var(--space-2xs) 10px;
+            border-radius: 6px;
+            letter-spacing: 0.03em;
+        }
+
+        .meta-badge.primary {
+            background: var(--color-paper-3);
+            color: var(--color-focus);
+        }
+
+        .form-container {
+            padding: var(--space-lg) 30px 10px 30px;
+        }
+
+        /* Card Section Layout - Minimal Column Style */
+        .section-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 36px;
+        }
+
+        .section-card {
+            background: transparent;
+            border: none;
+            border-radius: 0;
+            padding: 0;
+            box-shadow: none;
+        }
+
+        .section-card-title {
+            font-family: var(--font-display);
+            font-size: 0.95rem;
+            font-weight: 700;
+            color: var(--brand-navy);
+            margin-bottom: var(--space-md);
+            padding-bottom: var(--space-xs);
+            border-bottom: 2px solid var(--color-paper);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .input-group-row {
+            margin-bottom: 14px;
+        }
+
+        .input-group-row:last-child {
+            margin-bottom: 0;
+        }
+
+        .input-group-row label {
+            display: block;
+            font-size: 13.5px;
+            font-weight: 600;
+            color: var(--color-ink-2);
+            margin-bottom: 6px;
+        }
+
+        /* Ergonomic Weight Control */
+        .weight-control-box {
+            background: var(--color-paper);
+            border: 1px solid var(--color-rule-soft);
+            border-radius: 8px;
+            padding: var(--space-sm) 14px;
+        }
+
+        .weight-input-row {
+            display: flex;
+            align-items: center;
+            gap: var(--space-xs);
+        }
+
+        .weight-num-input {
+            width: 100px;
+            font-size: 1.25rem !important;
+            font-weight: 700 !important;
+            color: var(--brand-navy) !important;
+            text-align: center;
+            border: 2px solid var(--color-rule) !important;
+            border-radius: 6px !important;
+            padding: 6px var(--space-xs) !important;
+            background: var(--color-surface) !important;
+        }
+
+        .weight-num-input:focus {
+            border-color: var(--brand-navy) !important;
+            box-shadow: 0 0 0 3px color-mix(in oklch, var(--color-accent) 15%, transparent) !important;
+        }
+
+        .unit-label {
+            font-weight: 700;
+            color: var(--color-muted);
+            font-size: 14px;
+        }
+
+        .stepper-btn {
+            background: var(--color-surface);
+            border: 1px solid var(--color-rule);
+            color: var(--color-ink-2);
+            font-weight: 700;
+            font-size: 14px;
+            padding: 6px var(--space-sm);
+            border-radius: 6px;
+            cursor: pointer;
+            transition: color 0.15s ease, background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease, opacity 0.15s ease;
+            user-select: none;
+        }
+
+        .stepper-btn:hover {
+            background: var(--color-paper);
+            border-color: var(--color-rule);
+        }
+
+        .stepper-btn:active {
+            background: var(--color-paper-3);
+        }
+
+        .weight-slider {
+            width: 100%;
+            margin-top: 10px;
+            cursor: pointer;
+            accent-color: var(--brand-navy);
+        }
+
+        .preset-pills-row {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-wrap: wrap;
+            margin-top: 10px;
+        }
+
+        .preset-pill {
+            background: var(--color-surface);
+            border: 1px solid var(--color-rule);
+            color: var(--color-ink-2);
+            font-size: 12px;
+            font-weight: 600;
+            padding: 3px var(--space-xs);
+            border-radius: 4px;
+            cursor: pointer;
+            transition: color 0.15s ease, background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease, opacity 0.15s ease;
+        }
+
+        .preset-pill:hover {
+            border-color: var(--brand-navy);
+            color: var(--brand-navy);
+            background: var(--clin-ok-bg);
+        }
+
+        .form-select {
+            width: 100%;
+            padding: 9px var(--space-sm);
+            border-radius: 6px;
+            border: 1px solid var(--color-rule);
+            font-size: 14px;
+            color: var(--color-ink);
+            background-color: var(--color-surface);
+            transition: border-color 0.15s, box-shadow 0.15s;
+        }
+
+        .form-select:focus {
+            border-color: var(--brand-navy);
+            box-shadow: 0 0 0 3px color-mix(in oklch, var(--color-accent) 15%, transparent);
+            outline: none;
+        }
+
+        /* Results Area Layout - Borderless Minimal */
+        .results-wrapper {
+            padding: 10px 30px 32px 30px;
+        }
+
+        .clinical-warning-card {
+            background: var(--alert-amber-bg);
+            border-left: 4px solid var(--alert-amber-border);
+            padding: 14px 18px;
+            border-radius: 6px;
+            margin-bottom: 20px;
+            font-size: 14px;
+            color: var(--alert-amber-text);
+            line-height: 1.5;
+            display: none;
+            box-shadow: none;
+        }
+
+        .clinical-warning-card strong {
+            color: var(--clin-urgent-deep);
+            font-weight: 700;
+        }
+
+        .result-box {
+            background: transparent;
+            border: none;
+            border-top: 1px solid var(--color-rule-soft);
+            border-radius: 0;
+            padding: var(--space-lg) 0 0 0;
+            margin-top: 20px;
+            display: none;
+            box-shadow: none;
+        }
+
+        .result-box.active {
+            display: block;
+        }
+
+        .result-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding-bottom: 10px;
+            border-bottom: 2px solid var(--color-paper);
+            margin-bottom: 18px;
+            flex-wrap: wrap;
+            gap: var(--space-xs);
+        }
+
+        .result-header-title {
+            font-family: var(--font-display);
+            font-size: 1.15rem;
+            font-weight: 700;
+            color: var(--brand-navy);
+            margin: 0;
+        }
+
+        /* FDC Highlight Box */
+        .fdc-card-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: var(--space-md);
+            margin-bottom: var(--space-lg);
+        }
+
+        .fdc-card {
+            background: linear-gradient(180deg, var(--color-paper) 0%, var(--color-paper) 100%);
+            border: 1px solid var(--color-rule);
+            border-radius: 8px;
+            padding: var(--space-md);
+            position: relative;
+        }
+
+        .fdc-card.primary-choice {
+            background: linear-gradient(180deg, var(--color-paper-2) 0%, var(--color-paper-2) 100%);
+            border-color: var(--color-accent-edge);
+        }
+
+        .fdc-phase-tag {
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--color-muted);
+            margin-bottom: var(--space-2xs);
+        }
+
+        .fdc-title {
+            font-size: 15px;
+            font-weight: 700;
+            color: var(--brand-navy);
+            margin-bottom: var(--space-xs);
+        }
+
+        .fdc-subtitle {
+            font-size: 12px;
+            color: var(--color-muted);
+            font-weight: normal;
+        }
+
+        .fdc-dose-display {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: var(--color-accent-mid);
+            margin-top: 6px;
+        }
+
+        /* Clinical Data Table */
+        .clinical-table-wrapper {
+            overflow-x: auto;
+            margin-top: 10px;
+        }
+
+        .clinical-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 14px;
+            text-align: left;
+        }
+
+        .clinical-table th {
+            background: var(--color-paper);
+            color: var(--color-muted);
+            font-weight: 700;
+            padding: 10px 14px;
+            border-bottom: 2px solid var(--color-rule-soft);
+            font-size: 13px;
+            letter-spacing: 0.03em;
+        }
+
+        .clinical-table td {
+            padding: var(--space-sm) 14px;
+            border-bottom: 1px solid var(--color-rule-soft);
+            vertical-align: top;
+        }
+
+        .clinical-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .drug-name-col {
+            font-weight: 700;
+            color: var(--color-ink);
+            font-size: 14.5px;
+        }
+
+        .drug-name-col small {
+            display: block;
+            font-weight: 400;
+            color: var(--color-muted);
+            font-size: 12px;
+            margin-top: var(--space-3xs);
+        }
+
+        .dose-value {
+            font-size: 15px;
+            font-weight: 700;
+            color: var(--brand-navy);
+        }
+
+        .dose-range-tag {
+            display: inline-block;
+            font-size: 12px;
+            color: var(--color-muted);
+            font-weight: 400;
+            margin-left: 6px;
+        }
+
+        .dose-warn-badge {
+            display: inline-block;
+            background: var(--clin-warn-bg);
+            color: var(--clin-urgent);
+            font-size: 0.78rem;
+            font-weight: 600;
+            padding: var(--space-3xs) var(--space-xs);
+            border-radius: 4px;
+            margin-left: 6px;
+            border: 1px solid var(--clin-warn-tint);
+            vertical-align: middle;
+        }
+
+        .tablet-suggestion {
+            display: block;
+            margin-top: var(--space-2xs);
+            font-size: 13px;
+            color: var(--clin-urgent);
+            font-weight: 600;
+        }
+
+        /* EMR Note Styling - Minimal Borderless Section */
+        .emr-section {
+            margin-top: 28px;
+            padding-top: var(--space-lg);
+            border-top: 1px solid var(--color-rule-soft);
+            background: transparent;
+            border-radius: 0;
+        }
+
+        .emr-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: var(--space-sm);
+        }
+
+        .emr-title {
+            font-family: var(--font-display);
+            font-size: 0.95rem;
+            font-weight: 700;
+            color: var(--brand-navy);
+            margin: 0;
+        }
+
+        .note-preview {
+            background: var(--color-paper);
+            border: 1px solid var(--color-rule-soft);
+            border-radius: 8px;
+            padding: 14px var(--space-md);
+            font-family: var(--font-outlier);
+            font-size: 13px;
+            line-height: 1.5;
+            color: var(--color-ink-2);
+            white-space: pre-wrap;
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+        .btn-copy {
+            background: var(--brand-navy);
+            color: var(--color-on-fill);
+            border: none;
+            padding: 9px 18px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 700;
+            font-size: 13.5px;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: background 0.15s ease;
+        }
+
+        .btn-copy:hover {
+            background: var(--brand-navy-dark);
+        }
+
+        .toast-notify {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            background: var(--color-ink);
+            color: var(--color-on-fill);
+            padding: var(--space-sm) 20px;
+            border-radius: 8px;
+            font-size: 13.5px;
+            font-weight: 600;
+            box-shadow: 0 4px 14px color-mix(in oklch, var(--color-ink) 25%, transparent);
+            display: none;
+            z-index: 1000;
+            animation: fadeIn 0.2s ease-in-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @media (max-width: 899px) {
+            .section-grid, .fdc-card-grid {
+                grid-template-columns: 1fr;
+            }
+            .form-container, .results-wrapper {
+                padding: var(--space-md) 20px;
+            }
+        }
