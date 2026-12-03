@@ -14,4 +14,5 @@ export const PAGE_LOADERS = {
   '/orders/antivenom-v2': () => import('./orders/antivenom/AntivenomV2.jsx'),
   '/tools/mgso4-calculator': () => import('./tools/Mgso4Calculator.jsx'),
   '/tools/rsi-checklist': () => import('./tools/RsiChecklist.jsx'),
+  '/tools/drip-calculator': () => import('./tools/DripCalculator.jsx'),
 };
