@@ -298,7 +298,7 @@ describe('Review follow-up (v3.12.0)', () => {
         await settle();
         set(again, 'sepsis-rr', 18);
         assert.equal($(again, 'sirs-rr').checked, true);
-        again.clearNote();
+        act(() => { again.clearNote(); });
         set(again, 'sepsis-rr', 24);
         set(again, 'sepsis-rr', 18);
         assert.equal($(again, 'sirs-rr').checked, false);
@@ -356,7 +356,7 @@ describe('Review follow-up (v3.12.0)', () => {
         await settle();
         assert.equal(radios(again)[4].checked, true);
         assert.equal(flagged(again), true);
-        radios(again)[4].click(); // already checked: no native 'change'
+        click(radios(again)[4]); // already checked: no native 'change'
         assert.equal(flagged(again), false);
         const next = await load('tools/er-note/sepsis.html', savedDraft(again));
         await settle();

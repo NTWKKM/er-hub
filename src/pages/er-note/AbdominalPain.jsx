@@ -1,16 +1,42 @@
-import { useEffect, useRef } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import { ErNoteFrame, useErNote, Investigation, Treatment } from './ErNote.jsx';
-import { mount } from './scripts/abdominal-pain.js';
+
+const ALV_IDS = ['alv-migratory', 'alv-anorexia', 'alv-nausea', 'alv-tenderness', 'alv-rebound', 'alv-elevated-wbc', 'alv-left-shift', 'alv-fever'];
+const AIR_NAMES = ['air-vomit', 'air-rlq', 'air-rebound', 'air-temp', 'air-wbc', 'air-pmn', 'air-crp'];
+
+function computeAbdScores(form) {
+  let alv = 0;
+  let air = 0;
+  if (form) {
+    ALV_IDS.forEach((id) => {
+      const el = form.querySelector(`#${id}`);
+      if (el && el.checked) alv += parseInt(el.getAttribute('data-pt') || '1', 10);
+    });
+    AIR_NAMES.forEach((name) => {
+      const el = form.querySelector(`input[name="${name}"]:checked`);
+      if (el) air += parseInt(el.value, 10) || 0;
+    });
+  }
+  const alvRisk = alv >= 7 ? 'high probability (surgical consult)' : alv >= 5 ? 'intermediate (imaging)' : 'unlikely';
+  const alvClass = alv >= 7 ? 'risk-high' : alv >= 4 ? 'risk-medium' : 'risk-low';
+  const airRisk = air >= 9 ? 'high risk (imaging / surgical consult)' : air >= 5 ? 'intermediate risk' : 'low risk';
+  const airClass = air >= 9 ? 'risk-high' : air >= 5 ? 'risk-medium' : 'risk-low';
+  return {
+    alv: { score: alv, risk: alvRisk, riskClass: alvClass, copy: `Alvarado: ${alv}/10 (${alvRisk})` },
+    air: { score: air, risk: airRisk, riskClass: airClass, copy: `AIR: ${air}/12 (${airRisk})` },
+  };
+}
 
 export default function AbdominalPain() {
   const formRef = useRef(null);
-  useEffect(() => mount(), []);
-  const note = useErNote('abdominal-pain', formRef);
+  const [scores, setScores] = useState(() => computeAbdScores(null));
+  const recompute = useCallback(() => setScores(computeAbdScores(formRef.current)), []);
+  const note = useErNote('abdominal-pain', formRef, recompute);
   return (
     <ErNoteFrame template="abdominal-pain" title="Abdominal Pain — ER NOTE">
       
       <main className="main">
-        <form id="er-form" ref={formRef} onSubmit={(e) => e.preventDefault()}>
+        <form id="er-form" ref={formRef} onChange={recompute} onSubmit={(e) => e.preventDefault()}>
           <div className="patient-strip">
             <label htmlFor="ernote-hn" className="visually-hidden">HN</label>
             {' '}
@@ -300,11 +326,11 @@ export default function AbdominalPain() {
                 </label>
               </div>
             </div>
-            <div className="score-box score-line" id="alvarado-line" data-copy="Alvarado: 0/10 (unlikely)">
+            <div className={`score-box score-line ${scores.alv.riskClass}`} id="alvarado-line" data-copy={scores.alv.copy}>
               Alvarado:{' '}
-              <span id="alvarado-score">0</span>
+              <span id="alvarado-score">{scores.alv.score}</span>
               /10 —{' '}
-              <span id="alvarado-risk">unlikely</span>
+              <span id="alvarado-risk">{scores.alv.risk}</span>
             </div>
           </div>
           <div className="card">
@@ -437,11 +463,11 @@ export default function AbdominalPain() {
                 </div>
               </div>
             </div>
-            <div className="score-box score-line" id="air-line" data-copy="AIR: 0/12 (low risk)">
+            <div className={`score-box score-line ${scores.air.riskClass}`} id="air-line" data-copy={scores.air.copy}>
               AIR:{' '}
-              <span id="air-score">0</span>
+              <span id="air-score">{scores.air.score}</span>
               /12 —{' '}
-              <span id="air-risk">low risk</span>
+              <span id="air-risk">{scores.air.risk}</span>
             </div>
           </div>
           <div className="card">

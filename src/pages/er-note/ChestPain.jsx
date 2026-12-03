@@ -1,16 +1,33 @@
-import { useEffect, useRef } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import { ErNoteFrame, useErNote, Investigation, Treatment } from './ErNote.jsx';
-import { mount } from './scripts/chest-pain.js';
+
+const HEART_NAMES = ['heart-history', 'heart-ecg', 'heart-age', 'heart-rf', 'heart-trop'];
+
+function computeHeart(form) {
+  let score = 0;
+  if (form) {
+    HEART_NAMES.forEach((name) => {
+      const checked = form.querySelector(`input[name="${name}"]:checked`);
+      if (checked) score += parseInt(checked.value, 10) || 0;
+    });
+  }
+  let risk = 'low risk';
+  if (score >= 7) risk = 'high risk (consider early invasive strategy)';
+  else if (score >= 4) risk = 'moderate risk (observe, serial troponin)';
+  const riskClass = score >= 7 ? 'risk-high' : score >= 4 ? 'risk-medium' : 'risk-low';
+  return { score, risk, riskClass, copy: `HEART: ${score}/10 (${risk})` };
+}
 
 export default function ChestPain() {
   const formRef = useRef(null);
-  useEffect(() => mount(), []);
-  const note = useErNote('chest-pain', formRef);
+  const [heart, setHeart] = useState(() => computeHeart(null));
+  const recompute = useCallback(() => setHeart(computeHeart(formRef.current)), []);
+  const note = useErNote('chest-pain', formRef, recompute);
   return (
     <ErNoteFrame template="chest-pain" title="Chest Pain — ER NOTE">
       
       <main className="main">
-        <form id="er-form" ref={formRef} onSubmit={(e) => e.preventDefault()}>
+        <form id="er-form" ref={formRef} onChange={recompute} onSubmit={(e) => e.preventDefault()}>
           <div className="patient-strip">
             <label htmlFor="ernote-hn" className="visually-hidden">HN</label>
             {' '}
@@ -330,11 +347,11 @@ export default function ChestPain() {
                 </label>
               </div>
             </div>
-            <div className="score-box score-line" id="heart-line" data-copy="HEART: 0/10 (low risk)">
+            <div className={`score-box score-line ${heart.riskClass}`} id="heart-line" data-copy={heart.copy}>
               HEART:{' '}
-              <span id="heart-score">0</span>
+              <span id="heart-score">{heart.score}</span>
               /10 —{' '}
-              <span id="heart-risk">low risk</span>
+              <span id="heart-risk">{heart.risk}</span>
             </div>
           </div>
           <div className="card">

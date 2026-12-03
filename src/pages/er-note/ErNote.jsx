@@ -284,11 +284,18 @@ export function noteText() {
  * lazy-created draft id in ?draft=, save on every edit, load when the draft id changes, Clear deletes.
  * Call it after the template's own effects, so their 'ernote:refresh' listeners exist when a draft loads.
  */
-export function useErNote(template, formRef) {
+export function useErNote(template, formRef, onRefresh) {
   const [params, setParams] = useSearchParams();
   const draftParam = params.get('draft');
   const currentId = useRef(draftParam);
+  const onRefreshRef = useRef(onRefresh);
+  onRefreshRef.current = onRefresh;
   const isIndex = template === 'index';
+
+  const notifyRefresh = useCallback((reason = 'load') => {
+    onRefreshRef.current?.(reason);
+    refreshTemplate();
+  }, []);
 
   const saveDraft = useCallback(() => {
     const form = formRef.current;
@@ -315,7 +322,7 @@ export function useErNote(template, formRef) {
         if (currentId.current && !draftInRegistry(template, currentId.current)) {
           const form = formRef.current;
           if (form) form.reset();
-          refreshTemplate();
+          notifyRefresh('reset');
           currentId.current = null;
           setParams((p) => { const n = new URLSearchParams(p); n.delete('draft'); return n; }, { replace: true });
         }
@@ -323,7 +330,7 @@ export function useErNote(template, formRef) {
     };
     document.addEventListener('visibilitychange', onVisible);
     return () => document.removeEventListener('visibilitychange', onVisible);
-  }, [formRef, template, setParams]);
+  }, [formRef, template, setParams, notifyRefresh]);
 
   // Save after the edit's own handlers have run (a score that ticks another field is saved with it):
   // the document hears the event after React's root listener, still in the same dispatch.
@@ -359,8 +366,8 @@ export function useErNote(template, formRef) {
         writeForm(form, d);
       } catch { /* unreadable draft: open empty */ }
     }
-    refreshTemplate();
-  }, [draftParam, formRef, isIndex, template]);
+    notifyRefresh('load');
+  }, [draftParam, formRef, isIndex, template, notifyRefresh]);
 
   const copyNote = useCallback(() => {
     const text = noteText();
@@ -382,14 +389,14 @@ export function useErNote(template, formRef) {
     if (!window.confirm('ล้างร่างทั้งหมด?')) return;
     const form = formRef.current;
     if (form) form.reset();
-    refreshTemplate();
+    notifyRefresh('reset');
     if (currentId.current) {
       deleteDraft(template, currentId.current);
       currentId.current = null;
       setParams((p) => { const n = new URLSearchParams(p); n.delete('draft'); return n; }, { replace: true });
     }
     announceDrafts();
-  }, [formRef, template, setParams]);
+  }, [formRef, template, setParams, notifyRefresh]);
 
   const printNote = useCallback(() => window.print(), []);
 
