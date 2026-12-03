@@ -1,5 +1,9 @@
 /* App-wide rules that every page shares: the skip link and the update toast.
- * Page systems (portal, orders, tool screens, ER NOTE) mount their own sheets per route (src/lib/useStyles.js). */
+ * Page systems (portal, orders, tool screens, ER NOTE) mount their own sheets per route (src/lib/useStyles.js).
+ * #root uses display: contents so page-level elements (.top-nav, .container, .main, .sheet, .portal-wrapper)
+ * remain direct flex/layout children of <body>, matching the pre-SPA document structure. */
+#root { display: contents; }
+
 .skip-link {
   position: absolute; top: -60px; left: 0;
   background: var(--color-accent-deep, #1e3c72); color: var(--color-accent-ink, #F0EDE5);
