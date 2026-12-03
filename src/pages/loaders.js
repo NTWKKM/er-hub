@@ -12,4 +12,5 @@ export const PAGE_LOADERS = {
   '/orders/nstemi-v2': () => import('./orders/nstemi/NstemiV2.jsx'),
   '/orders/antivenom': () => import('./orders/antivenom/AntivenomV1.jsx'),
   '/orders/antivenom-v2': () => import('./orders/antivenom/AntivenomV2.jsx'),
+  '/tools/mgso4-calculator': () => import('./tools/Mgso4Calculator.jsx'),
 };
