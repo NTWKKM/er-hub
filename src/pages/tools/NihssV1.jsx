@@ -86,13 +86,13 @@ export default function NihssV1() {
                     <div>3 = ไม่รู้สึกตัว (Coma)</div>
                   </td>
                   <td>
-                    <input aria-label="NIHSS 1a. ระดับความรู้สึกตัว Level of Consciousness — score, assessment 1" className="cell" data-key="1a-1" value={cell('1a-1')} onChange={onCell('1a-1')} inputMode="numeric" onBlur={onBlurClamp('1a-1')} />
+                    <input aria-label="NIHSS 1a. ระดับความรู้สึกตัว Level of Consciousness — score, assessment 1" className="cell" data-key="1a-1" value={cell('1a-1')} onChange={onCell('1a-1')} onBlur={onBlurClamp('1a-1')} />
                   </td>
                   <td>
-                    <input aria-label="NIHSS 1a. ระดับความรู้สึกตัว Level of Consciousness — score, assessment 2" className="cell" data-key="1a-2" value={cell('1a-2')} onChange={onCell('1a-2')} inputMode="numeric" onBlur={onBlurClamp('1a-2')} />
+                    <input aria-label="NIHSS 1a. ระดับความรู้สึกตัว Level of Consciousness — score, assessment 2" className="cell" data-key="1a-2" value={cell('1a-2')} onChange={onCell('1a-2')} onBlur={onBlurClamp('1a-2')} />
                   </td>
                   <td>
-                    <input aria-label="NIHSS 1a. ระดับความรู้สึกตัว Level of Consciousness — score, assessment 3" className="cell" data-key="1a-3" value={cell('1a-3')} onChange={onCell('1a-3')} inputMode="numeric" onBlur={onBlurClamp('1a-3')} />
+                    <input aria-label="NIHSS 1a. ระดับความรู้สึกตัว Level of Consciousness — score, assessment 3" className="cell" data-key="1a-3" value={cell('1a-3')} onChange={onCell('1a-3')} onBlur={onBlurClamp('1a-3')} />
                   </td>
                 </tr>
                 <tr>
@@ -106,13 +106,13 @@ export default function NihssV1() {
                     <div>2 = ตอบผิดทั้งสองข้อ</div>
                   </td>
                   <td>
-                    <input aria-label="NIHSS 1b. คำถามระดับความรู้สึกตัว LOC Questions — score, assessment 1" className="cell" data-key="1b-1" value={cell('1b-1')} onChange={onCell('1b-1')} inputMode="numeric" onBlur={onBlurClamp('1b-1')} />
+                    <input aria-label="NIHSS 1b. คำถามระดับความรู้สึกตัว LOC Questions — score, assessment 1" className="cell" data-key="1b-1" value={cell('1b-1')} onChange={onCell('1b-1')} onBlur={onBlurClamp('1b-1')} />
                   </td>
                   <td>
-                    <input aria-label="NIHSS 1b. คำถามระดับความรู้สึกตัว LOC Questions — score, assessment 2" className="cell" data-key="1b-2" value={cell('1b-2')} onChange={onCell('1b-2')} inputMode="numeric" onBlur={onBlurClamp('1b-2')} />
+                    <input aria-label="NIHSS 1b. คำถามระดับความรู้สึกตัว LOC Questions — score, assessment 2" className="cell" data-key="1b-2" value={cell('1b-2')} onChange={onCell('1b-2')} onBlur={onBlurClamp('1b-2')} />
                   </td>
                   <td>
-                    <input aria-label="NIHSS 1b. คำถามระดับความรู้สึกตัว LOC Questions — score, assessment 3" className="cell" data-key="1b-3" value={cell('1b-3')} onChange={onCell('1b-3')} inputMode="numeric" onBlur={onBlurClamp('1b-3')} />
+                    <input aria-label="NIHSS 1b. คำถามระดับความรู้สึกตัว LOC Questions — score, assessment 3" className="cell" data-key="1b-3" value={cell('1b-3')} onChange={onCell('1b-3')} onBlur={onBlurClamp('1b-3')} />
                   </td>
                 </tr>
                 <tr>
@@ -126,13 +126,13 @@ export default function NihssV1() {
                     <div>2 = ทำไม่ได้ทั้งสองคำสั่ง</div>
                   </td>
                   <td>
-                    <input aria-label="NIHSS 1c. คำสั่งระดับความรู้สึกตัว LOC Commands — score, assessment 1" className="cell" data-key="1c-1" value={cell('1c-1')} onChange={onCell('1c-1')} inputMode="numeric" onBlur={onBlurClamp('1c-1')} />
+                    <input aria-label="NIHSS 1c. คำสั่งระดับความรู้สึกตัว LOC Commands — score, assessment 1" className="cell" data-key="1c-1" value={cell('1c-1')} onChange={onCell('1c-1')} onBlur={onBlurClamp('1c-1')} />
                   </td>
                   <td>
-                    <input aria-label="NIHSS 1c. คำสั่งระดับความรู้สึกตัว LOC Commands — score, assessment 2" className="cell" data-key="1c-2" value={cell('1c-2')} onChange={onCell('1c-2')} inputMode="numeric" onBlur={onBlurClamp('1c-2')} />
+                    <input aria-label="NIHSS 1c. คำสั่งระดับความรู้สึกตัว LOC Commands — score, assessment 2" className="cell" data-key="1c-2" value={cell('1c-2')} onChange={onCell('1c-2')} onBlur={onBlurClamp('1c-2')} />
                   </td>
                   <td>
-                    <input aria-label="NIHSS 1c. คำสั่งระดับความรู้สึกตัว LOC Commands — score, assessment 3" className="cell" data-key="1c-3" value={cell('1c-3')} onChange={onCell('1c-3')} inputMode="numeric" onBlur={onBlurClamp('1c-3')} />
+                    <input aria-label="NIHSS 1c. คำสั่งระดับความรู้สึกตัว LOC Commands — score, assessment 3" className="cell" data-key="1c-3" value={cell('1c-3')} onChange={onCell('1c-3')} onBlur={onBlurClamp('1c-3')} />
                   </td>
                 </tr>
                 <tr>
@@ -146,13 +146,13 @@ export default function NihssV1() {
                     <div>2 = ตาเบือนค้าง (Forced deviation)</div>
                   </td>
                   <td>
-                    <input aria-label="NIHSS 2. การกลอกตา Best Gaze — score, assessment 1" className="cell" data-key="2-1" value={cell('2-1')} onChange={onCell('2-1')} inputMode="numeric" onBlur={onBlurClamp('2-1')} />
+                    <input aria-label="NIHSS 2. การกลอกตา Best Gaze — score, assessment 1" className="cell" data-key="2-1" value={cell('2-1')} onChange={onCell('2-1')} onBlur={onBlurClamp('2-1')} />
                   </td>
                   <td>
-                    <input aria-label="NIHSS 2. การกลอกตา Best Gaze — score, assessment 2" className="cell" data-key="2-2" value={cell('2-2')} onChange={onCell('2-2')} inputMode="numeric" onBlur={onBlurClamp('2-2')} />
+                    <input aria-label="NIHSS 2. การกลอกตา Best Gaze — score, assessment 2" className="cell" data-key="2-2" value={cell('2-2')} onChange={onCell('2-2')} onBlur={onBlurClamp('2-2')} />
                   </td>
                   <td>
-                    <input aria-label="NIHSS 2. การกลอกตา Best Gaze — score, assessment 3" className="cell" data-key="2-3" value={cell('2-3')} onChange={onCell('2-3')} inputMode="numeric" onBlur={onBlurClamp('2-3')} />
+                    <input aria-label="NIHSS 2. การกลอกตา Best Gaze — score, assessment 3" className="cell" data-key="2-3" value={cell('2-3')} onChange={onCell('2-3')} onBlur={onBlurClamp('2-3')} />
                   </td>
                 </tr>
                 <tr>
@@ -167,13 +167,13 @@ export default function NihssV1() {
                     <div>3 = สูญเสียลานสายตาทั้งสองข้าง (ตาบอด)</div>
                   </td>
                   <td>
-                    <input aria-label="NIHSS 3. ลานสายตา Visual Fields — score, assessment 1" className="cell" data-key="3-1" value={cell('3-1')} onChange={onCell('3-1')} inputMode="numeric" onBlur={onBlurClamp('3-1')} />
+                    <input aria-label="NIHSS 3. ลานสายตา Visual Fields — score, assessment 1" className="cell" data-key="3-1" value={cell('3-1')} onChange={onCell('3-1')} onBlur={onBlurClamp('3-1')} />
                   </td>
                   <td>
-                    <input aria-label="NIHSS 3. ลานสายตา Visual Fields — score, assessment 2" className="cell" data-key="3-2" value={cell('3-2')} onChange={onCell('3-2')} inputMode="numeric" onBlur={onBlurClamp('3-2')} />
+                    <input aria-label="NIHSS 3. ลานสายตา Visual Fields — score, assessment 2" className="cell" data-key="3-2" value={cell('3-2')} onChange={onCell('3-2')} onBlur={onBlurClamp('3-2')} />
                   </td>
                   <td>
-                    <input aria-label="NIHSS 3. ลานสายตา Visual Fields — score, assessment 3" className="cell" data-key="3-3" value={cell('3-3')} onChange={onCell('3-3')} inputMode="numeric" onBlur={onBlurClamp('3-3')} />
+                    <input aria-label="NIHSS 3. ลานสายตา Visual Fields — score, assessment 3" className="cell" data-key="3-3" value={cell('3-3')} onChange={onCell('3-3')} onBlur={onBlurClamp('3-3')} />
                   </td>
                 </tr>
                 <tr>
@@ -188,13 +188,13 @@ export default function NihssV1() {
                     <div>3 = อัมพาตสมบูรณ์ (Complete)</div>
                   </td>
                   <td>
-                    <input aria-label="NIHSS 4. อัมพาตใบหน้า Facial Palsy — score, assessment 1" className="cell" data-key="4-1" value={cell('4-1')} onChange={onCell('4-1')} inputMode="numeric" onBlur={onBlurClamp('4-1')} />
+                    <input aria-label="NIHSS 4. อัมพาตใบหน้า Facial Palsy — score, assessment 1" className="cell" data-key="4-1" value={cell('4-1')} onChange={onCell('4-1')} onBlur={onBlurClamp('4-1')} />
                   </td>
                   <td>
-                    <input aria-label="NIHSS 4. อัมพาตใบหน้า Facial Palsy — score, assessment 2" className="cell" data-key="4-2" value={cell('4-2')} onChange={onCell('4-2')} inputMode="numeric" onBlur={onBlurClamp('4-2')} />
+                    <input aria-label="NIHSS 4. อัมพาตใบหน้า Facial Palsy — score, assessment 2" className="cell" data-key="4-2" value={cell('4-2')} onChange={onCell('4-2')} onBlur={onBlurClamp('4-2')} />
                   </td>
                   <td>
-                    <input aria-label="NIHSS 4. อัมพาตใบหน้า Facial Palsy — score, assessment 3" className="cell" data-key="4-3" value={cell('4-3')} onChange={onCell('4-3')} inputMode="numeric" onBlur={onBlurClamp('4-3')} />
+                    <input aria-label="NIHSS 4. อัมพาตใบหน้า Facial Palsy — score, assessment 3" className="cell" data-key="4-3" value={cell('4-3')} onChange={onCell('4-3')} onBlur={onBlurClamp('4-3')} />
                   </td>
                 </tr>
                 <tr>
@@ -214,13 +214,13 @@ export default function NihssV1() {
                     <div>X = ประเมินไม่ได้ (ตัด/ข้อติด)</div>
                   </td>
                   <td>
-                    <input aria-label="NIHSS 5a. แขนซ้าย — score, assessment 1" className="cell" data-key="5a-1" value={cell('5a-1')} onChange={onCell('5a-1')} inputMode="numeric" onBlur={onBlurClamp('5a-1')} />
+                    <input aria-label="NIHSS 5a. แขนซ้าย — score, assessment 1" className="cell" data-key="5a-1" value={cell('5a-1')} onChange={onCell('5a-1')} onBlur={onBlurClamp('5a-1')} />
                   </td>
                   <td>
-                    <input aria-label="NIHSS 5a. แขนซ้าย — score, assessment 2" className="cell" data-key="5a-2" value={cell('5a-2')} onChange={onCell('5a-2')} inputMode="numeric" onBlur={onBlurClamp('5a-2')} />
+                    <input aria-label="NIHSS 5a. แขนซ้าย — score, assessment 2" className="cell" data-key="5a-2" value={cell('5a-2')} onChange={onCell('5a-2')} onBlur={onBlurClamp('5a-2')} />
                   </td>
                   <td>
-                    <input aria-label="NIHSS 5a. แขนซ้าย — score, assessment 3" className="cell" data-key="5a-3" value={cell('5a-3')} onChange={onCell('5a-3')} inputMode="numeric" onBlur={onBlurClamp('5a-3')} />
+                    <input aria-label="NIHSS 5a. แขนซ้าย — score, assessment 3" className="cell" data-key="5a-3" value={cell('5a-3')} onChange={onCell('5a-3')} onBlur={onBlurClamp('5a-3')} />
                   </td>
                 </tr>
                 <tr>
@@ -228,13 +228,13 @@ export default function NihssV1() {
                     <div className="cat-th">5b. แขนขวา (Right)</div>
                   </td>
                   <td>
-                    <input aria-label="NIHSS 5b. แขนขวา — score, assessment 1" className="cell" data-key="5b-1" value={cell('5b-1')} onChange={onCell('5b-1')} inputMode="numeric" onBlur={onBlurClamp('5b-1')} />
+                    <input aria-label="NIHSS 5b. แขนขวา — score, assessment 1" className="cell" data-key="5b-1" value={cell('5b-1')} onChange={onCell('5b-1')} onBlur={onBlurClamp('5b-1')} />
                   </td>
                   <td>
-                    <input aria-label="NIHSS 5b. แขนขวา — score, assessment 2" className="cell" data-key="5b-2" value={cell('5b-2')} onChange={onCell('5b-2')} inputMode="numeric" onBlur={onBlurClamp('5b-2')} />
+                    <input aria-label="NIHSS 5b. แขนขวา — score, assessment 2" className="cell" data-key="5b-2" value={cell('5b-2')} onChange={onCell('5b-2')} onBlur={onBlurClamp('5b-2')} />
                   </td>
                   <td>
-                    <input aria-label="NIHSS 5b. แขนขวา — score, assessment 3" className="cell" data-key="5b-3" value={cell('5b-3')} onChange={onCell('5b-3')} inputMode="numeric" onBlur={onBlurClamp('5b-3')} />
+                    <input aria-label="NIHSS 5b. แขนขวา — score, assessment 3" className="cell" data-key="5b-3" value={cell('5b-3')} onChange={onCell('5b-3')} onBlur={onBlurClamp('5b-3')} />
                   </td>
                 </tr>
                 <tr>
@@ -254,13 +254,13 @@ export default function NihssV1() {
                     <div>X = ประเมินไม่ได้ (ตัด/ข้อติด)</div>
                   </td>
                   <td>
-                    <input aria-label="NIHSS 6a. ขาซ้าย — score, assessment 1" className="cell" data-key="6a-1" value={cell('6a-1')} onChange={onCell('6a-1')} inputMode="numeric" onBlur={onBlurClamp('6a-1')} />
+                    <input aria-label="NIHSS 6a. ขาซ้าย — score, assessment 1" className="cell" data-key="6a-1" value={cell('6a-1')} onChange={onCell('6a-1')} onBlur={onBlurClamp('6a-1')} />
                   </td>
                   <td>
-                    <input aria-label="NIHSS 6a. ขาซ้าย — score, assessment 2" className="cell" data-key="6a-2" value={cell('6a-2')} onChange={onCell('6a-2')} inputMode="numeric" onBlur={onBlurClamp('6a-2')} />
+                    <input aria-label="NIHSS 6a. ขาซ้าย — score, assessment 2" className="cell" data-key="6a-2" value={cell('6a-2')} onChange={onCell('6a-2')} onBlur={onBlurClamp('6a-2')} />
                   </td>
                   <td>
-                    <input aria-label="NIHSS 6a. ขาซ้าย — score, assessment 3" className="cell" data-key="6a-3" value={cell('6a-3')} onChange={onCell('6a-3')} inputMode="numeric" onBlur={onBlurClamp('6a-3')} />
+                    <input aria-label="NIHSS 6a. ขาซ้าย — score, assessment 3" className="cell" data-key="6a-3" value={cell('6a-3')} onChange={onCell('6a-3')} onBlur={onBlurClamp('6a-3')} />
                   </td>
                 </tr>
                 <tr>
@@ -268,13 +268,13 @@ export default function NihssV1() {
                     <div className="cat-th">6b. ขาขวา (Right)</div>
                   </td>
                   <td>
-                    <input aria-label="NIHSS 6b. ขาขวา — score, assessment 1" className="cell" data-key="6b-1" value={cell('6b-1')} onChange={onCell('6b-1')} inputMode="numeric" onBlur={onBlurClamp('6b-1')} />
+                    <input aria-label="NIHSS 6b. ขาขวา — score, assessment 1" className="cell" data-key="6b-1" value={cell('6b-1')} onChange={onCell('6b-1')} onBlur={onBlurClamp('6b-1')} />
                   </td>
                   <td>
-                    <input aria-label="NIHSS 6b. ขาขวา — score, assessment 2" className="cell" data-key="6b-2" value={cell('6b-2')} onChange={onCell('6b-2')} inputMode="numeric" onBlur={onBlurClamp('6b-2')} />
+                    <input aria-label="NIHSS 6b. ขาขวา — score, assessment 2" className="cell" data-key="6b-2" value={cell('6b-2')} onChange={onCell('6b-2')} onBlur={onBlurClamp('6b-2')} />
                   </td>
                   <td>
-                    <input aria-label="NIHSS 6b. ขาขวา — score, assessment 3" className="cell" data-key="6b-3" value={cell('6b-3')} onChange={onCell('6b-3')} inputMode="numeric" onBlur={onBlurClamp('6b-3')} />
+                    <input aria-label="NIHSS 6b. ขาขวา — score, assessment 3" className="cell" data-key="6b-3" value={cell('6b-3')} onChange={onCell('6b-3')} onBlur={onBlurClamp('6b-3')} />
                   </td>
                 </tr>
                 <tr>
@@ -288,13 +288,13 @@ export default function NihssV1() {
                     <div>2 = พบทั้งสองข้าง (Two limbs)</div>
                   </td>
                   <td>
-                    <input aria-label="NIHSS 7. การเสียการประสานงานของแขนขา Limb Ataxia — score, assessment 1" className="cell" data-key="7-1" value={cell('7-1')} onChange={onCell('7-1')} inputMode="numeric" onBlur={onBlurClamp('7-1')} />
+                    <input aria-label="NIHSS 7. การเสียการประสานงานของแขนขา Limb Ataxia — score, assessment 1" className="cell" data-key="7-1" value={cell('7-1')} onChange={onCell('7-1')} onBlur={onBlurClamp('7-1')} />
                   </td>
                   <td>
-                    <input aria-label="NIHSS 7. การเสียการประสานงานของแขนขา Limb Ataxia — score, assessment 2" className="cell" data-key="7-2" value={cell('7-2')} onChange={onCell('7-2')} inputMode="numeric" onBlur={onBlurClamp('7-2')} />
+                    <input aria-label="NIHSS 7. การเสียการประสานงานของแขนขา Limb Ataxia — score, assessment 2" className="cell" data-key="7-2" value={cell('7-2')} onChange={onCell('7-2')} onBlur={onBlurClamp('7-2')} />
                   </td>
                   <td>
-                    <input aria-label="NIHSS 7. การเสียการประสานงานของแขนขา Limb Ataxia — score, assessment 3" className="cell" data-key="7-3" value={cell('7-3')} onChange={onCell('7-3')} inputMode="numeric" onBlur={onBlurClamp('7-3')} />
+                    <input aria-label="NIHSS 7. การเสียการประสานงานของแขนขา Limb Ataxia — score, assessment 3" className="cell" data-key="7-3" value={cell('7-3')} onChange={onCell('7-3')} onBlur={onBlurClamp('7-3')} />
                   </td>
                 </tr>
                 <tr>
@@ -308,13 +308,13 @@ export default function NihssV1() {
                     <div>2 = สูญเสียอย่างมาก (Severe loss)</div>
                   </td>
                   <td>
-                    <input aria-label="NIHSS 8. การรับความรู้สึก Sensory — score, assessment 1" className="cell" data-key="8-1" value={cell('8-1')} onChange={onCell('8-1')} inputMode="numeric" onBlur={onBlurClamp('8-1')} />
+                    <input aria-label="NIHSS 8. การรับความรู้สึก Sensory — score, assessment 1" className="cell" data-key="8-1" value={cell('8-1')} onChange={onCell('8-1')} onBlur={onBlurClamp('8-1')} />
                   </td>
                   <td>
-                    <input aria-label="NIHSS 8. การรับความรู้สึก Sensory — score, assessment 2" className="cell" data-key="8-2" value={cell('8-2')} onChange={onCell('8-2')} inputMode="numeric" onBlur={onBlurClamp('8-2')} />
+                    <input aria-label="NIHSS 8. การรับความรู้สึก Sensory — score, assessment 2" className="cell" data-key="8-2" value={cell('8-2')} onChange={onCell('8-2')} onBlur={onBlurClamp('8-2')} />
                   </td>
                   <td>
-                    <input aria-label="NIHSS 8. การรับความรู้สึก Sensory — score, assessment 3" className="cell" data-key="8-3" value={cell('8-3')} onChange={onCell('8-3')} inputMode="numeric" onBlur={onBlurClamp('8-3')} />
+                    <input aria-label="NIHSS 8. การรับความรู้สึก Sensory — score, assessment 3" className="cell" data-key="8-3" value={cell('8-3')} onChange={onCell('8-3')} onBlur={onBlurClamp('8-3')} />
                   </td>
                 </tr>
                 <tr>
@@ -329,13 +329,13 @@ export default function NihssV1() {
                     <div>3 = ไม่พูดหรือฟังไม่เข้าใจเลย (Mute)</div>
                   </td>
                   <td>
-                    <input aria-label="NIHSS 9. ภาษา Best Language — score, assessment 1" className="cell" data-key="9-1" value={cell('9-1')} onChange={onCell('9-1')} inputMode="numeric" onBlur={onBlurClamp('9-1')} />
+                    <input aria-label="NIHSS 9. ภาษา Best Language — score, assessment 1" className="cell" data-key="9-1" value={cell('9-1')} onChange={onCell('9-1')} onBlur={onBlurClamp('9-1')} />
                   </td>
                   <td>
-                    <input aria-label="NIHSS 9. ภาษา Best Language — score, assessment 2" className="cell" data-key="9-2" value={cell('9-2')} onChange={onCell('9-2')} inputMode="numeric" onBlur={onBlurClamp('9-2')} />
+                    <input aria-label="NIHSS 9. ภาษา Best Language — score, assessment 2" className="cell" data-key="9-2" value={cell('9-2')} onChange={onCell('9-2')} onBlur={onBlurClamp('9-2')} />
                   </td>
                   <td>
-                    <input aria-label="NIHSS 9. ภาษา Best Language — score, assessment 3" className="cell" data-key="9-3" value={cell('9-3')} onChange={onCell('9-3')} inputMode="numeric" onBlur={onBlurClamp('9-3')} />
+                    <input aria-label="NIHSS 9. ภาษา Best Language — score, assessment 3" className="cell" data-key="9-3" value={cell('9-3')} onChange={onCell('9-3')} onBlur={onBlurClamp('9-3')} />
                   </td>
                 </tr>
                 <tr>
@@ -350,13 +350,13 @@ export default function NihssV1() {
                     <div>X = ใส่ท่อช่วยหายใจหรือมีสิ่งกีดขวางทางกายภาพ</div>
                   </td>
                   <td>
-                    <input aria-label="NIHSS 10. การพูดไม่ชัด Dysarthria — score, assessment 1" className="cell" data-key="10-1" value={cell('10-1')} onChange={onCell('10-1')} inputMode="numeric" onBlur={onBlurClamp('10-1')} />
+                    <input aria-label="NIHSS 10. การพูดไม่ชัด Dysarthria — score, assessment 1" className="cell" data-key="10-1" value={cell('10-1')} onChange={onCell('10-1')} onBlur={onBlurClamp('10-1')} />
                   </td>
                   <td>
-                    <input aria-label="NIHSS 10. การพูดไม่ชัด Dysarthria — score, assessment 2" className="cell" data-key="10-2" value={cell('10-2')} onChange={onCell('10-2')} inputMode="numeric" onBlur={onBlurClamp('10-2')} />
+                    <input aria-label="NIHSS 10. การพูดไม่ชัด Dysarthria — score, assessment 2" className="cell" data-key="10-2" value={cell('10-2')} onChange={onCell('10-2')} onBlur={onBlurClamp('10-2')} />
                   </td>
                   <td>
-                    <input aria-label="NIHSS 10. การพูดไม่ชัด Dysarthria — score, assessment 3" className="cell" data-key="10-3" value={cell('10-3')} onChange={onCell('10-3')} inputMode="numeric" onBlur={onBlurClamp('10-3')} />
+                    <input aria-label="NIHSS 10. การพูดไม่ชัด Dysarthria — score, assessment 3" className="cell" data-key="10-3" value={cell('10-3')} onChange={onCell('10-3')} onBlur={onBlurClamp('10-3')} />
                   </td>
                 </tr>
                 <tr>
@@ -370,13 +370,13 @@ export default function NihssV1() {
                     <div>2 = ละเลยสมบูรณ์ (Complete neglect)</div>
                   </td>
                   <td>
-                    <input aria-label="NIHSS 11. การละเลยครึ่งซีกและไม่ใส่ใจ Extinction / Inattention — score, assessment 1" className="cell" data-key="11-1" value={cell('11-1')} onChange={onCell('11-1')} inputMode="numeric" onBlur={onBlurClamp('11-1')} />
+                    <input aria-label="NIHSS 11. การละเลยครึ่งซีกและไม่ใส่ใจ Extinction / Inattention — score, assessment 1" className="cell" data-key="11-1" value={cell('11-1')} onChange={onCell('11-1')} onBlur={onBlurClamp('11-1')} />
                   </td>
                   <td>
-                    <input aria-label="NIHSS 11. การละเลยครึ่งซีกและไม่ใส่ใจ Extinction / Inattention — score, assessment 2" className="cell" data-key="11-2" value={cell('11-2')} onChange={onCell('11-2')} inputMode="numeric" onBlur={onBlurClamp('11-2')} />
+                    <input aria-label="NIHSS 11. การละเลยครึ่งซีกและไม่ใส่ใจ Extinction / Inattention — score, assessment 2" className="cell" data-key="11-2" value={cell('11-2')} onChange={onCell('11-2')} onBlur={onBlurClamp('11-2')} />
                   </td>
                   <td>
-                    <input aria-label="NIHSS 11. การละเลยครึ่งซีกและไม่ใส่ใจ Extinction / Inattention — score, assessment 3" className="cell" data-key="11-3" value={cell('11-3')} onChange={onCell('11-3')} inputMode="numeric" onBlur={onBlurClamp('11-3')} />
+                    <input aria-label="NIHSS 11. การละเลยครึ่งซีกและไม่ใส่ใจ Extinction / Inattention — score, assessment 3" className="cell" data-key="11-3" value={cell('11-3')} onChange={onCell('11-3')} onBlur={onBlurClamp('11-3')} />
                   </td>
                 </tr>
                 <tr className="total">

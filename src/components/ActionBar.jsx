@@ -85,6 +85,15 @@ export function useOrderPrint(generate) {
   const onPrint = useCallback(() => {
     if (ready) { setStatus(''); window.print(); return; }
     setStatus('');
+    // The legacy bar printed through form.requestSubmit(), so a blank required field (the HN)
+    // stopped the print. Keep that gate; range errors stay with the page's own inline messages.
+    const form = document.querySelector('form');
+    const missing = form ? Array.from(form.elements).find((el) => el.validity && el.validity.valueMissing) : null;
+    if (missing) {
+      if (typeof missing.reportValidity === 'function') missing.reportValidity();
+      missing.focus();
+      return;
+    }
     const r = submit();
     if (!r.ok) return;
     if (r.hold) {

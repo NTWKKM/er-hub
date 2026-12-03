@@ -209,10 +209,6 @@
     background-color: var(--color-accent-mid);
 }
 
-body.theme-stroke {
-    padding-bottom: calc(80px + env(safe-area-inset-bottom, 0px));
-}
-
 /* ── Print guard warnings (print only) ── */
 #print-incomplete-warning,
 #print-unconfirmed-warning {

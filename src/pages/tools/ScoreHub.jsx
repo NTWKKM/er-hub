@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
 import { PageShell } from '../../components/PageShell.jsx';
 import { BASE_SHEETS } from './sheets.js';
 import pageCss from './score-hub.css?inline';
@@ -33,7 +34,13 @@ export default function ScoreHub() {
     return () => document.removeEventListener('click', onDocClick);
   }, []);
 
-  const setChoice = (id, val) => setChoices((p) => ({ ...p, [id]: val }));
+  // Two bands can carry the same points (NEWS2 RR ≤ 8 and ≥ 25 both +3): the highlight follows
+  // the band pressed, as the legacy page's event.target did, not every button worth that score.
+  const [bands, setBands] = useState({});
+  const setChoice = (id, val, band = val) => {
+    setChoices((p) => ({ ...p, [id]: val }));
+    setBands((p) => ({ ...p, [id]: band }));
+  };
   const toggleCheck = (id) => (e) => setChecks((p) => ({ ...p, [id]: e.target.checked }));
   const setGraceField = (id) => (e) => setGrace((p) => ({ ...p, [id]: e.target.value }));
 
@@ -49,11 +56,14 @@ export default function ScoreHub() {
 
   const selectScoreItem = (item) => {
     if (!item) return;
-    setTab(item.tabKey);
-    if (item.tabKey === 'sepsis' && item.subKey) setSepsisSub(item.subKey);
-    else if (item.tabKey === 'pe' && item.subKey) setPeSub(item.subKey);
-    setQuery(item.title);
-    setDropdownOpen(false);
+    // Commit first: the chosen panel is hidden until its tab is active, and a hidden panel cannot be scrolled to.
+    flushSync(() => {
+      setTab(item.tabKey);
+      if (item.tabKey === 'sepsis' && item.subKey) setSepsisSub(item.subKey);
+      else if (item.tabKey === 'pe' && item.subKey) setPeSub(item.subKey);
+      setQuery(item.title);
+      setDropdownOpen(false);
+    });
     const targetPanel = document.getElementById('panel-' + item.tabKey);
     if (targetPanel && typeof targetPanel.scrollIntoView === 'function') {
       targetPanel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
@@ -72,12 +82,15 @@ export default function ScoreHub() {
   const geneva = evalGeneva(choices, checks);
   const perc = evalPERC(checks);
 
-  const choiceProps = (id, val) => ({
-    className: 'choice-btn' + (choices[id] === val ? ' selected' : ''),
-    'data-field': id,
-    'data-val': val,
-    onClick: () => setChoice(id, val),
-  });
+  const choiceProps = (id, val, band = val) => {
+    const on = bands[id] !== undefined ? bands[id] === band : choices[id] === val;
+    return {
+      className: 'choice-btn' + (on ? ' selected' : ''),
+      'data-field': id,
+      'data-val': val,
+      onClick: () => setChoice(id, val, band),
+    };
+  };
   return (
     <PageShell
       title="Clinical Score Hub — ED MNRH"
@@ -417,13 +430,13 @@ export default function ScoreHub() {
                     <div className="choice-group">
                       <button type="button" {...choiceProps('mews-sbp', '3')}>≤ 70 (+3)</button>
                       {' '}
-                      <button type="button" {...choiceProps('mews-sbp', '2')}>71-80 (+2)</button>
+                      <button type="button" {...choiceProps('mews-sbp', '2', '2-lo')}>71-80 (+2)</button>
                       {' '}
                       <button type="button" {...choiceProps('mews-sbp', '1')}>81-100 (+1)</button>
                       {' '}
                       <button type="button" {...choiceProps('mews-sbp', '0')}>101-199 (0)</button>
                       {' '}
-                      <button type="button" {...choiceProps('mews-sbp', '2')}>≥ 200 (+2)</button>
+                      <button type="button" {...choiceProps('mews-sbp', '2', '2-hi')}>≥ 200 (+2)</button>
                     </div>
                   </div>
                   <div className="input-group">
@@ -431,15 +444,15 @@ export default function ScoreHub() {
                     {' '}
                     <input type="hidden" id="mews-hr" value={choices['mews-hr']} readOnly />
                     <div className="choice-group">
-                      <button type="button" {...choiceProps('mews-hr', '2')}>≤ 40 (+2)</button>
+                      <button type="button" {...choiceProps('mews-hr', '2', '2-lo')}>≤ 40 (+2)</button>
                       {' '}
-                      <button type="button" {...choiceProps('mews-hr', '1')}>41-50 (+1)</button>
+                      <button type="button" {...choiceProps('mews-hr', '1', '1-lo')}>41-50 (+1)</button>
                       {' '}
                       <button type="button" {...choiceProps('mews-hr', '0')}>51-100 (0)</button>
                       {' '}
-                      <button type="button" {...choiceProps('mews-hr', '1')}>101-110 (+1)</button>
+                      <button type="button" {...choiceProps('mews-hr', '1', '1-hi')}>101-110 (+1)</button>
                       {' '}
-                      <button type="button" {...choiceProps('mews-hr', '2')}>111-129 (+2)</button>
+                      <button type="button" {...choiceProps('mews-hr', '2', '2-hi')}>111-129 (+2)</button>
                       {' '}
                       <button type="button" {...choiceProps('mews-hr', '3')}>≥ 130 (+3)</button>
                     </div>
@@ -449,13 +462,13 @@ export default function ScoreHub() {
                     {' '}
                     <input type="hidden" id="mews-rr" value={choices['mews-rr']} readOnly />
                     <div className="choice-group">
-                      <button type="button" {...choiceProps('mews-rr', '2')}>{"< 9 (+2)"}</button>
+                      <button type="button" {...choiceProps('mews-rr', '2', '2-lo')}>{"< 9 (+2)"}</button>
                       {' '}
                       <button type="button" {...choiceProps('mews-rr', '0')}>9-14 (0)</button>
                       {' '}
                       <button type="button" {...choiceProps('mews-rr', '1')}>15-20 (+1)</button>
                       {' '}
-                      <button type="button" {...choiceProps('mews-rr', '2')}>21-29 (+2)</button>
+                      <button type="button" {...choiceProps('mews-rr', '2', '2-hi')}>21-29 (+2)</button>
                       {' '}
                       <button type="button" {...choiceProps('mews-rr', '3')}>≥ 30 (+3)</button>
                     </div>
@@ -465,11 +478,11 @@ export default function ScoreHub() {
                     {' '}
                     <input type="hidden" id="mews-temp" value={choices['mews-temp']} readOnly />
                     <div className="choice-group">
-                      <button type="button" {...choiceProps('mews-temp', '2')}>{"< 35.0 (+2)"}</button>
+                      <button type="button" {...choiceProps('mews-temp', '2', '2-lo')}>{"< 35.0 (+2)"}</button>
                       {' '}
                       <button type="button" {...choiceProps('mews-temp', '0')}>35.0-38.4 (0)</button>
                       {' '}
-                      <button type="button" {...choiceProps('mews-temp', '2')}>≥ 38.5 (+2)</button>
+                      <button type="button" {...choiceProps('mews-temp', '2', '2-hi')}>≥ 38.5 (+2)</button>
                     </div>
                   </div>
                   <div className="input-group">
@@ -511,7 +524,7 @@ export default function ScoreHub() {
                     {' '}
                     <input type="hidden" id="news-rr" value={choices['news-rr']} readOnly />
                     <div className="choice-group">
-                      <button type="button" {...choiceProps('news-rr', '3')}>≤ 8 (+3)</button>
+                      <button type="button" {...choiceProps('news-rr', '3', '3-lo')}>≤ 8 (+3)</button>
                       {' '}
                       <button type="button" {...choiceProps('news-rr', '1')}>9-11 (+1)</button>
                       {' '}
@@ -519,7 +532,7 @@ export default function ScoreHub() {
                       {' '}
                       <button type="button" {...choiceProps('news-rr', '2')}>21-24 (+2)</button>
                       {' '}
-                      <button type="button" {...choiceProps('news-rr', '3')}>≥ 25 (+3)</button>
+                      <button type="button" {...choiceProps('news-rr', '3', '3-hi')}>≥ 25 (+3)</button>
                     </div>
                   </div>
                   <div className="input-group">
@@ -551,7 +564,7 @@ export default function ScoreHub() {
                     {' '}
                     <input type="hidden" id="news-sbp" value={choices['news-sbp']} readOnly />
                     <div className="choice-group">
-                      <button type="button" {...choiceProps('news-sbp', '3')}>≤ 90 (+3)</button>
+                      <button type="button" {...choiceProps('news-sbp', '3', '3-lo')}>≤ 90 (+3)</button>
                       {' '}
                       <button type="button" {...choiceProps('news-sbp', '2')}>91-100 (+2)</button>
                       {' '}
@@ -559,7 +572,7 @@ export default function ScoreHub() {
                       {' '}
                       <button type="button" {...choiceProps('news-sbp', '0')}>111-219 (0)</button>
                       {' '}
-                      <button type="button" {...choiceProps('news-sbp', '3')}>≥ 220 (+3)</button>
+                      <button type="button" {...choiceProps('news-sbp', '3', '3-hi')}>≥ 220 (+3)</button>
                     </div>
                   </div>
                   <div className="input-group">
@@ -567,17 +580,17 @@ export default function ScoreHub() {
                     {' '}
                     <input type="hidden" id="news-hr" value={choices['news-hr']} readOnly />
                     <div className="choice-group">
-                      <button type="button" {...choiceProps('news-hr', '3')}>≤ 40 (+3)</button>
+                      <button type="button" {...choiceProps('news-hr', '3', '3-lo')}>≤ 40 (+3)</button>
                       {' '}
-                      <button type="button" {...choiceProps('news-hr', '1')}>41-50 (+1)</button>
+                      <button type="button" {...choiceProps('news-hr', '1', '1-lo')}>41-50 (+1)</button>
                       {' '}
                       <button type="button" {...choiceProps('news-hr', '0')}>51-90 (0)</button>
                       {' '}
-                      <button type="button" {...choiceProps('news-hr', '1')}>91-110 (+1)</button>
+                      <button type="button" {...choiceProps('news-hr', '1', '1-hi')}>91-110 (+1)</button>
                       {' '}
                       <button type="button" {...choiceProps('news-hr', '2')}>111-130 (+2)</button>
                       {' '}
-                      <button type="button" {...choiceProps('news-hr', '3')}>≥ 131 (+3)</button>
+                      <button type="button" {...choiceProps('news-hr', '3', '3-hi')}>≥ 131 (+3)</button>
                     </div>
                   </div>
                   <div className="input-group">
@@ -597,11 +610,11 @@ export default function ScoreHub() {
                     <div className="choice-group">
                       <button type="button" {...choiceProps('news-temp', '3')}>≤ 35.0 (+3)</button>
                       {' '}
-                      <button type="button" {...choiceProps('news-temp', '1')}>35.1-36.0 (+1)</button>
+                      <button type="button" {...choiceProps('news-temp', '1', '1-lo')}>35.1-36.0 (+1)</button>
                       {' '}
                       <button type="button" {...choiceProps('news-temp', '0')}>36.1-38.0 (0)</button>
                       {' '}
-                      <button type="button" {...choiceProps('news-temp', '1')}>38.1-39.0 (+1)</button>
+                      <button type="button" {...choiceProps('news-temp', '1', '1-hi')}>38.1-39.0 (+1)</button>
                       {' '}
                       <button type="button" {...choiceProps('news-temp', '2')}>≥ 39.1 (+2)</button>
                     </div>

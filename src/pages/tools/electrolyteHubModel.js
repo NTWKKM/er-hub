@@ -269,10 +269,14 @@ export function computeElectrolyteView(f) {
   }
 
   // 3. Potassium
-  const hypok = numOrNull(f.k);
+  // The engine rejects K⁺ ≤ 0. Such a value is reported as invalid and treated as not entered,
+  // so no deficit, infusion or KCl order is built from it (and render never throws).
+  const kEntered = numOrNull(f.k);
+  const kInvalid = kEntered !== null && !(kEntered > 0);
+  const hypok = kInvalid ? null : kEntered;
   const kHypoContraShow = hypok !== null && hypok < 3.5;
-  let hypokSeverityText = '--';
-  let hypokSeverityHtml = '--';
+  let hypokSeverityText = kInvalid ? 'Invalid K⁺ value' : '--';
+  let hypokSeverityHtml = kInvalid ? '<span style="color:var(--clin-danger); font-weight:700;">Invalid K⁺ value — not used for any order</span>' : '--';
   let hypokDeficitText = '-- mEq';
   if (hypok !== null) {
     const kDef = ELECTROLYTE_ENGINE.calcPotassiumDeficit(hypok);
@@ -300,7 +304,12 @@ export function computeElectrolyteView(f) {
   let kAlertClass = 'alert-box alert-success';
   let kAlertHtml = '';
 
-  if (hypok !== null && hypok >= 5.0) {
+  if (kInvalid) {
+    kDeliveryRateText = '0.0 mEq/hr';
+    kDurationText = 'N/A — enter a valid serum K⁺';
+    kAlertClass = 'alert-box alert-danger';
+    kAlertHtml = `<span><strong>NOT CALCULATED:</strong> Serum K⁺ ${kEntered} mEq/L is not a valid value. Correct it before planning IV KCl.</span>`;
+  } else if (hypok !== null && hypok >= 5.0) {
     kInfusion = null;
     kDeliveryRateText = '0.0 mEq/hr';
     kDurationText = 'N/A — IV KCl Infusion is Blocked';
@@ -399,7 +408,10 @@ export function computeElectrolyteView(f) {
   // 5. Calcium, Magnesium & Phosphate
   const ica = numOrNull(f.ica);
   const totCa = numOrNull(f.totalCa);
-  const mg = numOrNull(f.mg);
+  // A negative Mg²⁺ is rejected by the engine: reported as invalid, never dosed.
+  const mgEntered = numOrNull(f.mg);
+  const mgInvalid = mgEntered !== null && !(mgEntered >= 0);
+  const mg = mgInvalid ? null : mgEntered;
   const po4 = numOrNull(f.po4);
   const isArrhythmia = Boolean(f['min-mg-arrhythmia']);
 
@@ -429,7 +441,7 @@ export function computeElectrolyteView(f) {
 
   let mgStatus = '--';
   let mgStatusColor = 'var(--color-on-dark)';
-  let mgDesc = 'Enter lab values';
+  let mgDesc = mgInvalid ? 'Mg²⁺ value is not valid (negative): not used for any order' : 'Enter lab values';
   let mgTreatHtml = '<strong>Clinical Action:</strong><p style="margin:4px 0 0; color:var(--graphite);">Enter Serum Magnesium to calculate infusion rate and dosing.</p>';
   if (mg !== null) {
     const mgRep = ELECTROLYTE_ENGINE.calcMgRepletion(mg, isArrhythmia, egfr || 90);
@@ -706,7 +718,7 @@ export function computeElectrolyteView(f) {
     measNa, corrNaHillier, corrNaKatz, naContraShow, bolusText, bolusColor, bolusSubtitle,
     deltaNaLiterText, adrogueRateText, adrogueRateColor, naFluidAlertShow,
     fwdLitersText, fwdD5wRateText,
-    hypok, kHypoContraShow, hypokSeverityText, hypokSeverityHtml, hypokDeficitText,
+    hypok, kInvalid, kHypoContraShow, hypokSeverityText, hypokSeverityHtml, hypokDeficitText,
     kInfusion, kDeliveryRateText, kDurationText, kAlertClass, kAlertHtml,
     currHco3, ph, isAlkalemic, bicarbDeficit, bicarbDecision,
     bicarbTotalText, bicarbHalfText, bicarbFormBadge, bicarbPushHtml, bicarbRecipeHtml,
@@ -761,7 +773,9 @@ export function buildElectrolyteHisNote(f, v) {
   const kVal = String(f.k ?? '').trim();
   const kRoute = f['k-iv-route'] || 'peripheral';
   if (kVal !== '') {
-    const kPlan = !(parseFloat(kVal) < 3.5)
+    const kPlan = v.kInvalid
+      ? 'NOT ORDERED. Invalid K⁺ value'
+      : !(parseFloat(kVal) < 3.5)
       ? 'None (no hypokalemia)'
       : !v.kInfusion
         ? 'NOT ORDERED. Invalid infusion settings'

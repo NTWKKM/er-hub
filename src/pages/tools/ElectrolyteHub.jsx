@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
 import { PageShell } from '../../components/PageShell.jsx';
 import { BASE_PRINT_SHEETS } from './sheets.js';
 import pageCss from './electrolyte-hub.css?inline';
@@ -43,7 +44,7 @@ export default function ElectrolyteHub() {
 
   const switchTab = (target) => {
     if (document.startViewTransition) {
-      document.startViewTransition(() => setActiveTab(target));
+      document.startViewTransition(() => flushSync(() => setActiveTab(target)));
     } else {
       setActiveTab(target);
     }
@@ -66,8 +67,11 @@ export default function ElectrolyteHub() {
 
   const generateHisNote = () => {
     const note = buildElectrolyteHisNote(fields, v);
-    setHisNote(note);
-    setHisNoteOpen(true);
+    // Commit first: the card is display:none until open, and a hidden card cannot be scrolled to.
+    flushSync(() => {
+      setHisNote(note);
+      setHisNoteOpen(true);
+    });
     if (hisCardRef.current && hisCardRef.current.scrollIntoView) {
       hisCardRef.current.scrollIntoView({ behavior: 'smooth' });
     }
@@ -81,7 +85,8 @@ export default function ElectrolyteHub() {
   };
 
   const printWorksheet = () => {
-    setPrintTime(new Date().toLocaleString('th-TH'));
+    // The time must be in the DOM before the print dialog snapshots the page.
+    flushSync(() => setPrintTime(new Date().toLocaleString('th-TH')));
     window.print();
   };
 
@@ -329,23 +334,23 @@ export default function ElectrolyteHub() {
         {/* ══ Accessible Navigation Tabs (Segmented Control) ══ */}
         <div className="tab-bar-container">
           <div className="tab-bar" role="tablist" aria-label="Electrolyte and Acid-Base Disorder Modules">
-            <button type="button" role="tab" aria-selected="true" aria-controls="tab-sodium" id="tab-btn-sodium" className="tab-btn active" data-tab="tab-sodium">Sodium (Na⁺)</button>
+            <button type="button" role="tab" aria-selected={activeTab === 'tab-sodium' ? 'true' : 'false'} aria-controls="tab-sodium" id="tab-btn-sodium" className={'tab-btn' + (activeTab === 'tab-sodium' ? ' active' : '')} data-tab="tab-sodium" onClick={() => switchTab('tab-sodium')}>Sodium (Na⁺)</button>
             {' '}
-            <button type="button" role="tab" aria-selected="false" aria-controls="tab-potassium" id="tab-btn-potassium" className="tab-btn" data-tab="tab-potassium">Potassium (K⁺)</button>
+            <button type="button" role="tab" aria-selected={activeTab === 'tab-potassium' ? 'true' : 'false'} aria-controls="tab-potassium" id="tab-btn-potassium" className={'tab-btn' + (activeTab === 'tab-potassium' ? ' active' : '')} data-tab="tab-potassium" onClick={() => switchTab('tab-potassium')}>Potassium (K⁺)</button>
             {' '}
-            <button type="button" role="tab" aria-selected="false" aria-controls="tab-acidosis" id="tab-btn-acidosis" className="tab-btn" data-tab="tab-acidosis">Metabolic Acidosis</button>
+            <button type="button" role="tab" aria-selected={activeTab === 'tab-acidosis' ? 'true' : 'false'} aria-controls="tab-acidosis" id="tab-btn-acidosis" className={'tab-btn' + (activeTab === 'tab-acidosis' ? ' active' : '')} data-tab="tab-acidosis" onClick={() => switchTab('tab-acidosis')}>Metabolic Acidosis</button>
             {' '}
-            <button type="button" role="tab" aria-selected="false" aria-controls="tab-minerals" id="tab-btn-minerals" className="tab-btn" data-tab="tab-minerals">Calcium, Mg & PO₄</button>
+            <button type="button" role="tab" aria-selected={activeTab === 'tab-minerals' ? 'true' : 'false'} aria-controls="tab-minerals" id="tab-btn-minerals" className={'tab-btn' + (activeTab === 'tab-minerals' ? ' active' : '')} data-tab="tab-minerals" onClick={() => switchTab('tab-minerals')}>Calcium, Mg & PO₄</button>
             {' '}
-            <button type="button" role="tab" aria-selected="false" aria-controls="tab-gaps" id="tab-btn-gaps" className="tab-btn" data-tab="tab-gaps">Gaps & Excretions</button>
+            <button type="button" role="tab" aria-selected={activeTab === 'tab-gaps' ? 'true' : 'false'} aria-controls="tab-gaps" id="tab-btn-gaps" className={'tab-btn' + (activeTab === 'tab-gaps' ? ' active' : '')} data-tab="tab-gaps" onClick={() => switchTab('tab-gaps')}>Gaps & Excretions</button>
             {' '}
-            <button type="button" role="tab" aria-selected="false" aria-controls="tab-workup" id="tab-btn-workup" className="tab-btn" data-tab="tab-workup">Diagnostic Work-up</button>
+            <button type="button" role="tab" aria-selected={activeTab === 'tab-workup' ? 'true' : 'false'} aria-controls="tab-workup" id="tab-btn-workup" className={'tab-btn' + (activeTab === 'tab-workup' ? ' active' : '')} data-tab="tab-workup" onClick={() => switchTab('tab-workup')}>Diagnostic Work-up</button>
           </div>
         </div>
         {/* ═══════════════════════════════════════
            TAB 1: SODIUM (Na+)
       ════════════════════════════════════════ */}
-        <div id="tab-sodium" role="tabpanel" aria-labelledby="tab-btn-sodium" className="tab-panel active">
+        <div id="tab-sodium" role="tabpanel" aria-labelledby="tab-btn-sodium" className={'tab-panel' + (activeTab === 'tab-sodium' ? ' active' : '')}>
           {/* 🔵 PART A: HYPONATREMIA MANAGEMENT */}
           <div className="partition-header partition-hypo">
             <span>{"Part A: Hyponatremia management (Na⁺ < 135 mEq/L)"}</span>
@@ -553,7 +558,7 @@ export default function ElectrolyteHub() {
         {/* ═══════════════════════════════════════
            TAB 2: POTASSIUM (K+)
       ════════════════════════════════════════ */}
-        <div id="tab-potassium" role="tabpanel" aria-labelledby="tab-btn-potassium" className="tab-panel">
+        <div id="tab-potassium" role="tabpanel" aria-labelledby="tab-btn-potassium" className={'tab-panel' + (activeTab === 'tab-potassium' ? ' active' : '')}>
           {/* 🔴 PART A: HYPERKALEMIA PROTOCOL */}
           <div className="partition-header partition-hyper">
             <span>{"Part A: Hyperkalemia management (K⁺ > 5.0 mEq/L)"}</span>
@@ -772,7 +777,7 @@ export default function ElectrolyteHub() {
         {/* ═══════════════════════════════════════
            TAB 3: METABOLIC ACIDOSIS
       ════════════════════════════════════════ */}
-        <div id="tab-acidosis" role="tabpanel" aria-labelledby="tab-btn-acidosis" className="tab-panel">
+        <div id="tab-acidosis" role="tabpanel" aria-labelledby="tab-btn-acidosis" className={'tab-panel' + (activeTab === 'tab-acidosis' ? ' active' : '')}>
           <div id="acid-alkalemia-alert" className="alert-box alert-danger" style={{ display: v.isAlkalemic ? "flex" : "none", marginBottom: "14px" }}>
             <span>
               <strong>CONTRAINDICATION ALERT (Alkalemia):</strong>
@@ -998,7 +1003,7 @@ export default function ElectrolyteHub() {
         {/* ═══════════════════════════════════════
            TAB 4: CALCIUM, MAGNESIUM & PHOSPHATE
       ════════════════════════════════════════ */}
-        <div id="tab-minerals" role="tabpanel" aria-labelledby="tab-btn-minerals" className="tab-panel">
+        <div id="tab-minerals" role="tabpanel" aria-labelledby="tab-btn-minerals" className={'tab-panel' + (activeTab === 'tab-minerals' ? ' active' : '')}>
           <div className="alert-box alert-danger" style={{ marginBottom: "16px" }}>
             <span>
               <strong>IFCC/IOF/EFLM 2026 & KDIGO Consensus:</strong>
@@ -1131,7 +1136,7 @@ export default function ElectrolyteHub() {
         {/* ═══════════════════════════════════════
            TAB 5: ACID-BASE, GAPS & EXCRETIONS
       ════════════════════════════════════════ */}
-        <div id="tab-gaps" role="tabpanel" aria-labelledby="tab-btn-gaps" className="tab-panel">
+        <div id="tab-gaps" role="tabpanel" aria-labelledby="tab-btn-gaps" className={'tab-panel' + (activeTab === 'tab-gaps' ? ' active' : '')}>
           <div className="grid-2">
             {/* Serum Anion Gap & Delta-Delta */}
             <div className="card">
@@ -1311,7 +1316,7 @@ export default function ElectrolyteHub() {
         {/* ═══════════════════════════════════════
            TAB 6: DIAGNOSTIC WORK-UP ENGINE
       ════════════════════════════════════════ */}
-        <div id="tab-workup" role="tabpanel" aria-labelledby="tab-btn-workup" className="tab-panel">
+        <div id="tab-workup" role="tabpanel" aria-labelledby="tab-btn-workup" className={'tab-panel' + (activeTab === 'tab-workup' ? ' active' : '')}>
           <div className="grid-2">
             {/* 1. Hyponatremia Wizard (Blue Theme) */}
             <div className="card" style={{ borderTop: "4px solid var(--signal-blue)" }}>

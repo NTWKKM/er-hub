@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
 import { PageShell } from '../../components/PageShell.jsx';
 import { BurnEngine } from '../../engines/burn-engine.js';
 import { TOOL_SCREEN_SHEETS } from './sheets.js';
@@ -159,7 +160,8 @@ export default function BurnManager() {
 
   const jumpToPainter = (e) => {
     e.preventDefault();
-    setOpenAcc((p) => ({ ...p, 'body-painter-section': true }));
+    // Open the painter before scrolling, so the scroll lands on its expanded height.
+    flushSync(() => setOpenAcc((p) => ({ ...p, 'body-painter-section': true })));
     const el = document.getElementById('body-painter-section');
     if (el && typeof el.scrollIntoView === 'function') el.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
@@ -299,7 +301,7 @@ export default function BurnManager() {
             {' '}
             {/* ═══════════════════════════════════════════════ */}
             <div className={'accordion-item sec-fluid' + (openAcc['sec-fluid'] ? ' open' : '')} id="sec-fluid">
-          <div className="accordion-header" role="button" tabIndex="0" aria-expanded="false" aria-expanded={openAcc['sec-fluid'] ? 'true' : 'false'} onClick={toggleAcc('sec-fluid')} onKeyDown={onAccKey('sec-fluid')}>
+          <div className="accordion-header" role="button" tabIndex="0" aria-expanded={openAcc['sec-fluid'] ? 'true' : 'false'} onClick={toggleAcc('sec-fluid')} onKeyDown={onAccKey('sec-fluid')}>
                 <div className="header-left-title">
                   <span>1. สารน้ำกู้ชีพ 24 ชั่วโมง (Fluid Resuscitation Schedule)</span>
                 </div>
@@ -457,7 +459,7 @@ export default function BurnManager() {
             {' '}
             {/* ═══════════════════════════════════════════════ */}
             <div className={'accordion-item sec-airway' + (openAcc['sec-airway'] ? ' open' : '')} id="sec-airway">
-          <div className="accordion-header" role="button" tabIndex="0" aria-expanded="false" aria-expanded={openAcc['sec-airway'] ? 'true' : 'false'} onClick={toggleAcc('sec-airway')} onKeyDown={onAccKey('sec-airway')}>
+          <div className="accordion-header" role="button" tabIndex="0" aria-expanded={openAcc['sec-airway'] ? 'true' : 'false'} onClick={toggleAcc('sec-airway')} onKeyDown={onAccKey('sec-airway')}>
                 <div className="header-left-title">
                   <span>2. ประเมินทางเดินหายใจและการสูดดมควัน (Inhalation Injury & Airway Matrix)</span>
                 </div>
@@ -617,7 +619,7 @@ export default function BurnManager() {
             {' '}
             {/* ═══════════════════════════════════════════════ */}
             <div className={'accordion-item sec-toxico' + (openAcc['sec-toxico'] ? ' open' : '')} id="sec-toxico">
-          <div className="accordion-header" role="button" tabIndex="0" aria-expanded="false" aria-expanded={openAcc['sec-toxico'] ? 'true' : 'false'} onClick={toggleAcc('sec-toxico')} onKeyDown={onAccKey('sec-toxico')}>
+          <div className="accordion-header" role="button" tabIndex="0" aria-expanded={openAcc['sec-toxico'] ? 'true' : 'false'} onClick={toggleAcc('sec-toxico')} onKeyDown={onAccKey('sec-toxico')}>
                 <div className="header-left-title">
                   <span>3. พิษจากควันไฟ: Carbon Monoxide (CO) & Cyanide (CN)</span>
                 </div>
@@ -801,7 +803,7 @@ export default function BurnManager() {
             {' '}
             {/* ═══════════════════════════════════════════════ */}
             <div className={'accordion-item sec-escharotomy' + (openAcc['sec-escharotomy'] ? ' open' : '')} id="sec-escharotomy">
-          <div className="accordion-header" role="button" tabIndex="0" aria-expanded="false" aria-expanded={openAcc['sec-escharotomy'] ? 'true' : 'false'} onClick={toggleAcc('sec-escharotomy')} onKeyDown={onAccKey('sec-escharotomy')}>
+          <div className="accordion-header" role="button" tabIndex="0" aria-expanded={openAcc['sec-escharotomy'] ? 'true' : 'false'} onClick={toggleAcc('sec-escharotomy')} onKeyDown={onAccKey('sec-escharotomy')}>
                 <div className="header-left-title">
                   <span>4. แผลไหม้รอบส่วน, การผ่าตัด Escharotomy & เกณฑ์ส่งต่อ ABA (Referral Criteria)</span>
                 </div>
@@ -876,7 +878,7 @@ export default function BurnManager() {
             {' '}
             {/* ═══════════════════════════════════════════════ */}
             <div className={'accordion-item sec-painter body-painter-section' + (openAcc['body-painter-section'] ? ' open' : '')} id="body-painter-section">
-          <div className="accordion-header" role="button" tabIndex="0" aria-expanded="false" aria-expanded={openAcc['body-painter-section'] ? 'true' : 'false'} onClick={toggleAcc('body-painter-section')} onKeyDown={onAccKey('body-painter-section')}>
+          <div className="accordion-header" role="button" tabIndex="0" aria-expanded={openAcc['body-painter-section'] ? 'true' : 'false'} onClick={toggleAcc('body-painter-section')} onKeyDown={onAccKey('body-painter-section')}>
                 <div className="header-left-title">
                   <span>5. แผนผังระบายแผลคำนวณ % TBSA (Interactive Lund & Browder Painter)</span>
                 </div>

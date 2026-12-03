@@ -145,3 +145,61 @@ describe('rt-PA print-guard CSS', () => {
     assert.match(css, /@media print[\s\S]*is-print-unauthorized[\s\S]*display:\s*none/);
   });
 });
+
+describe('Electrolyte Hub module tabs', () => {
+  test('each tab button shows its own panel and marks itself selected', async () => {
+    const w = await load('tools/electrolyte-hub.html');
+    const ids = ['sodium', 'potassium', 'acidosis', 'minerals', 'gaps', 'workup'];
+    for (const id of ids) {
+      click($(w, 'tab-btn-' + id));
+      await flush();
+      ids.forEach((other) => {
+        const on = other === id;
+        assert.equal($(w, 'tab-' + other).classList.contains('active'), on, `panel ${other} when ${id} chosen`);
+        assert.equal($(w, 'tab-btn-' + other).getAttribute('aria-selected'), on ? 'true' : 'false');
+      });
+    }
+  });
+});
+
+describe('Score Hub same-score bands', () => {
+  test('pressing NEWS2 RR ≤ 8 highlights that band only, not ≥ 25 (also +3)', async () => {
+    const w = await load('tools/score-hub.html');
+    const btns = [...w.document.querySelectorAll('.choice-btn[data-field="news-rr"][data-val="3"]')];
+    assert.equal(btns.length, 2);
+    click(btns[0]);
+    await flush();
+    assert.ok(btns[0].classList.contains('selected'));
+    assert.ok(!btns[1].classList.contains('selected'));
+    assert.equal($(w, 'news-rr').value, '3');
+    click(btns[1]);
+    await flush();
+    assert.ok(!btns[0].classList.contains('selected'));
+    assert.ok(btns[1].classList.contains('selected'));
+  });
+});
+
+describe('Electrolyte Hub print timestamp', () => {
+  test('the worksheet time is in the DOM when the print dialog opens', async () => {
+    const w = await load('tools/electrolyte-hub.html');
+    let atPrint = null;
+    w.print = () => { atPrint = $(w, 'p-time-disp').textContent; };
+    click($(w, 'btn-print'));
+    assert.ok(atPrint && atPrint !== '--', `printed time was ${atPrint}`);
+  });
+});
+
+describe('Electrolyte Hub invalid K⁺ / Mg²⁺', () => {
+  test('K⁺ 0 and Mg²⁺ −1 keep the page up and order nothing', async () => {
+    const { computeElectrolyteView, INITIAL_ELECTROLYTE_FIELDS: base } = await import('../src/pages/tools/electrolyteHubModel.js');
+    const k0 = computeElectrolyteView({ ...base, k: '0' });
+    assert.equal(k0.kInvalid, true);
+    assert.doesNotMatch(k0.printOrdersHtml, /KCl \d/);
+    assert.match(k0.kAlertHtml, /NOT CALCULATED/);
+    const mgNeg = computeElectrolyteView({ ...base, mg: '-1' });
+    assert.doesNotMatch(mgNeg.printOrdersHtml, /Magnesium:/);
+    assert.match(mgNeg.mgDesc, /not valid/);
+    // a real low K⁺ still gets its KCl order
+    assert.match(computeElectrolyteView({ ...base, k: '3.0' }).printOrdersHtml, /KCl \d/);
+  });
+});

@@ -344,11 +344,12 @@ export function computeAbxView(s) {
     } else {
       rxNoteText = ABX_ENGINE.formatPrescriptionNote({
         patient: {
-          age: s.age,
+          // Parsed numbers, as the legacy page passed them (not the raw field text).
+          age,
           sex: s.sex,
-          weightKg: s.weight,
-          heightCm: s.height,
-          scr: s.scr,
+          weightKg: weight,
+          heightCm: height,
+          scr,
           rrt: s.rrt,
           weightType: calc.weightType || s.weightBasis,
         },
