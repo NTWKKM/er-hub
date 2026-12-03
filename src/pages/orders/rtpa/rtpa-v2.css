@@ -1,0 +1,611 @@
+:root {
+            /* rt-PA worksheet tones: slate canvas, card edge and the dose-line accents */
+            --rtpa-canvas: #ECECEE;
+            --rtpa-card-edge: #D8D8DC;
+            --rtpa-total-bg: #FEF08A;
+            --rtpa-push: #0066CC;
+            --rtpa-drip: #187C2B;
+            --rtpa-dose-edge: #C9C6B8;
+            --rtpa-dose-ink: #55524B;
+        }
+        /* ══ Design Theme & Palette (Modern Apple / iPadOS Slate: Neutral Cool Gray Canvas & Elevated White Card) ══ */
+        body {
+            background-color: var(--rtpa-canvas);
+        }
+
+        .container {
+            background-color: var(--color-surface);
+            border-radius: 12px;
+            border: 1px solid var(--rtpa-card-edge);
+            box-shadow: 0 4px 20px color-mix(in oklch, var(--color-ink) 7%, transparent), 0 1px 3px color-mix(in oklch, var(--color-ink) 4%, transparent);
+        }
+
+        /* Realistic Order Sheet with elevated white paper styling on screen */
+        #print-area {
+            background: var(--color-surface);
+            border: 1px solid var(--rtpa-card-edge);
+            border-radius: 8px;
+            box-shadow: 0 10px 30px color-mix(in oklch, var(--color-ink) 8%, transparent), 0 2px 8px color-mix(in oklch, var(--color-ink) 4%, transparent);
+            padding: var(--space-lg);
+            margin: var(--space-md) auto;
+            box-sizing: border-box;
+        }
+
+        /* Table Grid Borders & Selector Arithmetic: clean uniform 1px grid */
+        .grid-header:nth-child(5n) {
+            border-right: none;
+        }
+
+        .grid-cell:nth-child(5n) {
+            border-right: none;
+        }
+
+        .order-grid-5col > .grid-cell:nth-child(n+11) {
+            border-bottom: none;
+        }
+
+        /* Keyboard navigation ergonomics */
+        button:focus-visible,
+        input:focus-visible,
+        select:focus-visible,
+        .regimen-card:focus-visible,
+        .btn:focus-visible,
+        details summary:focus-visible {
+            outline: 2px solid var(--stroke-primary) !important;
+            outline-offset: 2px !important;
+        }
+
+        .reference-card {
+            background: var(--color-paper) !important;
+            border: 1px solid var(--color-paper-3) !important;
+        }
+
+        /* ══ rt-PA V2 Unified Layout ══ */
+        .patient-section {
+            background: var(--color-paper);
+            border: 1px solid var(--color-rule-soft);
+            border-radius: 8px;
+            padding: 10px var(--space-md);
+            margin-bottom: var(--space-md);
+        }
+
+        .patient-section .patient-fields-grid {
+            display: flex;
+            align-items: center;
+            gap: var(--space-md);
+            flex-wrap: wrap;
+        }
+
+        .patient-fields-grid .input-item.inline-input-group {
+            display: flex;
+            flex-direction: row;
+            align-items: center;
+            gap: var(--space-xs);
+            flex: 1 1 200px;
+            margin: 0;
+        }
+
+        .patient-fields-grid .input-item label {
+            white-space: nowrap;
+            flex-shrink: 0;
+            width: auto;
+            text-align: left;
+            padding: 0;
+            margin: 0;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--graphite);
+        }
+
+        .patient-fields-grid .input-item input:not([type="checkbox"]) {
+            width: 100%;
+            min-width: 80px;
+            height: 38px;
+            padding: var(--space-xs) 10px;
+            border: 1px solid var(--rule);
+            border-radius: 6px;
+            background: var(--color-surface);
+            font-size: 14px;
+            font-family: inherit;
+            box-sizing: border-box;
+            flex: 1;
+        }
+
+        .patient-fields-grid .input-item input:not([type="checkbox"]):focus {
+            border-color: var(--stroke-primary);
+            box-shadow: 0 0 0 3px color-mix(in oklab, var(--color-accent) 15%, transparent);
+            outline: none;
+        }
+
+        .time-check-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            height: 38px;
+            flex-shrink: 0;
+        }
+
+        .time-checkbox-label {
+            display: inline-flex;
+            align-items: center;
+            gap: var(--space-xs);
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--ink);
+            cursor: pointer;
+            user-select: none;
+            margin: 0;
+            padding: var(--space-2xs) var(--space-3xs);
+            white-space: nowrap;
+            transition: color 150ms ease;
+        }
+
+        .time-checkbox-label:hover {
+            color: var(--stroke-primary);
+        }
+
+        .time-checkbox-label input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            margin: 0;
+            cursor: pointer;
+            accent-color: var(--stroke-primary);
+            flex-shrink: 0;
+        }
+
+        /* Segmented Regimen Selector */
+        .regimen-selector {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: var(--space-sm);
+            margin-bottom: 20px;
+        }
+
+        .regimen-card {
+            border: 2px solid var(--rtpa-dose-edge);
+            border-radius: 8px;
+            padding: 10px 14px;
+            background: var(--color-surface);
+            cursor: pointer;
+            transition: background-color 180ms ease, border-color 180ms ease, color 180ms ease, box-shadow 180ms ease;
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+            user-select: none;
+            position: relative;
+        }
+
+        .regimen-card input[type="radio"] {
+            position: absolute;
+            opacity: 0;
+            width: 0;
+            height: 0;
+            pointer-events: none;
+        }
+
+        .regimen-card,
+        .regimen-card:focus,
+        .regimen-card:focus-within {
+            outline: none;
+        }
+
+        .regimen-card:has(input:focus-visible),
+        .regimen-card:focus-visible {
+            outline: 2px solid var(--stroke-hover);
+            outline-offset: 2px;
+        }
+
+        .regimen-card:hover {
+            border-color: var(--color-rule);
+            background: var(--color-paper);
+        }
+
+        .regimen-card.active {
+            border: 2px solid var(--stroke-primary);
+            background: var(--stroke-primary);
+            box-shadow: 0 4px 12px color-mix(in oklab, var(--color-accent) 25%, transparent);
+            outline: none;
+        }
+
+        .regimen-card .title {
+            font-size: 15px;
+            font-weight: 700;
+            color: var(--rtpa-dose-ink);
+        }
+
+        .regimen-card.active .title {
+            color: var(--color-on-fill);
+        }
+
+        .regimen-card .subtitle {
+            font-size: 12px;
+            line-height: 1.35;
+            color: var(--rtpa-dose-ink);
+            opacity: 0.85;
+        }
+
+        .regimen-card.active .subtitle {
+            color: color-mix(in oklch, var(--color-on-fill) 90%, transparent);
+            opacity: 1;
+        }
+
+        .micro-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: var(--space-2xs);
+            padding: var(--space-3xs) 7px;
+            font-size: 11px;
+            font-weight: 600;
+            border-radius: 12px;
+            background-color: var(--clin-danger-bg);
+            color: var(--clin-danger);
+            border: 1px solid var(--clin-danger-edge);
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.2s ease-in-out, visibility 0.2s ease-in-out;
+            white-space: nowrap;
+        }
+
+        .micro-badge.visible {
+            opacity: 1;
+            visibility: visible;
+            animation: fadeInBadge 0.15s ease-out forwards;
+        }
+
+        @keyframes fadeInBadge {
+            from {
+                opacity: 0;
+            }
+            to {
+                opacity: 1;
+            }
+        }
+
+        @keyframes microBadgeFadeIn {
+            from {
+                opacity: 0;
+            }
+            to {
+                opacity: 1;
+            }
+        }
+
+        /* Minimal Single-Line Live Dose with Clinical Color Coding (Data Input Section) */
+        .live-dose-line {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: var(--space-xs) 14px;
+            background-color: var(--color-surface);
+            border: 1px solid var(--color-rule-soft);
+            border-radius: 6px;
+            padding: var(--space-xs) 14px;
+            margin-top: var(--space-2xs);
+            margin-bottom: var(--space-sm);
+            font-size: 14.5px;
+            color: var(--color-ink-2);
+            font-variant-numeric: tabular-nums;
+            animation: fadeInBadge 0.15s ease-out;
+        }
+
+        .live-dose-item,
+        .hud-metric {
+            display: inline-flex;
+            align-items: center;
+            white-space: nowrap;
+            transition: opacity 0.2s ease, filter 0.2s ease;
+        }
+
+        .live-dose-item.disabled,
+        .hud-metric.disabled {
+            opacity: 0.35;
+            filter: grayscale(1);
+            pointer-events: none;
+        }
+
+        .live-dose-text {
+            display: inline-flex;
+            align-items: center;
+            white-space: nowrap;
+            gap: var(--space-2xs);
+        }
+
+        .live-dose-eq {
+            margin: 0 var(--space-3xs);
+            color: var(--color-muted);
+            font-weight: 500;
+        }
+
+        .live-dose-unit {
+            font-size: 13.5px;
+            color: var(--rtpa-dose-ink);
+            font-weight: normal;
+        }
+
+        .live-dose-sep {
+            color: var(--color-rule);
+            font-weight: 300;
+            margin: 0 var(--space-2xs);
+        }
+
+        .live-dose-total-label {
+            font-weight: 600;
+            color: var(--color-ink);
+        }
+
+        .live-dose-push-label {
+            font-weight: 600;
+            color: var(--stroke-hover);
+        }
+
+        .live-dose-drip-label {
+            font-weight: 600;
+            color: var(--clin-ok);
+        }
+
+        .live-dose-val,
+        .hud-value {
+            font-weight: 800;
+            font-size: 16px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            line-height: 1.2;
+            transition: opacity 0.15s ease-out;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .live-dose-val.total,
+        .hud-value-total {
+            color: var(--color-ink);
+            background-color: var(--rtpa-total-bg);
+            border: 1px solid var(--clin-warn-tint);
+            padding: 1px 6px;
+            border-radius: 4px;
+        }
+
+        .live-dose-val.push,
+        .hud-value-push {
+            color: var(--rtpa-push);
+        }
+
+        .live-dose-val.drip,
+        .hud-value-drip {
+            color: var(--rtpa-drip);
+        }
+
+        .live-dose-val.animate-fade,
+        .hud-value.animate-fade {
+            animation: fadeInValue 0.15s ease-out;
+        }
+
+        @keyframes fadeInValue {
+            from {
+                opacity: 0.35;
+                transform: translateY(-1px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .visually-hidden {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            padding: 0;
+            margin: -1px;
+            overflow: hidden;
+            clip: rect(0, 0, 0, 0);
+            white-space: nowrap;
+            border: 0;
+        }
+
+        .btn-calculate {
+            width: 100%;
+            height: 48px;
+            font-size: 16px;
+            font-weight: bold;
+            margin-bottom: 10px;
+            background-color: var(--stroke-primary);
+            color: var(--color-on-fill);
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background-color 0.2s, box-shadow 0.2s;
+            box-shadow: 0 2px 6px color-mix(in oklab, var(--color-accent) 20%, transparent);
+        }
+
+        .btn-calculate:hover {
+            background-color: var(--color-accent-mid);
+            box-shadow: 0 4px 12px color-mix(in oklab, var(--color-accent) 30%, transparent);
+        }
+
+        .blank-btn-row {
+            display: flex;
+            gap: 10px;
+            width: 100%;
+            margin-bottom: 10px;
+        }
+
+        .btn-blank-order {
+            flex: 3;
+            height: 44px;
+            font-size: 15px;
+            font-weight: bold;
+            background-color: var(--color-accent) !important;
+            color: var(--color-on-fill) !important;
+            border: none !important;
+            border-radius: 8px;
+            cursor: pointer;
+            margin: 0 !important;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background-color 0.2s;
+        }
+
+        .btn-blank-order:hover {
+            background-color: var(--color-accent-deep) !important;
+        }
+
+        .btn-blank-nihss {
+            flex: 1;
+            height: 44px;
+            font-size: 14px;
+            font-weight: bold;
+            background-color: var(--color-accent-mid) !important;
+            color: var(--color-on-fill) !important;
+            border: none !important;
+            border-radius: 8px;
+            cursor: pointer;
+            margin: 0 !important;
+            white-space: nowrap;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background-color 0.2s;
+        }
+
+        .btn-blank-nihss:hover {
+            background-color: var(--color-focus) !important;
+        }
+
+        .btn-clear-red {
+            width: 100%;
+            height: 44px;
+            font-size: 15px;
+            font-weight: bold;
+            background-color: var(--color-surface) !important;
+            color: var(--clin-danger) !important;
+            border: 1.5px solid var(--clin-danger) !important;
+            border-radius: 8px;
+            cursor: pointer;
+            margin-top: 0 !important;
+            margin-bottom: var(--space-md) !important;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background-color 0.2s;
+        }
+
+        .btn-clear-red:hover {
+            background-color: var(--clin-danger) !important;
+        }
+
+        @media (max-width: 600px) {
+            .regimen-selector {
+                grid-template-columns: 1fr;
+            }
+
+            .patient-section .patient-fields-grid {
+                flex-direction: column;
+                align-items: stretch;
+                gap: 10px;
+            }
+
+            .patient-fields-grid .input-item.inline-input-group {
+                flex: none;
+            }
+
+            .time-check-item {
+                height: auto;
+                padding-top: var(--space-2xs);
+            }
+
+            .live-dose-line {
+                display: grid;
+                grid-template-columns: repeat(3, 1fr);
+                gap: var(--space-2xs);
+                padding: var(--space-xs) 6px;
+                text-align: center;
+            }
+
+            .live-dose-sep {
+                display: none;
+            }
+
+            .live-dose-item,
+            .hud-metric {
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                justify-content: center;
+                gap: 1px;
+            }
+
+            .live-dose-total-label,
+            .live-dose-push-label,
+            .live-dose-drip-label {
+                font-size: 11.5px;
+                white-space: nowrap;
+            }
+
+            .stroke-print-header {
+                padding-left: 55px;
+            }
+        }
+
+
+        @media print {
+            body,
+            .container,
+            .form-container,
+            .results-container {
+                background: transparent !important;
+                border: none !important;
+                box-shadow: none !important;
+                padding: 0 !important;
+                margin: 0 auto !important;
+            }
+
+            #print-area {
+                background: transparent !important;
+                border: none !important;
+                box-shadow: none !important;
+                width: 195mm !important;
+                margin: 0 auto !important;
+                padding: 3mm 0 !important;
+                box-sizing: border-box !important;
+            }
+
+            .grid-header {
+                background: transparent !important;
+                background-color: transparent !important;
+            }
+
+            .grid-header:nth-child(5n) {
+                border-right: none !important;
+            }
+
+            .grid-cell:nth-child(5n) {
+                border-right: none !important;
+            }
+
+            .order-grid-5col > .grid-cell:nth-child(n+11) {
+                border-bottom: none !important;
+            }
+
+            .order-row-spacer {
+                height: 11.5em !important;
+            }
+
+        }
+            [hidden] { display: none !important; }
+
+        /* Post-thrombolysis rescue tips */
+        .rescue-tips { margin-top: var(--space-sm); }
+        .btn-rescue-tips { width: 100%; min-height: 40px; padding: var(--space-xs) var(--space-sm); border: 1px solid var(--color-rule); border-radius: 8px; background: var(--color-paper); color: var(--color-ink); font-size: 14px; font-weight: 600; text-align: left; cursor: pointer; white-space: nowrap; transition: background-color 0.15s ease, border-color 0.15s ease; }
+        .btn-rescue-tips:hover { background: var(--color-paper-2); border-color: var(--color-muted); }
+        .btn-rescue-tips:focus-visible, .btn-rescue-close:focus-visible { outline: 2px solid var(--color-ink); outline-offset: 2px; }
+        .rescue-tips-pop { width: calc(100% - 32px); max-width: 560px; max-height: min(80vh, 720px); overflow-y: auto; margin: auto; padding: var(--space-md) 20px; border: 1px solid var(--color-rule); border-radius: 8px; background: var(--color-surface); color: var(--color-ink); font-size: 14px; line-height: 1.5; }
+        .rescue-tips-head { display: flex; justify-content: space-between; align-items: center; gap: var(--space-sm); margin-bottom: var(--space-xs); }
+        .rescue-tips-pop h2 { font-size: 18px; margin: 0; text-wrap: balance; }
+        .rescue-tips-pop h3 { font-size: 15px; margin: var(--space-sm) 0 var(--space-2xs); }
+        .rescue-tips-pop ol { margin: 0; padding-left: 20px; display: grid; gap: var(--space-2xs); }
+        .rescue-tips-src { margin-top: var(--space-sm); font-size: 12px; color: var(--color-muted); }
+        .btn-rescue-close { min-height: 32px; padding: var(--space-2xs) var(--space-sm); border: 1px solid var(--color-rule); border-radius: 6px; background: var(--color-surface); cursor: pointer; font-weight: 600; }
+        .btn-rescue-close:hover { border-color: var(--color-muted); }
+        @media print { .rescue-tips { display: none !important; } }

@@ -157,8 +157,9 @@ export default function NstemiV2() {
                   <div className="patient-header-row">
                     <h3>1. ข้อมูลผู้ป่วย (Patient Information)</h3>
                     <label style={{ fontSize: "12px", fontWeight: "normal", color: "var(--graphite)", cursor: "pointer", display: "flex", alignItems: "center", gap: "4px" }}>
+                      {' '}
                       <input type="checkbox" id="use-current-time" checked={f.useTime} onChange={set('useTime')} />
-                      {' '}บันทึกเวลาปัจจุบัน (Use Current Time)
+                      {' '}บันทึกเวลาปัจจุบัน (Use Current Time){' '}
                     </label>
                   </div>
                   <div className="patient-fields">
@@ -217,7 +218,7 @@ export default function NstemiV2() {
                         {' '}
                         <label className="gender-radio">
                           <input type="radio" name="asa-allergy" value="yes" checked={f.asaAllergy === 'yes'} onChange={set('asaAllergy')} />
-                          {' '}มี
+                          {' '}มี{' '}
                         </label>
                       </div>
                     </div>
@@ -228,9 +229,11 @@ export default function NstemiV2() {
                       <strong style={{ fontSize: "13px" }}>hs-Troponin I (ng/L)</strong>
                       {' '}
                       <label className="flag-label" style={{ fontWeight: "normal", margin: "0" }}>
+                        {' '}
                         <input type="checkbox" id="troponin-from-rphch" checked={f.fromRpc} onChange={set('fromRpc')} />
                         {' '}เจาะ Troponin จาก รพช. แล้ว{' '}
                         <small style={{ color: "var(--color-muted)" }}>(ไม่ต้องเจาะซ้ำ)</small>
+                        {' '}
                       </label>
                     </div>
                     <div className="troponin-inputs">
@@ -275,30 +278,36 @@ export default function NstemiV2() {
                     </div>
                     <div style={{ margin: "12px 0 10px" }}>
                       <label className="flag-label">
+                        {' '}
                         <input type="checkbox" id="cardiac-arrest" checked={f.cardiacArrest} onChange={set('cardiacArrest')} />
                         {' '}
                         <span>
                           Cardiac arrest at admission{' '}
                           <strong>(+39)</strong>
                         </span>
+                        {' '}
                       </label>
                       {' '}
                       <label className="flag-label">
+                        {' '}
                         <input type="checkbox" id="st-deviation" checked={f.stDeviation} onChange={set('stDeviation')} />
                         {' '}
                         <span>
                           ST segment deviation{' '}
                           <strong>(+28)</strong>
                         </span>
+                        {' '}
                       </label>
                       {' '}
                       <label className="flag-label">
+                        {' '}
                         <input type="checkbox" id="elevated-markers" checked={f.elevatedMarkers} onChange={set('elevatedMarkers')} />
                         {' '}
                         <span>
                           Elevated cardiac markers{' '}
                           <strong>(+14)</strong>
                         </span>
+                        {' '}
                       </label>
                     </div>
                   </div>
@@ -307,6 +316,7 @@ export default function NstemiV2() {
                     <h3>Killip Class:</h3>
                     <div className="killip-group-vertical">
                       <label title="ไม่มีภาวะหัวใจล้มเหลว (No HF)">
+                        {' '}
                         <input type="radio" name="killip" value="1" checked={f.killip === '1'} onChange={set('killip')} />
                         {' '}
                         <span>
@@ -315,9 +325,11 @@ export default function NstemiV2() {
                           <small style={{ color: "var(--color-muted)" }}>(+0)</small>
                           {' '}— No HF
                         </span>
+                        {' '}
                       </label>
                       {' '}
                       <label title="ฟังปอดมี crepitation < 1/2 ปอด หรือมีเสียง S3 gallop">
+                        {' '}
                         <input type="radio" name="killip" value="2" checked={f.killip === '2'} onChange={set('killip')} />
                         {' '}
                         <span>
@@ -326,9 +338,11 @@ export default function NstemiV2() {
                           <small style={{ color: "var(--color-muted)" }}>(+20)</small>
                           {' '}— Mild HF
                         </span>
+                        {' '}
                       </label>
                       {' '}
                       <label title="ภาวะน้ำท่วมปอดเฉียบพลัน (Frank pulmonary edema, crepitation > 1/2 ปอด)">
+                        {' '}
                         <input type="radio" name="killip" value="3" checked={f.killip === '3'} onChange={set('killip')} />
                         {' '}
                         <span>
@@ -337,9 +351,11 @@ export default function NstemiV2() {
                           <small style={{ color: "var(--color-muted)" }}>(+39)</small>
                           {' '}— Pulm Edema
                         </span>
+                        {' '}
                       </label>
                       {' '}
                       <label title="ช็อกจากการทำงานของหัวใจล้มเหลว (Cardiogenic shock, SBP < 90 mmHg)">
+                        {' '}
                         <input type="radio" name="killip" value="4" checked={f.killip === '4'} onChange={set('killip')} />
                         {' '}
                         <span>
@@ -348,6 +364,7 @@ export default function NstemiV2() {
                           <small style={{ color: "var(--color-muted)" }}>(+59)</small>
                           {' '}— Cardiogenic Shock
                         </span>
+                        {' '}
                       </label>
                     </div>
                   </div>
@@ -519,6 +536,7 @@ export default function NstemiV2() {
                   <div style={{ fontSize: "12px", display: "flex", flexDirection: "column", gap: "6px" }}>
                     <div style={{ paddingBottom: "6px", borderBottom: "1px solid var(--color-rule-soft)" }}>
                       <label className="ac-radio-label" style={{ margin: "0" }}>
+                        {' '}
                         <input type="checkbox" id="dapt-asa" checked={f.daptAsa} onChange={set('daptAsa')} />
                         <div>
                           <strong style={{ color: "var(--cardiac-primary)" }}>ASA 300 mg chew stat</strong>
@@ -528,6 +546,7 @@ export default function NstemiV2() {
                       </label>
                     </div>
                     <label className="ac-radio-label">
+                      {' '}
                       <input type="radio" name="dapt-p2y12" value="hold" checked={f.p2y12 === 'hold'} onChange={set('p2y12')} />
                       <div>
                         <strong>ไม่โหลด P2Y12 / Hold to Cath Lab</strong>
@@ -536,6 +555,7 @@ export default function NstemiV2() {
                     </label>
                     {' '}
                     <label className="ac-radio-label">
+                      {' '}
                       <input type="radio" name="dapt-p2y12" value="clopi300" checked={f.p2y12 === 'clopi300'} onChange={set('p2y12')} />
                       <div>
                         <strong>Clopidogrel 300 mg</strong>
@@ -545,6 +565,7 @@ export default function NstemiV2() {
                     </label>
                     {' '}
                     <label className="ac-radio-label">
+                      {' '}
                       <input type="radio" name="dapt-p2y12" value="clopi600" checked={f.p2y12 === 'clopi600'} onChange={set('p2y12')} />
                       <div>
                         <strong>Clopidogrel 600 mg</strong>
@@ -554,6 +575,7 @@ export default function NstemiV2() {
                     </label>
                     {' '}
                     <label className="ac-radio-label">
+                      {' '}
                       <input type="radio" name="dapt-p2y12" value="tiga180" checked={f.p2y12 === 'tiga180'} onChange={set('p2y12')} />
                       <div>
                         <strong>Ticagrelor 180 mg</strong>
@@ -563,6 +585,7 @@ export default function NstemiV2() {
                     </label>
                     {' '}
                     <label className="ac-radio-label">
+                      {' '}
                       <input type="radio" name="dapt-p2y12" value="prasa60" checked={f.p2y12 === 'prasa60'} onChange={set('p2y12')} />
                       <div>
                         <strong style={{ color: "var(--cardiac-primary)" }}>Prasugrel 60 mg</strong>
@@ -583,6 +606,7 @@ export default function NstemiV2() {
                     </div>
                     <div style={{ fontSize: "12px", display: "flex", flexDirection: "column", gap: "6px" }}>
                       <label id="ac-label-fonda" className={ac.fonda.labelClass}>
+                        {' '}
                         <input type="radio" id="ac-radio-fonda" name="anticoag-choice" value='fonda' checked={f.anticoag === 'fonda'} onChange={chooseAc('fonda')} onClick={acClick('fonda')} />
                         <div>
                           <strong style={{ color: "var(--cardiac-primary)" }}>Fondaparinux 2.5 mg SC OD</strong>
@@ -595,6 +619,7 @@ export default function NstemiV2() {
                       </label>
                       {' '}
                       <label id="ac-label-enox" className={ac.enox.labelClass}>
+                        {' '}
                         <input type="radio" id="ac-radio-enox" name="anticoag-choice" value='enox' checked={f.anticoag === 'enox'} onChange={chooseAc('enox')} onClick={acClick('enox')} />
                         <div style={{ width: "100%" }}>
                           <strong id="ac-enox-text" style={{ color: "var(--cardiac-primary)" }}>{enoxText}</strong>
@@ -618,6 +643,7 @@ export default function NstemiV2() {
                       </label>
                       {' '}
                       <label id="ac-label-hep" className={ac.hep.labelClass}>
+                        {' '}
                         <input type="radio" id="ac-radio-hep" name="anticoag-choice" value='hep' checked={f.anticoag === 'hep'} onChange={chooseAc('hep')} onClick={acClick('hep')} />
                         <div>
                           <strong style={{ color: "var(--cardiac-primary)" }}>Heparin IV drip</strong>
@@ -725,11 +751,11 @@ export default function NstemiV2() {
                     <div className="order-blank-space"></div>
                     <div className="print-signature-block">
                       <small style={{ color: "var(--color-muted)", fontSize: "9px" }}>
-                        Version: 2.1.2
+                        {' '}Version: 2.1.2
                         <br />
                         2025 ACC/AHA ACS
                         <br />
-                        2023 ESC NSTEMI Guideline
+                        2023 ESC NSTEMI Guideline{' '}
                       </small>
                     </div>
                   </div>
@@ -819,6 +845,7 @@ export default function NstemiV2() {
               </div>
             </div>
           </div>
+          {' '}
           {' '}
           {' '}
           {' '}
