@@ -50,6 +50,4 @@ const ANTIVENOM = {
     }
 };
 
-if (typeof module !== 'undefined' && module.exports) {
-    module.exports = { ANTIVENOM };
-}
+export { ANTIVENOM };

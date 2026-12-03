@@ -1,6 +1,6 @@
-const { test, describe } = require('node:test');
-const assert = require('node:assert/strict');
-const { CLINICAL_ENGINE } = require('../shared/clinical-engine.js');
+import { test, describe } from 'vitest';
+import assert from 'node:assert/strict';
+import { CLINICAL_ENGINE } from '../src/engines/clinical-engine.js';
 
 describe('CLINICAL_ENGINE.calcEGFR_CKD_EPI_2021', () => {
   test('male, age 60, Scr 1.0 → 86 (matches anticoag-engine parity)', () => {

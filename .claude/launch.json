@@ -1,0 +1,17 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "er-hub-dev",
+      "runtimeExecutable": "pnpm",
+      "runtimeArgs": ["dev", "--port", "5173", "--strictPort", "--host", "127.0.0.1"],
+      "port": 5173
+    },
+    {
+      "name": "er-hub-preview",
+      "runtimeExecutable": "pnpm",
+      "runtimeArgs": ["preview", "--port", "4173", "--strictPort", "--host", "127.0.0.1"],
+      "port": 4173
+    }
+  ]
+}

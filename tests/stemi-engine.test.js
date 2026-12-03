@@ -1,6 +1,6 @@
-const { test, describe } = require('node:test');
-const assert = require('node:assert/strict');
-const { STEMI_ENGINE } = require('../shared/stemi-engine.js');
+import { test, describe } from 'vitest';
+import assert from 'node:assert/strict';
+import { STEMI_ENGINE } from '../src/engines/stemi-engine.js';
 
 describe('STEMI TNK Dosing Engine', () => {
     test('invalid inputs return null', () => {

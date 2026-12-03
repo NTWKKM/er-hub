@@ -965,6 +965,4 @@ const ELECTROLYTE_ENGINE = {
     }
 };
 
-if (typeof module !== 'undefined' && module.exports) {
-    module.exports = { ELECTROLYTE_ENGINE };
-}
+export { ELECTROLYTE_ENGINE };

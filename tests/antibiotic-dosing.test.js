@@ -14,9 +14,9 @@
  * - Inker LA, Eneanya ND, Coresh J, et al. NEJM 2021; 385:1737-1749.
  */
 
-const { describe, test, it } = require('node:test');
-const assert = require('node:assert/strict');
-const ABX_ENGINE = require('../shared/abx-engine.js');
+import { describe, test, it } from 'vitest';
+import assert from 'node:assert/strict';
+import ABX_ENGINE from '../src/engines/abx-engine.js';
 
 // ============================================================================
 // TIER 1: ANTHROPOMETRICS & DUAL RENAL CALCULATION ENGINE

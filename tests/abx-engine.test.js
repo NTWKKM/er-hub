@@ -1,6 +1,6 @@
-const { describe, test } = require('node:test');
-const assert = require('node:assert');
-const ABX_ENGINE = require('../shared/abx-engine');
+import { describe, test } from 'vitest';
+import assert from 'node:assert';
+import ABX_ENGINE from '../src/engines/abx-engine.js';
 
 describe('ABX_ENGINE Anthropometrics', () => {
     test('calcIBW for Male', () => {

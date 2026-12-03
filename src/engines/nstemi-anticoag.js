@@ -4,6 +4,8 @@
  * Doses come from clinical-engine.js; the pages own selection, override and layout.
  */
 
+import { CLINICAL_ENGINE } from './clinical-engine.js';
+
 const NSTEMI_ANTICOAG = {
     FONDA_MIN_EGFR: 30,   // Avoid fondaparinux when eGFR < 30 (product label CrCl < 30; physician decision, ADR-40)
     ENOX_MIN_EGFR: 15,
@@ -142,6 +144,4 @@ const NSTEMI_ANTICOAG = {
     }
 };
 
-if (typeof module !== 'undefined' && module.exports) {
-    module.exports = { NSTEMI_ANTICOAG };
-}
+export { NSTEMI_ANTICOAG };

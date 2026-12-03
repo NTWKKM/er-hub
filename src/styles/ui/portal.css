@@ -5,7 +5,6 @@
 /* Hallmark · waive 49b · long clinical titles (MgSO4, TB) wrap to two lines only at 320px · a drug or protocol name is never truncated or ellipsised */
 /* Hallmark · dropped #prototype-toggle, #prototype-content · the Prototype section stays, set apart at the foot but always open, so unfinished work is separate and still one click away */
 /* fonts: Dose's Schibsted Grotesk, Instrument Sans and DM Mono swapped for the self-hosted Inter Tight, Sarabun and JetBrains Mono (offline PWA, CSP font-src 'self', Thai glyphs) */
-@import url("./fonts.css");
 @import url("./tokens.css");
 @import url("./base.css");
 

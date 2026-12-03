@@ -1,9 +1,9 @@
-const { test, describe } = require('node:test');
-const assert = require('node:assert/strict');
+import { test, describe } from 'vitest';
+import assert from 'node:assert/strict';
 // calcAnticoag and calcEGFR_CKDEPI2021 were removed from anticoag-engine.js
 // (eGFR now lives solely in clinical-engine.js; calcAnticoag was never called
 // by any order page). Their tests were removed to match.
-const { calcHeparinInitialDose, getHeparinTitration, HEPARIN_STANDALONE_PROTOCOLS } = require('../shared/anticoag-engine.js');
+import { calcHeparinInitialDose, getHeparinTitration, HEPARIN_STANDALONE_PROTOCOLS } from '../src/engines/anticoag-engine.js';
 
 describe('calcHeparinInitialDose', () => {
   test('ami_fibrinolytic: 70kg, 100 units/mL', () => {

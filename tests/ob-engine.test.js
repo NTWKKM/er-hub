@@ -1,6 +1,6 @@
-const { test, describe } = require('node:test');
-const assert = require('node:assert/strict');
-const {
+import { test, describe } from 'vitest';
+import assert from 'node:assert/strict';
+import {
     calcMgSO4Loading,
     calcMgSO4MaintenanceIV,
     calcMgSO4IM,
@@ -12,7 +12,7 @@ const {
     DIAGNOSTIC_CRITERIA,
     MGSO4_CONC_50PCT,
     MGSO4_CONC_10PCT
-} = require('../shared/ob-engine.js');
+} from '../src/engines/ob-engine.js';
 
 // ─── calcMgSO4Loading ────────────────────────────────────────────────────────
 
@@ -225,7 +225,7 @@ describe('checkMgSO4Toxicity', () => {
 
 describe('BP_PROTOCOLS & Engine Cross-Validation', () => {
     test('BP_PROTOCOLS has hydralazine, labetalol, nifedipine, and nicardipine with contraindications', () => {
-        const { BP_PROTOCOLS } = require('../shared/ob-engine.js');
+        const { BP_PROTOCOLS } = require('../src/engines/ob-engine.js');
         assert.ok(BP_PROTOCOLS.hydralazine);
         assert.ok(BP_PROTOCOLS.labetalol);
         assert.ok(BP_PROTOCOLS.nifedipine);
@@ -267,7 +267,7 @@ describe('Clinical Constants', () => {
         ALTERNATIVE_ANTICONVULSANTS,
         CALCIUM_ANTIDOTES,
         TEXTBOOK_VARIATIONS
-    } = require('../shared/ob-engine.js');
+    } = require('../src/engines/ob-engine.js');
 
     test('CALCIUM_ANTIDOTES has both gluconate and chloride', () => {
         assert.ok(CALCIUM_ANTIDOTES.calciumGluconate);
@@ -293,7 +293,7 @@ describe('Clinical Constants', () => {
 
 // ─── MNRH Standing Order: Severe Preeclampsia (2569) ────────────────────────
 describe('MNRH_SEVERE_PE_SO', () => {
-    const { MNRH_SEVERE_PE_SO: so, SERUM_MG_LEVELS, BP_SECOND_LINE } = require('../shared/ob-engine.js');
+    const { MNRH_SEVERE_PE_SO: so, SERUM_MG_LEVELS, BP_SECOND_LINE } = require('../src/engines/ob-engine.js');
 
     test('loading: 10% MgSO4 4 g (40 mL) + D5W 100 mL over 20 min = 420 mL/hr', () => {
         assert.equal(so.loading.doseG * 1000 / MGSO4_CONC_10PCT, 40);
@@ -329,7 +329,7 @@ describe('MNRH_SEVERE_PE_SO', () => {
 });
 
 describe('BP escalation sequences and recurrent-seizure step-up (CodeRabbit PR 21)', () => {
-    const { BP_PROTOCOLS: P } = require('../shared/ob-engine.js');
+    const { BP_PROTOCOLS: P } = require('../src/engines/ob-engine.js');
     test('hydralazine total including the 1 mg test dose stays within 20 mg', () => {
         assert.match(P.hydralazine.maxTotal, /20 mg \(รวม test dose\)/);
         assert.match(P.hydralazine.steps[2], /5–10 mg/);

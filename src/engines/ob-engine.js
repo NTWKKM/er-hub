@@ -412,25 +412,4 @@ function checkMgSO4Toxicity({ rr, dtrAbsent, urineOutput }) {
 
 // ─── Exports ─────────────────────────────────────────────────────────────────
 
-// Export for Node testing environment
-if (typeof module !== 'undefined' && module.exports) {
-    module.exports = {
-        calcMgSO4Loading,
-        calcMgSO4MaintenanceIV,
-        calcMgSO4IM,
-        calcMgSO4RecurrentBolus,
-        checkMgSO4Toxicity,
-        MAINTENANCE_FORMULAS,
-        MNRH_SEVERE_PE_SO,
-        SERUM_MG_LEVELS,
-        BP_SECOND_LINE,
-        BP_PROTOCOLS,
-        DIAGNOSTIC_CRITERIA,
-        ALTERNATIVE_ANTICONVULSANTS,
-        CALCIUM_ANTIDOTES,
-        TEXTBOOK_VARIATIONS,
-        MGSO4_CONC_50PCT,
-        MGSO4_CONC_10PCT
-    };
-}
-
+export { calcMgSO4Loading, calcMgSO4MaintenanceIV, calcMgSO4IM, calcMgSO4RecurrentBolus, checkMgSO4Toxicity, MAINTENANCE_FORMULAS, MNRH_SEVERE_PE_SO, SERUM_MG_LEVELS, BP_SECOND_LINE, BP_PROTOCOLS, DIAGNOSTIC_CRITERIA, ALTERNATIVE_ANTICONVULSANTS, CALCIUM_ANTIDOTES, TEXTBOOK_VARIATIONS, MGSO4_CONC_50PCT, MGSO4_CONC_10PCT };

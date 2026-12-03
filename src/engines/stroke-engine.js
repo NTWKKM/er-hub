@@ -201,7 +201,4 @@ const STROKE_ENGINE = {
     }
 };
 
-// Export for Node testing environment
-if (typeof module !== 'undefined' && module.exports) {
-    module.exports = { STROKE_ENGINE };
-}
+export { STROKE_ENGINE };

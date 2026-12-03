@@ -1,6 +1,6 @@
-const { test, describe } = require('node:test');
-const assert = require('node:assert/strict');
-const { STROKE_ENGINE } = require('../shared/stroke-engine.js');
+import { test, describe } from 'vitest';
+import assert from 'node:assert/strict';
+import { STROKE_ENGINE } from '../src/engines/stroke-engine.js';
 
 describe('rt-PA Stroke Dosing Engine', () => {
     test('invalid inputs return null', () => {

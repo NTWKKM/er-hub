@@ -15,9 +15,9 @@
  * - Stanford Health Care Antimicrobial Dosing Reference Guide (2020-2024).
  */
 
-const { describe, test } = require('node:test');
-const assert = require('node:assert/strict');
-const ABX_ENGINE = require('../shared/abx-engine.js');
+import { describe, test } from 'vitest';
+import assert from 'node:assert/strict';
+import ABX_ENGINE from '../src/engines/abx-engine.js';
 
 // ============================================================================
 // INDEPENDENT MATHEMATICAL ORACLES
