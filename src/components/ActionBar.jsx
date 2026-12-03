@@ -75,7 +75,8 @@ export function useOrderPrint(generate) {
   }, []);
 
   const submit = useCallback(() => {
-    const r = flushSync(() => generate());
+    let r;
+    flushSync(() => { r = generate(); });
     const ok = r === true || (r && r.ok);
     flushSync(() => setShown(!!ok));
     return { ok: !!ok, hold: !!(r && r.hold) };

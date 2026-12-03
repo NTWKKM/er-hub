@@ -17,7 +17,7 @@ export function PageShell({ title, barTitle, shortTitle, bodyClass, sheets, vers
   usePageFrame({ title, bodyClass, lang });
   return (
     <>
-      {barTitle !== undefined && <SkipLink />}
+      <SkipLink />
       {barTitle !== undefined && <TopBar title={barTitle} shortTitle={shortTitle} versions={versions} />}
       {children}
     </>
