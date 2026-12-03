@@ -26,4 +26,10 @@ export const PAGE_LOADERS = {
   '/tools/er-note/abdominal-pain': () => import('./er-note/AbdominalPain.jsx'),
   '/tools/er-note/eye-injury': () => import('./er-note/EyeInjury.jsx'),
   '/tools/tb-calculator': () => import('./tools/TbCalculator.jsx'),
+  '/tools/score-hub': () => import('./tools/ScoreHub.jsx'),
+  '/tools/burn-manager': () => import('./tools/BurnManager.jsx'),
+  '/tools/abx-renal-dosing': () => import('./tools/AbxRenalDosing.jsx'),
+  '/tools/resus-timer': () => import('./tools/ResusTimer.jsx'),
+  '/tools/electrolyte-hub': () => import('./tools/ElectrolyteHub.jsx'),
+  '/tools/home-medication': () => import('./tools/HomeMedication.jsx'),
 };

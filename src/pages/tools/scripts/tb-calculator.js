@@ -6,7 +6,9 @@
 export function mount() {
   const ac = new AbortController();
   const { signal } = ac;
-  const onReady = (fn) => fn();
+  // DOMContentLoaded work ran after the whole script; it still does.
+  const readyQueue = [];
+  const onReady = (fn) => { readyQueue.push(fn); };
   const ED_COMPONENTS = { injectNavBar() {} }; // the top bar is React's
 
   function setWeight(val) {
@@ -707,6 +709,7 @@ export function mount() {
       }
       calculateTBDoses();
   });
+  readyQueue.forEach((fn) => fn());
 
   // Page functions stay reachable as globals, as on the static page (console, tests)
   const exposed = { setWeight, adjustWeight, suggestTablets, getDrBandIndex, updateMdrLongerRegimen, getInlineRxWarning, calculateTBDoses, copyPrescriptionNote };
