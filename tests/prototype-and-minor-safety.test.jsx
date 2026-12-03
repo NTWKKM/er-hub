@@ -7,7 +7,7 @@ import { test, describe, afterAll } from 'vitest';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { load, unload, $, text, set, setAll, pick } from './helpers/page.jsx';
+import { load, unload, $, text, set, setAll, pick, click } from './helpers/page.jsx';
 
 const read = p => fs.readFileSync(path.join(__dirname, '..', p), 'utf8');
 const submit = (w, id) => $(w, id).dispatchEvent(new w.Event('submit', { bubbles: true, cancelable: true }));
@@ -107,24 +107,25 @@ describe('RSI checklist', () => {
 });
 
 describe('Resuscitation timer', () => {
+    const btnByText = (w, re) => [...w.document.querySelectorAll('button')].find((b) => re.test(b.textContent));
     test('undo takes the dose off the totals', async () => {
         const w = await load('tools/resus-timer.html');
-        w.startCode(); w.giveEpi(); w.giveEpi(); w.undoLastEvent();
+        click($(w, 'btn-start')); click($(w, 'btn-med-epi')); click($(w, 'btn-med-epi')); click(btnByText(w, /Undo/));
         assert.equal(text(w, 'stat-epi'), '1');
         assert.equal(text(w, 'badge-epi-count'), 'Dose #2');
-        w.copyEMRSummary();
+        click(btnByText(w, /Copy EMR Note/));
         assert.match(w.copied, /Total Epinephrine: 1 dose\(s\) \(1 mg\)/);
-        w.giveAmio(); w.giveAmio();
+        click($(w, 'btn-med-amio')); click($(w, 'btn-med-amio'));
         assert.equal($(w, 'btn-med-amio').disabled, true);
-        w.undoLastEvent();
+        click(btnByText(w, /Undo/));
         assert.equal($(w, 'btn-med-amio').disabled, false);
         assert.equal(text(w, 'amio-dose-label'), '150 mg');
     });
     test('a child is never logged with adult milligrams or joules', async () => {
         const w = await load('tools/resus-timer.html');
         set(w, 'patient-mode', 'infant');
-        w.startCode(); w.giveEpi(); w.recordRhythm('VF', true); w.deliverShock(); w.giveAmio();
-        w.copyEMRSummary();
+        click($(w, 'btn-start')); click($(w, 'btn-med-epi')); click($(w, 'btn-rhythm-shockable')); click($(w, 'btn-shock')); click($(w, 'btn-med-amio'));
+        click(btnByText(w, /Copy EMR Note/));
         assert.match(w.copied, /Epinephrine #1 \(0\.01 mg\/kg/);
         assert.match(w.copied, /Shock #1 Delivered \(2 J\/kg\)/);
         assert.match(w.copied, /Amiodarone #1 \(5 mg\/kg/);
@@ -132,12 +133,12 @@ describe('Resuscitation timer', () => {
     });
     test('a typed note is text, and Reset clears the checklists', async () => {
         const w = await load('tools/resus-timer.html');
-        w.startCode();
-        $(w, 'custom-note-input').value = '<img src=x>';
-        w.addCustomNote();
+        click($(w, 'btn-start'));
+        set(w, 'custom-note-input', '<img src=x>');
+        click(btnByText(w, /\+ Add Log/));
         assert.equal(w.document.querySelectorAll('#timeline-container img').length, 0);
-        w.document.querySelector('input[type="checkbox"]').click();
-        w.confirmReset();
+        click(w.document.querySelector('input[type="checkbox"]'));
+        click($(w, 'btn-reset'));
         assert.equal(w.document.querySelectorAll('input[type="checkbox"]:checked').length, 0);
         assert.equal(text(w, 'stat-outcome'), 'Ready');
     });
@@ -300,14 +301,15 @@ describe('Review follow-up (v3.12.0)', () => {
         assert.equal($(again, 'sirs-rr').checked, false);
     });
     test('resus: undoing ROSC restores the shown status; a dose undo does not change it', async () => {
+        const btnByText = (w, re) => [...w.document.querySelectorAll('button')].find((b) => re.test(b.textContent));
         const w = await load('tools/resus-timer.html');
-        w.startCode(); w.giveEpi(); w.undoLastEvent();
+        click($(w, 'btn-start')); click($(w, 'btn-med-epi')); click(btnByText(w, /Undo/));
         assert.equal(text(w, 'stat-outcome'), 'In Progress');
-        w.achieveROSC();
+        click($(w, 'btn-rosc'));
         assert.equal(text(w, 'stat-outcome'), 'ROSC Achieved');
-        w.undoLastEvent();
+        click(btnByText(w, /Undo/));
         assert.equal(text(w, 'stat-outcome'), 'Paused');
-        w.copyEMRSummary();
+        click(btnByText(w, /Copy EMR Note/));
         assert.match(w.copied, /Outcome: In Progress/);
     });
     test('burn: the ceiling rounds down, never above twice the scheduled rate', () => {
