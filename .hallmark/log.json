@@ -1,5 +1,22 @@
 [
  {
+  "mode": "redesign",
+  "depth": "restyle",
+  "scope": "site",
+  "shape": "app screen",
+  "theme": "Dose navy (DESIGN.md), flat",
+  "signature": "kept: the dose and result figures on a quiet ground",
+  "sections": [
+   "portal",
+   "orders",
+   "tools",
+   "er-note"
+  ],
+  "waived": [],
+  "prompt": "redesign all pages to minimalist ui, best ux",
+  "date": "2026-12-04"
+ },
+ {
   "shape": "polish",
   "theme": "project",
   "entry": "orders/rtpa.html, orders/rtpa-v2.html, shared/rtpa-order.css",

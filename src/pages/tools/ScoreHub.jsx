@@ -183,13 +183,13 @@ export default function ScoreHub() {
                   {' '}
                   <input type="hidden" id="aws-nausea" value={choices['aws-nausea']} readOnly />
                   <div className="choice-group vertical">
-                    <button type="button" {...choiceProps('aws-nausea', '0')}>0 - None (ไม่มีอาการ)</button>
+                    <button type="button" {...choiceProps('aws-nausea', '0')}><span className="choice-text">0 - None (ไม่มีอาการ)</span></button>
                     {' '}
-                    <button type="button" {...choiceProps('aws-nausea', '1')}>1 - Mild nausea, no vomiting (คลื่นไส้เล็กน้อย)</button>
+                    <button type="button" {...choiceProps('aws-nausea', '1')}><span className="choice-text">1 - Mild nausea, no vomiting (คลื่นไส้เล็กน้อย)</span></button>
                     {' '}
-                    <button type="button" {...choiceProps('aws-nausea', '4')}>4 - Intermittent nausea with dry heaves (ผะอืดผะอมเป็นพักๆ)</button>
+                    <button type="button" {...choiceProps('aws-nausea', '4')}><span className="choice-text">4 - Intermittent nausea with dry heaves (ผะอืดผะอมเป็นพักๆ)</span></button>
                     {' '}
-                    <button type="button" {...choiceProps('aws-nausea', '7')}>7 - Constant nausea / frequent vomiting (คลื่นไส้ตลอดเวลา/อาเจียนบ่อย)</button>
+                    <button type="button" {...choiceProps('aws-nausea', '7')}><span className="choice-text">7 - Constant nausea / frequent vomiting (คลื่นไส้ตลอดเวลา/อาเจียนบ่อย)</span></button>
                   </div>
                 </div>
                 <div className="input-group">
@@ -197,13 +197,13 @@ export default function ScoreHub() {
                   {' '}
                   <input type="hidden" id="aws-tremor" value={choices['aws-tremor']} readOnly />
                   <div className="choice-group vertical">
-                    <button type="button" {...choiceProps('aws-tremor', '0')}>0 - No tremor (ไม่สั่น)</button>
+                    <button type="button" {...choiceProps('aws-tremor', '0')}><span className="choice-text">0 - No tremor (ไม่สั่น)</span></button>
                     {' '}
-                    <button type="button" {...choiceProps('aws-tremor', '1')}>1 - Not visible, felt at fingertips (สัมผัสได้ที่ปลายนิ้ว)</button>
+                    <button type="button" {...choiceProps('aws-tremor', '1')}><span className="choice-text">1 - Not visible, felt at fingertips (สัมผัสได้ที่ปลายนิ้ว)</span></button>
                     {' '}
-                    <button type="button" {...choiceProps('aws-tremor', '4')}>4 - Moderate with arms extended (สั่นปานกลาง)</button>
+                    <button type="button" {...choiceProps('aws-tremor', '4')}><span className="choice-text">4 - Moderate with arms extended (สั่นปานกลาง)</span></button>
                     {' '}
-                    <button type="button" {...choiceProps('aws-tremor', '7')}>7 - Severe, even arms not extended (สั่นรุนแรง)</button>
+                    <button type="button" {...choiceProps('aws-tremor', '7')}><span className="choice-text">7 - Severe, even arms not extended (สั่นรุนแรง)</span></button>
                   </div>
                 </div>
                 <div className="input-group">
@@ -211,13 +211,13 @@ export default function ScoreHub() {
                   {' '}
                   <input type="hidden" id="aws-sweats" value={choices['aws-sweats']} readOnly />
                   <div className="choice-group vertical">
-                    <button type="button" {...choiceProps('aws-sweats', '0')}>0 - No sweat visible (ไม่มีเหงื่อออก)</button>
+                    <button type="button" {...choiceProps('aws-sweats', '0')}><span className="choice-text">0 - No sweat visible (ไม่มีเหงื่อออก)</span></button>
                     {' '}
-                    <button type="button" {...choiceProps('aws-sweats', '1')}>1 - Barely perceptible, palms moist (ชื้นที่ฝ่ามือ)</button>
+                    <button type="button" {...choiceProps('aws-sweats', '1')}><span className="choice-text">1 - Barely perceptible, palms moist (ชื้นที่ฝ่ามือ)</span></button>
                     {' '}
-                    <button type="button" {...choiceProps('aws-sweats', '4')}>4 - Beads of sweat visible on forehead (เหงื่อผุดเป็นเม็ด)</button>
+                    <button type="button" {...choiceProps('aws-sweats', '4')}><span className="choice-text">4 - Beads of sweat visible on forehead (เหงื่อผุดเป็นเม็ด)</span></button>
                     {' '}
-                    <button type="button" {...choiceProps('aws-sweats', '7')}>7 - Drenching sweats (เหงื่อโซมตัว เปียกโชก)</button>
+                    <button type="button" {...choiceProps('aws-sweats', '7')}><span className="choice-text">7 - Drenching sweats (เหงื่อโซมตัว เปียกโชก)</span></button>
                   </div>
                 </div>
                 <div className="input-group">
@@ -225,13 +225,13 @@ export default function ScoreHub() {
                   {' '}
                   <input type="hidden" id="aws-anxiety" value={choices['aws-anxiety']} readOnly />
                   <div className="choice-group vertical">
-                    <button type="button" {...choiceProps('aws-anxiety', '0')}>0 - No anxiety, at ease (ปกติ ผ่อนคลาย)</button>
+                    <button type="button" {...choiceProps('aws-anxiety', '0')}><span className="choice-text">0 - No anxiety, at ease (ปกติ ผ่อนคลาย)</span></button>
                     {' '}
-                    <button type="button" {...choiceProps('aws-anxiety', '1')}>1 - Mildly anxious (วิตกกังวลเล็กน้อย)</button>
+                    <button type="button" {...choiceProps('aws-anxiety', '1')}><span className="choice-text">1 - Mildly anxious (วิตกกังวลเล็กน้อย)</span></button>
                     {' '}
-                    <button type="button" {...choiceProps('aws-anxiety', '4')}>4 - Moderately anxious (กังวลปานกลาง/กระสับกระส่าย)</button>
+                    <button type="button" {...choiceProps('aws-anxiety', '4')}><span className="choice-text">4 - Moderately anxious (กังวลปานกลาง/กระสับกระส่าย)</span></button>
                     {' '}
-                    <button type="button" {...choiceProps('aws-anxiety', '7')}>7 - Acute panic states (ตื่นตระหนกรุนแรง Panic)</button>
+                    <button type="button" {...choiceProps('aws-anxiety', '7')}><span className="choice-text">7 - Acute panic states (ตื่นตระหนกรุนแรง Panic)</span></button>
                   </div>
                 </div>
                 <div className="input-group">
@@ -239,13 +239,13 @@ export default function ScoreHub() {
                   {' '}
                   <input type="hidden" id="aws-agitation" value={choices['aws-agitation']} readOnly />
                   <div className="choice-group vertical">
-                    <button type="button" {...choiceProps('aws-agitation', '0')}>0 - Normal activity (ปกติ)</button>
+                    <button type="button" {...choiceProps('aws-agitation', '0')}><span className="choice-text">0 - Normal activity (ปกติ)</span></button>
                     {' '}
-                    <button type="button" {...choiceProps('aws-agitation', '1')}>1 - Slightly more than normal (ขยับตัวมากกว่าปกติ)</button>
+                    <button type="button" {...choiceProps('aws-agitation', '1')}><span className="choice-text">1 - Slightly more than normal (ขยับตัวมากกว่าปกติ)</span></button>
                     {' '}
-                    <button type="button" {...choiceProps('aws-agitation', '4')}>4 - Moderately fidgety / restless (ผุดลุกผุดนั่ง)</button>
+                    <button type="button" {...choiceProps('aws-agitation', '4')}><span className="choice-text">4 - Moderately fidgety / restless (ผุดลุกผุดนั่ง)</span></button>
                     {' '}
-                    <button type="button" {...choiceProps('aws-agitation', '7')}>7 - Paces back & forth / thrashing (ดิ้นรนตลอดเวลา)</button>
+                    <button type="button" {...choiceProps('aws-agitation', '7')}><span className="choice-text">7 - Paces back & forth / thrashing (ดิ้นรนตลอดเวลา)</span></button>
                   </div>
                 </div>
                 <div className="input-group">
@@ -253,13 +253,13 @@ export default function ScoreHub() {
                   {' '}
                   <input type="hidden" id="aws-tactile" value={choices['aws-tactile']} readOnly />
                   <div className="choice-group vertical">
-                    <button type="button" {...choiceProps('aws-tactile', '0')}>0 - None (ปกติ)</button>
+                    <button type="button" {...choiceProps('aws-tactile', '0')}><span className="choice-text">0 - None (ปกติ)</span></button>
                     {' '}
-                    <button type="button" {...choiceProps('aws-tactile', '1')}>1 - Mild itching, pins & needles (คัน/ชาเล็กน้อย)</button>
+                    <button type="button" {...choiceProps('aws-tactile', '1')}><span className="choice-text">1 - Mild itching, pins & needles (คัน/ชาเล็กน้อย)</span></button>
                     {' '}
-                    <button type="button" {...choiceProps('aws-tactile', '4')}>4 - Moderate hallucinations (รู้สึกมีแมลงไต่ตามตัว)</button>
+                    <button type="button" {...choiceProps('aws-tactile', '4')}><span className="choice-text">4 - Moderate hallucinations (รู้สึกมีแมลงไต่ตามตัว)</span></button>
                     {' '}
-                    <button type="button" {...choiceProps('aws-tactile', '7')}>7 - Continuous hallucinations (สัมผัสหลอนตลอดเวลา)</button>
+                    <button type="button" {...choiceProps('aws-tactile', '7')}><span className="choice-text">7 - Continuous hallucinations (สัมผัสหลอนตลอดเวลา)</span></button>
                   </div>
                 </div>
                 <div className="input-group">
@@ -267,13 +267,13 @@ export default function ScoreHub() {
                   {' '}
                   <input type="hidden" id="aws-auditory" value={choices['aws-auditory']} readOnly />
                   <div className="choice-group vertical">
-                    <button type="button" {...choiceProps('aws-auditory', '0')}>0 - Not present (ปกติ)</button>
+                    <button type="button" {...choiceProps('aws-auditory', '0')}><span className="choice-text">0 - Not present (ปกติ)</span></button>
                     {' '}
-                    <button type="button" {...choiceProps('aws-auditory', '1')}>1 - Mild harshness (ได้ยินเสียงดังเกินจริง)</button>
+                    <button type="button" {...choiceProps('aws-auditory', '1')}><span className="choice-text">1 - Mild harshness (ได้ยินเสียงดังเกินจริง)</span></button>
                     {' '}
-                    <button type="button" {...choiceProps('aws-auditory', '4')}>4 - Moderate hallucinations (ได้ยินเสียงพูด/หูแว่ว)</button>
+                    <button type="button" {...choiceProps('aws-auditory', '4')}><span className="choice-text">4 - Moderate hallucinations (ได้ยินเสียงพูด/หูแว่ว)</span></button>
                     {' '}
-                    <button type="button" {...choiceProps('aws-auditory', '7')}>7 - Continuous hallucinations (หูแว่วรุนแรง)</button>
+                    <button type="button" {...choiceProps('aws-auditory', '7')}><span className="choice-text">7 - Continuous hallucinations (หูแว่วรุนแรง)</span></button>
                   </div>
                 </div>
                 <div className="input-group">
@@ -281,13 +281,13 @@ export default function ScoreHub() {
                   {' '}
                   <input type="hidden" id="aws-visual" value={choices['aws-visual']} readOnly />
                   <div className="choice-group vertical">
-                    <button type="button" {...choiceProps('aws-visual', '0')}>0 - Not present (ปกติ)</button>
+                    <button type="button" {...choiceProps('aws-visual', '0')}><span className="choice-text">0 - Not present (ปกติ)</span></button>
                     {' '}
-                    <button type="button" {...choiceProps('aws-visual', '1')}>1 - Mild sensitivity to light (สู้แสงไม่ได้)</button>
+                    <button type="button" {...choiceProps('aws-visual', '1')}><span className="choice-text">1 - Mild sensitivity to light (สู้แสงไม่ได้)</span></button>
                     {' '}
-                    <button type="button" {...choiceProps('aws-visual', '4')}>4 - Moderate hallucinations (เห็นภาพหลอนปานกลาง)</button>
+                    <button type="button" {...choiceProps('aws-visual', '4')}><span className="choice-text">4 - Moderate hallucinations (เห็นภาพหลอนปานกลาง)</span></button>
                     {' '}
-                    <button type="button" {...choiceProps('aws-visual', '7')}>7 - Continuous hallucinations (ภาพหลอนตลอดเวลา)</button>
+                    <button type="button" {...choiceProps('aws-visual', '7')}><span className="choice-text">7 - Continuous hallucinations (ภาพหลอนตลอดเวลา)</span></button>
                   </div>
                 </div>
                 <div className="input-group">
@@ -295,13 +295,13 @@ export default function ScoreHub() {
                   {' '}
                   <input type="hidden" id="aws-headache" value={choices['aws-headache']} readOnly />
                   <div className="choice-group vertical">
-                    <button type="button" {...choiceProps('aws-headache', '0')}>0 - Not present (ไม่ปวด)</button>
+                    <button type="button" {...choiceProps('aws-headache', '0')}><span className="choice-text">0 - Not present (ไม่ปวด)</span></button>
                     {' '}
-                    <button type="button" {...choiceProps('aws-headache', '1')}>1 - Very mild (ปวดตึงเล็กน้อย)</button>
+                    <button type="button" {...choiceProps('aws-headache', '1')}><span className="choice-text">1 - Very mild (ปวดตึงเล็กน้อย)</span></button>
                     {' '}
-                    <button type="button" {...choiceProps('aws-headache', '4')}>4 - Moderate (ปวดปานกลาง)</button>
+                    <button type="button" {...choiceProps('aws-headache', '4')}><span className="choice-text">4 - Moderate (ปวดปานกลาง)</span></button>
                     {' '}
-                    <button type="button" {...choiceProps('aws-headache', '7')}>7 - Extremely severe (ปวดรุนแรงมาก)</button>
+                    <button type="button" {...choiceProps('aws-headache', '7')}><span className="choice-text">7 - Extremely severe (ปวดรุนแรงมาก)</span></button>
                   </div>
                 </div>
                 <div className="input-group">
@@ -309,15 +309,15 @@ export default function ScoreHub() {
                   {' '}
                   <input type="hidden" id="aws-orientation" value={choices['aws-orientation']} readOnly />
                   <div className="choice-group vertical">
-                    <button type="button" {...choiceProps('aws-orientation', '0')}>0 - Oriented (รับรู้ครบถ้วน)</button>
+                    <button type="button" {...choiceProps('aws-orientation', '0')}><span className="choice-text">0 - Oriented (รับรู้ครบถ้วน)</span></button>
                     {' '}
-                    <button type="button" {...choiceProps('aws-orientation', '1')}>1 - Uncertain about date (สับสนเรื่องวันที่)</button>
+                    <button type="button" {...choiceProps('aws-orientation', '1')}><span className="choice-text">1 - Uncertain about date (สับสนเรื่องวันที่)</span></button>
                     {' '}
-                    <button type="button" {...choiceProps('aws-orientation', '2')}>2 - Disoriented date 1-2 days (สับสนวันที่ 1-2 วัน)</button>
+                    <button type="button" {...choiceProps('aws-orientation', '2')}><span className="choice-text">2 - Disoriented date 1-2 days (สับสนวันที่ 1-2 วัน)</span></button>
                     {' '}
-                    <button type="button" {...choiceProps('aws-orientation', '3')}>{"3 - Disoriented date >2 days (สับสนวันที่ >2 วัน)"}</button>
+                    <button type="button" {...choiceProps('aws-orientation', '3')}><span className="choice-text">{"3 - Disoriented date >2 days (สับสนวันที่ >2 วัน)"}</span></button>
                     {' '}
-                    <button type="button" {...choiceProps('aws-orientation', '4')}>4 - Disoriented place/person (สับสนสถานที่/บุคคล)</button>
+                    <button type="button" {...choiceProps('aws-orientation', '4')}><span className="choice-text">4 - Disoriented place/person (สับสนสถานที่/บุคคล)</span></button>
                   </div>
                 </div>
               </div>
@@ -428,15 +428,15 @@ export default function ScoreHub() {
                     {' '}
                     <input type="hidden" id="mews-sbp" value={choices['mews-sbp']} readOnly />
                     <div className="choice-group">
-                      <button type="button" {...choiceProps('mews-sbp', '3')}>≤ 70 (+3)</button>
+                      <button type="button" {...choiceProps('mews-sbp', '3')}><span className="choice-text">≤ 70 (+3)</span></button>
                       {' '}
-                      <button type="button" {...choiceProps('mews-sbp', '2', '2-lo')}>71-80 (+2)</button>
+                      <button type="button" {...choiceProps('mews-sbp', '2', '2-lo')}><span className="choice-text">71-80 (+2)</span></button>
                       {' '}
-                      <button type="button" {...choiceProps('mews-sbp', '1')}>81-100 (+1)</button>
+                      <button type="button" {...choiceProps('mews-sbp', '1')}><span className="choice-text">81-100 (+1)</span></button>
                       {' '}
-                      <button type="button" {...choiceProps('mews-sbp', '0')}>101-199 (0)</button>
+                      <button type="button" {...choiceProps('mews-sbp', '0')}><span className="choice-text">101-199 (0)</span></button>
                       {' '}
-                      <button type="button" {...choiceProps('mews-sbp', '2', '2-hi')}>≥ 200 (+2)</button>
+                      <button type="button" {...choiceProps('mews-sbp', '2', '2-hi')}><span className="choice-text">≥ 200 (+2)</span></button>
                     </div>
                   </div>
                   <div className="input-group">
@@ -444,17 +444,17 @@ export default function ScoreHub() {
                     {' '}
                     <input type="hidden" id="mews-hr" value={choices['mews-hr']} readOnly />
                     <div className="choice-group">
-                      <button type="button" {...choiceProps('mews-hr', '2', '2-lo')}>≤ 40 (+2)</button>
+                      <button type="button" {...choiceProps('mews-hr', '2', '2-lo')}><span className="choice-text">≤ 40 (+2)</span></button>
                       {' '}
-                      <button type="button" {...choiceProps('mews-hr', '1', '1-lo')}>41-50 (+1)</button>
+                      <button type="button" {...choiceProps('mews-hr', '1', '1-lo')}><span className="choice-text">41-50 (+1)</span></button>
                       {' '}
-                      <button type="button" {...choiceProps('mews-hr', '0')}>51-100 (0)</button>
+                      <button type="button" {...choiceProps('mews-hr', '0')}><span className="choice-text">51-100 (0)</span></button>
                       {' '}
-                      <button type="button" {...choiceProps('mews-hr', '1', '1-hi')}>101-110 (+1)</button>
+                      <button type="button" {...choiceProps('mews-hr', '1', '1-hi')}><span className="choice-text">101-110 (+1)</span></button>
                       {' '}
-                      <button type="button" {...choiceProps('mews-hr', '2', '2-hi')}>111-129 (+2)</button>
+                      <button type="button" {...choiceProps('mews-hr', '2', '2-hi')}><span className="choice-text">111-129 (+2)</span></button>
                       {' '}
-                      <button type="button" {...choiceProps('mews-hr', '3')}>≥ 130 (+3)</button>
+                      <button type="button" {...choiceProps('mews-hr', '3')}><span className="choice-text">≥ 130 (+3)</span></button>
                     </div>
                   </div>
                   <div className="input-group">
@@ -462,15 +462,15 @@ export default function ScoreHub() {
                     {' '}
                     <input type="hidden" id="mews-rr" value={choices['mews-rr']} readOnly />
                     <div className="choice-group">
-                      <button type="button" {...choiceProps('mews-rr', '2', '2-lo')}>{"< 9 (+2)"}</button>
+                      <button type="button" {...choiceProps('mews-rr', '2', '2-lo')}><span className="choice-text">{"< 9 (+2)"}</span></button>
                       {' '}
-                      <button type="button" {...choiceProps('mews-rr', '0')}>9-14 (0)</button>
+                      <button type="button" {...choiceProps('mews-rr', '0')}><span className="choice-text">9-14 (0)</span></button>
                       {' '}
-                      <button type="button" {...choiceProps('mews-rr', '1')}>15-20 (+1)</button>
+                      <button type="button" {...choiceProps('mews-rr', '1')}><span className="choice-text">15-20 (+1)</span></button>
                       {' '}
-                      <button type="button" {...choiceProps('mews-rr', '2', '2-hi')}>21-29 (+2)</button>
+                      <button type="button" {...choiceProps('mews-rr', '2', '2-hi')}><span className="choice-text">21-29 (+2)</span></button>
                       {' '}
-                      <button type="button" {...choiceProps('mews-rr', '3')}>≥ 30 (+3)</button>
+                      <button type="button" {...choiceProps('mews-rr', '3')}><span className="choice-text">≥ 30 (+3)</span></button>
                     </div>
                   </div>
                   <div className="input-group">
@@ -478,11 +478,11 @@ export default function ScoreHub() {
                     {' '}
                     <input type="hidden" id="mews-temp" value={choices['mews-temp']} readOnly />
                     <div className="choice-group">
-                      <button type="button" {...choiceProps('mews-temp', '2', '2-lo')}>{"< 35.0 (+2)"}</button>
+                      <button type="button" {...choiceProps('mews-temp', '2', '2-lo')}><span className="choice-text">{"< 35.0 (+2)"}</span></button>
                       {' '}
-                      <button type="button" {...choiceProps('mews-temp', '0')}>35.0-38.4 (0)</button>
+                      <button type="button" {...choiceProps('mews-temp', '0')}><span className="choice-text">35.0-38.4 (0)</span></button>
                       {' '}
-                      <button type="button" {...choiceProps('mews-temp', '2', '2-hi')}>≥ 38.5 (+2)</button>
+                      <button type="button" {...choiceProps('mews-temp', '2', '2-hi')}><span className="choice-text">≥ 38.5 (+2)</span></button>
                     </div>
                   </div>
                   <div className="input-group">
@@ -490,13 +490,13 @@ export default function ScoreHub() {
                     {' '}
                     <input type="hidden" id="mews-avpu" value={choices['mews-avpu']} readOnly />
                     <div className="choice-group">
-                      <button type="button" {...choiceProps('mews-avpu', '0')}>Alert (0)</button>
+                      <button type="button" {...choiceProps('mews-avpu', '0')}><span className="choice-text">Alert (0)</span></button>
                       {' '}
-                      <button type="button" {...choiceProps('mews-avpu', '1')}>Voice (+1)</button>
+                      <button type="button" {...choiceProps('mews-avpu', '1')}><span className="choice-text">Voice (+1)</span></button>
                       {' '}
-                      <button type="button" {...choiceProps('mews-avpu', '2')}>Pain (+2)</button>
+                      <button type="button" {...choiceProps('mews-avpu', '2')}><span className="choice-text">Pain (+2)</span></button>
                       {' '}
-                      <button type="button" {...choiceProps('mews-avpu', '3')}>Unresponsive (+3)</button>
+                      <button type="button" {...choiceProps('mews-avpu', '3')}><span className="choice-text">Unresponsive (+3)</span></button>
                     </div>
                   </div>
                 </div>
@@ -524,15 +524,15 @@ export default function ScoreHub() {
                     {' '}
                     <input type="hidden" id="news-rr" value={choices['news-rr']} readOnly />
                     <div className="choice-group">
-                      <button type="button" {...choiceProps('news-rr', '3', '3-lo')}>≤ 8 (+3)</button>
+                      <button type="button" {...choiceProps('news-rr', '3', '3-lo')}><span className="choice-text">≤ 8 (+3)</span></button>
                       {' '}
-                      <button type="button" {...choiceProps('news-rr', '1')}>9-11 (+1)</button>
+                      <button type="button" {...choiceProps('news-rr', '1')}><span className="choice-text">9-11 (+1)</span></button>
                       {' '}
-                      <button type="button" {...choiceProps('news-rr', '0')}>12-20 (0)</button>
+                      <button type="button" {...choiceProps('news-rr', '0')}><span className="choice-text">12-20 (0)</span></button>
                       {' '}
-                      <button type="button" {...choiceProps('news-rr', '2')}>21-24 (+2)</button>
+                      <button type="button" {...choiceProps('news-rr', '2')}><span className="choice-text">21-24 (+2)</span></button>
                       {' '}
-                      <button type="button" {...choiceProps('news-rr', '3', '3-hi')}>≥ 25 (+3)</button>
+                      <button type="button" {...choiceProps('news-rr', '3', '3-hi')}><span className="choice-text">≥ 25 (+3)</span></button>
                     </div>
                   </div>
                   <div className="input-group">
@@ -540,13 +540,13 @@ export default function ScoreHub() {
                     {' '}
                     <input type="hidden" id="news-spo2" value={choices['news-spo2']} readOnly />
                     <div className="choice-group">
-                      <button type="button" {...choiceProps('news-spo2', '3')}>≤ 91 (+3)</button>
+                      <button type="button" {...choiceProps('news-spo2', '3')}><span className="choice-text">≤ 91 (+3)</span></button>
                       {' '}
-                      <button type="button" {...choiceProps('news-spo2', '2')}>92-93 (+2)</button>
+                      <button type="button" {...choiceProps('news-spo2', '2')}><span className="choice-text">92-93 (+2)</span></button>
                       {' '}
-                      <button type="button" {...choiceProps('news-spo2', '1')}>94-95 (+1)</button>
+                      <button type="button" {...choiceProps('news-spo2', '1')}><span className="choice-text">94-95 (+1)</span></button>
                       {' '}
-                      <button type="button" {...choiceProps('news-spo2', '0')}>≥ 96 (0)</button>
+                      <button type="button" {...choiceProps('news-spo2', '0')}><span className="choice-text">≥ 96 (0)</span></button>
                     </div>
                   </div>
                   <div className="input-group">
@@ -554,9 +554,9 @@ export default function ScoreHub() {
                     {' '}
                     <input type="hidden" id="news-o2" value={choices['news-o2']} readOnly />
                     <div className="choice-group">
-                      <button type="button" {...choiceProps('news-o2', '0')}>Room Air (0)</button>
+                      <button type="button" {...choiceProps('news-o2', '0')}><span className="choice-text">Room Air (0)</span></button>
                       {' '}
-                      <button type="button" {...choiceProps('news-o2', '2')}>Supplemental O2 (+2)</button>
+                      <button type="button" {...choiceProps('news-o2', '2')}><span className="choice-text">Supplemental O2 (+2)</span></button>
                     </div>
                   </div>
                   <div className="input-group">
@@ -564,15 +564,15 @@ export default function ScoreHub() {
                     {' '}
                     <input type="hidden" id="news-sbp" value={choices['news-sbp']} readOnly />
                     <div className="choice-group">
-                      <button type="button" {...choiceProps('news-sbp', '3', '3-lo')}>≤ 90 (+3)</button>
+                      <button type="button" {...choiceProps('news-sbp', '3', '3-lo')}><span className="choice-text">≤ 90 (+3)</span></button>
                       {' '}
-                      <button type="button" {...choiceProps('news-sbp', '2')}>91-100 (+2)</button>
+                      <button type="button" {...choiceProps('news-sbp', '2')}><span className="choice-text">91-100 (+2)</span></button>
                       {' '}
-                      <button type="button" {...choiceProps('news-sbp', '1')}>101-110 (+1)</button>
+                      <button type="button" {...choiceProps('news-sbp', '1')}><span className="choice-text">101-110 (+1)</span></button>
                       {' '}
-                      <button type="button" {...choiceProps('news-sbp', '0')}>111-219 (0)</button>
+                      <button type="button" {...choiceProps('news-sbp', '0')}><span className="choice-text">111-219 (0)</span></button>
                       {' '}
-                      <button type="button" {...choiceProps('news-sbp', '3', '3-hi')}>≥ 220 (+3)</button>
+                      <button type="button" {...choiceProps('news-sbp', '3', '3-hi')}><span className="choice-text">≥ 220 (+3)</span></button>
                     </div>
                   </div>
                   <div className="input-group">
@@ -580,17 +580,17 @@ export default function ScoreHub() {
                     {' '}
                     <input type="hidden" id="news-hr" value={choices['news-hr']} readOnly />
                     <div className="choice-group">
-                      <button type="button" {...choiceProps('news-hr', '3', '3-lo')}>≤ 40 (+3)</button>
+                      <button type="button" {...choiceProps('news-hr', '3', '3-lo')}><span className="choice-text">≤ 40 (+3)</span></button>
                       {' '}
-                      <button type="button" {...choiceProps('news-hr', '1', '1-lo')}>41-50 (+1)</button>
+                      <button type="button" {...choiceProps('news-hr', '1', '1-lo')}><span className="choice-text">41-50 (+1)</span></button>
                       {' '}
-                      <button type="button" {...choiceProps('news-hr', '0')}>51-90 (0)</button>
+                      <button type="button" {...choiceProps('news-hr', '0')}><span className="choice-text">51-90 (0)</span></button>
                       {' '}
-                      <button type="button" {...choiceProps('news-hr', '1', '1-hi')}>91-110 (+1)</button>
+                      <button type="button" {...choiceProps('news-hr', '1', '1-hi')}><span className="choice-text">91-110 (+1)</span></button>
                       {' '}
-                      <button type="button" {...choiceProps('news-hr', '2')}>111-130 (+2)</button>
+                      <button type="button" {...choiceProps('news-hr', '2')}><span className="choice-text">111-130 (+2)</span></button>
                       {' '}
-                      <button type="button" {...choiceProps('news-hr', '3', '3-hi')}>≥ 131 (+3)</button>
+                      <button type="button" {...choiceProps('news-hr', '3', '3-hi')}><span className="choice-text">≥ 131 (+3)</span></button>
                     </div>
                   </div>
                   <div className="input-group">
@@ -598,9 +598,9 @@ export default function ScoreHub() {
                     {' '}
                     <input type="hidden" id="news-avpu" value={choices['news-avpu']} readOnly />
                     <div className="choice-group vertical">
-                      <button type="button" {...choiceProps('news-avpu', '0')}>Alert (0)</button>
+                      <button type="button" {...choiceProps('news-avpu', '0')}><span className="choice-text">Alert (0)</span></button>
                       {' '}
-                      <button type="button" {...choiceProps('news-avpu', '3')}>CVPU / New Confusion / Voice / Pain / Unresponsive (+3)</button>
+                      <button type="button" {...choiceProps('news-avpu', '3')}><span className="choice-text">CVPU / New Confusion / Voice / Pain / Unresponsive (+3)</span></button>
                     </div>
                   </div>
                   <div className="input-group">
@@ -608,15 +608,15 @@ export default function ScoreHub() {
                     {' '}
                     <input type="hidden" id="news-temp" value={choices['news-temp']} readOnly />
                     <div className="choice-group">
-                      <button type="button" {...choiceProps('news-temp', '3')}>≤ 35.0 (+3)</button>
+                      <button type="button" {...choiceProps('news-temp', '3')}><span className="choice-text">≤ 35.0 (+3)</span></button>
                       {' '}
-                      <button type="button" {...choiceProps('news-temp', '1', '1-lo')}>35.1-36.0 (+1)</button>
+                      <button type="button" {...choiceProps('news-temp', '1', '1-lo')}><span className="choice-text">35.1-36.0 (+1)</span></button>
                       {' '}
-                      <button type="button" {...choiceProps('news-temp', '0')}>36.1-38.0 (0)</button>
+                      <button type="button" {...choiceProps('news-temp', '0')}><span className="choice-text">36.1-38.0 (0)</span></button>
                       {' '}
-                      <button type="button" {...choiceProps('news-temp', '1', '1-hi')}>38.1-39.0 (+1)</button>
+                      <button type="button" {...choiceProps('news-temp', '1', '1-hi')}><span className="choice-text">38.1-39.0 (+1)</span></button>
                       {' '}
-                      <button type="button" {...choiceProps('news-temp', '2')}>≥ 39.1 (+2)</button>
+                      <button type="button" {...choiceProps('news-temp', '2')}><span className="choice-text">≥ 39.1 (+2)</span></button>
                     </div>
                   </div>
                 </div>
@@ -643,17 +643,17 @@ export default function ScoreHub() {
                   {' '}
                   <input type="hidden" id="sepsis-source-select" value={choices['sepsis-source-select']} readOnly />
                   <div className="choice-group vertical">
-                    <button type="button" {...choiceProps('sepsis-source-select', 'unknown')}>1. Unknown / Undifferentiated Sepsis (ไม่ทราบสาเหตุชัดเจน)</button>
+                    <button type="button" {...choiceProps('sepsis-source-select', 'unknown')}><span className="choice-text">1. Unknown / Undifferentiated Sepsis (ไม่ทราบสาเหตุชัดเจน)</span></button>
                     {' '}
-                    <button type="button" {...choiceProps('sepsis-source-select', 'pulmonary')}>2. Pulmonary (Community-Acquired Pneumonia / HAP)</button>
+                    <button type="button" {...choiceProps('sepsis-source-select', 'pulmonary')}><span className="choice-text">2. Pulmonary (Community-Acquired Pneumonia / HAP)</span></button>
                     {' '}
-                    <button type="button" {...choiceProps('sepsis-source-select', 'intraabdominal')}>3. Intra-abdominal Infection / Peritonitis / Cholangitis</button>
+                    <button type="button" {...choiceProps('sepsis-source-select', 'intraabdominal')}><span className="choice-text">3. Intra-abdominal Infection / Peritonitis / Cholangitis</span></button>
                     {' '}
-                    <button type="button" {...choiceProps('sepsis-source-select', 'uti')}>4. Urinary Tract Infection / Pyelonephritis / Urosepsis</button>
+                    <button type="button" {...choiceProps('sepsis-source-select', 'uti')}><span className="choice-text">4. Urinary Tract Infection / Pyelonephritis / Urosepsis</span></button>
                     {' '}
-                    <button type="button" {...choiceProps('sepsis-source-select', 'softtissue')}>5. Skin & Soft Tissue / Cellulitis / Necrotizing Fasciitis</button>
+                    <button type="button" {...choiceProps('sepsis-source-select', 'softtissue')}><span className="choice-text">5. Skin & Soft Tissue / Cellulitis / Necrotizing Fasciitis</span></button>
                     {' '}
-                    <button type="button" {...choiceProps('sepsis-source-select', 'cns')}>6. Central Nervous System (Acute Bacterial Meningitis)</button>
+                    <button type="button" {...choiceProps('sepsis-source-select', 'cns')}><span className="choice-text">6. Central Nervous System (Acute Bacterial Meningitis)</span></button>
                   </div>
                 </div>
                 <div className="clinical-guidance-box" id="abx-recommendation-box" style={{ borderLeftColor: "var(--signal-orange)" }}>
@@ -673,9 +673,9 @@ export default function ScoreHub() {
                   {' '}
                   <input type="hidden" id="abcd2-age" value={choices['abcd2-age']} readOnly />
                   <div className="choice-group vertical">
-                    <button type="button" {...choiceProps('abcd2-age', '0')}>{"< 60 ปี (0 คะแนน)"}</button>
+                    <button type="button" {...choiceProps('abcd2-age', '0')}><span className="choice-text">{"< 60 ปี (0 คะแนน)"}</span></button>
                     {' '}
-                    <button type="button" {...choiceProps('abcd2-age', '1')}>≥ 60 ปี (+1 คะแนน)</button>
+                    <button type="button" {...choiceProps('abcd2-age', '1')}><span className="choice-text">≥ 60 ปี (+1 คะแนน)</span></button>
                   </div>
                 </div>
                 <div className="input-group">
@@ -683,9 +683,9 @@ export default function ScoreHub() {
                   {' '}
                   <input type="hidden" id="abcd2-bp" value={choices['abcd2-bp']} readOnly />
                   <div className="choice-group vertical">
-                    <button type="button" {...choiceProps('abcd2-bp', '0')}>{"SBP < 140 และ DBP < 90 mmHg (0 คะแนน)"}</button>
+                    <button type="button" {...choiceProps('abcd2-bp', '0')}><span className="choice-text">{"SBP < 140 และ DBP < 90 mmHg (0 คะแนน)"}</span></button>
                     {' '}
-                    <button type="button" {...choiceProps('abcd2-bp', '1')}>SBP ≥ 140 หรือ DBP ≥ 90 mmHg (+1 คะแนน)</button>
+                    <button type="button" {...choiceProps('abcd2-bp', '1')}><span className="choice-text">SBP ≥ 140 หรือ DBP ≥ 90 mmHg (+1 คะแนน)</span></button>
                   </div>
                 </div>
                 <div className="input-group">
@@ -693,11 +693,11 @@ export default function ScoreHub() {
                   {' '}
                   <input type="hidden" id="abcd2-clinical" value={choices['abcd2-clinical']} readOnly />
                   <div className="choice-group vertical">
-                    <button type="button" {...choiceProps('abcd2-clinical', '0')}>อาการอื่นๆ (0 คะแนน)</button>
+                    <button type="button" {...choiceProps('abcd2-clinical', '0')}><span className="choice-text">อาการอื่นๆ (0 คะแนน)</span></button>
                     {' '}
-                    <button type="button" {...choiceProps('abcd2-clinical', '1')}>พูดไม่ชัด/สื่อความหมายไม่ได้ โดยไม่มีแขนขาอ่อนแรง (+1 คะแนน)</button>
+                    <button type="button" {...choiceProps('abcd2-clinical', '1')}><span className="choice-text">พูดไม่ชัด/สื่อความหมายไม่ได้ โดยไม่มีแขนขาอ่อนแรง (+1 คะแนน)</span></button>
                     {' '}
-                    <button type="button" {...choiceProps('abcd2-clinical', '2')}>แขนหรือขาอ่อนแรงซีกใดซีกหนึ่ง (Unilateral weakness) (+2 คะแนน)</button>
+                    <button type="button" {...choiceProps('abcd2-clinical', '2')}><span className="choice-text">แขนหรือขาอ่อนแรงซีกใดซีกหนึ่ง (Unilateral weakness) (+2 คะแนน)</span></button>
                   </div>
                 </div>
                 <div className="input-group">
@@ -705,11 +705,11 @@ export default function ScoreHub() {
                   {' '}
                   <input type="hidden" id="abcd2-duration" value={choices['abcd2-duration']} readOnly />
                   <div className="choice-group vertical">
-                    <button type="button" {...choiceProps('abcd2-duration', '0')}>{"< 10 นาที (0 คะแนน)"}</button>
+                    <button type="button" {...choiceProps('abcd2-duration', '0')}><span className="choice-text">{"< 10 นาที (0 คะแนน)"}</span></button>
                     {' '}
-                    <button type="button" {...choiceProps('abcd2-duration', '1')}>10 - 59 นาที (+1 คะแนน)</button>
+                    <button type="button" {...choiceProps('abcd2-duration', '1')}><span className="choice-text">10 - 59 นาที (+1 คะแนน)</span></button>
                     {' '}
-                    <button type="button" {...choiceProps('abcd2-duration', '2')}>≥ 60 นาที (+2 คะแนน)</button>
+                    <button type="button" {...choiceProps('abcd2-duration', '2')}><span className="choice-text">≥ 60 นาที (+2 คะแนน)</span></button>
                   </div>
                 </div>
                 <div className="input-group">
@@ -717,9 +717,9 @@ export default function ScoreHub() {
                   {' '}
                   <input type="hidden" id="abcd2-dm" value={choices['abcd2-dm']} readOnly />
                   <div className="choice-group vertical">
-                    <button type="button" {...choiceProps('abcd2-dm', '0')}>ไม่มีประวัติเบาหวาน (0 คะแนน)</button>
+                    <button type="button" {...choiceProps('abcd2-dm', '0')}><span className="choice-text">ไม่มีประวัติเบาหวาน (0 คะแนน)</span></button>
                     {' '}
-                    <button type="button" {...choiceProps('abcd2-dm', '1')}>มีประวัติเบาหวาน (+1 คะแนน)</button>
+                    <button type="button" {...choiceProps('abcd2-dm', '1')}><span className="choice-text">มีประวัติเบาหวาน (+1 คะแนน)</span></button>
                   </div>
                 </div>
               </div>
@@ -747,11 +747,11 @@ export default function ScoreHub() {
                   {' '}
                   <input type="hidden" id="heart-history" value={choices['heart-history']} readOnly />
                   <div className="choice-group vertical">
-                    <button type="button" {...choiceProps('heart-history', '0')}>0 - Slightly suspicious (สงสัยน้อยมาก)</button>
+                    <button type="button" {...choiceProps('heart-history', '0')}><span className="choice-text">0 - Slightly suspicious (สงสัยน้อยมาก)</span></button>
                     {' '}
-                    <button type="button" {...choiceProps('heart-history', '1')}>1 - Moderately suspicious (สงสัยปานกลาง)</button>
+                    <button type="button" {...choiceProps('heart-history', '1')}><span className="choice-text">1 - Moderately suspicious (สงสัยปานกลาง)</span></button>
                     {' '}
-                    <button type="button" {...choiceProps('heart-history', '2')}>2 - Highly suspicious (สงสัยสูง แน่นหน้าอกร้าวไปแขน/กราม)</button>
+                    <button type="button" {...choiceProps('heart-history', '2')}><span className="choice-text">2 - Highly suspicious (สงสัยสูง แน่นหน้าอกร้าวไปแขน/กราม)</span></button>
                   </div>
                 </div>
                 <div className="input-group">
@@ -759,11 +759,11 @@ export default function ScoreHub() {
                   {' '}
                   <input type="hidden" id="heart-ecg" value={choices['heart-ecg']} readOnly />
                   <div className="choice-group vertical">
-                    <button type="button" {...choiceProps('heart-ecg', '0')}>0 - Normal (ปกติ)</button>
+                    <button type="button" {...choiceProps('heart-ecg', '0')}><span className="choice-text">0 - Normal (ปกติ)</span></button>
                     {' '}
-                    <button type="button" {...choiceProps('heart-ecg', '1')}>1 - Non-specific repolarization / LBBB / Pacemaker</button>
+                    <button type="button" {...choiceProps('heart-ecg', '1')}><span className="choice-text">1 - Non-specific repolarization / LBBB / Pacemaker</span></button>
                     {' '}
-                    <button type="button" {...choiceProps('heart-ecg', '2')}>2 - Significant ST-depression (ST-segment ลดลงชัดเจน)</button>
+                    <button type="button" {...choiceProps('heart-ecg', '2')}><span className="choice-text">2 - Significant ST-depression (ST-segment ลดลงชัดเจน)</span></button>
                   </div>
                 </div>
                 <div className="input-group">
@@ -771,11 +771,11 @@ export default function ScoreHub() {
                   {' '}
                   <input type="hidden" id="heart-age" value={choices['heart-age']} readOnly />
                   <div className="choice-group">
-                    <button type="button" {...choiceProps('heart-age', '0')}>{"0 - < 45 ปี"}</button>
+                    <button type="button" {...choiceProps('heart-age', '0')}><span className="choice-text">{"0 - < 45 ปี"}</span></button>
                     {' '}
-                    <button type="button" {...choiceProps('heart-age', '1')}>1 - 45 - 64 ปี</button>
+                    <button type="button" {...choiceProps('heart-age', '1')}><span className="choice-text">1 - 45 - 64 ปี</span></button>
                     {' '}
-                    <button type="button" {...choiceProps('heart-age', '2')}>2 - ≥ 65 ปี</button>
+                    <button type="button" {...choiceProps('heart-age', '2')}><span className="choice-text">2 - ≥ 65 ปี</span></button>
                   </div>
                 </div>
                 <div className="input-group">
@@ -783,11 +783,11 @@ export default function ScoreHub() {
                   {' '}
                   <input type="hidden" id="heart-risk" value={choices['heart-risk']} readOnly />
                   <div className="choice-group vertical">
-                    <button type="button" {...choiceProps('heart-risk', '0')}>0 - No known risk factors (ไม่มีปัจจัยเสี่ยง)</button>
+                    <button type="button" {...choiceProps('heart-risk', '0')}><span className="choice-text">0 - No known risk factors (ไม่มีปัจจัยเสี่ยง)</span></button>
                     {' '}
-                    <button type="button" {...choiceProps('heart-risk', '1')}>1 - 1 or 2 risk factors (มีปัจจัยเสี่ยง 1-2 ข้อ)</button>
+                    <button type="button" {...choiceProps('heart-risk', '1')}><span className="choice-text">1 - 1 or 2 risk factors (มีปัจจัยเสี่ยง 1-2 ข้อ)</span></button>
                     {' '}
-                    <button type="button" {...choiceProps('heart-risk', '2')}>2 - ≥ 3 risk factors or history of CAD (มี ≥3 ข้อ หรือมีประวัติ CAD)</button>
+                    <button type="button" {...choiceProps('heart-risk', '2')}><span className="choice-text">2 - ≥ 3 risk factors or history of CAD (มี ≥3 ข้อ หรือมีประวัติ CAD)</span></button>
                   </div>
                 </div>
                 <div className="input-group">
@@ -795,11 +795,11 @@ export default function ScoreHub() {
                   {' '}
                   <input type="hidden" id="heart-trop" value={choices['heart-trop']} readOnly />
                   <div className="choice-group vertical">
-                    <button type="button" {...choiceProps('heart-trop', '0')}>0 - Normal limit (ปกติ ≤ Normal limit)</button>
+                    <button type="button" {...choiceProps('heart-trop', '0')}><span className="choice-text">0 - Normal limit (ปกติ ≤ Normal limit)</span></button>
                     {' '}
-                    <button type="button" {...choiceProps('heart-trop', '1')}>1 - 1-3x normal limit (สูงกว่าปกติ 1-3 เท่า)</button>
+                    <button type="button" {...choiceProps('heart-trop', '1')}><span className="choice-text">1 - 1-3x normal limit (สูงกว่าปกติ 1-3 เท่า)</span></button>
                     {' '}
-                    <button type="button" {...choiceProps('heart-trop', '2')}>{"2 - > 3x normal limit (สูงกว่าปกติ > 3 เท่า)"}</button>
+                    <button type="button" {...choiceProps('heart-trop', '2')}><span className="choice-text">{"2 - > 3x normal limit (สูงกว่าปกติ > 3 เท่า)"}</span></button>
                   </div>
                 </div>
               </div>
@@ -847,13 +847,13 @@ export default function ScoreHub() {
                   {' '}
                   <input type="hidden" id="grace-killip" value={choices['grace-killip']} readOnly />
                   <div className="choice-group vertical">
-                    <button type="button" {...choiceProps('grace-killip', '1')}>Class I - No heart failure</button>
+                    <button type="button" {...choiceProps('grace-killip', '1')}><span className="choice-text">Class I - No heart failure</span></button>
                     {' '}
-                    <button type="button" {...choiceProps('grace-killip', '2')}>Class II - Rales, JVD, S3 gallop</button>
+                    <button type="button" {...choiceProps('grace-killip', '2')}><span className="choice-text">Class II - Rales, JVD, S3 gallop</span></button>
                     {' '}
-                    <button type="button" {...choiceProps('grace-killip', '3')}>Class III - Frank pulmonary edema</button>
+                    <button type="button" {...choiceProps('grace-killip', '3')}><span className="choice-text">Class III - Frank pulmonary edema</span></button>
                     {' '}
-                    <button type="button" {...choiceProps('grace-killip', '4')}>Class IV - Cardiogenic shock</button>
+                    <button type="button" {...choiceProps('grace-killip', '4')}><span className="choice-text">Class IV - Cardiogenic shock</span></button>
                   </div>
                 </div>
               </div>
@@ -983,9 +983,9 @@ export default function ScoreHub() {
                     {' '}
                     <input type="hidden" id="geneva-age" value={choices['geneva-age']} readOnly />
                     <div className="choice-group">
-                      <button type="button" {...choiceProps('geneva-age', '0')}>{"< 65 ปี (0 คะแนน)"}</button>
+                      <button type="button" {...choiceProps('geneva-age', '0')}><span className="choice-text">{"< 65 ปี (0 คะแนน)"}</span></button>
                       {' '}
-                      <button type="button" {...choiceProps('geneva-age', '1')}>≥ 65 ปี (+1 คะแนน)</button>
+                      <button type="button" {...choiceProps('geneva-age', '1')}><span className="choice-text">≥ 65 ปี (+1 คะแนน)</span></button>
                     </div>
                   </div>
                   <div className="input-group">
@@ -993,11 +993,11 @@ export default function ScoreHub() {
                     {' '}
                     <input type="hidden" id="geneva-hr" value={choices['geneva-hr']} readOnly />
                     <div className="choice-group">
-                      <button type="button" {...choiceProps('geneva-hr', '0')}>{"< 75 bpm (0 คะแนน)"}</button>
+                      <button type="button" {...choiceProps('geneva-hr', '0')}><span className="choice-text">{"< 75 bpm (0 คะแนน)"}</span></button>
                       {' '}
-                      <button type="button" {...choiceProps('geneva-hr', '3')}>75 - 94 bpm (+3 คะแนน)</button>
+                      <button type="button" {...choiceProps('geneva-hr', '3')}><span className="choice-text">75 - 94 bpm (+3 คะแนน)</span></button>
                       {' '}
-                      <button type="button" {...choiceProps('geneva-hr', '5')}>≥ 95 bpm (+5 คะแนน)</button>
+                      <button type="button" {...choiceProps('geneva-hr', '5')}><span className="choice-text">≥ 95 bpm (+5 คะแนน)</span></button>
                     </div>
                   </div>
                 </div>

@@ -455,3 +455,14 @@ Similarly, standalone tools in `tools/` (like `nihss.html` and `Urgent-Clinic-Ho
   - ER NOTE: the investigation, treatment and narrative free-text fields and the draft search have accessible names.
 - **Not changed**: every dose, formula, threshold, printed wording and layout. Each page's text was compared word for word with the static page at load (the only differences are whitespace between SVG text nodes in the burn body map and the mammalian bite illustration).
 - **Open**: moving the DOM-script pages to React state; the GitHub Pages source must be switched to GitHub Actions in the repository settings before the first deploy.
+
+## ADR-51: Flat System Across Every Screen (2026-12-04)
+
+- **Context**: Every page shared the navy tokens (ADR-44), yet each drew its own boxes: a shadowed frame card around coloured-top panels around tinted boxes, 162 drop shadows, 240 literal radii, folder tabs, coloured stripes, and ER NOTE still on beige and indigo. Pages looked unrelated and the dose or result was one box among many. Fields at 14-15px made iOS zoom on focus.
+- **Decision**:
+  1. Restyle, not recompose: layouts, words, routes, handlers and print stay; the system changes. Values in DESIGN.md, Flat System.
+  2. Hairlines instead of shadows; a shadow only for what floats. The page frame is not a card.
+  3. Touch sizing lives in the shared sheets (`base.css`, `er-note.css`) under `pointer: coarse`, not page by page.
+  4. ER NOTE keeps its own token copies but takes the navy values. Supersedes the "Not changed" note on ER NOTE's indigo and rt-PA's `#ECECEE` canvas in ADR-46.
+- **Not changed**: clinical content, doses, clinical colour meaning, A4 print output, the order of anything on a page.
+

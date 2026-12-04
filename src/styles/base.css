@@ -1,4 +1,4 @@
-/* Hallmark · checked: 2026-11-29 · genre: modern-minimal (inferred) · scope: orders/ and tools/
+/* Hallmark · checked: 2026-12-04 · genre: modern-minimal (inferred) · scope: orders/ and tools/ · redesign: restyle (flat system: hairline surfaces, no frame card, one radius per level, 44px touch controls)
  * floor: rt-PA V1/V2 colours are tokens too (see shared/rtpa-order.css); clinical colours on --clin-* tokens · fixed: 30a, 10a, 67, 63, 33, 34, 26a, 48, 24a, 40 · copy: verbatim
  * dismissed 30a · print checkbox glyphs, the rt-PA max-dose badge and the printed order warnings stay as the A4 sheet prints them
  * dismissed 67 · acronyms and drug codes (NSTEMI, ABG / VBG, 2HRZE / 4HR, ER NOTE wordmark) are typed capitals, not a caps style
@@ -7,7 +7,7 @@
  * dismissed 63 · the printed version-attribution lines and Electrolyte bullet lists (•) are print and list markup, not meta strings
  * dismissed 40 · NIHSS score cells are borderless inputs inside a ruled table; the cell rule is the field edge
  * dismissed 73 · ABX table rows sit in their own scrolling wrap; the note card below never covers visible text
- * built: the project · redesign: polish · v2.0.0 */
+ * built: the project · redesign: restyle · copy: verbatim · v2.0.0 */
 /* Shared Dose/navy tokens (same file as the portal); the vars below map the legacy names onto them. */
 @import url("./ui/tokens.css");
 @import url("./ui/top-bar.css");
@@ -110,10 +110,8 @@ body {
 .container {
     width: 100%;
     max-width: 1100px;
-    background: var(--bg-card);
-    border-radius: var(--radius-card);
-    border: 1px solid var(--rule);
-    box-shadow: var(--shadow-card);
+    /* flat: the page frame is not a card; the sections inside it are the surfaces */
+    background: transparent;
 }
 
 .form-container {
@@ -143,8 +141,8 @@ h3 {
     font-size: 1.2em;
     font-weight: 700;
 }
-.theme-stroke h3 { border-bottom: 2px solid var(--stroke-primary); }
-.theme-cardiac h3 { border-bottom: 2px solid var(--cardiac-primary); }
+.theme-stroke h3,
+.theme-cardiac h3 { border-bottom: var(--rule-hair) solid var(--color-rule-soft); }
 
 /* ===== Form Layout ===== */
 .input-layout {
@@ -183,13 +181,15 @@ h3 {
 input[type="text"],
 input[type="number"],
 select {
-    padding: 9px;
-    border-radius: 4px;
-    border: 1px solid var(--color-muted);
+    min-height: var(--control-h);
+    padding: var(--space-xs) var(--space-sm);
+    border-radius: var(--radius-sm);
+    border: var(--rule-hair) solid var(--color-muted);
+    background-color: var(--color-surface);
     box-sizing: border-box;
     font-size: 15px;
     font-family: var(--font-ui);
-    transition: border-color 0.2s, box-shadow 0.2s;
+    transition: border-color var(--dur-micro) var(--ease-out), box-shadow var(--dur-micro) var(--ease-out);
 }
 
 .theme-stroke input[type="text"]:focus,
@@ -254,11 +254,12 @@ input[type="checkbox"] {
 
 .fib-card {
     flex: 1;
-    border: 2px solid var(--color-rule-soft);
-    border-radius: 8px;
+    border: var(--rule-hair) solid var(--color-rule);
+    border-radius: var(--radius-input);
+    background: var(--color-surface);
     padding: var(--space-sm);
     cursor: pointer;
-    transition: color 0.2s, background-color 0.2s, border-color 0.2s, box-shadow 0.2s, transform 0.2s, opacity 0.2s;
+    transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
 }
 
 .theme-stroke .fib-card:hover {
@@ -268,6 +269,7 @@ input[type="checkbox"] {
 
 .theme-stroke .fib-card.selected {
     border-color: var(--stroke-primary);
+    box-shadow: inset 0 0 0 var(--rule-hair) var(--stroke-primary);
     background: var(--stroke-bg-highlight);
 }
 
@@ -278,6 +280,7 @@ input[type="checkbox"] {
 
 .theme-cardiac .fib-card.selected {
     border-color: var(--cardiac-primary);
+    box-shadow: inset 0 0 0 var(--rule-hair) var(--cardiac-primary);
     background: var(--cardiac-bg-highlight);
 }
 
@@ -300,8 +303,8 @@ input[type="checkbox"] {
     margin-top: 10px;
     padding: 10px var(--space-sm);
     background: var(--clin-warn-bg);
-    border-left: 4px solid var(--clin-urgent-fill);
-    border-radius: 4px;
+    border: var(--rule-hair) solid var(--clin-urgent-edge);
+    border-radius: var(--radius-sm);
     font-size: 13.5px;
 }
 
@@ -347,7 +350,7 @@ input[type="checkbox"] {
 
 .field-error {
     border-color: var(--clin-danger) !important;
-    box-shadow: 0 0 5px color-mix(in oklch, var(--clin-danger) 40%, transparent) !important;
+    box-shadow: 0 0 0 var(--rule-hair) var(--clin-danger) !important;
 }
 
 .inline-error-msg {
@@ -361,7 +364,7 @@ input[type="checkbox"] {
 .clinical-warning {
     background: var(--clin-warn-bg);
     border: 2px solid var(--clin-urgent-fill);
-    border-radius: 6px;
+    border-radius: var(--radius-input);
     padding: var(--space-sm) var(--space-md);
     margin: 10px 0;
     font-size: 14px;
@@ -376,7 +379,7 @@ input[type="checkbox"] {
 }
 
 .summary-banner {
-    border-radius: 8px;
+    border-radius: var(--radius-card);
     padding: var(--space-md);
     margin: 20px 0;
     display: flex;
@@ -387,12 +390,12 @@ input[type="checkbox"] {
 
 .theme-stroke .summary-banner {
     background: var(--stroke-bg-highlight);
-    border: 2px solid var(--stroke-primary);
+    border: var(--rule-hair) solid var(--color-accent-edge);
 }
 
 .theme-cardiac .summary-banner {
     background: var(--cardiac-bg-highlight);
-    border: 2px solid var(--cardiac-primary);
+    border: var(--rule-hair) solid var(--color-accent-edge);
 }
 
 .dose-badge {
@@ -401,12 +404,13 @@ input[type="checkbox"] {
     gap: 10px;
     background: var(--highlight-yellow);
     padding: 10px 18px;
-    border-radius: 8px;
+    border-radius: var(--radius-input);
 }
 
 .dose-num {
     font-size: 1.8em;
     font-weight: bold;
+    font-variant-numeric: tabular-nums;
 }
 .theme-stroke .dose-num { color: var(--stroke-hover); }
 .theme-cardiac .dose-num { color: var(--cardiac-primary); }
@@ -480,7 +484,7 @@ input[type="checkbox"] {
     }
     .form-container {
         padding: var(--space-sm);
-        border-radius: 8px;
+        border-radius: var(--radius-input);
     }
     .header h1 {
         font-size: 1.2em;
@@ -689,4 +693,33 @@ input:not([type="checkbox"], [type="radio"], [type="range"], [type="hidden"], [t
 select:not(.field-error, [aria-invalid="true"]):not(:disabled),
 textarea:not(.field-error, [aria-invalid="true"]):not(:disabled) {
     border-color: var(--color-muted) !important;
+}
+
+
+/* ===== Minimal system layer (2026-12-04 restyle) =====
+ * One recipe for every order and tool on top of the page's own sheet:
+ * controls inherit the body face, fields are white on the paper ground,
+ * and on a touch screen every control is a 44px target with 16px text,
+ * so iOS does not zoom the page when a field takes focus. */
+button, input, select, textarea { font-family: inherit; }
+textarea { border-radius: var(--radius-sm); }
+input[type="range"] { accent-color: var(--color-accent); }
+input[type="checkbox"], input[type="radio"] { accent-color: var(--color-accent); }
+::selection { background: color-mix(in oklab, var(--color-accent) 22%, transparent); color: var(--color-ink); }
+
+@media (pointer: coarse) {
+    :where(button, .btn, select, a[role="button"],
+           input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="hidden"])) {
+        min-height: var(--control-h-touch);
+    }
+    input[type="text"], input[type="number"], input[type="search"], input[type="tel"],
+    input[type="date"], input[type="time"], input[type="datetime-local"], input:not([type]),
+    select, textarea {
+        font-size: 16px !important;
+    }
+    input[type="text"], input[type="number"], input[type="search"], input[type="tel"],
+    input[type="date"], input[type="time"], input[type="datetime-local"], select {
+        min-height: var(--control-h-touch);
+    }
+    input[type="checkbox"], input[type="radio"] { width: 20px; height: 20px; }
 }

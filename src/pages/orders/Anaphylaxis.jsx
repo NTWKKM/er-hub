@@ -9,12 +9,12 @@ import { ORDER_SHEETS } from './sheets.js';
 
 const PAGE_CSS = `
 .checklist-group { margin-bottom: var(--space-sm); }
-.treatment-section { background: var(--clin-danger-bg); border: 1px solid var(--clin-danger-edge); padding: var(--space-sm); border-radius: 6px; margin-bottom: var(--space-sm); }
+.treatment-section { background: var(--clin-danger-bg); border: 1px solid var(--clin-danger-edge); padding: var(--space-sm); border-radius: var(--radius-sm); margin-bottom: var(--space-sm); }
 .treatment-section h4 { color: var(--clin-danger); margin-top: 0; margin-bottom: var(--space-xs); border-bottom: 1px solid var(--clin-danger-edge); padding-bottom: var(--space-2xs); }
-.dose-highlight { font-weight: bold; color: var(--clin-danger); font-size: 1.1em; background: var(--clin-warn-tint); padding: var(--space-3xs) 6px; border-radius: 4px; }
-.refractory-link { display: inline-block; background: var(--clin-danger); color: var(--color-on-fill); padding: 6px var(--space-sm); border-radius: 4px; text-decoration: none; font-size: 14px; margin-top: var(--space-xs); font-weight: bold; }
+.dose-highlight { font-weight: bold; color: var(--clin-danger); font-size: 1.1em; background: var(--clin-warn-tint); padding: var(--space-3xs) 6px; border-radius: var(--radius-xs); }
+.refractory-link { display: inline-block; background: var(--clin-danger); color: var(--color-on-fill); padding: 6px var(--space-sm); border-radius: var(--radius-xs); text-decoration: none; font-size: 14px; margin-top: var(--space-xs); font-weight: bold; }
 .refractory-link:hover { background: var(--clin-danger); }
-.beta-blocker-alert { background: var(--clin-warn-tint); padding: var(--space-xs); border-radius: 4px; border: 1px solid var(--clin-warn-edge); font-size: 13.5px; margin-top: var(--space-xs); }
+.beta-blocker-alert { background: var(--clin-warn-tint); padding: var(--space-xs); border-radius: var(--radius-xs); border: 1px solid var(--clin-warn-edge); font-size: 13.5px; margin-top: var(--space-xs); }
 `;
 
 /**

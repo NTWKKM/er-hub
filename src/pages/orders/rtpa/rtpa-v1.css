@@ -1,7 +1,8 @@
+/* Hallmark · checked: 2026-12-04 · genre: modern-minimal · redesign: restyle · system: src/styles/ui/tokens.css + base.css (DESIGN.md, Flat System) · copy: verbatim · v2.0.0 */
 :root {
             /* rt-PA worksheet tones: slate canvas, card edge and the dose-line accents */
-            --rtpa-canvas: #ECECEE;
-            --rtpa-card-edge: #D8D8DC;
+            --rtpa-canvas: var(--color-paper);
+            --rtpa-card-edge: var(--color-rule-soft);
             --rtpa-dose-edge: #C9C6B8;
             --rtpa-dose-ink: #55524B;
             --rtpa-total-bg: #FEF08A;
@@ -14,18 +15,18 @@
         }
 
         .container {
-            background-color: var(--color-surface);
-            border-radius: 12px;
-            border: 1px solid var(--rtpa-card-edge);
-            box-shadow: 0 4px 20px color-mix(in oklch, var(--color-ink) 7%, transparent), 0 1px 3px color-mix(in oklch, var(--color-ink) 4%, transparent);
+            background: transparent; /* flat: the frame is not a card */
+            border-radius: var(--radius-card);
+            border: 0;
+            box-shadow: none;
         }
 
         /* Realistic Order Sheet with elevated white paper styling on screen */
         #print-area {
             background: var(--color-surface);
             border: 1px solid var(--rtpa-card-edge);
-            border-radius: 8px;
-            box-shadow: 0 10px 30px color-mix(in oklch, var(--color-ink) 8%, transparent), 0 2px 8px color-mix(in oklch, var(--color-ink) 4%, transparent);
+            border-radius: var(--radius-input);
+            box-shadow: none;
             padding: var(--space-lg);
             margin: var(--space-md) auto;
             box-sizing: border-box;
@@ -100,7 +101,7 @@
             padding: var(--space-3xs) var(--space-xs);
             font-size: 11.5px;
             font-weight: 600;
-            border-radius: 12px;
+            border-radius: var(--radius-card);
             background-color: var(--clin-warn-bg);
             color: var(--clin-warn);
             border: 1px solid var(--clin-warn-bg);
@@ -143,7 +144,7 @@
             gap: var(--space-xs) 14px;
             background-color: var(--color-surface);
             border: 1px solid var(--color-rule-soft);
-            border-radius: 6px;
+            border-radius: var(--radius-sm);
             padding: var(--space-xs) 14px;
             margin-top: var(--space-2xs);
             margin-bottom: var(--space-sm);
@@ -191,7 +192,7 @@
             color: var(--clin-ok);
         }
         .live-dose-val {
-            font-weight: 800;
+            font-weight: 700;
             font-size: 16px;
             display: inline-flex;
             align-items: center;
@@ -204,7 +205,7 @@
             background-color: var(--rtpa-total-bg);
             border: 1px solid var(--clin-warn-tint);
             padding: 1px 5px;
-            border-radius: 4px;
+            border-radius: var(--radius-xs);
         }
         .live-dose-val.push {
             color: var(--rtpa-push);
@@ -236,7 +237,7 @@
             height: 44px;
             padding: var(--space-xs) var(--space-sm);
             border: 1px solid var(--color-rule);
-            border-radius: 6px;
+            border-radius: var(--radius-sm);
             font-size: 15px;
             box-sizing: border-box;
         }
@@ -277,7 +278,7 @@
             display: flex;
             align-items: center;
             border: 2px solid var(--rtpa-dose-edge);
-            border-radius: 8px;
+            border-radius: var(--radius-input);
             background-color: var(--color-surface);
             color: var(--rtpa-dose-ink);
             font-size: 15px;
@@ -304,7 +305,7 @@
             background-color: var(--stroke-primary);
             color: var(--color-on-fill);
             border: 2px solid var(--stroke-primary);
-            box-shadow: 0 4px 12px color-mix(in oklab, var(--color-accent) 25%, transparent);
+            box-shadow: none;
             outline: none;
         }
 
@@ -321,15 +322,15 @@
             background-color: var(--stroke-primary);
             color: var(--color-on-fill);
             border: none;
-            border-radius: 8px;
+            border-radius: var(--radius-input);
             cursor: pointer;
             transition: background-color 0.2s, box-shadow 0.2s;
-            box-shadow: 0 2px 6px color-mix(in oklab, var(--color-accent) 20%, transparent);
+            box-shadow: none;
         }
 
         .btn-calculate:hover {
             background-color: var(--color-accent-mid);
-            box-shadow: 0 4px 12px color-mix(in oklab, var(--color-accent) 30%, transparent);
+            box-shadow: none;
         }
 
         .blank-btn-row {
@@ -347,7 +348,7 @@
             background-color: var(--color-accent) !important;
             color: var(--color-on-fill) !important;
             border: none !important;
-            border-radius: 8px;
+            border-radius: var(--radius-input);
             cursor: pointer;
             margin: 0 !important;
             display: flex;
@@ -368,7 +369,7 @@
             background-color: var(--color-accent-mid) !important;
             color: var(--color-on-fill) !important;
             border: none !important;
-            border-radius: 8px;
+            border-radius: var(--radius-input);
             cursor: pointer;
             margin: 0 !important;
             white-space: nowrap;
@@ -390,7 +391,7 @@
             background-color: var(--color-surface) !important;
             color: var(--clin-danger) !important;
             border: 1.5px solid var(--clin-danger) !important;
-            border-radius: 8px;
+            border-radius: var(--radius-input);
             cursor: pointer;
             margin-top: 0 !important;
             margin-bottom: var(--space-md) !important;
@@ -501,15 +502,15 @@
 
         /* Post-thrombolysis rescue tips */
         .rescue-tips { margin-top: var(--space-sm); }
-        .btn-rescue-tips { width: 100%; min-height: 40px; padding: var(--space-xs) var(--space-sm); border: 1px solid var(--color-rule); border-radius: 8px; background: var(--color-paper); color: var(--color-ink); font-size: 14px; font-weight: 600; text-align: left; cursor: pointer; white-space: nowrap; transition: background-color 0.15s ease, border-color 0.15s ease; }
+        .btn-rescue-tips { width: 100%; min-height: 40px; padding: var(--space-xs) var(--space-sm); border: 1px solid var(--color-rule); border-radius: var(--radius-input); background: var(--color-paper); color: var(--color-ink); font-size: 14px; font-weight: 600; text-align: left; cursor: pointer; white-space: nowrap; transition: background-color 0.15s ease, border-color 0.15s ease; }
         .btn-rescue-tips:hover { background: var(--color-paper-2); border-color: var(--color-muted); }
         .btn-rescue-tips:focus-visible, .btn-rescue-close:focus-visible { outline: 2px solid var(--color-ink); outline-offset: 2px; }
-        .rescue-tips-pop { width: calc(100% - 32px); max-width: 560px; max-height: min(80vh, 720px); overflow-y: auto; margin: auto; padding: var(--space-md) 20px; border: 1px solid var(--color-rule); border-radius: 8px; background: var(--color-surface); color: var(--color-ink); font-size: 14px; line-height: 1.5; }
+        .rescue-tips-pop { width: calc(100% - 32px); max-width: 560px; max-height: min(80vh, 720px); overflow-y: auto; margin: auto; padding: var(--space-md) 20px; border: 1px solid var(--color-rule); border-radius: var(--radius-input); background: var(--color-surface); color: var(--color-ink); font-size: 14px; line-height: 1.5; }
         .rescue-tips-head { display: flex; justify-content: space-between; align-items: center; gap: var(--space-sm); margin-bottom: var(--space-xs); }
         .rescue-tips-pop h2 { font-size: 18px; margin: 0; text-wrap: balance; }
         .rescue-tips-pop h3 { font-size: 15px; margin: var(--space-sm) 0 var(--space-2xs); }
         .rescue-tips-pop ol { margin: 0; padding-left: 20px; display: grid; gap: var(--space-2xs); }
         .rescue-tips-src { margin-top: var(--space-sm); font-size: 12px; color: var(--color-muted); }
-        .btn-rescue-close { min-height: 32px; padding: var(--space-2xs) var(--space-sm); border: 1px solid var(--color-rule); border-radius: 6px; background: var(--color-surface); cursor: pointer; font-weight: 600; }
+        .btn-rescue-close { min-height: 32px; padding: var(--space-2xs) var(--space-sm); border: 1px solid var(--color-rule); border-radius: var(--radius-sm); background: var(--color-surface); cursor: pointer; font-weight: 600; }
         .btn-rescue-close:hover { border-color: var(--color-muted); }
         @media print { .rescue-tips { display: none !important; } }

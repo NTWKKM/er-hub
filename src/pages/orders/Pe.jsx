@@ -10,9 +10,9 @@ import { fieldSetter, radioProps } from '../../lib/form.js';
 import { ORDER_SHEETS } from './sheets.js';
 
 const PAGE_CSS = `
-.checklist-title { font-weight: bold; background: var(--clin-warn-tint); padding: var(--space-2xs) var(--space-xs); margin-top: 10px; border-radius: 4px; font-size: 13.5px; }
+.checklist-title { font-weight: bold; background: var(--clin-warn-tint); padding: var(--space-2xs) var(--space-xs); margin-top: 10px; border-radius: var(--radius-xs); font-size: 13.5px; }
 .checklist-group { margin-bottom: var(--space-sm); }
-.pe-regimen-card { border: 1px solid var(--color-rule-soft); border-radius: 6px; padding: 10px; margin-bottom: var(--space-xs); cursor: pointer; transition: color 0.2s, background-color 0.2s, border-color 0.2s, box-shadow 0.2s, transform 0.2s, opacity 0.2s; }
+.pe-regimen-card { border: 1px solid var(--color-rule-soft); border-radius: var(--radius-sm); padding: 10px; margin-bottom: var(--space-xs); cursor: pointer; transition: color 0.2s, background-color 0.2s, border-color 0.2s, box-shadow 0.2s, transform 0.2s, opacity 0.2s; }
 .pe-regimen-card:hover { background: var(--color-paper); border-color: var(--clin-danger-edge); }
 .pe-regimen-card.selected { background: var(--clin-danger-bg); border-color: var(--cardiac-primary); border-width: 2px; }
 `;

@@ -1,3 +1,4 @@
+/* Hallmark · checked: 2026-12-04 · genre: modern-minimal · redesign: restyle · system: src/styles/ui/tokens.css + base.css (DESIGN.md, Flat System) · copy: verbatim · v2.0.0 */
 /* The top bar is the heading on screen; these two print on paper only. */
 @media screen { .print-title, .strip-label { display: none; } }
 
@@ -38,7 +39,7 @@
   border: 1px solid var(--muted);
   background-color: var(--bg);
   color: var(--text);
-  border-radius: 4px;
+  border-radius: var(--radius-xs);
   padding: 3px 6px;
   font-family: inherit;
   font-size: 12px;
@@ -99,7 +100,7 @@
   border: 1px solid var(--muted);
   background-color: var(--surface);
   color: var(--text);
-  border-radius: 4px;
+  border-radius: var(--radius-xs);
   font-family: inherit;
 }
 .meta-field input:not([type="checkbox"]) {

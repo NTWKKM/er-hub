@@ -1,3 +1,4 @@
+/* Hallmark · checked: 2026-12-04 · genre: modern-minimal · redesign: restyle · system: src/styles/ui/tokens.css + base.css (DESIGN.md, Flat System) · copy: verbatim · v2.0.0 */
 /* Burn screen: page rules on the shared tool-screen system (tools/screen/tool-screen.css) */
         .burn-layout { display: grid; grid-template-columns: minmax(0, 21rem) minmax(0, 1fr); gap: var(--space-lg); align-items: start; }
         .burn-summary { position: sticky; top: calc(64px + var(--space-md)); display: grid; gap: var(--space-md); }
@@ -27,7 +28,7 @@
         .tbsa-banner > div:nth-child(3) { align-items: stretch !important; }
         .tbsa-breakdown-tags { display: flex; flex-wrap: wrap; gap: var(--space-2xs); }
         .tbsa-tag { display: inline-flex; align-items: center; gap: var(--space-2xs); font-size: var(--text-xs); font-weight: 600; padding: var(--space-3xs) var(--space-xs); border-radius: var(--radius-card); background: color-mix(in oklab, var(--color-panel) 80%, var(--color-panel-ink)); color: var(--color-panel-ink); font-variant-numeric: tabular-nums; }
-        .tbsa-tag::before { content: ""; width: 8px; height: 8px; border-radius: 2px; background: var(--swatch); }
+        .tbsa-tag::before { content: ""; width: 8px; height: 8px; border-radius: var(--radius-xs); background: var(--swatch); }
         .tbsa-tag.tag-deg1 { --swatch: var(--color-deg1); }
         .tbsa-tag.tag-deg2 { --swatch: var(--color-deg2); }
         .tbsa-tag.tag-deg3 { --swatch: var(--color-deg3); }
@@ -90,7 +91,7 @@
         .degree-btn:hover { border-color: var(--color-ink-2); }
         .degree-btn:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
         .degree-btn.active { border-color: var(--color-ink); box-shadow: inset 0 0 0 1px var(--color-ink); background: var(--color-paper-3); }
-        .deg-swatch { width: 12px; height: 12px; border-radius: 2px; border: var(--rule-hair) solid var(--color-rule-2); }
+        .deg-swatch { width: 12px; height: 12px; border-radius: var(--radius-xs); border: var(--rule-hair) solid var(--color-rule-2); }
         .swatch-0 { background: var(--color-paper-3); }
         .swatch-1 { background: var(--color-deg1); }
         .swatch-2 { background: var(--color-deg2); }
