@@ -1,5 +1,5 @@
-/* Hallmark · checked: 2026-11-29 · genre: modern-minimal · the Dose token block shared by the portal, orders and tools
- * built: Hallmark (portal) + the project · redesign: polish · v2.0.0 */
+/* Hallmark · checked: 2026-12-04 · genre: modern-minimal · the Dose token block shared by the portal, orders and tools
+ * built: Hallmark (portal) + the project · redesign: restyle (flat: hairlines, not shadows; one radius per level) · v2.0.0 */
 :root {
   color-scheme: light;
   --space-3xs: 2px; --space-2xs: 4px; --space-xs: 8px; --space-sm: 12px; --space-md: 16px; --space-lg: 24px; --space-xl: 40px; --space-2xl: 64px; --space-3xl: 96px; --space-4xl: 144px;
@@ -10,9 +10,9 @@
   --color-error: oklch(52% 0.19 27); --color-success: oklch(50% 0.12 150);
   --container: 1440px; --gutter: 64px; --gap-columns: 32px; --section-gap-s: 120px; --section-gap: 144px; --section-gap-l: 176px;
   --z-base: 1; --z-raised: 10; --z-dropdown: 100; --z-sticky: 200; --z-sticky-nav: 300; --z-modal: 400; --z-toast: 500; --z-tooltip: 600;
-  --color-paper: oklch(95% 0.007 88); --color-paper-2: oklch(94.5% 0.018 255); --color-paper-3: oklch(90% 0.028 255);
+  --color-paper: oklch(97.8% 0.004 255); --color-paper-2: oklch(95.6% 0.012 255); --color-paper-3: oklch(91.5% 0.022 255);
   --color-ink: oklch(21% 0.03 260); --color-ink-2: oklch(31% 0.03 260); --color-muted: oklch(43% 0.03 258);
-  --color-rule: oklch(77% 0.022 252); --color-rule-soft: oklch(84% 0.024 254); /* inner dividers and quiet card edges */
+  --color-rule: oklch(77% 0.022 252); --color-rule-soft: oklch(87% 0.016 254); /* inner dividers and every surface edge */
   /* top bar: solid navy, deeper than the accent so it never reads as a button */
   --bar-bg: oklch(29% 0.085 264); --bar-hover: oklch(38% 0.085 263); --bar-active: oklch(44% 0.085 263); --bar-rule: oklch(50% 0.07 262);
   --bar-ink: oklch(99% 0.004 255); --bar-ink-2: oklch(93% 0.015 255); --bar-muted: oklch(85% 0.03 255); --bar-focus: oklch(88% 0.1 90);
@@ -24,9 +24,12 @@
   --light: oklch(99.4% 0.016 84); --glint: oklch(100% 0 0);
   --font-display: "Inter Tight", Sarabun, ui-sans-serif, sans-serif; --font-body: Sarabun, ui-sans-serif, sans-serif;
   --font-outlier: "JetBrains Mono", ui-monospace, monospace;
-  --radius-card: 14px; --radius-input: 10px; --radius-pill: 999px; --rule-hair: 1px;
-  --shadow-card: 0 1px 2px oklch(30% 0.03 262 / 0.12), 0 24px 48px -24px oklch(36% 0.06 262 / 0.35);
-  --shadow-lift: 0 1px 1px oklch(30% 0.03 262 / 0.10), 8px 18px 28px -14px oklch(36% 0.06 262 / 0.32), 18px 40px 60px -30px oklch(40% 0.08 262 / 0.30);
+  --radius-card: 10px; --radius-input: 8px; --radius-sm: 6px; --radius-xs: 4px; --radius-pill: 999px; --rule-hair: 1px;
+  --control-h: 40px; --control-h-touch: 44px; --bar-h: 57px; /* the sticky top bar: 56px min-height + hairline; offset for a second sticky */
+  /* flat: a surface is told apart by a hairline ring, never by a drop shadow; only what floats over content (toast, popover, modal, the fixed action bar) takes --shadow-pop */
+  --shadow-card: 0 0 0 var(--rule-hair) var(--color-rule-soft);
+  --shadow-pop: 0 1px 2px oklch(30% 0.03 262 / 0.10), 0 12px 32px -12px oklch(30% 0.06 262 / 0.30);
+  --shadow-lift: var(--shadow-pop);
   --tracking-display: -0.03em; --display-weight: 700;
 }
 

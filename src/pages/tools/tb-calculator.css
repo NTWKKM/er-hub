@@ -1,3 +1,4 @@
+/* Hallmark · checked: 2026-12-04 · genre: modern-minimal · redesign: restyle · system: src/styles/ui/tokens.css + base.css (DESIGN.md, Flat System) · copy: verbatim · v2.0.0 */
 :root {
             --brand-navy: var(--color-accent);
             --brand-navy-dark: var(--color-accent-deep);
@@ -22,10 +23,10 @@
         .container {
             max-width: 1100px;
             margin: 0 auto;
-            background: var(--color-surface);
-            border: 1px solid var(--rule);
-            box-shadow: 0 4px 16px color-mix(in oklch, var(--color-ink) 4%, transparent);
-            border-radius: 8px;
+            background: transparent; /* flat: the frame is not a card */
+            border: 0;
+            box-shadow: none;
+            border-radius: var(--radius-input);
             overflow: visible;
         }
 
@@ -35,7 +36,7 @@
             font-size: 12px;
             font-weight: 600;
             padding: var(--space-2xs) 10px;
-            border-radius: 6px;
+            border-radius: var(--radius-sm);
             letter-spacing: 0.03em;
         }
 
@@ -96,7 +97,7 @@
         .weight-control-box {
             background: var(--color-paper);
             border: 1px solid var(--color-rule-soft);
-            border-radius: 8px;
+            border-radius: var(--radius-input);
             padding: var(--space-sm) 14px;
         }
 
@@ -113,7 +114,7 @@
             color: var(--brand-navy) !important;
             text-align: center;
             border: 2px solid var(--color-rule) !important;
-            border-radius: 6px !important;
+            border-radius: var(--radius-sm) !important;
             padding: 6px var(--space-xs) !important;
             background: var(--color-surface) !important;
         }
@@ -136,7 +137,7 @@
             font-weight: 700;
             font-size: 14px;
             padding: 6px var(--space-sm);
-            border-radius: 6px;
+            border-radius: var(--radius-sm);
             cursor: pointer;
             transition: color 0.15s ease, background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease, opacity 0.15s ease;
             user-select: none;
@@ -173,7 +174,7 @@
             font-size: 12px;
             font-weight: 600;
             padding: 3px var(--space-xs);
-            border-radius: 4px;
+            border-radius: var(--radius-xs);
             cursor: pointer;
             transition: color 0.15s ease, background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease, opacity 0.15s ease;
         }
@@ -187,7 +188,7 @@
         .form-select {
             width: 100%;
             padding: 9px var(--space-sm);
-            border-radius: 6px;
+            border-radius: var(--radius-sm);
             border: 1px solid var(--color-rule);
             font-size: 14px;
             color: var(--color-ink);
@@ -208,9 +209,9 @@
 
         .clinical-warning-card {
             background: var(--alert-amber-bg);
-            border-left: 4px solid var(--alert-amber-border);
+            border: 1px solid var(--alert-amber-border);
             padding: 14px 18px;
-            border-radius: 6px;
+            border-radius: var(--radius-sm);
             margin-bottom: 20px;
             font-size: 14px;
             color: var(--alert-amber-text);
@@ -267,15 +268,15 @@
         }
 
         .fdc-card {
-            background: linear-gradient(180deg, var(--color-paper) 0%, var(--color-paper) 100%);
+            background: var(--color-surface);
             border: 1px solid var(--color-rule);
-            border-radius: 8px;
+            border-radius: var(--radius-input);
             padding: var(--space-md);
             position: relative;
         }
 
         .fdc-card.primary-choice {
-            background: linear-gradient(180deg, var(--color-paper-2) 0%, var(--color-paper-2) 100%);
+            background: var(--color-paper-2);
             border-color: var(--color-accent-edge);
         }
 
@@ -374,7 +375,7 @@
             font-size: 0.78rem;
             font-weight: 600;
             padding: var(--space-3xs) var(--space-xs);
-            border-radius: 4px;
+            border-radius: var(--radius-xs);
             margin-left: 6px;
             border: 1px solid var(--clin-warn-tint);
             vertical-align: middle;
@@ -415,7 +416,7 @@
         .note-preview {
             background: var(--color-paper);
             border: 1px solid var(--color-rule-soft);
-            border-radius: 8px;
+            border-radius: var(--radius-input);
             padding: 14px var(--space-md);
             font-family: var(--font-outlier);
             font-size: 13px;
@@ -431,7 +432,7 @@
             color: var(--color-on-fill);
             border: none;
             padding: 9px 18px;
-            border-radius: 6px;
+            border-radius: var(--radius-sm);
             cursor: pointer;
             font-weight: 700;
             font-size: 13.5px;
@@ -452,10 +453,10 @@
             background: var(--color-ink);
             color: var(--color-on-fill);
             padding: var(--space-sm) 20px;
-            border-radius: 8px;
+            border-radius: var(--radius-input);
             font-size: 13.5px;
             font-weight: 600;
-            box-shadow: 0 4px 14px color-mix(in oklch, var(--color-ink) 25%, transparent);
+            box-shadow: var(--shadow-pop);
             display: none;
             z-index: 1000;
             animation: fadeIn 0.2s ease-in-out;

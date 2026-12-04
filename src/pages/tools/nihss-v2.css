@@ -1,3 +1,4 @@
+/* Hallmark · checked: 2026-12-04 · genre: modern-minimal · redesign: restyle · system: src/styles/ui/tokens.css + base.css (DESIGN.md, Flat System) · copy: verbatim · v2.0.0 */
 :root {
       --rule-dark: var(--color-ink-2);
       --header-bg: #3d5a80;
@@ -22,8 +23,8 @@
       margin: 0 auto;
       background: var(--color-surface);
       border: 1px solid var(--rule);
-      border-radius: 8px;
-      box-shadow: 0 4px 16px color-mix(in oklch, var(--color-ink) 6%, transparent);
+      border-radius: var(--radius-input);
+      box-shadow: none;
       overflow: hidden;
     }
 
@@ -35,7 +36,7 @@
     }
 
     /* the top bar replaces the heading and home link on screen; they stay if components.js did not load */
-    @media screen { body:has(> .top-nav) :is(.title-bar, .toolbar-left) { display: none; } }
+    @media screen { body:has(.top-nav) :is(.title-bar, .toolbar-left) { display: none; } }
 
     .title-bar h1 {
       margin: 0;
@@ -103,7 +104,7 @@
     select.cell, input.cell {
       width: 100%;
       border: 1px solid var(--color-muted);
-      border-radius: 4px;
+      border-radius: var(--radius-xs);
       background: var(--color-surface);
       font-size: 13.5px;
       font-weight: 600;
@@ -191,7 +192,7 @@
       font-weight: 600;
       padding: 6px 14px;
       border: 1px solid var(--rule);
-      border-radius: 6px;
+      border-radius: var(--radius-sm);
       background: var(--color-surface);
       color: var(--ink);
       cursor: pointer;
@@ -208,6 +209,10 @@
       opacity: 0.9;
       transform: translateY(-1px);
     }
+
+        /* phones: the three actions wrap as whole buttons, never mid-label */
+    .toolbar-right { flex-wrap: wrap; justify-content: flex-end; }
+    .toolbar button { white-space: nowrap; }
 
     @media print {
       @page {

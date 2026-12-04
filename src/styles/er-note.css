@@ -1,27 +1,30 @@
-/* Hallmark · checked: 2026-11-29 · genre: modern-minimal (inferred) · ER NOTE keeps its own tokens (Asset Isolation Rule) · copy: verbatim
+/* Hallmark · checked: 2026-12-04 · genre: modern-minimal (inferred) · ER NOTE keeps its own tokens (Asset Isolation Rule), now set to the navy system's values · copy: verbatim
  * dismissed 67 · ER NOTE is the wordmark; NSTEMI, GCS / E V M and MEWS AVPU are clinical acronyms typed as written
- * built: the project · redesign: polish · v2.0.0 */
+ * built: the project · redesign: restyle · v2.0.0 */
 :root{
-  --paper:#ebe8e0;
-  --paper-2:#dfdacf;
-  --ink:#1a1a1a;
-  --muted:#57544c;
-  --line:#b5afa2;
-  --accent:#5E6AD2;
-  --accent-2:#49628d;
+  /* 2026-12-04 restyle: the portal's navy system (values copied from src/styles/ui/tokens.css) */
+  --paper:oklch(97.8% 0.004 255);
+  --paper-2:oklch(95.6% 0.012 255);
+  --ink:oklch(21% 0.03 260);
+  --muted:oklch(43% 0.03 258);
+  --line:oklch(77% 0.022 252);
+  --line-soft:oklch(87% 0.016 254);
+  --accent:oklch(36% 0.1 262);
+  --accent-2:oklch(49% 0.12 260);
   --danger:var(--clin-danger);
   --ok:var(--clin-ok-deep);
-  --font-ui:"Inter Tight", "Sarabun", sans-serif;
+  --font-ui:Sarabun, ui-sans-serif, sans-serif; --font-display:"Inter Tight", Sarabun, ui-sans-serif, sans-serif;
   /* ER NOTE keeps its own tokens (Asset Isolation Rule); values copied from shared/ui/tokens.css */
   --surface:oklch(99.6% 0.003 255);
   --on-fill:oklch(99% 0.004 255);
-  --accent-deep:oklch(38% 0.13 275);
-  --accent-soft:oklch(93% 0.035 275);
+  --accent-deep:oklch(29% 0.085 264);
+  --accent-soft:oklch(90% 0.04 255);
+  --shadow-card:0 0 0 1px var(--line-soft); --shadow-pop:0 1px 2px oklch(30% 0.03 262 / 0.10), 0 12px 32px -12px oklch(30% 0.06 262 / 0.30);
   --bar-bg:oklch(29% 0.085 264); --bar-hover:oklch(38% 0.085 263); --bar-active:oklch(44% 0.085 263); --bar-rule:oklch(50% 0.07 262);
   --bar-ink:oklch(99% 0.004 255); --bar-ink-2:oklch(93% 0.015 255); --bar-muted:oklch(85% 0.03 255); --bar-focus:oklch(88% 0.1 90);
   --bar-max:1048px; --font-outlier:"JetBrains Mono", ui-monospace, monospace;
   --text-xs:0.75rem; --text-sm:0.875rem; --text-md:1rem; --text-lg:1.2rem;
-  --radius-input:10px; --rule-hair:1px; --z-dropdown:100; --dur-micro:120ms; --ease-out:cubic-bezier(0.16, 1, 0.3, 1);
+  --radius-input:8px; --radius-pill:999px; --radius-xs:4px; --radius-sm:6px; --radius-card:10px; --rule-hair:1px; --z-dropdown:100; --dur-micro:120ms; --ease-out:cubic-bezier(0.16, 1, 0.3, 1);
   --print-ink:#000;
   --print-paper:#fff;
   --space-3xs:2px; --space-2xs:4px; --space-xs:8px; --space-sm:12px; --space-md:16px; --space-lg:24px; --space-xl:40px; --space-2xl:64px; --space-3xl:96px; --space-4xl:144px;
@@ -125,9 +128,9 @@ a { color:var(--accent-2); text-decoration:none; }
   flex:0 0 auto; padding:10px 14px; font-size:13px; color:var(--muted); border-bottom:3px solid transparent;
   white-space:nowrap;
 }
-.tab-bar a.active { color:var(--accent); border-bottom-color:var(--accent); font-weight:600; }
+.tab-bar a.active { color:var(--accent); border-bottom-color:var(--accent); font-weight:700; }
 .main { flex:1 1 auto; padding:20px var(--page-pad) 100px; max-width:1080px; margin:0 auto; width:100%; }
-.card { background:var(--surface); border:1px solid var(--line); border-radius:3px; padding:18px; margin-bottom:var(--space-md); box-shadow:0 1px 2px color-mix(in oklch, var(--ink) 4%, transparent); }
+.card { background:var(--surface); border:1px solid var(--line-soft); border-radius:var(--radius-card); padding:var(--space-lg); margin-bottom:var(--space-md); box-shadow:none; }
 .section-title { font-size:15px; font-weight:700; margin:0 0 var(--space-sm); display:flex; align-items:center; gap:var(--space-xs); color:var(--ink); }
 .section-title .num { display:inline-flex; align-items:center; justify-content:center; width:22px; height:22px; border-radius:50%; background:var(--accent); color:var(--on-fill); font-size:12px; }
 .field-row { display:grid; grid-template-columns:160px minmax(0, 1fr); gap:var(--space-sm); align-items:start; margin-bottom:10px; }
@@ -135,7 +138,7 @@ a { color:var(--accent-2); text-decoration:none; }
 @media (max-width:40rem) { .field-row { grid-template-columns:minmax(0, 1fr); gap:var(--space-2xs); } .wound-illust-pair { flex-wrap:wrap; } }
 .field-row label { font-size:13px; color:var(--ink); padding-top:7px; }
 input[type=text],input[type=number],input[type=date],input[type=time],input[type=datetime-local],textarea,select {
-  width:100%; padding:7px 9px; border:1px solid var(--muted); border-radius:2px; background:var(--surface); font-family:inherit; font-size:14px;
+  width:100%; min-height:40px; padding:var(--space-xs) var(--space-sm); border:1px solid var(--muted); border-radius:var(--radius-sm); background:var(--surface); font-family:inherit; font-size:15px;
 }
 textarea { min-height:56px; resize:vertical; field-sizing:content; }
 input:focus,textarea:focus,select:focus { outline:none; border-color:var(--accent); }
@@ -146,7 +149,7 @@ input:focus-visible,textarea:focus-visible,select:focus-visible { outline:2px so
 .radio-group label,.checkbox-group label {
   max-width:100%; min-width:0;
   display:flex; align-items:center; gap:6px; font-size:13px; cursor:pointer;
-  padding:6px var(--space-sm); border:1px solid var(--line); border-radius:14px; background:var(--surface);
+  padding:6px var(--space-sm); border:1px solid var(--line); border-radius:var(--radius-card); background:var(--surface);
   transition:background .1s ease,border-color .1s ease,color .1s ease;
 }
 .radio-group label:hover,.checkbox-group label:hover { border-color:var(--accent-2); }
@@ -164,12 +167,12 @@ input:focus-visible,textarea:focus-visible,select:focus-visible { outline:2px so
 .inline-row { display:flex; gap:var(--space-sm); align-items:flex-end; flex-wrap:wrap; }
 .inline-row .field-row { flex:1 1 220px; grid-template-columns:1fr; }
 .inline-row label { padding-top:0; margin-bottom:3px; }
-.score-box { display:inline-flex; align-items:center; gap:var(--space-xs); padding:6px 10px; border-radius:3px; background:var(--paper-2); font-size:13px; }
+.score-box { display:inline-flex; align-items:center; gap:var(--space-xs); padding:6px 10px; border-radius:var(--radius-xs); background:var(--paper-2); font-size:13px; }
 .action-bar {
   position:fixed; bottom:0; left:0; right:0; background:var(--surface); border-top:1px solid var(--line);
-  padding:10px var(--space-md); display:flex; gap:10px; justify-content:center; z-index:90;
+  padding:10px var(--space-md); display:flex; flex-wrap:wrap; gap:10px; justify-content:center; z-index:90;
 }
-.btn { border:none; border-radius:2px; padding:var(--space-xs) 14px; font-family:inherit; font-size:13px; font-weight:600; cursor:pointer; }
+.btn { border:none; border-radius:var(--radius-input); padding:var(--space-xs) 14px; font-family:inherit; font-size:13px; font-weight:600; white-space:nowrap; cursor:pointer; }
 .btn-primary { background:var(--accent); color:var(--on-fill); }
 .btn-secondary { background:var(--paper-2); color:var(--ink); border:1px solid var(--line); }
 .btn-danger { background:var(--surface); color:var(--danger); border:1px solid var(--danger); }
@@ -178,11 +181,11 @@ input:focus-visible,textarea:focus-visible,select:focus-visible { outline:2px so
 .patient-strip {
   display:flex; align-items:center; gap:var(--space-sm); margin-bottom:var(--space-sm);
   padding:10px 14px; background:var(--surface); border:1px solid var(--line);
-  border-radius:3px; box-shadow:0 1px 2px color-mix(in oklch, var(--ink) 4%, transparent);
+  border-radius:var(--radius-xs); box-shadow:none;
 }
 .patient-strip input {
   width:140px; padding:7px 9px; border:1px solid var(--muted);
-  border-radius:2px; font-family:inherit; font-size:14px; font-weight:600;
+  border-radius:var(--radius-xs); font-family:inherit; font-size:14px; font-weight:600;
 }
 .strip-label { font-size:12px; color:var(--muted); font-weight:500; }
 
@@ -202,7 +205,7 @@ input:focus-visible,textarea:focus-visible,select:focus-visible { outline:2px so
   position:fixed; right:20px; bottom:80px; z-index:95;
   width:48px; height:48px; border-radius:50%; border:none;
   background:var(--accent); color:var(--on-fill); font-size:20px; cursor:pointer;
-  box-shadow:0 2px 8px color-mix(in oklch, var(--ink) 20%, transparent); display:flex; align-items:center;
+  box-shadow:var(--shadow-pop); display:flex; align-items:center;
   justify-content:center; transition:background .15s ease,transform .15s ease;
 }
 .sidebar-fab:hover { background:var(--accent-2); transform:scale(1.05); }
@@ -210,7 +213,7 @@ input:focus-visible,textarea:focus-visible,select:focus-visible { outline:2px so
 .sidebar-panel {
   position:fixed; top:64px; right:0; bottom:0; width:340px; z-index:96;
   background:var(--surface); border-left:1px solid var(--line);
-  box-shadow:-2px 0 12px color-mix(in oklch, var(--ink) 10%, transparent);
+  box-shadow:var(--shadow-card);
   transform:translateX(100%); transition:transform .2s ease;
   display:flex; flex-direction:column; overflow:hidden;
 }
@@ -238,7 +241,7 @@ input:focus-visible,textarea:focus-visible,select:focus-visible { outline:2px so
 }
 .sidebar-filter input {
   width:100%; padding:7px 9px; border:1px solid var(--muted);
-  border-radius:2px; font-family:inherit; font-size:13px;
+  border-radius:var(--radius-xs); font-family:inherit; font-size:13px;
 }
 
 .sidebar-list { flex:1; overflow-y:auto; padding:0; }
@@ -246,7 +249,7 @@ input:focus-visible,textarea:focus-visible,select:focus-visible { outline:2px so
 .sidebar-card {
   display:flex; align-items:flex-start; gap:10px; padding:var(--space-sm) 14px;
   border-bottom:1px solid var(--line); cursor:pointer;
-  border-left:4px solid var(--accent); transition:background .1s ease;
+  transition:background-color var(--dur-micro) var(--ease-out);
 }
 .sidebar-card:hover { background:var(--paper-2); }
 .sidebar-card.tpl-general-er-note { border-left-color:var(--tpl-general); }
@@ -305,9 +308,9 @@ input:focus-visible,textarea:focus-visible,select:focus-visible { outline:2px so
 /* ---- Float status box (top-right) ---- */
 .float-status {
   position:fixed; top:72px; right:16px; z-index:85;
-  background:var(--surface); border:1px solid var(--line); border-radius:3px;
+  background:var(--surface); border:1px solid var(--line); border-radius:var(--radius-xs);
   padding:var(--space-xs) var(--space-sm); font-size:13px; min-width:180px;
-  box-shadow:0 2px 8px color-mix(in oklch, var(--ink) 10%, transparent); transition: color .2s ease, background-color .2s ease, border-color .2s ease, box-shadow .2s ease, transform .2s ease, opacity .2s ease;
+  box-shadow:var(--shadow-pop); transition: color .2s ease, background-color .2s ease, border-color .2s ease, box-shadow .2s ease, transform .2s ease, opacity .2s ease;
 }
 .float-status .fs-label { font-size:10px; color:var(--muted); margin-bottom:var(--space-3xs); }
 .float-status .fs-risk { font-size:15px; font-weight:700; margin-bottom:var(--space-2xs); }
@@ -333,7 +336,7 @@ input:focus-visible,textarea:focus-visible,select:focus-visible { outline:2px so
 .btn-group { display:flex; flex-wrap:wrap; gap:6px; }
 .btn-group .btn-tile {
   display:flex; flex-direction:column; align-items:center; justify-content:center;
-  padding:10px 14px; border:1px solid var(--line); border-radius:3px;
+  padding:10px 14px; border:1px solid var(--line); border-radius:var(--radius-xs);
   background:var(--surface); cursor:pointer; font-size:13px; font-weight:500;
   transition: color .12s ease, background-color .12s ease, border-color .12s ease, box-shadow .12s ease, transform .12s ease, opacity .12s ease; min-height:44px; text-align:center; position:relative;
 }
@@ -385,7 +388,7 @@ input:focus-visible,textarea:focus-visible,select:focus-visible { outline:2px so
 .wound-illust .iso-saliva { fill:var(--anat-saliva); opacity:0.4; }
 /* Make btn-tile with wound-illust-pair wider and content stacked */
 .btn-group .btn-tile:has(.wound-illust-pair) {
-  min-width:340px; align-items:center;
+  min-width:min(340px, 100%); align-items:center;
 }
 
 /* ---- Narrative sub-cards (rendered by ErNote.renderNarrative) ---- */
@@ -431,4 +434,29 @@ input:focus-visible,textarea:focus-visible,select:focus-visible { outline:2px so
   ::view-transition-new(root) {
     animation: none !important;
   }
+}
+/* Quick-insert chips (General ER NOTE): quiet pills that append their text; no selected state */
+.chip-row { display:flex; flex-wrap:wrap; gap:var(--space-xs); margin:0 0 var(--space-xs); }
+.chip {
+  display:inline-flex; align-items:center; min-height:32px; padding:var(--space-2xs) var(--space-sm);
+  border:1px solid var(--line-soft); border-radius:var(--radius-pill, 999px); background:var(--surface); color:var(--ink);
+  font:inherit; font-size:var(--text-sm); line-height:1.3; text-align:left; cursor:pointer;
+  transition:background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out), transform var(--dur-micro) var(--ease-out);
+}
+.chip:hover { background:var(--paper-2); border-color:var(--line); }
+.chip:active { transform:translateY(1px); }
+.chip:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+@media (prefers-reduced-motion: reduce) { .chip { transition:none; } .chip:active { transform:none; } }
+
+/* Chips are clinical phrases appended to a note: on a phone a long one wraps inside a full-width pill, never truncated */
+.chip-text { display:block; }
+@media (max-width:30rem) { .chip { flex:1 1 100%; } }
+
+/* 2026-12-04 restyle: touch screens get 44px targets and 16px field text (no iOS focus zoom) */
+input[type=checkbox], input[type=radio] { accent-color:var(--accent); }
+@media screen and (pointer: coarse) { /* screen only: printing from a tablet keeps the A4 sizes */
+  :where(button, select, input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=hidden])) { min-height:44px; }
+  input[type=text], input[type=number], input[type=date], input[type=time], input[type=datetime-local], input:not([type]), textarea, select { font-size:16px !important; }
+  input[type=text], input[type=number], input[type=date], input[type=time], input[type=datetime-local], select { min-height:44px; }
+  .chip { min-height:44px; } /* the :where() rule above has zero specificity, so .chip's 32px would win */
 }

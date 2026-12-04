@@ -122,7 +122,7 @@
     justify-content: center;
     gap: var(--space-xs);
     border: 1px solid var(--color-rule);
-    border-radius: 8px;
+    border-radius: var(--radius-input);
     background-color: var(--color-paper-2);
     color: var(--color-ink-2);
     font: inherit;
@@ -189,7 +189,7 @@
     z-index: 1000;
     background-color: color-mix(in oklch, var(--color-surface) 96%, transparent);
     border-top: 1px solid var(--color-rule);
-    box-shadow: 0 -4px 16px color-mix(in oklch, var(--color-ink) 8%, transparent);
+    box-shadow: var(--shadow-pop);
     padding: var(--space-xs) max(var(--space-md), env(safe-area-inset-right, 0px)) max(var(--space-xs), env(safe-area-inset-bottom, 0px)) max(var(--space-md), env(safe-area-inset-left, 0px));
 }
 
@@ -202,7 +202,7 @@
     margin: 0;
     gap: var(--space-xs);
     background-color: var(--stroke-primary);
-    border-radius: 8px;
+    border-radius: var(--radius-input);
 }
 
 .sticky-print-bar .btn-print-order:hover:not(:disabled) {

@@ -1,3 +1,4 @@
+/* Hallmark · checked: 2026-12-04 · genre: modern-minimal · redesign: restyle · system: src/styles/ui/tokens.css + base.css (DESIGN.md, Flat System) · copy: verbatim · v2.0.0 */
 /* Specific Antivenom style additions */
         .patient-field {
             display: flex;
@@ -18,7 +19,7 @@
             width: 100%;
             padding: 6px var(--space-xs);
             border: 1px solid var(--color-rule);
-            border-radius: 4px;
+            border-radius: var(--radius-xs);
             font-size: 14px;
             box-sizing: border-box;
         }
@@ -29,7 +30,7 @@
         /* ══ Snake Category Selection Cards ══ */
         .snake-category-box {
             border: 2px solid var(--color-rule-soft);
-            border-radius: 8px;
+            border-radius: var(--radius-input);
             padding: 15px;
             margin-bottom: var(--space-sm);
             cursor: pointer;
@@ -42,7 +43,7 @@
         .indication-block {
             background: var(--color-surface);
             padding: 10px;
-            border-radius: 6px;
+            border-radius: var(--radius-sm);
             margin-top: var(--space-xs);
             border: 1px solid var(--color-rule-soft);
         }
@@ -51,7 +52,7 @@
         .dose-summary {
             background: var(--clin-danger-bg);
             border: 2px solid var(--cardiac-primary);
-            border-radius: 8px;
+            border-radius: var(--radius-input);
             padding: var(--space-md);
             margin: 20px auto;
             display: flex;
@@ -69,7 +70,7 @@
             gap: 10px;
             background: var(--clin-warn-tint);
             padding: 10px 18px;
-            border-radius: 8px;
+            border-radius: var(--radius-input);
         }
         .dose-num { font-size: 2.2em; font-weight: bold; color: var(--cardiac-primary); font-variant-numeric: tabular-nums; }
         .dose-label { font-size: 13px; color: var(--color-muted); }
@@ -77,7 +78,7 @@
         .risk-badge {
             display: inline-block;
             padding: 10px 18px;
-            border-radius: 8px;
+            border-radius: var(--radius-input);
             font-weight: bold;
             font-size: 1em;
             margin-top: 0;
@@ -96,7 +97,7 @@
         .allergy-panel {
             background: var(--color-paper);
             padding: 10px;
-            border-radius: 6px;
+            border-radius: var(--radius-sm);
             margin-top: 10px;
         }
         .allergy-panel-title {
@@ -123,7 +124,7 @@
         .tetanus-panel {
             background: var(--color-paper);
             padding: 10px;
-            border-radius: 6px;
+            border-radius: var(--radius-sm);
             margin-top: 14px;
         }
         .tetanus-panel select {
@@ -135,7 +136,7 @@
             font-size: 12px;
             background: var(--color-surface);
             border: 1px solid var(--rule);
-            border-radius: 4px;
+            border-radius: var(--radius-xs);
             padding: var(--space-xs) var(--space-sm);
             min-width: 210px;
         }
@@ -158,7 +159,7 @@
             padding: var(--space-xs);
             background: var(--clin-warn-bg);
             border: 1px solid var(--clin-warn-edge);
-            border-radius: 4px;
+            border-radius: var(--radius-xs);
             font-size: 11px;
             display: none;
         }
@@ -171,7 +172,7 @@
         }
         .antivenom-opt {
             border: 1px solid var(--color-rule);
-            border-radius: 3px;
+            border-radius: var(--radius-xs);
             padding: var(--space-2xs) var(--space-xs);
             font-size: 10.5px;
         }

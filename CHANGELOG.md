@@ -1,5 +1,14 @@
 # Changelog
 
+## [4.1.0] — 2026-12-04
+
+- **Design (ADR-51):** one flat, minimal system on all 33 screens. Sections are told apart by hairlines instead of drop shadows, the page frame is no longer a card around cards, corners use four radii, decorative coloured stripes and folder tabs are gone (Electrolyte and Score Hub tabs are underlined words), and the page ground is a cool near-white. Layouts, wording, doses and printed sheets are unchanged.
+- **Touch screens:** every field, select and button is at least 44px tall and field text is 16px, so phones and tablets no longer zoom when a field is tapped. Action buttons no longer break mid-label on phones (NIHSS, Drip, antimicrobial, Resus, ER NOTE, RSI); Score Hub answers and General ER NOTE chips take a full-width row; Resus rhythm buttons stack on narrow phones; Mammalian Bite wound tiles fit a 375px screen.
+- **Antimicrobial dosing:** on wide screens the drug table is part of the page instead of a scrolling box, its head stays under the top bar, and the prescription note no longer sits over hidden rows.
+- **NIHSS V1:** the screen sheet uses the hub's white and hairlines with clear score fields and one navy Print with data; the printed sheet is unchanged. NIHSS V1 and V2 no longer repeat the heading and home link under the top bar.
+- **ER NOTE:** uses the hub's navy and paper instead of indigo and beige; the General ER NOTE quick-insert chips are styled pills instead of bare browser buttons.
+- **Tests:** 700 pass.
+
 ## [4.0.0] — 2026-12-03
 
 - **Platform (ADR-50):** the hub is now a React single-page app built with Vite. Pages open at once from the portal and from each other (hash routes, every page prefetched after the first screen); bookmarks, QR codes and `?print-blank-direct=true` links to the old `.html` paths still open the same page. GitHub Actions builds and publishes the site to GitHub Pages; the repository's Pages source must be set to GitHub Actions.

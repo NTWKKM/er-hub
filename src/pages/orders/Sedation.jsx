@@ -10,7 +10,7 @@ import { usePrintBlankDirectPdf } from '../../lib/usePrintBlankDirect.js';
 import { ORDER_SHEETS } from './sheets.js';
 
 const PAGE_CSS = `
-.sedation-card { flex: 1; border: 1px solid var(--color-rule-soft); border-radius: 8px; padding: 15px; background: var(--color-surface); }
+.sedation-card { flex: 1; border: 1px solid var(--color-rule-soft); border-radius: var(--radius-input); padding: 15px; background: var(--color-surface); }
 .sedation-card h4 { margin-top: 0; margin-bottom: 10px; color: var(--cardiac-primary); border-bottom: 1px solid var(--color-rule-soft); padding-bottom: 5px; }
 `;
 const BLANK_PDF = 'order Sedation-Fen-dormicum/fen.pdf';

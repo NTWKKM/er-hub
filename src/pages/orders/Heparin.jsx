@@ -11,9 +11,9 @@ import { fieldSetter } from '../../lib/form.js';
 import { ORDER_SHEETS } from './sheets.js';
 
 const PAGE_CSS = `
-.assistant-section { background: var(--clin-warn-bg); border: 2px dashed var(--clin-urgent-fill); border-radius: 8px; padding: 20px; margin-top: 15px; }
-.titration-badge { background: var(--clin-warn-tint); border-left: 5px solid var(--clin-urgent-fill); padding: 10px 15px; border-radius: 4px; margin-top: var(--space-sm); font-size: 14px; }
-.danger-ci-box { background: var(--clin-danger-tint); color: var(--clin-danger-deep); border: 1px solid var(--clin-danger-edge); padding: 15px; border-radius: 6px; margin-top: 15px; }
+.assistant-section { background: var(--clin-warn-bg); border: 2px dashed var(--clin-urgent-fill); border-radius: var(--radius-input); padding: 20px; margin-top: 15px; }
+.titration-badge { background: var(--clin-warn-tint); border-left: 5px solid var(--clin-urgent-fill); padding: 10px 15px; border-radius: var(--radius-xs); margin-top: var(--space-sm); font-size: 14px; }
+.danger-ci-box { background: var(--clin-danger-tint); color: var(--clin-danger-deep); border: 1px solid var(--clin-danger-edge); padding: 15px; border-radius: var(--radius-sm); margin-top: 15px; }
 `;
 const BLANK_PDF = 'High alert drug ER/Heparin.pdf';
 const RISKS = [

@@ -1,8 +1,9 @@
+/* Hallmark · checked: 2026-12-04 · genre: modern-minimal · redesign: restyle · system: src/styles/ui/tokens.css + base.css (DESIGN.md, Flat System) · copy: verbatim · v2.0.0 */
 /* ══ NSTEMI V2 Unified Layout ══ */
         .patient-section {
             background: var(--color-paper);
             border: 1px solid var(--rule);
-            border-radius: 8px;
+            border-radius: var(--radius-input);
             padding: var(--space-md);
             margin-bottom: 20px;
         }
@@ -52,7 +53,7 @@
             width: 100%;
             padding: var(--space-xs) 10px;
             border: 1px solid var(--rule);
-            border-radius: 6px;
+            border-radius: var(--radius-sm);
             background: var(--color-surface);
             font-size: 14px;
             box-sizing: border-box;
@@ -72,7 +73,7 @@
             font-size: 14px;
             background: var(--clin-danger-bg);
             border: 1px solid var(--clin-danger-edge);
-            border-radius: 6px;
+            border-radius: var(--radius-sm);
             text-align: center;
             font-variant-numeric: tabular-nums;
         }
@@ -82,7 +83,7 @@
             padding: var(--space-sm);
             background: var(--color-surface);
             border: 1px solid var(--rule);
-            border-radius: 6px;
+            border-radius: var(--radius-sm);
         }
 
         .troponin-header {
@@ -119,7 +120,7 @@
         .troponin-inputs .inline-input-group input {
             flex: 1;
             padding: 6px var(--space-xs);
-            border-radius: 4px;
+            border-radius: var(--radius-xs);
             border: 1px solid var(--rule);
         }
 
@@ -129,7 +130,7 @@
             font-size: 12.5px;
             margin: 10px 0 6px;
             padding: 6px 10px;
-            border-radius: 4px;
+            border-radius: var(--radius-xs);
         }
         .sub-vh { background: var(--clin-warn-tint); color: var(--clin-warn); }
         .sub-h1 { background: var(--clin-danger-band); color: var(--clin-danger-deep); }
@@ -147,7 +148,7 @@
             gap: var(--space-xs);
             padding: var(--space-xs) var(--space-sm);
             border: 1px solid var(--rule);
-            border-radius: 6px;
+            border-radius: var(--radius-sm);
             background: var(--color-surface);
             cursor: pointer;
             transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease, box-shadow 150ms ease;
@@ -167,7 +168,7 @@
         .grace-summary {
             background: var(--color-surface);
             border: 2px solid var(--cardiac-primary);
-            border-radius: 8px;
+            border-radius: var(--radius-input);
             padding: var(--space-md);
             margin: 20px auto;
             display: flex;
@@ -184,7 +185,7 @@
             background: var(--clin-danger-bg);
             border: 1px solid var(--clin-danger-edge);
             padding: 10px 18px;
-            border-radius: 8px;
+            border-radius: var(--radius-input);
         }
 
         .grace-num {
@@ -205,7 +206,7 @@
             display: inline-flex;
             align-items: center;
             padding: 10px 18px;
-            border-radius: 8px;
+            border-radius: var(--radius-input);
             font-weight: bold;
             font-size: 1.1em;
         }
@@ -217,7 +218,7 @@
             font-size: 12px;
             background: var(--color-surface);
             border: 1px solid var(--rule);
-            border-radius: 6px;
+            border-radius: var(--radius-sm);
             padding: var(--space-xs) var(--space-sm);
             min-width: 220px;
         }
@@ -239,7 +240,7 @@
         .panel-card {
             background: var(--color-surface);
             border: 1px solid var(--rule);
-            border-radius: 8px;
+            border-radius: var(--radius-input);
             padding: 14px;
             position: relative;
         }
@@ -264,7 +265,7 @@
             gap: var(--space-xs);
             padding: var(--space-xs) 10px;
             border: 1px solid var(--color-rule-soft);
-            border-radius: 6px;
+            border-radius: var(--radius-sm);
             cursor: pointer;
             transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease, box-shadow 150ms ease;
             margin-bottom: 6px;
@@ -279,7 +280,7 @@
             font-size: 11px;
             font-weight: 700;
             padding: var(--space-3xs) 6px;
-            border-radius: 4px;
+            border-radius: var(--radius-xs);
             margin-left: 6px;
             display: inline-block;
         }
