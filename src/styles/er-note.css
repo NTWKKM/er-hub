@@ -458,4 +458,5 @@ input[type=checkbox], input[type=radio] { accent-color:var(--accent); }
   :where(button, select, input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=hidden])) { min-height:44px; }
   input[type=text], input[type=number], input[type=date], input[type=time], input[type=datetime-local], input:not([type]), textarea, select { font-size:16px !important; }
   input[type=text], input[type=number], input[type=date], input[type=time], input[type=datetime-local], select { min-height:44px; }
+  .chip { min-height:44px; } /* the :where() rule above has zero specificity, so .chip's 32px would win */
 }

@@ -82,6 +82,7 @@ Check stamp on line 1 of `src/styles/base.css`. Rules for orders and tools from 
 ### Contrast Steps (2026-12-01)
 
 - **Screen:** paper 97.8%, paper-2 95.6%, paper-3 91.5%, `--color-rule` 77%, `--color-rule-soft` 87% (inner dividers and every surface edge), `--color-muted` 43% (OKLCH lightness). Cards and fields are `--color-surface` on paper. Do not use `--color-paper-2/3` or `--color-accent-soft` as an edge.
+- **Tool screens (`src/styles/screen/tokens.css`)** keep their own paper steps: paper 97.8%, paper-2 100% (white, the panel and button surface there), paper-3 95.6%; rule, rule-soft and muted match the portal.
 - **Print:** an `@media print` block at the end of `src/styles/ui/tokens.css`, `src/styles/screen/tokens.css` and near the top of `er-note.css` restores the lighter values. Change screen contrast in the first block only.
 - **Dark panels:** secondary text is `--color-on-dark`; never `--color-rule`, `--color-muted` or an `-edge` token.
 - **Edge tokens are for edges.** A filled band uses `-tint` or `--clin-danger-band`.
