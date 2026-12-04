@@ -454,7 +454,7 @@ input:focus-visible,textarea:focus-visible,select:focus-visible { outline:2px so
 
 /* 2026-12-04 restyle: touch screens get 44px targets and 16px field text (no iOS focus zoom) */
 input[type=checkbox], input[type=radio] { accent-color:var(--accent); }
-@media (pointer: coarse) {
+@media screen and (pointer: coarse) { /* screen only: printing from a tablet keeps the A4 sizes */
   :where(button, select, input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=hidden])) { min-height:44px; }
   input[type=text], input[type=number], input[type=date], input[type=time], input[type=datetime-local], input:not([type]), textarea, select { font-size:16px !important; }
   input[type=text], input[type=number], input[type=date], input[type=time], input[type=datetime-local], select { min-height:44px; }
