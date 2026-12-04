@@ -1145,7 +1145,7 @@ export default function BurnManager() {
                     <div>
                       •{' '}
                       <strong>แขน (Upper Limbs):</strong>
-                      {' '}18% (ข้างละ 9%)
+                      {' '}19% (Lund & Browder: ข้างละ 9.5%; Rule of Nines: 18%)
                     </div>
                     <div>
                       •{' '}
@@ -1174,7 +1174,7 @@ export default function BurnManager() {
                   <ul style={{ margin: "0", paddingLeft: "18px" }}>
                     <li>
                       <strong>ATLS 11th Edition (2025/2026) / ABA Consensus Formula:</strong>
-                      {' '}{"Modified Brooke formula is first-line ($2\\text{ mL} \\times \\text{kg} \\times \\%TBSA$ for adults, $3\\text{ mL} \\times \\text{kg} \\times \\%TBSA$ for pediatrics $\\le 14\\text{y}$ / $\\le 30\\text{ kg}$, $4\\text{ mL} \\times \\text{kg} \\times \\%TBSA$ for electrical burns). 1st-degree erythema is"}{' '}
+                      {' '}{"Modified Brooke formula is first-line ($2\\text{ mL} \\times \\text{kg} \\times \\%TBSA$ for adults $\\ge 13\\text{y}$, $3\\text{ mL} \\times \\text{kg} \\times \\%TBSA$ for pediatrics $< 13\\text{y}$, $4\\text{ mL} \\times \\text{kg} \\times \\%TBSA$ for electrical burns). 1st-degree erythema is"}{' '}
                       <em>strictly excluded</em>
                       {' '}from %TBSA calculation.
                     </li>

@@ -25,7 +25,7 @@ Domain model and ubiquitous language for the ER Standing Order Hub — MNRH Emer
 | **HEART Score** | History, ECG, Age, Risk factors, Troponin. Major Adverse Cardiac Event risk stratification. Embedded in chest-pain template. |
 | **Alvarado Score** | Appendicitis scoring system. Embedded in abdominal-pain template. |
 | **qSOFA** | Quick Sequential Organ Failure Assessment. Per SSC 2026 guidelines, NOT recommended as a single screening tool due to low sensitivity (NEWS2/SIRS preferred for primary screening). Removed from Score Hub screening tab. |
-| **RIG Dose** | Rabies Immunoglobulin dose ≈ 2 mL/kg wound infiltration, max 100 mL per episode (WHO Thailand rabies guidance). Embedded in mammalian-bite template. |
+| **RIG Dose** | ERIG 40 IU/kg (0.2 mL/kg of 200 IU/mL), max 3,000 IU; HRIG 20 IU/kg (0.133 mL/kg of 150 IU/mL), max 1,500 IU — wound infiltration + IM remainder (WHO Thailand rabies guidance). Embedded in mammalian-bite template. |
 | **GCS** | Glasgow Coma Scale. Consciousness assessment (Eye 1-4, Verbal 1-5 or T, Motor 1-6; total 3-15). Embedded in trauma template with auto-total and auto-selection of disability range radio. |
 | **NIHSS** | National Institutes of Health Stroke Scale. 11-item neurological deficit score (0–42). Standalone scoring worksheet (`tools/nihss.html`), linked from rtpa.html toolbar via "NIHSS เปล่า" popup button. |
 | **Blank Print** | Pre-formatted standing order sheet with all calculated fields as dotted lines and all checkboxes as ☐. Four pathways: PDF open (4 pages: stemi, pe, heparin, sedation), HTML blank via `ED_BLANK_PRINT.apply()` (rtpa/nstemi/antivenom), popup print via `tools/nihss.html?print-blank-direct=true` (NIHSS), or non-destructive print blank button (Home Medication). |
@@ -96,7 +96,7 @@ Domain model and ubiquitous language for the ER Standing Order Hub — MNRH Emer
 | Clopidogrel age cutoff | age ≤ 75 → full 4 tabs (300/600 mg); age > 75 → 1 tab | PLATO-derived |
 | SK repeat CI | within 6 months → absolute contraindication | Neutralizing antibody risk |
 | Prasugrel restriction | Cath Lab only (workflow, not contraindication) | Clinical workflow rule |
-| RIG dose | ≈ 2 mL/kg, max 100 mL per episode | WHO Thailand rabies guidance |
+| RIG dose | ERIG 40 IU/kg (0.2 mL/kg of 200 IU/mL), max 3,000 IU; HRIG 20 IU/kg, max 1,500 IU | WHO Thailand rabies guidance |
 | ERIG auto-calc | 40 IU/kg, max 3000 IU | WHO EML + MIMS Thailand |
 | HRIG auto-calc | 20 IU/kg, max 1500 IU | WHO EML + MIMS Thailand |
 | Fentanyl absolute ceiling | 500 mcg/hr regardless of weight | Drug safety ceiling in `drug-data.js` `absoluteMaxPerHour` |

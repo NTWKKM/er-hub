@@ -271,6 +271,7 @@ export function noteText() {
     const section = title.textContent.replace(/^\s*\d+\s*/, '').trim();
     const out = [];
     card.querySelectorAll('.field-row, .vit, .score-line').forEach((row) => {
+      if (row.parentElement && row.parentElement.closest('.field-row')) return;
       const line = extractRow(row);
       if (line) out.push(line);
     });

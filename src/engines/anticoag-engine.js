@@ -90,22 +90,22 @@ function getHeparinTitration(apttRatio, currentRateUnitsHr, concentration) {
         rateChangeUnits = -500;
         action = 'หยุดให้ยา 180 นาที';
         recheckText = 'เจาะซ้ำใน 3 ชม.';
-    } else if (apttRatio >= 5.1) {
+    } else if (apttRatio > 5.0) {
         stopTimeMin = 60;
         rateChangeUnits = -500;
         action = 'หยุดให้ยา 60 นาที';
         recheckText = 'เจาะซ้ำใน 6 ชม.';
-    } else if (apttRatio >= 4.1) {
+    } else if (apttRatio > 4.0) {
         stopTimeMin = 60;
         rateChangeUnits = -300;
         action = 'หยุดให้ยา 60 นาที';
         recheckText = 'เจาะซ้ำใน 6 ชม.';
-    } else if (apttRatio >= 3.1) {
+    } else if (apttRatio > 3.0) {
         stopTimeMin = 60;
         rateChangeUnits = -200;
         action = 'หยุดให้ยา 60 นาที';
         recheckText = 'เจาะซ้ำใน 6 ชม.';
-    } else if (apttRatio >= 2.6) {
+    } else if (apttRatio > 2.5) {
         stopTimeMin = 60;
         rateChangeUnits = -100;
         action = 'หยุดให้ยา 60 นาที';

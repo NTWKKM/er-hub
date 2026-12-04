@@ -15,7 +15,8 @@ describe('Score Hub GRACE', () => {
     test('recalculates from the inputs', async () => {
         const w = await load('tools/score-hub.html');
         setAll(w, { 'grace-age': 85, 'grace-hr': 130, 'grace-sbp': 80, 'grace-cr': 3 });
-        // 91 + 24 + 53 + 21 = 189, plus 14 for the elevated-enzyme box ticked by default
+        click($(w, 'grace-enzyme'));
+        // 91 + 24 + 53 + 21 = 189, plus 14 for the elevated-enzyme box = 203.
         assert.equal(text(w, 'grace-score-val'), '203');
         assert.match(text(w, 'grace-risk-badge'), /High Risk/);
     });

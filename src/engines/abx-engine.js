@@ -415,7 +415,7 @@ const ABX_ENGINE = {
                 crcl_30_50: { dose: '2g', freq: 'q12h', infusion: 'IV over 3-4h (extended)', notes: 'Renal adjustment required' },
                 crcl_10_29: { dose: '2g', freq: 'q24h', infusion: 'IV over 3-4h (extended)', notes: 'Or 1g q24h for mild infections' },
                 crcl_lt_10: { dose: '1g', freq: 'q24h', infusion: 'IV over 30 min', notes: 'CIN neurotoxicity risk' },
-                hd: { dose: '1g', freq: 'q24h', infusion: 'IV over 30 min', postHD: 'Give post-HD on dialysis days' },
+                hd: { dose: '1g', freq: 'q24h', infusion: 'IV over 30 min', notes: '1g load, then 500mg q24h (non-neutropenic) or 1g q24h (febrile neutropenia) — CIN neurotoxicity risk', postHD: 'Give post-HD on dialysis days (1g load then 500mg q24h for non-neutropenic)' },
                 crrt: { dose: '2g', freq: 'q12h', infusion: 'IV over 3-4h', notes: '2g load then 1g q8h or 2g q12h' }
             },
             indications: {
@@ -922,6 +922,60 @@ const ABX_ENGINE = {
                 crrt: { dose: '5-10 mg/kg/day TMP', freq: 'divided q12h', infusion: 'IV', notes: 'Monitor serum potassium' }
             },
             safetyNotes: 'Inhibits renal tubular secretion of creatinine (artificial rise in SCr by 0.2-0.4 mg/dL without true GFR decrease). High hyperkalemia risk, especially with ACEi/ARBs/spironolactone.'
+        },
+
+        // --- 26b. Nitrofurantoin ---
+        nitrofurantoin: {
+            id: 'nitrofurantoin',
+            name: 'Nitrofurantoin (Macrobid)',
+            class: 'Urinary Antiseptic',
+            route: 'PO',
+            stdDose: '100mg PO q12h x 5 days',
+            renalTiers: {
+                crcl_gt_50: { dose: '100mg', freq: 'q12h', infusion: 'PO', notes: 'Take with food; uncomplicated cystitis only (not pyelonephritis)' },
+                crcl_30_50: { dose: '100mg', freq: 'q12h', infusion: 'PO', notes: 'Use with caution if CrCl 30-44; short course only' },
+                crcl_10_29: { dose: 'CONTRAINDICATED', freq: 'Avoid (CrCl < 30)', infusion: 'PO', notes: 'Ineffective urine concentration & peripheral neuropathy / pulmonary toxicity risk' },
+                crcl_lt_10: { dose: 'CONTRAINDICATED', freq: 'Avoid (CrCl < 30)', infusion: 'PO', notes: 'Contraindicated' },
+                hd: { dose: 'CONTRAINDICATED', freq: 'Avoid', infusion: 'PO', postHD: 'Contraindicated in ESRD/HD' },
+                crrt: { dose: 'CONTRAINDICATED', freq: 'Avoid', infusion: 'PO', notes: 'Contraindicated' }
+            },
+            safetyNotes: 'CONTRAINDICATED if CrCl < 30 mL/min. Do NOT use for pyelonephritis or bacteremia (poor tissue penetration).'
+        },
+
+        // --- 26c. Cephalexin ---
+        cephalexin: {
+            id: 'cephalexin',
+            name: 'Cephalexin',
+            class: '1st Gen Cephalosporin',
+            route: 'PO',
+            stdDose: '500mg PO q6-12h',
+            renalTiers: {
+                crcl_gt_50: { dose: '500mg', freq: 'q6-12h', infusion: 'PO', notes: 'UTI: 500mg q12h; SSTI: 500mg q6h' },
+                crcl_30_50: { dose: '500mg', freq: 'q8-12h', infusion: 'PO', notes: 'Renal adjustment' },
+                crcl_10_29: { dose: '250-500mg', freq: 'q12h', infusion: 'PO', notes: 'Reduce frequency' },
+                crcl_lt_10: { dose: '250mg', freq: 'q12-24h', infusion: 'PO', notes: 'Severe renal impairment' },
+                hd: { dose: '250-500mg', freq: 'q24h', infusion: 'PO', postHD: 'Give post-HD on dialysis days' },
+                crrt: { dose: '500mg', freq: 'q8-12h', infusion: 'PO', notes: '' }
+            },
+            safetyNotes: 'Oral alternative for uncomplicated cystitis and mild MSSA skin/soft-tissue infections.'
+        },
+
+        // --- 26d. Cefpodoxime ---
+        cefpodoxime: {
+            id: 'cefpodoxime',
+            name: 'Cefpodoxime Proxetil',
+            class: '3rd Gen Cephalosporin',
+            route: 'PO',
+            stdDose: '100-200mg PO q12h',
+            renalTiers: {
+                crcl_gt_50: { dose: '100-200mg', freq: 'q12h', infusion: 'PO', notes: 'Uncomplicated UTI: 100mg q12h; CAP: 200mg q12h' },
+                crcl_30_50: { dose: '100-200mg', freq: 'q12h', infusion: 'PO', notes: 'No adjustment needed if CrCl ≥ 30' },
+                crcl_10_29: { dose: '100-200mg', freq: 'q24h', infusion: 'PO', notes: 'Extend interval to q24h if CrCl < 30' },
+                crcl_lt_10: { dose: '100-200mg', freq: 'q24h', infusion: 'PO', notes: 'q24h dosing' },
+                hd: { dose: '100-200mg', freq: '3x/week', infusion: 'PO', postHD: 'Give 3x/week post-HD' },
+                crrt: { dose: '100-200mg', freq: 'q12-24h', infusion: 'PO', notes: '' }
+            },
+            safetyNotes: 'Take with food to enhance absorption.'
         },
 
         // --- 27. Oseltamivir ---

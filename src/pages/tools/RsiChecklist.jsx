@@ -35,14 +35,14 @@ function drugs(f, w) {
     Midazolam: <DrugCard title="Midazolam" formula="0.2 mg/kg (0.1-0.3)" dose={w * 0.2} unit="mg" conc={5} concUnit="mg/mL" />,
   }[f.induction] || null;
   const paralytic = {
-    Succinylcholine: <DrugCard title="Succinylcholine" formula="1.5 mg/kg" dose={w * 1.5} unit="mg" conc={20} concUnit="mg/mL" warning="CI: HyperK, crush/burn >48h, neuromuscular dz" />,
+    Succinylcholine: <DrugCard title="Succinylcholine" formula="1.5 mg/kg" dose={w * 1.5} unit="mg" conc={20} concUnit="mg/mL" warning="CI: HyperK, crush/burn >24h, neuromuscular dz" />,
     Rocuronium: <DrugCard title="Rocuronium" formula="1.2 mg/kg" dose={w * 1.2} unit="mg" conc={10} concUnit="mg/mL" warning="Reversal: Sugammadex 16 mg/kg" />,
   }[f.paralytic] || null;
   const pre = (
     <>
       {f.fentanyl && <div className="flex-col"><DrugCard title="Fentanyl" formula="1 mcg/kg" dose={w * 1} unit="mcg" conc={50} concUnit="mcg/mL" /></div>}
       {f.lidocaine && <div className="flex-col"><DrugCard title="Lidocaine" formula="1.5 mg/kg" dose={w * 1.5} unit="mg" conc={20} concUnit="mg/mL" maxDose={100} /></div>}
-      {f.atropine && <div className="flex-col"><DrugCard title="Atropine" formula="0.02 mg/kg" dose={w * 0.02} unit="mg" conc={0.6} concUnit="mg/mL" maxDose={0.5} warning="Min dose 0.1mg" /></div>}
+      {f.atropine && <div className="flex-col"><DrugCard title="Atropine" formula="0.02 mg/kg" dose={w * 0.02} unit="mg" conc={0.6} concUnit="mg/mL" maxDose={0.5} warning="No 0.1 mg min floor (PALS 2015+)" /></div>}
     </>
   );
   return { induction, paralytic, pre };
@@ -64,7 +64,7 @@ export function rsiView(f) {
   let ettDepth;
   let blade;
   if (isPediatric) {
-    ettSize = age < 1 ? 3 : age < 2 ? 3.5 : (age / 4) + 3.5; // cuffed, PALS
+    ettSize = age < 1 ? 3 : age < 2 ? 3.5 : Math.round(((age / 4) + 3.5) * 2) / 2; // cuffed, PALS rounded to 0.5 mm
     ettDepth = ettSize * 3;
     blade = age < 1 ? 'Miller 1' : age < 4 ? 'Mac 2 / Miller 2' : 'Mac 2-3';
   } else {
@@ -91,11 +91,12 @@ export function rsiView(f) {
   if (!isPediatric && !(ibw >= 1)) {
     return { eq, vent: <em>IBW คำนวณไม่ได้จากส่วนสูง {height} cm กรุณาตรวจสอบส่วนสูง</em>, ...drugs(f, weight) };
   }
+  const rrRange = !isPediatric ? '14-16' : age < 1 ? '25-35' : age < 6 ? '20-25' : age < 12 ? '16-20' : '14-16';
   const vent = (
     <div style={{ display: 'grid', gridTemplateColumns: '1fr', gap: '8px' }}>
-      <div><strong>{isPediatric ? 'Weight used' : 'Ideal Body Weight (IBW)'}:</strong> {ibw.toFixed(1)} kg</div>
+      <div><strong>{isPediatric ? 'Weight used' : 'Ideal Body Weight (IBW)'}:</strong> {ibw.toFixed(1)} kg{isPediatric && weight > 50 ? ' (consider IBW if obese)' : ''}</div>
       <div><strong>Tidal Volume (6-8 mL/kg{isPediatric ? '' : ' IBW'}):</strong> {Math.round(ibw * 6)} - {Math.round(ibw * 8)} mL</div>
-      <div><strong>Suggested Settings:</strong> Mode AC/VC, RR 14-16, FiO2 100%, PEEP 5</div>
+      <div><strong>Suggested Settings:</strong> Mode AC/VC, RR {rrRange}, FiO2 100%, PEEP 5</div>
     </div>
   );
   return { eq, vent, ...drugs(f, weight) };

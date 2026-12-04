@@ -21,21 +21,27 @@ function computeBiteScores(form) {
     } else if (prior === 'Previously vaccinated') {
       rabies = { plan: 'Vaccine days 0 + 3 only; NO RIG (previously vaccinated)', copy: 'Rabies PEP: vaccine days 0,3; no RIG (previously vaccinated)', risk: 'medium', short: 'Vax' };
     } else if (category.startsWith('III')) {
-      rabies = { plan: 'RIG wound infiltration + vaccine Essen days 0,3,7,14,28', copy: 'Rabies PEP: RIG wound infiltration + vaccine days 0,3,7,14,28', risk: 'high', short: 'RIG+Vax' };
+      rabies = { plan: 'RIG wound infiltration + IM remainder + vaccine (TRC-ID 2-2-2-0-2 days 0,3,7,28 or Essen IM days 0,3,7,14,28)', copy: 'Rabies PEP: RIG + vaccine (TRC-ID 2-2-2-0-2 or Essen IM)', risk: 'high', short: 'RIG+Vax' };
     } else {
-      rabies = { plan: 'Vaccine Essen days 0,3,7,14,28; NO RIG (Cat II)', copy: 'Rabies PEP: vaccine days 0,3,7,14,28; no RIG (Cat II)', risk: 'medium', short: 'Vax' };
+      rabies = { plan: 'Vaccine (TRC-ID 2-2-2-0-2 or Essen IM); NO RIG (Cat II — give RIG if immunocompromised)', copy: 'Rabies PEP: vaccine (TRC-ID 2-2-2-0-2 or Essen IM); no RIG (Cat II unless immunocompromised)', risk: 'medium', short: 'Vax' };
     }
   }
 
   let tetanus = { plan: '— select wound type + history —', copy: 'Tetanus: not assessed', risk: 'low', short: '—' };
   if (wound && doses) {
     const isDirty = wound === 'dirty / major';
-    if (doses.includes('last ≤10 yr')) {
+    if (doses === '≥3 doses, last <5 yr') {
       tetanus = { plan: 'No Td/TIG needed', copy: 'Tetanus prophylaxis: No Td/TIG needed', risk: 'low', short: 'None' };
-    } else if (doses.includes('<3 doses or unknown') && isDirty) {
-      tetanus = { plan: 'Td/Tdap + TIG 250 U IM', copy: 'Tetanus prophylaxis: Td/Tdap + TIG 250 U IM', risk: 'high', short: 'Td+TIG' };
-    } else if (doses.includes('last >10 yr') || doses.includes('<3 doses or unknown') || isDirty) {
+    } else if (doses === '≥3 doses, last 5–10 yr') {
+      tetanus = isDirty
+        ? { plan: 'Td/Tdap booster only', copy: 'Tetanus prophylaxis: Td/Tdap booster only', risk: 'medium', short: 'Booster' }
+        : { plan: 'No Td/TIG needed', copy: 'Tetanus prophylaxis: No Td/TIG needed', risk: 'low', short: 'None' };
+    } else if (doses === '≥3 doses, last >10 yr') {
       tetanus = { plan: 'Td/Tdap booster only', copy: 'Tetanus prophylaxis: Td/Tdap booster only', risk: 'medium', short: 'Booster' };
+    } else if (doses === '<3 doses or unknown') {
+      tetanus = isDirty
+        ? { plan: 'Td/Tdap + TIG 250 U IM', copy: 'Tetanus prophylaxis: Td/Tdap + TIG 250 U IM', risk: 'high', short: 'Td+TIG' }
+        : { plan: 'Td/Tdap booster only', copy: 'Tetanus prophylaxis: Td/Tdap booster only', risk: 'medium', short: 'Booster' };
     } else {
       tetanus = { plan: 'Review tetanus history', copy: 'Tetanus prophylaxis: Review tetanus history', risk: 'low', short: '—' };
     }
@@ -460,9 +466,9 @@ export default function MammalianBite() {
                       <div className="illust-caption">Isometric</div>
                     </div>
                   </div>
-                  <span className="tile-label">Clean minor</span>
+                  <span className="tile-label">Clean minor (intact/superficial scratch only)</span>
                   {' '}
-                  <span className="tile-sub">Superficial, ≤1cm, no contamination</span>
+                  <span className="tile-sub">Superficial, ≤1cm, no contamination (transdermal bites = Dirty)</span>
                   {' '}
                 </label>
                 {' '}
@@ -515,18 +521,18 @@ export default function MammalianBite() {
               <label>Immunization history</label>
               <div className="btn-group" id="tet-history-group">
                 <label className="btn-tile">
-                  <input type="radio" name="tet-history" value="≥3 doses, last ≤10 yr" />
-                  <span className="tile-label">≥3 doses, last ≤10 yr</span>
+                  <input type="radio" name="tet-history" value="≥3 doses, last <5 yr" />
+                  <span className="tile-label">{"≥3 doses, last <5 yr"}</span>
+                </label>
+                {' '}
+                <label className="btn-tile">
+                  <input type="radio" name="tet-history" value="≥3 doses, last 5–10 yr" />
+                  <span className="tile-label">≥3 doses, last 5–10 yr</span>
                 </label>
                 {' '}
                 <label className="btn-tile">
                   <input type="radio" name="tet-history" value="≥3 doses, last >10 yr" />
                   <span className="tile-label">{"≥3 doses, last >10 yr"}</span>
-                </label>
-                {' '}
-                <label className="btn-tile">
-                  <input type="radio" name="tet-history" value="≥3 doses, last >5 yr (dirty)" />
-                  <span className="tile-label">{"≥3 doses, last >5 yr (dirty)"}</span>
                 </label>
                 {' '}
                 <label className="btn-tile">

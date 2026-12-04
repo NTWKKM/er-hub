@@ -18,7 +18,7 @@ function computeAbdScores(form) {
     });
   }
   const alvRisk = alv >= 7 ? 'high probability (surgical consult)' : alv >= 5 ? 'intermediate (imaging)' : 'unlikely';
-  const alvClass = alv >= 7 ? 'risk-high' : alv >= 4 ? 'risk-medium' : 'risk-low';
+  const alvClass = alv >= 7 ? 'risk-high' : alv >= 5 ? 'risk-medium' : 'risk-low';
   const airRisk = air >= 9 ? 'high risk (imaging / surgical consult)' : air >= 5 ? 'intermediate risk' : 'low risk';
   const airClass = air >= 9 ? 'risk-high' : air >= 5 ? 'risk-medium' : 'risk-low';
   return {
@@ -312,17 +312,17 @@ export default function AbdominalPain() {
                 {' '}
                 <label>
                   <input type="checkbox" id="alv-elevated-wbc" data-pt="2" />
-                  {' '}Elevated WBC (2)
+                  {' '}Elevated WBC &gt; 10,000 (2)
                 </label>
                 {' '}
                 <label>
                   <input type="checkbox" id="alv-left-shift" data-pt="1" />
-                  {' '}Left shift (1)
+                  {' '}Left shift PMN &gt; 75% (1)
                 </label>
                 {' '}
                 <label>
                   <input type="checkbox" id="alv-fever" data-pt="1" />
-                  {' '}Fever (1)
+                  {' '}Fever ≥ 37.3°C (1)
                 </label>
               </div>
             </div>

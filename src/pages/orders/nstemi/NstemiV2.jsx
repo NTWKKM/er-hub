@@ -31,7 +31,7 @@ export default function NstemiV2() {
   const { range } = v;
 
   const edit = (patch, opts) => {
-    setF((p) => normalize({ ...p, ...(typeof patch === 'function' ? patch(p) : patch) }, { intAge: true, asaUnticks: false, ...opts }));
+    setF((p) => normalize({ ...p, ...(typeof patch === 'function' ? patch(p) : patch) }, { intAge: true, ...opts }));
     bp.setBlank(false);
   };
   const set = (k) => (e) => edit({ [k]: e.target.type === 'checkbox' ? e.target.checked : e.target.value });
@@ -130,9 +130,13 @@ export default function NstemiV2() {
   const tropLines = troponinLines(f);
 
   const createOrder = () => {
+    if (!f.hn.trim()) { v.fail('hn', 'กรุณากรอก HN'); return; }
+    v.clear('hn');
     if (!range('weight', f.weight, 30, 200, 'Weight ต้องอยู่ในช่วง 30–200 kg')) return;
     if (!range('age', f.age, MIN_AGE, 120, 'Age ต้องอยู่ในช่วง 18–120 ปี')) return;
     if (!range('creatinine', f.creatinine, 0.1, 20, 'Creatinine ต้องอยู่ในช่วง 0.1–20 mg/dL')) return;
+    if (!f.sex) { v.warn('กรุณาเลือกเพศ (Sex) เพื่อคำนวณ eGFR และตรวจสอบข้อห้ามใช้ยา'); return; }
+    v.clearWarn();
     bp.printFilled(); // a blank print may have left the sheet empty
   };
   const clear = () => {
@@ -169,7 +173,8 @@ export default function NstemiV2() {
                     <div className="patient-field">
                       <label htmlFor="hn">HN:</label>
                       {' '}
-                      <input type="text" id="hn" placeholder="HN" value={f.hn} onChange={set('hn')} />
+                      <input type="text" id="hn" placeholder="HN" value={f.hn} onChange={set('hn')} className={fieldClass(v.errors, 'hn')} />
+      <FieldError message={v.errors['hn']} />
                     </div>
                     <div className="patient-field">
                       <label htmlFor="weight">น้ำหนัก (kg):</label>
@@ -540,11 +545,12 @@ export default function NstemiV2() {
                     <div style={{ paddingBottom: "6px", borderBottom: "1px solid var(--color-rule-soft)" }}>
                       <label className="ac-radio-label" style={{ margin: "0" }}>
                         {' '}
-                        <input type="checkbox" id="dapt-asa" checked={f.daptAsa} onChange={set('daptAsa')} />
+                        <input type="checkbox" id="dapt-asa" checked={f.daptAsa} disabled={asaAlrg} onChange={set('daptAsa')} />
                         <div>
                           <strong style={{ color: "var(--cardiac-primary)" }}>ASA 300 mg chew stat</strong>
                           {' '}
-                          <span id="dapt-badge-asa" className="ac-badge ac-badge-rec">แนะนำ</span>
+                          {!asaAlrg && <span id="dapt-badge-asa" className="ac-badge ac-badge-rec">แนะนำ</span>}
+                          {asaAlrg && <span id="dapt-badge-asa" className="ac-badge ac-badge-ci">ห้ามให้ (Allergy)</span>}
                         </div>
                       </label>
                     </div>

@@ -114,7 +114,7 @@ const EMERGENCY_DRUG_DATA = [
     ],
     defaultPreparationIndex: 0,
     doseRange: { min: 2, max: 20, step: 0.5, default: 5 },
-    titrationGuide: 'ปรับขนาดยาตามข้อบ่งใช้ (Inotropic: 2-5 mcg/kg/min, Vasopressor: 10-20 mcg/kg/min)',
+    titrationGuide: 'ปรับขนาดยาตามข้อบ่งใช้ (Inotropic: 2-5 mcg/kg/min, Vasopressor: 10-20 mcg/kg/min) — ควรให้ทาง Central line หากเป็นไปได้; เฝ้าระวัง Extravasation (Antidote: Phentolamine 5-10 mg in NSS 10-15 mL ฉีดรอบแผล)',
     indications: [
       {
         name: 'Symptomatic Bradycardia (AHA ACLS 2025)',

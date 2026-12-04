@@ -20,7 +20,7 @@
 
 const MGSO4_CONC_50PCT = 500;  // mg/mL
 const MGSO4_CONC_10PCT = 100;  // mg/mL
-const MGSO4_AMP_VOL_ML = 10;   // standard ampule volume
+const MGSO4_AMP_VOL_ML = 10;   // 5g/10mL reference ampule (Thai GPO also supplies 1g/2mL)
 /**
  * MNRH Standing Order — Severe Preeclampsia (2569), aligned with RTCOG OB 69-046.
  * This is the primary order set shown on the MgSO4 screen; the legacy formulas

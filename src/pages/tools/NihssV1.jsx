@@ -286,6 +286,7 @@ export default function NihssV1() {
                     <div>0 = ไม่มี (No ataxia)</div>
                     <div>1 = พบในแขนหรือขาข้างเดียว</div>
                     <div>2 = พบทั้งสองข้าง (Two limbs)</div>
+                    <div>X = ประเมินไม่ได้ (ตัดแขนขา/ใส่เฝือก)</div>
                   </td>
                   <td>
                     <input aria-label="NIHSS 7. การเสียการประสานงานของแขนขา Limb Ataxia — score, assessment 1" className="cell" data-key="7-1" value={cell('7-1')} onChange={onCell('7-1')} onBlur={onBlurClamp('7-1')} />

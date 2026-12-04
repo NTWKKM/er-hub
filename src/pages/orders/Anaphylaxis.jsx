@@ -22,11 +22,11 @@ const PAGE_CSS = `
  * An unknown age (NaN) gives the adult doses, as the legacy page did.
  */
 export function adjunctDoses(age, weight) {
-  if (!(age < 12)) return {
+  if (!(age < 12) && !(weight < 40)) return {
     h1: 'Chlorpheniramine 10 mg IV',
     h2: 'Ranitidine 50 mg IV หรือ Famotidine 20 mg IV',
     steroid: 'Hydrocortisone 200 mg IV หรือ Dexamethasone 8 mg IV',
-    neb: 'Salbutamol NB 2.5 mg',
+    neb: 'Salbutamol NB 2.5-5 mg',
     glucagon: '1-5 mg IV ช้าๆ ใน 5 นาที',
   };
   const young = age < 6;
@@ -172,7 +172,7 @@ export default function Anaphylaxis() {
             <div className="treatment-section" style={{ background: 'var(--color-paper)', borderColor: 'var(--color-rule-soft)' }}>
               <label className="flag-label">
                 <input type="checkbox" id="chk-ivf" checked={f.ivf} onChange={set('ivf')} />{' '}
-                <strong>IV Fluid Resuscitation:</strong>{' '}0.9% NSS{' '}<span id="lbl-ivf-vol">{labelPeds && wt > 0 ? `${(wt * 20).toFixed(0)} mL (20 mL/kg)` : '1000 mL'}</span>{' '}IV rapid (ในเด็ก 20 mL/kg)
+                <strong>IV Fluid Resuscitation:</strong>{' '}0.9% NSS{' '}<span id="lbl-ivf-vol">{labelPeds && wt > 0 ? `${Math.min(Math.round(wt * 20), 1000)} mL (20 mL/kg, max 1000 mL)` : '1000 mL'}</span>{' '}IV rapid (ในเด็ก 20 mL/kg)
               </label>
               <p style={{ margin: '4px 0', fontSize: '13px', color: 'var(--color-muted)' }}>Antihistamine และ Corticosteroid ไม่ใช่การรักษาฉุกเฉินเริ่มต้น เลือกเมื่อให้ Epinephrine และอาการคงที่แล้ว (Corticosteroid: refractory anaphylaxis หรือหอบหืดที่คุมไม่ได้)</p>
               <label className="flag-label">
@@ -277,7 +277,7 @@ export default function Anaphylaxis() {
                 </div>
                 <div className="divider"></div>
                 <strong>Adjunctive Treatments:</strong>
-                <Box id="ivf"><strong>0.9% NSS</strong>{' '}<span id="p-ivf-vol">{o && o.ticks.ivf ? (o.isPeds ? `${(o.weight * 20).toFixed(0)} mL` : '1000 mL') : '--'}</span>{' '}IV load rapid</Box>
+                <Box id="ivf"><strong>0.9% NSS</strong>{' '}<span id="p-ivf-vol">{o && o.ticks.ivf ? (o.isPeds ? `${Math.min(Math.round(o.weight * 20), 1000)} mL` : '1000 mL') : '--'}</span>{' '}IV load rapid</Box>
                 <Box id="h1"><strong id="p-h1-dose">{o ? o.dose.h1 : 'Chlorpheniramine 10 mg IV'}</strong></Box>
                 <Box id="h2"><strong id="p-h2-dose">{o ? o.dose.h2 : 'Ranitidine 50 mg IV หรือ Famotidine 20 mg IV'}</strong></Box>
                 <Box id="steroid"><strong id="p-steroid-dose">{o ? o.dose.steroid : 'Hydrocortisone 200 mg IV หรือ Dexamethasone 8 mg IV'}</strong></Box>

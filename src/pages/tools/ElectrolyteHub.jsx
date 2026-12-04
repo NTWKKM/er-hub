@@ -486,6 +486,11 @@ export default function ElectrolyteHub() {
                   {' '}
                   <input type="number" id="na-target-delta" className={clsWithLab("input-control-sm", "na-target-delta")} value={fields[fieldKey("na-target-delta")] ?? ""} min="2" max="10" style={{ width: "70px", height: "36px" }} onChange={(e) => setField("na-target-delta", e.target.value)} />
                 </div>
+                {v.naOdsWarning && (
+                  <div id="na-ods-warning" className="alert-box alert-danger" style={{ marginTop: "6px" }}>
+                    <span><strong>{v.naOdsWarning}</strong></span>
+                  </div>
+                )}
               </div>
               <div id="na-fluid-alert" className="alert-box alert-warning" style={{ display: v.naFluidAlertShow ? "flex" : "none", marginBottom: "8px" }}>
                 <span>
@@ -783,9 +788,8 @@ export default function ElectrolyteHub() {
               <strong>CONTRAINDICATION ALERT (Alkalemia):</strong>
               {' '}Blood pH is{' '}
               <strong id="disp-acid-ph-val">{v.ph ?? '--'}</strong>
-              {' '}(≥ 7.45) or Serum HCO₃⁻ is{' '}
-              <strong id="disp-acid-hco3-val">{v.currHco3 !== null ? v.currHco3 : '--'}</strong>
-              {' '}mEq/L.{' '}
+              {' '}{v.isToxAlkalinization ? '(> 7.55)' : '(≥ 7.45) or Serum HCO₃⁻ is '}
+              {!v.isToxAlkalinization && <><strong id="disp-acid-hco3-val">{v.currHco3 !== null ? v.currHco3 : '--'}</strong>{' '}mEq/L.</>}{' '}
               <strong>Intravenous Sodium Bicarbonate is STRICTLY CONTRAINDICATED</strong>
               {' '}(will worsen metabolic alkalosis, drop ionized calcium causing tetany, trigger hypokalemia, and impair tissue oxygen delivery).
             </span>
@@ -1605,7 +1609,7 @@ export default function ElectrolyteHub() {
             <strong>Estimated TBW:</strong>
             {' '}
             <span id="p-tbw-disp">{v.tbwText}</span>
-            {' '}L &nbsp;|{' '}
+            {' '}&nbsp;|{' '}
             <strong>eGFR:</strong>
             {' '}
             <span id="p-egfr-disp">{fields['fs-egfr'] || '--'}</span>

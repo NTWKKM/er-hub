@@ -3,12 +3,12 @@
 
 export function fmtDate(date) {
   if (!date) return '...';
-  return date.toLocaleDateString('th-TH', { day: '2-digit', month: '2-digit', year: 'numeric' });
+  return date.toLocaleDateString('th-TH', { day: '2-digit', month: '2-digit', year: 'numeric', timeZone: 'Asia/Bangkok' });
 }
 
 export function fmtTime(date) {
   if (!date) return '...';
-  return date.toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' }) + ' น.';
+  return date.toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Bangkok' }) + ' น.';
 }
 
 export const BLANK_DATE = '_____/_____/_________';

@@ -32,13 +32,17 @@ export default function Sedation() {
     const weight = parseFloat(f.weight);
     const fenDose = parseFloat(f.fenDose);
     const midDose = parseFloat(f.midDose);
+    const rawFenMcgHr = fenDose * weight;
+    const fenCapped = rawFenMcgHr > 500;
+    const fenRate = fenCapped ? 100 : calcDripRate({ doseValue: fenDose, doseUnit: 'mcg/kg/hr', weightKg: weight, concentration: 5.0 });
     const now = new Date();
     setOrder({
       hn,
       weight,
       fenDose,
+      fenCapped,
       midDose,
-      fenRate: calcDripRate({ doseValue: fenDose, doseUnit: 'mcg/kg/hr', weightKg: weight, concentration: 5.0 }),
+      fenRate,
       midRate: calcDripRate({ doseValue: midDose, doseUnit: 'mg/kg/hr', weightKg: weight, concentration: 1.0 }),
       dt: orderDateTime(f.useTime, now),
       generated: generatedStamp(now),
@@ -152,7 +156,7 @@ export default function Sedation() {
             <div className="dose-badge" style={{ background: 'var(--clin-ok-bg)', border: '1px solid var(--clin-ok-fill)' }}>
               <div>
                 <div className="dose-label" style={{ color: 'var(--clin-ok)' }}>Fentanyl Infusion Rate</div>
-                <div className="dose-num" id="screen-fen-rate" style={{ color: 'var(--clin-ok)' }}>{o ? `${o.fenRate.toFixed(1)} mL/hr` : '--'}</div>
+                <div className="dose-num" id="screen-fen-rate" style={{ color: 'var(--clin-ok)' }}>{o ? `${o.fenRate.toFixed(1)} mL/hr${o.fenCapped ? ' (Capped 500 mcg/hr)' : ''}` : '--'}</div>
               </div>
             </div>
             <div className="dose-badge" style={{ background: 'var(--clin-ok-bg)', border: '1px solid var(--clin-ok-fill)' }}>

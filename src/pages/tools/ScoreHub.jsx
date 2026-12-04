@@ -401,7 +401,7 @@ export default function ScoreHub() {
                 <div className="clinical-guidance-box" id="sepsis-guidance">
                   <h5>Sepsis Resuscitation Bundle Checklist (1-Hour Bundle):</h5>
                   <ul style={{ margin: "4px 0 0 18px", padding: "0" }}>
-                    <li>เจาะ Serum Lactate และเก็บ Hemoculture 2 Mins ก่อนเริ่ม Antibiotic</li>
+                    <li>เจาะ Serum Lactate และเก็บ Hemoculture 2 sets (2 ขวด/2 ตำแหน่ง) ก่อนเริ่ม Antibiotic</li>
                     <li>ให้ Empiric IV Antibiotics ภายใน 1 ชั่วโมงแรก</li>
                     <li>
                       {"หากมี Hypotension (MAP < 65) หรือ Lactate ≥ 4 mmol/L: ให้ 0.9% NSS 30 mL/kg IV drip in 3 hr (ระวัง fluid overload ในผู้ป่วยสูงอายุ/CHF)"}
@@ -536,7 +536,7 @@ export default function ScoreHub() {
                     </div>
                   </div>
                   <div className="input-group">
-                    <label>SpO2 Scale 1 (%)</label>
+                    <label>SpO2 Scale 1 (%) <span style={{ fontSize: "11px", color: "var(--color-muted)", fontWeight: "normal" }}>(Hypercapnic COPD: ใช้ Scale 2 เป้าหมาย 88–92%)</span></label>
                     {' '}
                     <input type="hidden" id="news-spo2" value={choices['news-spo2']} readOnly />
                     <div className="choice-group">
@@ -983,9 +983,9 @@ export default function ScoreHub() {
                     {' '}
                     <input type="hidden" id="geneva-age" value={choices['geneva-age']} readOnly />
                     <div className="choice-group">
-                      <button type="button" {...choiceProps('geneva-age', '0')}><span className="choice-text">{"< 65 ปี (0 คะแนน)"}</span></button>
+                      <button type="button" {...choiceProps('geneva-age', '0')}><span className="choice-text">{"≤ 65 ปี (0 คะแนน)"}</span></button>
                       {' '}
-                      <button type="button" {...choiceProps('geneva-age', '1')}><span className="choice-text">≥ 65 ปี (+1 คะแนน)</span></button>
+                      <button type="button" {...choiceProps('geneva-age', '1')}><span className="choice-text">&gt; 65 ปี (+1 คะแนน)</span></button>
                     </div>
                   </div>
                   <div className="input-group">

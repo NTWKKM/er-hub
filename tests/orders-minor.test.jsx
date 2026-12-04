@@ -59,8 +59,7 @@ describe('Orders', () => {
       const w = await load(`orders/${name}.html`);
       setAll(w, { weight: 60 });
       if ($(w, 'age')) set(w, 'age', 50);
-      // STEMI never required an HN (legacy page either); every other order does.
-      const hnRequired = name !== 'stemi';
+      const hnRequired = true;
       assert.equal($(w, 'hn').required, hnRequired, 'HN required attribute');
       click($(w, 'oab-print'));
       const held = $(w, 'order-action-bar').classList.contains('is-ready');

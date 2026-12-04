@@ -48,12 +48,16 @@ export function removeDraft() {
 export function applyWeight(prev, val) {
   const bw = parseFloat(val);
   const hasWeight = bw > 0;
+  const erigUnit = hasWeight ? Math.min(Math.round(bw * 40), 3000) : 0;
+  const hrigUnit = hasWeight ? Math.min(Math.round(bw * 20), 1500) : 0;
   return {
     ...prev,
     'home-med-weight': val,
     'home-med-erig-weight': val,
-    'home-med-erig-unit': hasWeight ? String(Math.min(Math.round(bw * 40), 3000)) : '',
-    'home-med-hrig-unit': hasWeight ? String(Math.min(Math.round(bw * 20), 1500)) : '',
+    'home-med-erig-unit': hasWeight ? String(erigUnit) : '',
+    'home-med-erig-vials': hasWeight ? String(Math.ceil(erigUnit / 1000)) : '',
+    'home-med-hrig-unit': hasWeight ? String(hrigUnit) : '',
+    'home-med-hrig-ml': hasWeight ? (hrigUnit / 150).toFixed(1) : '',
   };
 }
 
@@ -140,7 +144,7 @@ export function compileHomeMedNote(f) {
 
   addSyrup('home-med-para-syr', 'Paracetamol syrup (120mg/5mL)', 'tsp po prn q 6 hr');
   addCheckQty('home-med-para-325', 'Paracetamol (325mg) 1 tab po prn q6hr', 'home-med-para-325-qty', 'tab');
-  addSyrup('home-med-ibu-syr', 'Ibuprofen syrup (100 mg/5mL)', 'tsp po prn q 6 hr');
+  addSyrup('home-med-ibu-syr', 'Ibuprofen syrup (100 mg/5mL)', 'mL po prn q 6 hr');
   addCheckQty('home-med-ibu-200-child', 'Ibuprofen (200 mg) 1x3 po pc', 'home-med-ibu-200-child-qty', 'tab');
 
   // 4. ยาอื่นๆ

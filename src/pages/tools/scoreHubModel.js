@@ -28,17 +28,17 @@ export const INITIAL_CHOICES = {
 
 export const INITIAL_CHECKS = {
   'sirs-temp': false, 'sirs-hr': false, 'sirs-rr': false, 'sirs-wbc': false,
-  'grace-arrest': false, 'grace-st': false, 'grace-enzyme': true,
+  'grace-arrest': false, 'grace-st': false, 'grace-enzyme': false,
   'wells-dvt': false, 'wells-alt': false, 'wells-hr': false, 'wells-immob': false, 'wells-prev': false, 'wells-hemo': false, 'wells-ca': false,
   'geneva-prev': false, 'geneva-surg': false, 'geneva-ca': false, 'geneva-leg-pain': false, 'geneva-hemo': false, 'geneva-palp': false,
   'perc-age': false, 'perc-hr': false, 'perc-spo2': false, 'perc-prev': false, 'perc-surg': false, 'perc-hemo': false, 'perc-estrogen': false, 'perc-leg': false,
 };
 
 export const INITIAL_GRACE = {
-  'grace-age': '60',
-  'grace-hr': '80',
-  'grace-sbp': '120',
-  'grace-cr': '1.0',
+  'grace-age': '',
+  'grace-hr': '',
+  'grace-sbp': '',
+  'grace-cr': '',
 };
 
 const AWS_IDS = ['aws-nausea', 'aws-tremor', 'aws-sweats', 'aws-anxiety', 'aws-agitation', 'aws-tactile', 'aws-auditory', 'aws-visual', 'aws-headache', 'aws-orientation'];
@@ -97,12 +97,20 @@ export function evalNEWS2(choices) {
       html: '<strong>NEWS2 ≥ 7: High Risk</strong> — ตามแพทย์ฉุกเฉิน/แพทย์เจ้าของไข้ทันที เฝ้าระวังระบบทางเดินหายใจและสัญญาณชีพแบบต่อเนื่อง พิจารณาเคลื่อนย้ายเข้า ICU/Step-down unit',
     };
   }
-  if (score >= 5 || singleThree) {
+  if (score >= 5) {
     return {
       display: String(score),
       badgeClass: 'risk-badge risk-mod',
       badgeText: 'Medium Clinical Risk (5-6)',
-      html: '<strong>NEWS2 5-6 หรือมี 3 คะแนนในข้อใดข้อหนึ่ง: Medium Risk</strong> — รายงานแพทย์ทันที ประเมินสัญญาณชีพซ้ำทุก 1 ชั่วโมง',
+      html: '<strong>NEWS2 5-6: Medium Risk</strong> — รายงานแพทย์ทันที ประเมินสัญญาณชีพซ้ำทุก 1 ชั่วโมง',
+    };
+  }
+  if (singleThree) {
+    return {
+      display: String(score),
+      badgeClass: 'risk-badge risk-mod',
+      badgeText: 'Low-Medium Risk (Single parameter = 3)',
+      html: '<strong>NEWS2 มี 3 คะแนนในข้อใดข้อหนึ่ง: Low-Medium Risk</strong> — ประเมินผู้ป่วยด่วนโดยพยาบาล/แพทย์เวร และประเมินสัญญาณชีพซ้ำทุก 1 ชั่วโมง',
     };
   }
   return {
