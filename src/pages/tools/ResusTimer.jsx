@@ -170,7 +170,7 @@ export default function ResusTimer() {
     logEvent(`ROSC Achieved! (${clock})`, 'ev-rosc', before);
     setStatusView({ text: 'ROSC Achieved', color: 'var(--accent-green)' });
     openDrawer('rosc-drawer');
-    setGuidanceHtml(`<strong>ROSC Achieved:</strong> เข้าสู่ Post-Cardiac Arrest Care Protocol: คุม SpO2 90–98%, ${mode === 'adult' ? 'MAP ≥ 65 mmHg' : 'SBP ≥ 5th percentile for age'}, 12-lead ECG, TTM 32–37.5°C ≥36h.`);
+    setGuidanceHtml(`<strong>ROSC Achieved:</strong> เข้าสู่ Post-Cardiac Arrest Care Protocol: คุม SpO2 90–98%, ${mode === 'adult' ? 'MAP ≥ 65 mmHg' : 'SBP และ MAP > 10th percentile for age'}, 12-lead ECG, TTM 32–37.5°C ≥36h.`);
   };
 
   const confirmReset = () => {
@@ -463,7 +463,7 @@ export default function ResusTimer() {
                 <a href="#drug-guide-drawer" onClick={(e) => { e.preventDefault(); openDrawer('drug-guide-drawer'); }} style={{ color: "var(--accent-cyan)", fontWeight: "600", textDecoration: "none" }}>ดูข้อบ่งชี้</a>
               </div>
               <div className="special-meds-grid">
-                <button className="btn-quick-med" onClick={() => giveQuickMed(mode === 'adult' ? 'Calcium Gluconate 10% 10-20 mL' : 'Calcium Gluconate 10% 0.6 mL/kg (60 mg/kg)', 'Hyperkalemia / CCB toxicity')} disabled={!actionsEnabled}>
+                <button className="btn-quick-med" onClick={() => giveQuickMed(mode === 'adult' ? 'Calcium Gluconate 10% 10-20 mL' : 'Calcium Gluconate 10% 0.6 mL/kg (60 mg/kg, max 20 mL)', 'Hyperkalemia / CCB toxicity')} disabled={!actionsEnabled}>
                   <span>Calcium Gluconate</span>
                   {' '}
                   <span className="dose-sub">{mode === 'adult' ? '10% 10-20 mL (1-2g)' : '0.6 mL/kg (max 20 mL)'}</span>
@@ -481,7 +481,7 @@ export default function ResusTimer() {
                   <span className="dose-sub">{mode === 'adult' ? '2g IV in D5W 10mL' : '25-50 mg/kg (max 2g)'}</span>
                 </button>
                 {' '}
-                <button className="btn-quick-med" onClick={() => giveQuickMed(mode === 'adult' ? 'Push-Dose Epinephrine 10-20 mcg' : 'Push-Dose Epinephrine 1 mcg/kg', 'Peri-arrest Hypotension')} disabled={!actionsEnabled}>
+                <button className="btn-quick-med" onClick={() => giveQuickMed(mode === 'adult' ? 'Push-Dose Epinephrine 10-20 mcg' : 'Push-Dose Epinephrine 1 mcg/kg (max 10-20 mcg)', 'Peri-arrest Hypotension')} disabled={!actionsEnabled}>
                   <span>Push-Dose Epi</span>
                   {' '}
                   <span className="dose-sub">{mode === 'adult' ? '10-20 mcg (10mcg/mL)' : '1 mcg/kg (max 10-20 mcg)'}</span>
@@ -767,8 +767,8 @@ export default function ResusTimer() {
               <div className="rosc-item">
                 <strong>3. Hemodynamics & MAP</strong>
                 {' '}ป้องกันความดันตกอย่างเด็ดขาด! ตั้งเป้า{' '}
-                <strong>{mode === 'adult' ? 'MAP ≥ 65 mmHg' : 'SBP ≥ 5th percentile for age'}</strong>
-                {' '}(หรือ SBP ≥ 90). ให้ IV Fluid bolus และเริ่ม Norepinephrine / Epinephrine Drip ทันทีหากความดันต่ำ.
+                <strong>{mode === 'adult' ? 'MAP ≥ 65 mmHg' : 'SBP และ MAP > 10th percentile for age'}</strong>
+                {mode === 'adult' ? ' (หรือ SBP ≥ 90)' : ''}. ให้ IV Fluid bolus และเริ่ม Norepinephrine / Epinephrine Drip ทันทีหากความดันต่ำ.
               </div>
               <div className="rosc-item">
                 <strong>4. 12-Lead ECG</strong>

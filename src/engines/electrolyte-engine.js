@@ -424,8 +424,13 @@ const ELECTROLYTE_ENGINE = {
 
     calcPhosphateRepletion: function(serumPo4MgDl, serumCaMgDl, weightKg) {
         if (!(serumPo4MgDl >= 0)) return null;
-        const caPo4Product = (serumCaMgDl !== null && serumCaMgDl > 0 && serumPo4MgDl > 0) ? Math.round(serumCaMgDl * serumPo4MgDl * 10) / 10 : null;
+        const caPo4Product = (serumCaMgDl !== null && serumCaMgDl > 0 && serumPo4MgDl >= 0) ? Math.round(serumCaMgDl * serumPo4MgDl * 10) / 10 : null;
         const isHighProduct = caPo4Product !== null && caPo4Product >= 55;
+        // Without total calcium the product is unknown: never report it as safe.
+        const productStatus = caPo4Product === null ? 'unknown' : (isHighProduct ? 'high' : 'safe');
+        const safetyGate = caPo4Product === null
+            ? 'Ca × PO4 product not verified: enter Total Calcium (mg/dL) to check Ca × PO4 < 55 mg²/dL² before giving phosphate.'
+            : (isHighProduct ? 'CRITICAL WARNING: Ca × PO4 product ≥ 55 mg²/dL². High risk of metastatic tissue calcification and acute renal failure. Correct severe hypocalcemia first or administer with extreme caution.' : 'Safe Ca × PO4 product (< 55 mg²/dL²).');
 
         if (serumPo4MgDl > 4.5) {
             return {
@@ -433,7 +438,8 @@ const ELECTROLYTE_ENGINE = {
                 caPo4Product: caPo4Product,
                 isPrecipitationRisk: isHighProduct,
                 recommendedDoseMmol: 0,
-                safetyGate: isHighProduct ? 'CRITICAL WARNING: Ca × PO4 product ≥ 55 mg²/dL². High risk of metastatic tissue calcification and acute renal failure. Correct severe hypocalcemia first or administer with extreme caution.' : 'Safe Ca × PO4 product (< 55 mg²/dL²).',
+                safetyGate,
+                productStatus,
                 management: 'Restrict dietary phosphate, administer oral phosphate binders (Sevelamer, Calcium acetate). Avoid IV calcium unless severe symptomatic tetany.'
             };
         }
@@ -444,7 +450,8 @@ const ELECTROLYTE_ENGINE = {
                 caPo4Product: caPo4Product,
                 isPrecipitationRisk: isHighProduct,
                 recommendedDoseMmol: 0,
-                safetyGate: 'Safe physiological range.',
+                safetyGate: caPo4Product === null ? safetyGate : 'Safe physiological range.',
+                productStatus,
                 note: 'Phosphate within normal range (2.5 - 4.5 mg/dL)'
             };
         }
@@ -455,7 +462,8 @@ const ELECTROLYTE_ENGINE = {
                 caPo4Product: caPo4Product,
                 isPrecipitationRisk: isHighProduct,
                 recommendedDoseMmol: null,
-                safetyGate: isHighProduct ? 'CRITICAL WARNING: Ca × PO4 product ≥ 55 mg²/dL². High risk of metastatic tissue calcification and acute renal failure. Correct severe hypocalcemia first or administer with extreme caution.' : (caPo4Product !== null ? 'Safe Ca × PO4 product (< 55 mg²/dL²).' : 'Enter Total Calcium (mg/dL) to verify Ca × PO4 < 55 mg²/dL².')
+                safetyGate,
+                productStatus
             };
         }
 
@@ -470,7 +478,8 @@ const ELECTROLYTE_ENGINE = {
             recommendedDoseMmol: totalMmol,
             infusionDuration: isSevere ? 'Infuse over 6 - 12 hours' : 'Infuse over 4 - 6 hours (Max rate ≤ 10 mmol/hr)',
             formulationWarning: 'Sodium Phosphate provides ~1.33 mEq Na/mmol PO4; Potassium Phosphate provides ~1.5 mEq K/mmol PO4. Monitor K+ and Ca2+.',
-            safetyGate: isHighProduct ? 'CRITICAL WARNING: Ca × PO4 product ≥ 55 mg²/dL². High risk of metastatic tissue calcification and acute renal failure. Correct severe hypocalcemia first or administer with extreme caution.' : 'Safe Ca × PO4 product (< 55 mg²/dL²).'
+            safetyGate,
+            productStatus
         };
     },
 

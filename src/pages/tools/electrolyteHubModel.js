@@ -348,6 +348,10 @@ export function computeElectrolyteView(f) {
         kAlertClass = 'alert-box alert-success';
         kAlertHtml = `<span>✓ Safe infusion for ${isCentralK ? 'Central Venous Line' : 'Peripheral line'} (${kInfusion.rateMeqHr} mEq/hr, ${kInfusion.concMeqL} mEq/L).</span>`;
       }
+    } else {
+      // No valid KCl amount or pump rate: never leave the initial example values on screen.
+      kDeliveryRateText = '-- (enter KCl mEq and pump rate)';
+      kDurationText = '-- (enter KCl mEq and pump rate)';
     }
   }
 
@@ -440,7 +444,7 @@ export function computeElectrolyteView(f) {
       caStatus = caEval.status.includes('severe') ? 'SEVERE HYPO' : 'HYPOCALCEMIA';
       caStatusColor = '#f87171';
       caDesc = caEval.primaryType === 'ionized' ? `iCa ${ica} mmol/L (Normal 1.15 - 1.33)` : `Total Ca ${totCa} mg/dL (Payne Corrected: ${caEval.payneCorrectedCa || totCa} mg/dL)`;
-      caTreatHtml = '<strong>Acute Hypocalcemia Protocol:</strong><p style="margin:4px 0 0; color:var(--ink);">• <strong>10% Calcium Gluconate 10-20 mL (1-2g) in 100 mL D5W</strong> IV over 10-20 min.<br>• Follow with infusion: <strong>10-20g in 1,000 mL D5W at 0.5 - 1.5 mg elemental Ca/kg/hr</strong> (10% Ca Gluconate = 9.3 mg elemental Ca/mL; ~5.4-16 mL/hr per 50-150 mg/hr).</p>';
+      caTreatHtml = '<strong>Acute Hypocalcemia Protocol:</strong><p style="margin:4px 0 0; color:var(--ink);">• <strong>10% Calcium Gluconate 10-20 mL (1-2g) in 100 mL D5W</strong> IV over 10-20 min.<br>• Follow with infusion: <strong>10-20g in 1,000 mL D5W at 0.5 - 1.5 mg elemental Ca/kg/hr</strong> (10% Ca Gluconate = 9.3 mg elemental Ca/mL of undiluted stock; calculate the pump rate from the final bag concentration).</p>';
     } else if (caEval.status.includes('hyper')) {
       caStatus = caEval.status.includes('crisis') ? 'HYPER CRISIS' : 'HYPERCALCEMIA';
       caStatusColor = '#fbbf24';
@@ -519,7 +523,7 @@ export function computeElectrolyteView(f) {
     const icaHyperWarn = totCa === null && ica !== null && ica > 1.33
       ? `<br><strong style="color:var(--clin-danger);">⚠️ Hypercalcemia (iCa²⁺ ${ica} mmol/L > 1.33) — enter Total Ca to verify Ca × PO₄ &lt; 55 before IV phosphate!</strong>`
       : '';
-    if (po4 < 2.5 && weight === null) {
+    if (po4 < 2.5 && !(weight > 0)) {
       po4GuidanceHtml = `<strong>Dose:</strong> ${ENTER_WEIGHT}${icaHyperWarn}`;
     } else if (po4 < 2.5 && po4Rep) {
       po4GuidanceHtml = `<strong>Dose:</strong> ${po4Rep.recommendedDoseMmol} mmol IV (${po4Rep.infusionDuration}).<br><strong>Safety:</strong> ${po4Rep.safetyGate}${icaHyperWarn}`;
@@ -558,8 +562,9 @@ export function computeElectrolyteView(f) {
   const bun = numOrNull(f.bun);
   const ethanol = numOrNull(f.ethanol);
   let osmGapText = '--';
-  if (measOsm !== null && naGap !== null && glu !== null && bun !== null) {
-    const osmGap = ELECTROLYTE_ENGINE.calcOsmolarGap(measOsm, naGap, glu, bun, ethanol !== null ? ethanol : 0);
+  const gluEntered = numOrNull(f.glu); // the gap needs the measured glucose, not the sodium-correction default
+  if (measOsm !== null && naGap !== null && gluEntered !== null && bun !== null) {
+    const osmGap = ELECTROLYTE_ENGINE.calcOsmolarGap(measOsm, naGap, gluEntered, bun, ethanol !== null ? ethanol : 0);
     if (osmGap) osmGapText = `${osmGap.osmolarGap > 0 ? '+' : ''}${osmGap.osmolarGap}`;
   }
 
@@ -684,8 +689,13 @@ export function computeElectrolyteView(f) {
     const isDka = etiology === 'dka';
     const indicated = bicarbDecision.recommended && !isAlkalemic && (!needsDeficit || bicarbDeficit !== null);
     const isSalicylate = etiology === 'toxicology_salicylate';
-    const noDeficitOrReached = !isSalicylate && !isDka && (currHco3 === null || bicarbDeficit === null || bicarbDeficit.halfDeficitMeq === 0);
-    if (indicated && isSalicylate) {
+    const isTca = etiology === 'toxicology_tca';
+    // TCA alkalinization is a weight-based bolus, not a deficit replacement: it skips the deficit gate.
+    const noDeficitOrReached = !isSalicylate && !isDka && !isTca && (currHco3 === null || bicarbDeficit === null || bicarbDeficit.halfDeficitMeq === 0);
+    if (indicated && isTca) {
+      const tcaBolus = weight > 0 ? `<strong>${Math.round(weight)}-${Math.round(weight * 2)} mEq</strong> NaHCO₃ IV bolus (1-2 mEq/kg)` : ENTER_WEIGHT;
+      ordersList.push(`<tr><td><strong style="color:var(--clin-neuro);">TCA / Sodium Channel Blocker Toxicity</strong> (${acidLabs})</td><td>${[bicarbDecision.summary, ...bicarbDecision.cautions].join('<br>')}<br>Repeat bolus for QRS &gt; 100 ms; hold if blood pH &gt; 7.55.</td><td>${tcaBolus}</td><td>12-lead ECG (QRS) and ABG / VBG after each bolus; Serum K⁺ and Na⁺ q2-4h</td></tr>`);
+    } else if (indicated && isSalicylate) {
       const pSal = ELECTROLYTE_ENGINE.calcSalicylateAlkalinization({ weightKg: weight, formulation: bicarbForm });
       ordersList.push(`<tr><td><strong style="color:var(--clin-neuro);">Metabolic Acidosis</strong> (${acidLabs})</td><td>${[bicarbDecision.summary, ...bicarbDecision.cautions].join('<br>')}<br>${pSal.recipe}</td><td>${pSal.recommendedRateMlHr === null ? ENTER_WEIGHT : `<strong>${pSal.recommendedRateMlHr}</strong>`}</td><td>Urine pH q1-2h, ABG / VBG q2h, Serum K⁺ q2-4h</td></tr>`);
     } else if (indicated && noDeficitOrReached) {
@@ -752,7 +762,7 @@ export function computeElectrolyteView(f) {
 
   return {
     tbwText, renalTierText, renalTierColor, albStatusText, albStatusColor,
-    measNa, corrNaHillier, corrNaKatz, naContraShow, naOdsWarning, bolusText, bolusColor, bolusSubtitle,
+    measNa, corrNaHillier, corrNaKatz, naContraShow, isPseudoHyponatremia, naOdsWarning, bolusText, bolusColor, bolusSubtitle,
     deltaNaLiterText, adrogueRateText, adrogueRateColor, naFluidAlertShow,
     fwdLitersText, fwdD5wRateText,
     hypok, kInvalid, kHypoContraShow, hypokSeverityText, hypokSeverityHtml, hypokDeficitText,

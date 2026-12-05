@@ -18,25 +18,31 @@ const PAGE_CSS = `
 `;
 
 /**
- * Adjunct doses. Chlorpheniramine, hydrocortisone and salbutamol go by age band; the rest by weight.
- * An unknown age (NaN) gives the adult doses, as the legacy page did.
+ * Adjunct doses. Each adjunct follows one rule:
+ * - Chlorpheniramine, hydrocortisone, salbutamol: age band (RCUK: < 6, 6-12, adult from 13 yr —
+ *   "adult or child more than 12 years").
+ * - Famotidine, dexamethasone, glucagon: weight-based while the patient is a child by the CDC definition
+ *   ("a prepubertal patient weighing less than 40 kg"), whatever the age: a 13-year-old of 30 kg gets
+ *   famotidine 0.25 mg/kg and glucagon 20-30 mcg/kg, not the adult 20 mg and 1-5 mg. Puberty is not
+ *   recorded, so weight < 40 kg decides (the lower dose); with no weight, a child by age stays weight-based.
+ * An unknown age (NaN) gives the adult age-band doses, as the legacy page did.
+ * (Weight < 40 kg also caps the IM epinephrine dose and sizes the fluid bolus: those are not adjuncts.)
  */
 export function adjunctDoses(age, weight) {
-  if (!(age < 12) && !(weight < 40)) return {
-    h1: 'Chlorpheniramine 10 mg IV',
-    h2: 'Ranitidine 50 mg IV หรือ Famotidine 20 mg IV',
-    steroid: 'Hydrocortisone 200 mg IV หรือ Dexamethasone 8 mg IV',
-    neb: 'Salbutamol NB 2.5-5 mg',
-    glucagon: '1-5 mg IV ช้าๆ ใน 5 นาที',
-  };
+  const ageChild = age < 13;
   const young = age < 6;
+  const weightChild = weight < 40 || (!(weight > 0) && ageChild);
   const mg = (perKg, max) => (weight > 0 ? `${Math.min(Math.round(weight * perKg * 10) / 10, max)} mg` : '-- mg');
+  const hydrocortisone = ageChild ? `Hydrocortisone ${young ? '50' : '100'} mg IV ช้าๆ` : 'Hydrocortisone 200 mg IV';
+  const dexamethasone = weightChild ? `Dexamethasone ${mg(0.6, 8)} IV (0.6 mg/kg)` : 'Dexamethasone 8 mg IV';
   return {
-    h1: `Chlorpheniramine ${young ? '2.5' : '5'} mg IV ช้าๆ`,
-    h2: `Famotidine ${mg(0.25, 20)} IV (0.25 mg/kg)`,
-    steroid: `Hydrocortisone ${young ? '50' : '100'} mg IV ช้าๆ หรือ Dexamethasone ${mg(0.6, 8)} IV (0.6 mg/kg)`,
-    neb: `Salbutamol NB ${young ? '2.5' : '5'} mg`,
-    glucagon: `${weight > 0 ? `${(Math.min(weight * 0.02, 1)).toFixed(2)}-${(Math.min(weight * 0.03, 1)).toFixed(2)}` : '--'} mg IV ช้าๆ ใน 5 นาที (20-30 mcg/kg, max 1 mg)`,
+    h1: ageChild ? `Chlorpheniramine ${young ? '2.5' : '5'} mg IV ช้าๆ` : 'Chlorpheniramine 10 mg IV',
+    h2: weightChild ? `Famotidine ${mg(0.25, 20)} IV (0.25 mg/kg)` : 'Ranitidine 50 mg IV หรือ Famotidine 20 mg IV',
+    steroid: `${hydrocortisone} หรือ ${dexamethasone}`,
+    neb: ageChild ? `Salbutamol NB ${young ? '2.5' : '5'} mg` : 'Salbutamol NB 2.5-5 mg',
+    glucagon: weightChild
+      ? `${weight > 0 ? `${(Math.min(weight * 0.02, 1)).toFixed(2)}-${(Math.min(weight * 0.03, 1)).toFixed(2)}` : '--'} mg IV ช้าๆ ใน 5 นาที (20-30 mcg/kg, max 1 mg)`
+      : '1-5 mg IV ช้าๆ ใน 5 นาที',
   };
 }
 
@@ -212,7 +218,7 @@ export default function Anaphylaxis() {
                     <li><strong>EAACI 2024 / WAO 2020:</strong>{' '}Epinephrine IM (1:1000) 0.01 mg/kg (Adults: 0.5 mg, Children: 0.01 mg/kg max 0.3-0.5 mg) into anterolateral mid-thigh is the{' '}<em>only first-line life-saving medication</em>. Repeat q5-15 min if needed.</li>
                     <li><strong>Steroid &amp; Antihistamine Downgrade:</strong>{' '}Systemic corticosteroids and H1/H2 antihistamines are systematically downgraded to second/third-line. Meta-analyses (Cochrane CD007596) show corticosteroids{' '}<em>do not prevent biphasic anaphylaxis</em>{' '}and must never delay epinephrine or aggressive crystalloid boluses.</li>
                     <li><strong>Beta-Blocker Refractory Anaphylaxis:</strong>{' '}If patient fails to respond to multiple IM epinephrine doses due to beta-blockade, give IV Glucagon 1-5 mg over 5 min (children 20-30 mcg/kg, max 1 mg) followed by infusion 5-15 mcg/min.</li>
-                    <li><strong>{'Pediatric adjunct doses (age < 12):'}</strong>{' '}Chlorpheniramine and Hydrocortisone by age band, Salbutamol by age (Resuscitation Council UK table; UK MOD CGO, reviewed Oct 2026). Famotidine 0.25 mg/kg IV (max 20 mg) and Dexamethasone 0.6 mg/kg (max 8 mg) (CHOP Anaphylaxis Pathway).</li>
+                    <li><strong>{'Pediatric adjunct doses (age ≤ 12):'}</strong>{' '}Chlorpheniramine and Hydrocortisone by age band, Salbutamol by age (Resuscitation Council UK table; UK MOD CGO, reviewed Oct 2026). From age 13 (more than 12 years) these three use the adult dose. Famotidine 0.25 mg/kg IV (max 20 mg), Dexamethasone 0.6 mg/kg (max 8 mg) (CHOP Anaphylaxis Pathway) and Glucagon 20-30 mcg/kg (max 1 mg) stay weight-based in any patient under 40 kg (CDC: a child is a prepubertal patient under 40 kg); from 40 kg, Famotidine 20 mg and Glucagon 1-5 mg.</li>
                   </ul>
                 </div>
               </details>

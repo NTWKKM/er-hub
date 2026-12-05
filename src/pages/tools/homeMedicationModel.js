@@ -2,6 +2,12 @@
 
 export const STORAGE_KEY = 'er-hub-home-med-draft';
 export const DRAFT_TTL_MS = 24 * 60 * 60 * 1000;
+// The ibuprofen syrup dose field was once in teaspoons and is now in mL: a draft without this
+// marker may hold a teaspoon value, so its dose is cleared for re-entry instead of being read as mL.
+const IBU_SYRUP_UNIT = 'mL';
+const IBU_SYRUP_DOSE = 'home-med-ibu-syr-tsp';
+// HRIG 300 IU / 2 mL = 150 IU/mL.
+const HRIG_IU_PER_ML = 150;
 
 export function readDraft() {
   let saved = null;
@@ -14,7 +20,11 @@ export function readDraft() {
       try { localStorage.removeItem(STORAGE_KEY); } catch { /* ignore */ }
       return {};
     }
-    return parsed.fields;
+    const fields = { ...parsed.fields };
+    if (parsed.ibuSyrupUnit !== IBU_SYRUP_UNIT && fields[IBU_SYRUP_DOSE]) delete fields[IBU_SYRUP_DOSE];
+    // The HRIG volume is derived, never restored: an older draft may hold a volume that disagrees with its dose.
+    if ('home-med-hrig-unit' in fields || 'home-med-hrig-ml' in fields) fields['home-med-hrig-ml'] = hrigVolumeMl(fields['home-med-hrig-unit']);
+    return fields;
   } catch {
     return {};
   }
@@ -35,7 +45,7 @@ export function isDraftExpired() {
 
 export function writeDraft(fields) {
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify({ savedAt: Date.now(), fields }));
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({ savedAt: Date.now(), ibuSyrupUnit: IBU_SYRUP_UNIT, fields }));
   } catch { /* storage full */ }
 }
 
@@ -57,8 +67,21 @@ export function applyWeight(prev, val) {
     'home-med-erig-unit': hasWeight ? String(erigUnit) : '',
     'home-med-erig-vials': hasWeight ? String(Math.ceil(erigUnit / 1000)) : '',
     'home-med-hrig-unit': hasWeight ? String(hrigUnit) : '',
-    'home-med-hrig-ml': hasWeight ? (hrigUnit / 150).toFixed(1) : '',
+    'home-med-hrig-ml': hasWeight ? hrigVolumeMl(hrigUnit) : '',
   };
+}
+
+// HRIG volume for a dose: rounded DOWN to 0.01 mL, so it never delivers more than the dose
+// while understating it by under 1.5 IU.
+export function hrigVolumeMl(units) {
+  const u = parseFloat(units);
+  if (!(u > 0)) return '';
+  return (Math.floor((u / HRIG_IU_PER_ML) * 100 + 1e-9) / 100).toFixed(2);
+}
+
+// An edited HRIG dose recalculates its volume, so the two can never disagree.
+export function applyHrigUnit(prev, val) {
+  return { ...prev, 'home-med-hrig-unit': val, 'home-med-hrig-ml': hrigVolumeMl(val) };
 }
 
 export function compileHomeMedNote(f) {
@@ -158,11 +181,12 @@ export function compileHomeMedNote(f) {
 
   if (checked('home-med-erig')) {
     const erigUnit = val('home-med-erig-unit');
-    const erigVials = val('home-med-erig-vials');
+    // The small-wound option requests one vial; otherwise the weight-based count stands.
+    const erigVials = checked('home-med-erig-small') ? '1' : val('home-med-erig-vials');
     const erigVialSelect = checked('home-med-erig-small')
       ? 'แผลเล็ก/1 Vial'
       : (checked('home-med-erig-large') ? 'แผลใหญ่/เบิกตามน้ำหนัก' : '');
-    lines.push('- ERIG (Max 40 IU/kg): sig SC รอบแผล ไม่เกิน ' + (erigUnit || '___') + ' Unit, เบิก ' + (erigVials || '___') + ' Vial (' + erigVialSelect + ')');
+    lines.push('- ERIG (Max 40 IU/kg): sig ฉีดรอบแผล + IM ส่วนที่เหลือ ไม่เกิน ' + (erigUnit || '___') + ' Unit, เบิก ' + (erigVials || '___') + ' Vial (' + erigVialSelect + ')');
     if (checked('home-med-erig-obs')) {
       lines.push('  (ให้สังเกตอาการหลังฉีด 30 นาที)');
     }
@@ -170,11 +194,11 @@ export function compileHomeMedNote(f) {
   if (checked('home-med-hrig')) {
     const hrigUnit = val('home-med-hrig-unit');
     const hrigMl = val('home-med-hrig-ml');
-    lines.push('- HRIG (Max 20 IU/kg): sig ' + (hrigUnit || '___') + ' Unit (' + (hrigMl || '___') + ' ml) SC ฉีดรอบแผล');
+    lines.push('- HRIG (Max 20 IU/kg): sig ' + (hrigUnit || '___') + ' Unit (' + (hrigMl || '___') + ' ml) ฉีดรอบแผล + IM ส่วนที่เหลือ');
   }
 
   addCheck('home-med-rabies-booster-1dose', 'Rabies vaccine: Booster 1 dose IM (Last dose < 6 mo)');
-  addCheck('home-med-rabies-booster-2dose', 'Rabies vaccine: Booster 2 dose IM (Last dose > 6 mo)');
+  addCheck('home-med-rabies-booster-2dose', 'Rabies vaccine: Booster 2 dose IM (Last dose ≥ 6 mo)');
   addCheck('home-med-rabies-course-id', 'Rabies vaccine 1 course: ID (กรณีมี Bleeding tendency)');
   addCheck('home-med-rabies-course-im', 'Rabies vaccine 1 course: IM');
 

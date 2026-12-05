@@ -1,5 +1,5 @@
 import { useCallback, useRef, useState } from 'react';
-import { ErNoteFrame, useErNote, Investigation, Treatment, Narrative } from './ErNote.jsx';
+import { ErNoteFrame, useErNote, Investigation, Treatment, Narrative, legacyRadioValue } from './ErNote.jsx';
 
 function computeBiteScores(form) {
   const getVal = (name) => {
@@ -28,7 +28,11 @@ function computeBiteScores(form) {
   }
 
   let tetanus = { plan: '— select wound type + history —', copy: 'Tetanus: not assessed', risk: 'low', short: '—' };
-  if (wound && doses) {
+  // An older draft's history wording matches no option: keep it visible until the interval is re-selected.
+  const legacyHistory = !doses ? legacyRadioValue(form, 'tet-history') : null;
+  if (legacyHistory) {
+    tetanus = { plan: `Review tetanus history: saved answer "${legacyHistory}" matches no current option — re-select the interval`, copy: `Tetanus prophylaxis: review history (saved earlier: ${legacyHistory})`, risk: 'medium', short: 'Review' };
+  } else if (wound && doses) {
     const isDirty = wound === 'dirty / major';
     if (doses === '≥3 doses, last <5 yr') {
       tetanus = { plan: 'No Td/TIG needed', copy: 'Tetanus prophylaxis: No Td/TIG needed', risk: 'low', short: 'None' };

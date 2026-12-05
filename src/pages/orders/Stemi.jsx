@@ -90,8 +90,9 @@ export default function Stemi() {
                 <h3>1. ข้อมูลผู้ป่วย</h3>
                 <div className="inline-input-group">
                   <label htmlFor="hn">HN:</label>{' '}
-                  <input type="text" id="hn" required placeholder="กรอก HN" value={f.hn} onChange={set('hn')} />
+                  <input type="text" id="hn" className={fieldClass(v.errors, 'hn')} required placeholder="กรอก HN" value={f.hn} onChange={set('hn')} />
                 </div>
+                <FieldError message={v.errors.hn} />
                 <div className="inline-input-group">
                   <label htmlFor="weight">น้ำหนัก (BW kg):</label>{' '}
                   <input type="number" id="weight" className={fieldClass(v.errors, 'weight')} step="0.1" min="30" max="200" required placeholder="เช่น 72.0" value={f.weight} onChange={set('weight')} />

@@ -255,7 +255,7 @@ export function computeAbxView(s) {
         disc: discEval,
         crclStr: calc.crcl.toFixed(1),
         egfrStr: calc.egfr.toFixed(1),
-        absEgfrStr: (calc.absEgfr ?? calc.egfr).toFixed(1),
+        absEgfrStr: (calc.absGfr ?? calc.egfr).toFixed(1),
       };
     } else {
       discordanceBanner = {

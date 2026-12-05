@@ -1,5 +1,5 @@
 import { useCallback, useRef, useState } from 'react';
-import { ErNoteFrame, useErNote, Investigation, Treatment } from './ErNote.jsx';
+import { ErNoteFrame, useErNote, Investigation, Treatment, legacyRadioValue } from './ErNote.jsx';
 
 function computeTraumaScores(form, syncDisabilityBand = false) {
   let tetPlan = '— select wound type + history —';
@@ -10,7 +10,12 @@ function computeTraumaScores(form, syncDisabilityBand = false) {
   if (form) {
     const wound = form.querySelector('input[name="tet-wound"]:checked');
     const hist = form.querySelector('input[name="tet-history"]:checked');
-    if (wound && hist) {
+    // An older draft's history wording matches no option: keep it visible until the interval is re-selected.
+    const legacyHistory = !hist ? legacyRadioValue(form, 'tet-history') : null;
+    if (legacyHistory) {
+      tetPlan = `Review tetanus history: saved answer "${legacyHistory}" matches no current option — re-select the interval`;
+      tetCopy = `Tetanus prophylaxis: review history (saved earlier: ${legacyHistory})`;
+    } else if (wound && hist) {
       const isDirty = wound.value === 'dirty / major';
       const doses = hist.value;
       if (doses === '≥3 doses, last <5 yr') tetPlan = 'No Td/TIG needed';
@@ -36,6 +41,8 @@ function computeTraumaScores(form, syncDisabilityBand = false) {
         const emTotal = parseInt(e.value, 10) + parseInt(m.value, 10);
         gcsText = `${parts.join(' ')} (${emTotal}T)`;
         gcsCopy = `GCS: ${gcsText} (intubated)`;
+        // E+M is not a full GCS: no band applies, so clear any band set from an earlier numeric V.
+        if (syncDisabilityBand) form.querySelectorAll('input[name="trauma-d"]').forEach((r) => { r.checked = false; });
       } else {
         const total = parseInt(e.value, 10) + parseInt(v.value, 10) + parseInt(m.value, 10);
         gcsText = parts.join(' ') + ' = ' + total;

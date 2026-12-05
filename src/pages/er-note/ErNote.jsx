@@ -194,6 +194,23 @@ export function DraftSidebar({ template }) {
 }
 
 /* ---- form ⇄ draft ---- */
+// A saved radio answer that no current option matches (e.g. an older tetanus-history wording) is kept
+// here, per form, until the clinician picks an option in that group: it is never silently dropped.
+const legacyRadios = new WeakMap();
+
+/** The kept legacy answer of a radio group, or null. */
+export function legacyRadioValue(form, name) {
+  const m = form && legacyRadios.get(form);
+  return (m && m[name]) || null;
+}
+
+/** form.reset(), and forget any kept legacy answers. */
+export function resetForm(form) {
+  if (!form) return;
+  form.reset();
+  legacyRadios.delete(form);
+}
+
 function readForm(form) {
   const d = {};
   form.querySelectorAll('input,textarea,select').forEach((el) => {
@@ -201,15 +218,31 @@ function readForm(form) {
     else if (el.type === 'checkbox') d[el.id || el.name] = el.checked;
     else d[el.id || el.name] = el.value;
   });
+  const legacy = legacyRadios.get(form);
+  if (legacy) {
+    Object.keys(legacy).forEach((name) => {
+      if (d[name] !== undefined) delete legacy[name]; // reviewed: an option is now chosen
+      else d[name] = legacy[name];
+    });
+  }
   return d;
 }
 
 function writeForm(form, d) {
+  const legacy = {};
+  const matched = new Map(); // radio group name → whether a saved answer matched an option
   form.querySelectorAll('input,textarea,select').forEach((el) => {
-    if (el.type === 'radio') el.checked = (d[el.name] === el.value);
-    else if (el.type === 'checkbox') el.checked = !!d[el.id || el.name];
+    if (el.type === 'radio') {
+      el.checked = (d[el.name] === el.value);
+      matched.set(el.name, matched.get(el.name) || el.checked);
+    } else if (el.type === 'checkbox') el.checked = !!d[el.id || el.name];
     else if (d[el.id || el.name] != null) el.value = d[el.id || el.name];
   });
+  matched.forEach((hit, name) => {
+    const val = d[name];
+    if (!hit && typeof val === 'string' && val !== '') legacy[name] = val;
+  });
+  legacyRadios.set(form, legacy);
 }
 
 function ccValue(template) {
@@ -235,14 +268,23 @@ export const REFRESH_EVENT = 'ernote:refresh';
 const refreshTemplate = () => document.dispatchEvent(new Event(REFRESH_EVENT));
 
 /* ---- copy note: one plain-text summary of every filled field, section by section ---- */
+const ROW_SEL = '.field-row, .vit, .score-line';
+// Elements under `row` that belong to it, not to a row nested inside it.
+const ownedBy = (row, sel) => Array.from(row.querySelectorAll(sel)).filter((el) => el.closest(ROW_SEL) === row);
+
 function extractRow(row) {
   if (row.classList.contains('score-line')) return (row.getAttribute('data-copy') || '').trim() || null;
   const directLabel = row.querySelector(':scope > label');
   const label = directLabel ? (directLabel.childNodes[0].textContent || '').trim() : '';
-  const group = row.querySelector('.checkbox-group, .radio-group, .btn-group');
-  if (group) {
-    const checked = Array.from(group.querySelectorAll('input:checked'));
-    if (!checked.length) return null;
+  const groups = ownedBy(row, '.checkbox-group, .radio-group, .btn-group');
+  if (groups.length) {
+    const checked = groups.flatMap((g) => Array.from(g.querySelectorAll('input:checked')));
+    if (!checked.length) {
+      const form = row.closest('form');
+      const names = new Set(groups.flatMap((g) => Array.from(g.querySelectorAll('input[type="radio"]')).map((r) => r.name)));
+      const kept = Array.from(names).map((n) => legacyRadioValue(form, n)).filter(Boolean);
+      return kept.length ? `${label || '—'}: ${kept.join(', ')} (saved earlier — review)` : null;
+    }
     const vals = checked.map((inp) => {
       const lbl = inp.closest('label');
       if (!lbl) return inp.value || '';
@@ -251,7 +293,7 @@ function extractRow(row) {
     });
     return (label || '—') + ': ' + vals.join(', ');
   }
-  const el = row.querySelector('input,textarea,select');
+  const el = ownedBy(row, 'input,textarea,select')[0];
   if (!el) return null;
   const val = el.tagName === 'SELECT'
     ? (el.value ? (el.options[el.selectedIndex] ? el.options[el.selectedIndex].text : '').trim() : '')
@@ -270,8 +312,7 @@ export function noteText() {
     if (!title) return;
     const section = title.textContent.replace(/^\s*\d+\s*/, '').trim();
     const out = [];
-    card.querySelectorAll('.field-row, .vit, .score-line').forEach((row) => {
-      if (row.parentElement && row.parentElement.closest('.field-row')) return;
+    card.querySelectorAll(ROW_SEL).forEach((row) => {
       const line = extractRow(row);
       if (line) out.push(line);
     });
@@ -321,8 +362,7 @@ export function useErNote(template, formRef, onRefresh) {
       if (purgeExpiredDrafts() > 0) {
         announceDrafts();
         if (currentId.current && !draftInRegistry(template, currentId.current)) {
-          const form = formRef.current;
-          if (form) form.reset();
+          resetForm(formRef.current);
           notifyRefresh('reset');
           currentId.current = null;
           setParams((p) => { const n = new URLSearchParams(p); n.delete('draft'); return n; }, { replace: true });
@@ -354,7 +394,7 @@ export function useErNote(template, formRef, onRefresh) {
     if (!form || isIndex) return;
     if (form.dataset.loaded !== undefined && draftParam === currentId.current) return;
     form.dataset.loaded = 'true';
-    if (draftParam !== currentId.current) form.reset();
+    if (draftParam !== currentId.current) resetForm(form);
     currentId.current = draftParam;
     if (draftParam) {
       try {
@@ -388,8 +428,7 @@ export function useErNote(template, formRef, onRefresh) {
 
   const clearNote = useCallback(() => {
     if (!window.confirm('ล้างร่างทั้งหมด?')) return;
-    const form = formRef.current;
-    if (form) form.reset();
+    resetForm(formRef.current);
     notifyRefresh('reset');
     if (currentId.current) {
       deleteDraft(template, currentId.current);

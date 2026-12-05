@@ -43,9 +43,12 @@ export function dripResult({ drug, prep, doseRaw, weightRaw, dropFactor }) {
     const perKg = drug.doseUnit.includes('/kg/');
     const perMin = drug.doseUnit.endsWith('/min');
     const rawPerHour = dose * (perKg ? weightVal : 1) * (perMin ? 60 : 1);
-    if (rawPerHour > drug.absoluteMaxPerHour) {
-      const capped = Math.floor((drug.absoluteMaxPerHour / (perKg ? weightVal : 1) / (perMin ? 60 : 1)) * 100) / 100;
-      if (capped >= range.min) dose = capped;
+    // At the ceiling exactly the dose stands but is critical; above it, the dose is capped.
+    if (rawPerHour >= drug.absoluteMaxPerHour) {
+      if (rawPerHour > drug.absoluteMaxPerHour) {
+        const capped = Math.floor((drug.absoluteMaxPerHour / (perKg ? weightVal : 1) / (perMin ? 60 : 1)) * 100) / 100;
+        if (capped >= range.min) dose = capped;
+      }
       ceiling = `ระบบจำกัดขนาดยาไม่เกิน ${drug.absoluteMaxPerHour} ${drug.doseUnit.split('/')[0]}/hr (ปลอดภัยผู้ป่วย)`;
     }
   }

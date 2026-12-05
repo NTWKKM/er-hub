@@ -158,6 +158,7 @@ export default function NstemiV2() {
           <div className="container">
             {/* ══════════════ FORM ══════════════ */}
             <div className="form-container">
+              {v.warning && <div className="clinical-warning">{v.warning}</div>}
               <form id="nstemi-form" onSubmit={(e) => e.preventDefault()}>
                 {/* ROW 1 : Patient Info */}
                 <div className="patient-section">

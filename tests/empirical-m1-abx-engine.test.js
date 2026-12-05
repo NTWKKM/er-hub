@@ -329,7 +329,7 @@ describe('CHALLENGER 1: 8 Core Drugs x 6 Renal Tiers Completeness in Stanford DB
         assert.strictEqual(cef.crcl_10_29.freq, 'q24h');
         assert.strictEqual(cef.crcl_lt_10.dose, '1g');
         assert.strictEqual(cef.crcl_lt_10.freq, 'q24h');
-        assert.strictEqual(cef.hd.dose, '1g');
+        assert.strictEqual(cef.hd.dose, '1g load, then 500mg (febrile neutropenia: 1g)');
         assert.strictEqual(cef.hd.freq, 'q24h');
 
         // Meropenem reduction
@@ -616,7 +616,7 @@ describe('CHALLENGER 1: Boundary Conditions, Stress Fuzzing & Safety Invariants'
         // Hemodialysis routing
         const cefHD = ABX_ENGINE.calculateDose('cefepime', { isHD: true });
         assert.strictEqual(cefHD.tier, 'hd');
-        assert.strictEqual(cefHD.recommendedDose, '1g');
+        assert.strictEqual(cefHD.recommendedDose, '1g load, then 500mg (febrile neutropenia: 1g)');
         assert.strictEqual(cefHD.interval, 'q24h');
         assert.match(cefHD.postHD || cefHD.adjustments, /post-HD/i);
 

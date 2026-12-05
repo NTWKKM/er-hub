@@ -312,7 +312,7 @@ export default function AbdominalPain() {
                 {' '}
                 <label>
                   <input type="checkbox" id="alv-elevated-wbc" data-pt="2" />
-                  {' '}Elevated WBC &gt; 10,000 (2)
+                  {' '}Elevated WBC &gt; 10,000/µL (&gt; 10 × 10⁹/L) (2)
                 </label>
                 {' '}
                 <label>

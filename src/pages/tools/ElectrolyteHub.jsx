@@ -416,16 +416,29 @@ export default function ElectrolyteHub() {
             </div>
           </div>
           <div id="na-hyper-contraindicated-alert" className="alert-box alert-danger" style={{ display: v.naContraShow ? "flex" : "none", marginBottom: "14px" }}>
-            <span>
-              <strong>CONTRAINDICATION ALERT (Hypernatremia / Normonatremia):</strong>
-              {' '}Patient's measured Na⁺ is{' '}
-              <strong id="disp-na-contra-val">{v.measNa ?? '--'}</strong>
-              {' '}mEq/L (≥ 135 mEq/L).{' '}
-              <strong>Hypertonic Saline (3% NaCl) bolus and sodium-raising infusions are STRICTLY CONTRAINDICATED</strong>
-              {' '}(will worsen hyperosmolality and risk cerebral demyelination/hemorrhage). Please use{' '}
-              <strong>PART B below</strong>
-              {' '}for Hypernatremia Free Water Deficit (FWD) management.
-            </span>
+            {v.isPseudoHyponatremia ? (
+              <span>
+                <strong>CONTRAINDICATION ALERT (Hyperglycemia-corrected Sodium):</strong>
+                {' '}Patient's measured Na⁺ is{' '}
+                <strong id="disp-na-contra-val">{v.measNa ?? '--'}</strong>
+                {' '}mEq/L, but glucose-corrected Na⁺ (Hillier) is{' '}
+                <strong>{v.corrNaHillier}</strong>
+                {' '}mEq/L (≥ 135 mEq/L): the low measured Na⁺ is a hyperglycemic osmotic shift.{' '}
+                <strong>Hypertonic Saline (3% NaCl) bolus and sodium-raising infusions are STRICTLY CONTRAINDICATED</strong>
+                {' '}— treat the hyperglycemia (insulin + isotonic saline per DKA/HHS protocol).
+              </span>
+            ) : (
+              <span>
+                <strong>CONTRAINDICATION ALERT (Hypernatremia / Normonatremia):</strong>
+                {' '}Patient's measured Na⁺ is{' '}
+                <strong id="disp-na-contra-val">{v.measNa ?? '--'}</strong>
+                {' '}mEq/L (≥ 135 mEq/L).{' '}
+                <strong>Hypertonic Saline (3% NaCl) bolus and sodium-raising infusions are STRICTLY CONTRAINDICATED</strong>
+                {' '}(will worsen hyperosmolality and risk cerebral demyelination/hemorrhage). Please use{' '}
+                <strong>PART B below</strong>
+                {' '}for Hypernatremia Free Water Deficit (FWD) management.
+              </span>
+            )}
           </div>
           <div className="grid-2">
             {/* Acute Severe Hyponatremia Bolus */}

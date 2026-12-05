@@ -536,7 +536,10 @@ export default function ScoreHub() {
                     </div>
                   </div>
                   <div className="input-group">
-                    <label>SpO2 Scale 1 (%) <span style={{ fontSize: "11px", color: "var(--color-muted)", fontWeight: "normal" }}>(Hypercapnic COPD: ใช้ Scale 2 เป้าหมาย 88–92%)</span></label>
+                    <label>SpO2 Scale 1 (%) <span style={{ fontSize: "11px", color: "var(--color-muted)", fontWeight: "normal" }}>(ปุ่มด้านล่างคิดคะแนนตาม Scale 1 เท่านั้น)</span></label>
+                    <div id="news-spo2-scale2-note" style={{ fontSize: "11px", color: "var(--color-muted)", margin: "2px 0 6px" }}>
+                      Hypercapnic respiratory failure (เป้าหมาย SpO2 88–92%): ใช้ RCP NEWS2 Scale 2 แล้วกดปุ่มที่มีคะแนนเท่ากัน — ≤ 83 (+3), 84–85 (+2), 86–87 (+1), 88–92 หรือ ≥ 93 on air (0), 93–94 on O2 (+1), 95–96 on O2 (+2), ≥ 97 on O2 (+3). (RCP NEWS2 chart, 2017)
+                    </div>
                     {' '}
                     <input type="hidden" id="news-spo2" value={choices['news-spo2']} readOnly />
                     <div className="choice-group">

@@ -110,7 +110,7 @@ export function evalNEWS2(choices) {
       display: String(score),
       badgeClass: 'risk-badge risk-mod',
       badgeText: 'Low-Medium Risk (Single parameter = 3)',
-      html: '<strong>NEWS2 มี 3 คะแนนในข้อใดข้อหนึ่ง: Low-Medium Risk</strong> — ประเมินผู้ป่วยด่วนโดยพยาบาล/แพทย์เวร และประเมินสัญญาณชีพซ้ำทุก 1 ชั่วโมง',
+      html: '<strong>NEWS2 มี 3 คะแนนในข้อใดข้อหนึ่ง: Low-Medium Risk</strong> — ประเมินผู้ป่วยด่วนโดยพยาบาล/แพทย์เวร, <strong>พยาบาลแจ้งทีมแพทย์ให้มาประเมินผู้ป่วย</strong> และประเมินสัญญาณชีพซ้ำทุก 1 ชั่วโมง',
     };
   }
   return {
