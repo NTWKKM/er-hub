@@ -674,6 +674,9 @@ export function computeElectrolyteView(f) {
       ordersList.push(`<tr><td><strong style="color:var(--clin-urgent);">Hypokalemia</strong> (K⁺ ${hypok} mEq/L)</td><td>${kFluidName} + KCl ${kInfusion.kclMeqAdded} mEq via <strong>${kRoute.toUpperCase()}</strong> line (Deficit: ${hypokDeficitText})</td><td><strong>${kInfusion.pumpRateMlHr} mL/hr</strong> (${kDeliveryRateText})</td><td>Continuous ECG / Telemetry; K⁺ &amp; Mg²⁺ q4h</td></tr>`);
     } else if (hypok >= 6.5) {
       ordersList.push(`<tr><td><strong style="color:var(--clin-danger);">Severe Hyperkalemia</strong> (K⁺ ${hypok} mEq/L)</td><td>• <strong>10% Calcium Gluconate 10-20 mL IV</strong> over 2-5 min<br>• <strong>Regular Insulin 10 units IV + D50W 50 mL</strong> over 5 min<br>• <strong>Lokelma 10g PO TID</strong></td><td>Emergency STAT Protocol</td><td>Continuous ECG monitor; Repeat K⁺ in 1-2h</td></tr>`);
+    } else if (hypok >= 6.0) {
+      // RCUK 2025: moderate hyperkalemia (6.0-6.4) gets an insulin-glucose shift whether or not the ECG has changed.
+      ordersList.push(`<tr><td><strong style="color:var(--clin-danger);">Moderate Hyperkalemia</strong> (K⁺ ${hypok} mEq/L)</td><td>• <strong>Obtain 12-lead ECG STAT</strong> (if ECG changes: add 10% Calcium Gluconate 10-20 mL IV)<br>• <strong>Regular Insulin 10 units IV + D50W 50 mL</strong> over 5 min (K⁺ 6.0-6.4, RCUK 2025)<br>• <strong>Lokelma 10g PO TID</strong> / potassium excretion measures; IV KCl contraindicated</td><td>Insulin-glucose shift + ECG</td><td>Continuous ECG monitor; Capillary glucose q1h for 6h; Repeat K⁺ in 1-2h</td></tr>`);
     } else if (hypok >= 5.5) {
       ordersList.push(`<tr><td><strong style="color:var(--clin-danger);">Moderate Hyperkalemia</strong> (K⁺ ${hypok} mEq/L)</td><td>• <strong>Obtain 12-lead ECG STAT</strong> (if ECG changes: give 10% Calcium Gluconate 10-20 mL IV + Regular Insulin 10U + D50W 50 mL)<br>• <strong>Lokelma 10g PO TID</strong> / potassium excretion measures; IV KCl contraindicated</td><td>ECG-guided STAT Protocol</td><td>Continuous ECG monitor; Repeat K⁺ in 1-2h</td></tr>`);
     } else if (hypok >= 5.0) {
@@ -744,14 +747,24 @@ export function computeElectrolyteView(f) {
   `;
 
   const workupLines = [];
-  if (measNa !== null && (measNa < 135 || measNa > 145)) {
-    workupLines.push(`<p><strong>• Hyponatremia / Sodium:</strong> ${formatWorkupPlain(naWorkup)}</p>`);
+  // Each row prints the workup that matches the direction of the disorder.
+  if (measNa !== null && measNa < 135) {
+    workupLines.push(`<p><strong>• Hyponatremia:</strong> ${formatWorkupPlain(naWorkup)}</p>`);
+  } else if (measNa !== null && measNa > 145) {
+    workupLines.push(`<p><strong>• Hypernatremia:</strong> ${formatWorkupPlain(hyperNaWorkup)}</p>`);
   }
-  if (hypok !== null && (hypok < 3.5 || hypok >= 5.0)) {
-    workupLines.push(`<p><strong>• Potassium:</strong> ${formatWorkupPlain(kWorkup)}</p>`);
+  if (hypok !== null && hypok < 3.5) {
+    workupLines.push(`<p><strong>• Hypokalemia:</strong> ${formatWorkupPlain(kWorkup)}</p>`);
+  } else if (hypok !== null && hypok >= 5.0) {
+    workupLines.push(`<p><strong>• Hyperkalemia:</strong> ${formatWorkupPlain(hyperKWorkup)}</p>`);
   }
-  if (ph !== null || currHco3 !== null) {
-    workupLines.push(`<p><strong>• Acid-Base Disorder:</strong> ${formatWorkupPlain(acidoWorkup)}</p>`);
+  // Acid-base direction from pH when known, otherwise from HCO₃⁻; a normal panel prints no differential.
+  const acidBaseAlkalosis = ph !== null ? ph > 7.45 : (currHco3 !== null && currHco3 > 28);
+  const acidBaseAcidosis = ph !== null ? ph < 7.35 || (ph <= 7.45 && currHco3 !== null && currHco3 < 22) : (currHco3 !== null && currHco3 < 22);
+  if (acidBaseAlkalosis) {
+    workupLines.push(`<p><strong>• Metabolic Alkalosis:</strong> ${formatWorkupPlain(alkaloWorkup)}</p>`);
+  } else if (acidBaseAcidosis) {
+    workupLines.push(`<p><strong>• Metabolic Acidosis:</strong> ${formatWorkupPlain(acidoWorkup)}</p>`);
   }
   if (ica !== null || totCa !== null) {
     workupLines.push(`<p><strong>• Calcium Disorder:</strong> ${formatWorkupPlain(caWorkup)}</p>`);

@@ -657,7 +657,7 @@ export default function ElectrolyteHub() {
           {/* General / Non-Emergent Hyperkalemia Card */}
           <div className="card" style={{ marginBottom: "20px" }}>
             <div className="card-header">
-              <span>2. General / Non-Emergent Hyperkalemia Management (K⁺ 5.5 - 6.4 mEq/L without ECG changes)</span>
+              <span>2. General / Non-Emergent Hyperkalemia Management (K⁺ 5.5 - 6.4 mEq/L without ECG changes — from K⁺ 6.0 also give Regular Insulin 10 U IV + D50W 50 mL, RCUK 2025)</span>
             </div>
             <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))", gap: "10px", fontSize: "12px" }}>
               <div className="card-sub">

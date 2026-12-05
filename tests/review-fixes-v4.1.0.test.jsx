@@ -5,6 +5,7 @@
 import { describe, test, afterAll } from 'vitest';
 import assert from 'node:assert/strict';
 import { act } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
 import { load, unload, $, text, set, setAll, pick, click, flush } from './helpers/page.jsx';
 import { ABX_ENGINE } from '../src/engines/abx-engine.js';
 import { ELECTROLYTE_ENGINE } from '../src/engines/electrolyte-engine.js';
@@ -15,6 +16,7 @@ import { rsiView } from '../src/pages/tools/RsiChecklist.jsx';
 import { applyHrigUnit, applyWeight, compileHomeMedNote, hrigVolumeMl, readDraft, STORAGE_KEY } from '../src/pages/tools/homeMedicationModel.js';
 import { computeTB } from '../src/pages/tools/tbCalculatorModel.js';
 import { evalNEWS2 } from '../src/pages/tools/scoreHubModel.js';
+import { NSTEMI_ANTICOAG } from '../src/engines/nstemi-anticoag.js';
 import { computeBurnView, INITIAL_INHAL, INITIAL_HBO } from '../src/pages/tools/burnManagerModel.js';
 
 afterAll(unload);
@@ -196,9 +198,13 @@ describe('Orders', () => {
 describe('Tools', () => {
   test('RSI: a child gets tidal volume from height-based PBW, never actual weight', () => {
     const base = { sex: 'M', induction: 'Ketamine', paralytic: 'Rocuronium' };
-    const obese = rsiView({ ...base, age: '8', height: '128', weight: '60' });
-    const lean = rsiView({ ...base, age: '8', height: '128', weight: '25' });
-    assert.deepEqual(JSON.stringify(obese.vent), JSON.stringify(lean.vent));
+    const vent = (f) => renderToStaticMarkup(rsiView({ ...base, ...f }).vent).replace(/<!-- -->/g, '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
+    const lean = vent({ age: '8', height: '128', weight: '25' });
+    assert.match(lean, /Traub-Kichen/);
+    assert.match(lean, /26\.0 kg/); // 2.396 × e^(0.01863 × 128)
+    assert.match(lean, /156 - 208 mL/);
+    assert.equal(vent({ age: '8', height: '128', weight: '60' }), lean); // actual weight does not change it
+    assert.match(vent({ age: '8', height: '110', weight: '25' }), /112 - 149 mL/); // height does
   });
   test('RSI: atropine for bradycardia applies the 0.1 mg minimum; premedication does not', async () => {
     const w = await load('tools/rsi-checklist.html');
@@ -276,5 +282,74 @@ describe('Tools', () => {
     const hep = computeTB({ ...args, weightRaw: '60', renal: 'ckd-severe', special: 'hepatitis', hepKey: 'interim' });
     assert.match(hep.rxNote, /ปรับยา E, LFX เป็น 3 วัน/);
     assert.doesNotMatch(hep.rxNote, /ปรับยา Z/);
+  });
+});
+
+describe('CodeRabbit CLI follow-up', () => {
+  test('cephalexin below CrCl 10 follows the label: 5-9 q24h, < 5 q48-60h', () => {
+    assert.equal(ABX_ENGINE.calculateDose('cephalexin', { crcl: 7 }).interval, 'q24h');
+    assert.equal(ABX_ENGINE.calculateDose('cephalexin', { crcl: 2 }).interval, 'q48-60h');
+  });
+  test('NSTEMI enoxaparin: a standard syringe and a custom volume are never both printed', () => {
+    const html = (weight) => NSTEMI_ANTICOAG.printHTML({ choice: 'enox', weight, egfr: 90, freq: 'q12h' });
+    const at651 = html(65.1); // 65 mg → standard 0.6 mL syringe, no custom note
+    assert.match(at651, /☑ 0\.6 ml/);
+    assert.doesNotMatch(at651, /สั่งตามน้ำหนักจริง/);
+    const at80 = html(80); // 80 mg → custom only
+    assert.match(at80, /สั่งตามน้ำหนักจริง: 80 mg/);
+    assert.doesNotMatch(at80, /☑ 0\.[46] ml/);
+  });
+  test('burn: a zero or out-of-range current rate gives no titration advice; blank uses the formula', () => {
+    const base = { age: '35', weight: '70', elapsed: '1', prehospital: '0', mechanism: 'thermal', pigmenturia: false, directTbsa: '20', isDirectMode: true,
+      measuredUo: '20', hypotensive: false, bolusMlKg: 20, cohb: '0', pregnant: false, coO2: 'nrb_100', lactate: '', paintedRegions: {},
+      inhal: INITIAL_INHAL, hboManual: INITIAL_HBO, abaManual: {} };
+    for (const bad of ['0', '6000', '-5', 'abc']) {
+      const v = computeBurnView({ ...base, currentRate: bad });
+      assert.equal(v.titrationTitleHtml, 'อัตราที่ให้อยู่ไม่ถูกต้อง', bad);
+    }
+    assert.notEqual(computeBurnView({ ...base, currentRate: '' }).titrationTitleHtml, 'อัตราที่ให้อยู่ไม่ถูกต้อง');
+  });
+  test('electrolyte print workup matches the direction of each disorder', async () => {
+    const w = await load('tools/electrolyte-hub.html');
+    setAll(w, { 'fs-na': 150, 'fs-k': 6.2, 'fs-ph': 7.5, 'fs-hco3': 34 });
+    const sum = text(w, 'print-workup-summary');
+    assert.match(sum, /Hypernatremia:/);
+    assert.match(sum, /Hyperkalemia:/);
+    assert.match(sum, /Metabolic Alkalosis:/);
+    assert.doesNotMatch(sum, /Hyponatremia:|Hypokalemia:|Metabolic Acidosis:/);
+  });
+  test('K⁺ 6.0-6.4 orders an insulin-glucose shift without ECG changes (RCUK 2025); 5.5-5.9 stays ECG-guided', async () => {
+    const w = await load('tools/electrolyte-hub.html');
+    setAll(w, { 'fs-k': 6.2 });
+    click($(w, 'btn-print'));
+    assert.match(text(w, 'print-orders-body'), /Regular Insulin 10 units IV \+ D50W 50 mL over 5 min \(K⁺ 6\.0-6\.4, RCUK 2025\)/);
+    set(w, 'fs-k', 5.7);
+    click($(w, 'btn-print'));
+    assert.match(text(w, 'print-orders-body'), /if ECG changes: give 10% Calcium Gluconate/);
+    assert.doesNotMatch(text(w, 'print-orders-body'), /RCUK 2025/);
+  });
+  test('epinephrine IM: age 12 stays in the 0.3 mg group (anaphylaxis and antivenom)', async () => {
+    const a = await load('orders/anaphylaxis.html');
+    setAll(a, { hn: '1', weight: 50, age: 12 });
+    a.document.getElementById('ana-form').dispatchEvent(new a.Event('submit', { bubbles: true, cancelable: true }));
+    await flush(10);
+    assert.equal(text(a, 'screen-epi-dose'), '0.30 mg');
+    const v = await load('orders/antivenom.html');
+    setAll(v, { hn: '1', weight: 50, age: 12 });
+    assert.match(v.document.getElementById('print-area').textContent, /Adrenaline \(1:1000\) 0\.30 mg IM/);
+    set(v, 'age', 13);
+    assert.match(v.document.getElementById('print-area').textContent, /Adrenaline \(1:1000\) 0\.50 mg IM/);
+  });
+  test('trauma: opening a V = T draft clears a saved disability band; a numeric-V draft keeps its band', async () => {
+    const seed = (draft) => ({
+      'ernote-registry': JSON.stringify({ version: 2, drafts: [{ id: 'd_gcs_1', template: 'trauma', hn: '9', cc: '', updatedAt: Date.now() }] }),
+      'ernote-draft-trauma-d_gcs_1': JSON.stringify(draft),
+    });
+    const band = (x) => x.document.querySelector('input[name="trauma-d"]:checked')?.value;
+    const t = await load('tools/er-note/trauma.html', { storage: seed({ 'gcs-e': '1', 'gcs-v': 'T', 'gcs-m': '1', 'trauma-d': 'GCS ≤8' }), search: '?draft=d_gcs_1' });
+    assert.equal(band(t), undefined);
+    assert.match(text(t, 'gcs-total'), /2T/);
+    const n = await load('tools/er-note/trauma.html', { storage: seed({ 'gcs-e': '4', 'gcs-v': '4', 'gcs-m': '6', 'trauma-d': 'GCS 13–14' }), search: '?draft=d_gcs_1' });
+    assert.equal(band(n), 'GCS 13–14');
   });
 });

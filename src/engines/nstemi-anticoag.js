@@ -57,9 +57,11 @@ const NSTEMI_ANTICOAG = {
             const enoxDose = enox.dose || 0;
 
             const chkEnox = chk('enox');
-            const chk40 = (choice === 'enox' && weight > 0 && enoxDose >= 35 && enoxDose < 50) ? '☑' : '☐';
-            const chk60 = (choice === 'enox' && enoxDose >= 50 && enoxDose <= 65) ? '☑' : '☐';
-            const customSyringeNote = (choice === 'enox' && weight > 0 && (weight > 65 || weight < 35))
+            // One predicate: a dose in the 35-65 mg band ticks a standard syringe, any other dose is a custom volume.
+            const standardDose = weight > 0 && enoxDose >= 35 && enoxDose <= 65;
+            const chk40 = (choice === 'enox' && standardDose && enoxDose < 50) ? '☑' : '☐';
+            const chk60 = (choice === 'enox' && standardDose && enoxDose >= 50) ? '☑' : '☐';
+            const customSyringeNote = (choice === 'enox' && weight > 0 && !standardDose)
                 ? ` <span style="color:var(--clin-danger);font-weight:bold;">(สั่งตามน้ำหนักจริง: ${enoxDose} mg = ${(enoxDose / 100).toFixed(2)} mL)</span>`
                 : '';
             const chkQ12 = (choice === 'enox' && freq === 'q12h') ? '☑' : '☐';

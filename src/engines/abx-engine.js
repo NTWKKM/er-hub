@@ -958,7 +958,12 @@ const ABX_ENGINE = {
                         { min: 10, max: 15, dose: '250mg', freq: 'q24h', notes: 'CrCl 10-14 mL/min: 250mg q24h' },
                         { min: 15, max: 30, dose: '250mg', freq: 'q8-12h', notes: 'CrCl 15-29 mL/min: 250mg q8-12h, max 750 mg/day' }
                     ] },
-                crcl_lt_10: { dose: '250mg', freq: 'q12-24h', infusion: 'PO', notes: 'Severe renal impairment' },
+                // Product label: CrCl 5-14 → 250mg q24h; CrCl 1-4 → 250mg q48-60h.
+                crcl_lt_10: { dose: '250mg', freq: 'q24h (CrCl 5-9) / q48-60h (CrCl < 5)', infusion: 'PO', notes: 'CrCl 5-9: 250mg q24h; CrCl < 5: 250mg q48-60h',
+                    subBands: [
+                        { min: 0, max: 5, dose: '250mg', freq: 'q48-60h', notes: 'CrCl < 5 mL/min: 250mg q48-60h' },
+                        { min: 5, max: 10, dose: '250mg', freq: 'q24h', notes: 'CrCl 5-9 mL/min: 250mg q24h' }
+                    ] },
                 hd: { dose: '250-500mg', freq: 'q24h', infusion: 'PO', postHD: 'Give post-HD on dialysis days' },
                 crrt: { dose: '500mg', freq: 'q8-12h', infusion: 'PO', notes: '' }
             },

@@ -401,7 +401,7 @@ export default function ScoreHub() {
                 <div className="clinical-guidance-box" id="sepsis-guidance">
                   <h5>Sepsis Resuscitation Bundle Checklist (1-Hour Bundle):</h5>
                   <ul style={{ margin: "4px 0 0 18px", padding: "0" }}>
-                    <li>เจาะ Serum Lactate และเก็บ Hemoculture 2 sets (2 ขวด/2 ตำแหน่ง) ก่อนเริ่ม Antibiotic</li>
+                    <li>เจาะ Serum Lactate และเก็บ Hemoculture อย่างน้อย 2 sets จาก 2 ตำแหน่ง (ผู้ใหญ่ 20–30 mL ต่อ set; จำนวนขวดต่อ set ตาม SOP ของ รพ.) ก่อนเริ่ม Antibiotic</li>
                     <li>ให้ Empiric IV Antibiotics ภายใน 1 ชั่วโมงแรก</li>
                     <li>
                       {"หากมี Hypotension (MAP < 65) หรือ Lactate ≥ 4 mmol/L: ให้ 0.9% NSS 30 mL/kg IV drip in 3 hr (ระวัง fluid overload ในผู้ป่วยสูงอายุ/CHF)"}

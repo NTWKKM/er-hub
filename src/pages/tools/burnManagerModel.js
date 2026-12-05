@@ -138,9 +138,12 @@ export function computeBurnView(s) {
     : '--';
   const hasUO = String(s.measuredUo).trim() !== '';
   const measuredUO = Number(s.measuredUo) || 0;
-  // Titrate from the rate the patient is actually receiving; blank falls back to the formula baseline.
-  const currentRateNum = Number(s.currentRate);
-  const titrationBaseRate = currentRateNum > 0 ? currentRateNum : fluid.baselineFirst8hRate;
+  // Titrate from the rate the patient is actually receiving; only a blank field falls back to the formula
+  // baseline. A non-blank rate must be > 0 and ≤ 5000 mL/hr, otherwise no titration advice is given.
+  const rateRaw = String(s.currentRate ?? '').trim();
+  const currentRateNum = rateRaw === '' ? null : Number(rateRaw);
+  const currentRateInvalid = currentRateNum !== null && !(Number.isFinite(currentRateNum) && currentRateNum > 0 && currentRateNum <= 5000);
+  const titrationBaseRate = currentRateNum !== null && !currentRateInvalid ? currentRateNum : fluid.baselineFirst8hRate;
   const titration = BurnEngine.getUrineOutputTitration(titrationBaseRate, measuredUO, targetUO, isHypo, weight, s.bolusMlKg);
 
   let titrationClass = `titration-box ${titration.status === 'SHOCK_HYPOTENSION' ? 'alert-shock' : (titration.status === 'UNDER_RESUSCITATION' ? 'alert-under' : '')}`;
@@ -149,11 +152,15 @@ export function computeBurnView(s) {
     titrationClass = 'titration-box alert-under';
     titrationTitleHtml = 'กรุณาใส่น้ำหนักผู้ป่วย';
     titrationDescHtml = 'ยังคำนวณอัตราสารน้ำ, bolus และเป้าหมายปัสสาวะไม่ได้';
+  } else if (currentRateInvalid) {
+    titrationClass = 'titration-box alert-under';
+    titrationTitleHtml = 'อัตราที่ให้อยู่ไม่ถูกต้อง';
+    titrationDescHtml = 'กรอกอัตราสารน้ำที่ให้อยู่ระหว่าง 1–5,000 mL/hr หรือเว้นว่างเพื่อใช้อัตราตามสูตร — ยังไม่แสดงคำแนะนำปรับอัตรา';
   } else if (!hasUO && !isHypo) {
     titrationClass = 'titration-box';
     titrationTitleHtml = 'ยังไม่ได้กรอกปริมาณปัสสาวะ';
     titrationDescHtml = 'กรอกปริมาณปัสสาวะ 1 ชม. ล่าสุดเพื่อรับคำแนะนำปรับอัตราสารน้ำ';
-  } else if (isHypo && currentRateNum > 0) {
+  } else if (isHypo && currentRateNum !== null) {
     // One instruction, from the rate being given; the formula estimate is labelled apart.
     titrationTitleHtml = `<span style="color: var(--color-error);">ภาวะช็อก/ความดันตก: ให้ IV Fluid Bolus ทันที และปรับเพิ่มอัตราที่ให้อยู่ (${currentRateNum} mL/hr) เป็น ${titration.suggestedRate} mL/hr (+25%)</span>`;
     titrationDescHtml = `<strong>${titration.bolusAdvice}</strong><br><span style="color:var(--color-error); font-weight:600;">ช่วงปรับที่แนะนำจากอัตราที่ให้อยู่: ${titration.adjustedRateMin}-${titration.adjustedRateMax} mL/hr</span><br><span style="color:var(--color-ink-2);">(ค่าประมาณตามสูตร +25%: ${fluid.first8hHourlyRate} mL/hr)</span>`;

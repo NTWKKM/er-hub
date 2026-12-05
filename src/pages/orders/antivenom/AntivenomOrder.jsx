@@ -452,7 +452,7 @@ export function AntivenomOrder({ v2 }) {
                   <li>☐ Observe signs of anaphylaxis during and post antivenom infusion</li>
                   <li>☐{' '}<strong>{!blank && weight > 0
                     ? (() => {
-                        const isPeds = age < 12 || weight < 40;
+                        const isPeds = age < 13 || weight < 40; // WAO / RCUK: age 6-12 is in the 0.3 mg group
                         const epiMax = isPeds ? 0.3 : 0.5;
                         const epiDose = Math.round(Math.min(weight * 0.01, epiMax) * 100) / 100;
                         return `Prepare Adrenaline (1:1000) ${epiDose.toFixed(2)} mg IM at bedside (0.01 mg/kg, max ${epiMax} mg)`;

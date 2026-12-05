@@ -1,7 +1,9 @@
 import { useCallback, useRef, useState } from 'react';
 import { ErNoteFrame, useErNote, Investigation, Treatment, legacyRadioValue } from './ErNote.jsx';
 
-function computeTraumaScores(form, syncDisabilityBand = false) {
+// syncDisabilityBand: a live GCS edit sets (or, for V = T, clears) the band.
+// clearIntubatedBand: on draft load, a V = T draft drops any saved band (no band applies to E+M).
+function computeTraumaScores(form, syncDisabilityBand = false, clearIntubatedBand = false) {
   let tetPlan = '— select wound type + history —';
   let tetCopy = 'Tetanus: not assessed';
   let gcsText = '—';
@@ -42,7 +44,7 @@ function computeTraumaScores(form, syncDisabilityBand = false) {
         gcsText = `${parts.join(' ')} (${emTotal}T)`;
         gcsCopy = `GCS: ${gcsText} (intubated)`;
         // E+M is not a full GCS: no band applies, so clear any band set from an earlier numeric V.
-        if (syncDisabilityBand) form.querySelectorAll('input[name="trauma-d"]').forEach((r) => { r.checked = false; });
+        if (syncDisabilityBand || clearIntubatedBand) form.querySelectorAll('input[name="trauma-d"]').forEach((r) => { r.checked = false; });
       } else {
         const total = parseInt(e.value, 10) + parseInt(v.value, 10) + parseInt(m.value, 10);
         gcsText = parts.join(' ') + ' = ' + total;
@@ -60,7 +62,7 @@ function computeTraumaScores(form, syncDisabilityBand = false) {
 export default function Trauma() {
   const formRef = useRef(null);
   const [scores, setScores] = useState(() => computeTraumaScores(null));
-  const recompute = useCallback(() => setScores(computeTraumaScores(formRef.current, false)), []);
+  const recompute = useCallback((reason) => setScores(computeTraumaScores(formRef.current, false, reason === 'load')), []);
   const onFormChange = useCallback((evt) => {
     const syncBand = Boolean(evt?.target && ['gcs-e', 'gcs-v', 'gcs-m'].includes(evt.target.name));
     setScores(computeTraumaScores(formRef.current, syncBand));
