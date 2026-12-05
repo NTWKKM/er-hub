@@ -45,9 +45,12 @@ export default function ScoreHub() {
   // reading ≥ 93% is scored by the oxygen it is measured on, so those bands also set Air or Oxygen.
   const [spo2Scale, setSpo2Scale] = useState('1');
   const SPO2_S2_O2 = { 's2-0-air': '0', 's2-1-o2': '2', 's2-2-o2': '2', 's2-3-o2': '2' };
+  // Re-pressing the current scale changes nothing. A real scale change clears SpO2 so a new band must be
+  // chosen for that scale: the score never assumes a normal saturation the clinician did not select.
   const selectSpo2Scale = (scale) => {
+    if (scale === spo2Scale) return;
     setSpo2Scale(scale);
-    setChoice('news-spo2', '0', scale === '2' ? 's2-0-target' : '0');
+    setChoice('news-spo2', '', 'unset');
   };
   const setSpo2S2 = (val, band) => {
     setChoice('news-spo2', val, band);

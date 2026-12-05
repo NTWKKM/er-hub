@@ -82,6 +82,18 @@ export function evalSIRS(checks) {
 }
 
 export function evalNEWS2(choices) {
+  // A parameter cleared on purpose ('' — SpO2 after a scale change) makes the score incomplete, not 0
+  // points. An absent key keeps its 0-point default, as before.
+  const missing = NEWS_IDS.filter((id) => choices[id] === '');
+  if (missing.length > 0) {
+    return {
+      display: '--',
+      badgeClass: 'risk-badge risk-mod',
+      badgeText: 'Incomplete — select SpO2 band',
+      html: '<strong>NEWS2 ยังไม่ครบ</strong> — เลือกช่วง SpO2 ของ scale ที่ใช้ก่อนแปลผลคะแนน',
+      incomplete: true,
+    };
+  }
   let score = 0;
   let singleThree = false;
   NEWS_IDS.forEach((id) => {

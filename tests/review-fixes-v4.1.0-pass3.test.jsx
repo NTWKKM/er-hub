@@ -4,7 +4,9 @@
  */
 import { describe, test, afterAll } from 'vitest';
 import assert from 'node:assert/strict';
-import { load, unload, $, text, click } from './helpers/page.jsx';
+import { act } from 'react';
+import { load, unload, $, text, click, set } from './helpers/page.jsx';
+import { evalNEWS2, INITIAL_CHOICES } from '../src/pages/tools/scoreHubModel.js';
 import { computeAbxView, INITIAL_ABX_STATE } from '../src/pages/tools/abxRenalDosingModel.js';
 import { computeBurnView, INITIAL_INHAL, INITIAL_HBO } from '../src/pages/tools/burnManagerModel.js';
 import { computeElectrolyteView, INITIAL_ELECTROLYTE_FIELDS } from '../src/pages/tools/electrolyteHubModel.js';
@@ -110,5 +112,36 @@ describe('v4.1.0 review pass 3', () => {
     assert.equal(text(w, 'news2-score-val'), '0');
     click($(w, 'news-spo2-scale-1'));
     assert.equal(w.document.getElementById('news-spo2-scale2'), null);
+  });
+
+  test('ScoreHub NEWS2: re-pressing the current scale keeps SpO2; a scale change requires a new band', async () => {
+    const w = await load('tools/score-hub.html');
+    click($(w, 'news-spo2-scale-2'));
+    assert.equal(text(w, 'news2-score-val'), '--', 'scale change leaves SpO2 unselected');
+    assert.match(text(w, 'news2-risk-badge'), /Incomplete/);
+    const band = (b) => w.document.querySelector(`#news-spo2-scale2 button[data-band="${b}"]`);
+    click(band('s2-3-lo'));
+    assert.equal(text(w, 'news2-score-val'), '3');
+    click($(w, 'news-spo2-scale-2'));
+    assert.equal(text(w, 'news2-score-val'), '3', 're-pressing Scale 2 is a no-op');
+    assert.ok(band('s2-3-lo').classList.contains('selected'));
+    click($(w, 'news-spo2-scale-1'));
+    assert.equal(text(w, 'news2-score-val'), '--');
+    assert.equal(w.document.querySelectorAll('button[data-field="news-spo2"].selected').length, 0);
+    assert.equal(evalNEWS2({ ...INITIAL_CHOICES, 'news-spo2': '' }).incomplete, true);
+  });
+
+  test('burn page: badInput is read on every input event, even when the value stays empty', async () => {
+    const w = await load('tools/burn-manager.html');
+    set(w, 'input-weight', '70');
+    const el = $(w, 'input-current-rate');
+    const fire = (badInput) => act(() => {
+      Object.defineProperty(el, 'validity', { configurable: true, value: { badInput } });
+      el.dispatchEvent(new w.Event('input', { bubbles: true }));
+    });
+    fire(true); // blank -> "-": value stays '' so React fires no onChange
+    assert.equal(text(w, 'titration-status-title'), 'อัตราที่ให้อยู่ไม่ถูกต้อง');
+    fire(false); // cleared
+    assert.notEqual(text(w, 'titration-status-title'), 'อัตราที่ให้อยู่ไม่ถูกต้อง');
   });
 });
