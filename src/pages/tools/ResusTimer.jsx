@@ -170,7 +170,7 @@ export default function ResusTimer() {
     logEvent(`ROSC Achieved! (${clock})`, 'ev-rosc', before);
     setStatusView({ text: 'ROSC Achieved', color: 'var(--accent-green)' });
     openDrawer('rosc-drawer');
-    setGuidanceHtml('<strong>ROSC Achieved:</strong> เข้าสู่ Post-Cardiac Arrest Care Protocol: คุม SpO2 90–98%, MAP ≥ 65, 12-lead ECG, TTM 32–37.5°C ≥36h.');
+    setGuidanceHtml(`<strong>ROSC Achieved:</strong> เข้าสู่ Post-Cardiac Arrest Care Protocol: คุม SpO2 90–98%, ${mode === 'adult' ? 'MAP ≥ 65 mmHg' : 'SBP และ MAP > 10th percentile for age'}, 12-lead ECG, TTM 32–37.5°C ≥36h.`);
   };
 
   const confirmReset = () => {
@@ -463,28 +463,28 @@ export default function ResusTimer() {
                 <a href="#drug-guide-drawer" onClick={(e) => { e.preventDefault(); openDrawer('drug-guide-drawer'); }} style={{ color: "var(--accent-cyan)", fontWeight: "600", textDecoration: "none" }}>ดูข้อบ่งชี้</a>
               </div>
               <div className="special-meds-grid">
-                <button className="btn-quick-med" onClick={() => giveQuickMed('Calcium Gluconate 10% 10-20 mL', 'Hyperkalemia / CCB toxicity')} disabled={!actionsEnabled}>
+                <button className="btn-quick-med" onClick={() => giveQuickMed(mode === 'adult' ? 'Calcium Gluconate 10% 10-20 mL' : 'Calcium Gluconate 10% 0.6 mL/kg (60 mg/kg, max 20 mL)', 'Hyperkalemia / CCB toxicity')} disabled={!actionsEnabled}>
                   <span>Calcium Gluconate</span>
                   {' '}
-                  <span className="dose-sub">10% 10-20 mL (1-2g)</span>
+                  <span className="dose-sub">{mode === 'adult' ? '10% 10-20 mL (1-2g)' : '0.6 mL/kg (max 20 mL)'}</span>
                 </button>
                 {' '}
-                <button className="btn-quick-med" onClick={() => giveQuickMed('Sodium Bicarbonate 50 mEq', 'Acidosis / Hyperkalemia / TCA')} disabled={!actionsEnabled}>
+                <button className="btn-quick-med" onClick={() => giveQuickMed(mode === 'adult' ? 'Sodium Bicarbonate 7.5% 44.6 mEq (50 mL)' : 'Sodium Bicarbonate 1 mEq/kg IV', 'Acidosis / Hyperkalemia / TCA')} disabled={!actionsEnabled}>
                   <span>Sodium Bicarb</span>
                   {' '}
-                  <span className="dose-sub">7.5% 50 mEq (50 mL)</span>
+                  <span className="dose-sub">{mode === 'adult' ? '7.5% 44.6 mEq / 50 mL' : '1 mEq/kg (dilute 1:1 infant)'}</span>
                 </button>
                 {' '}
-                <button className="btn-quick-med" onClick={() => giveQuickMed('Magnesium Sulfate 2g IV', 'Torsades de Pointes / HypoMg')} disabled={!actionsEnabled}>
+                <button className="btn-quick-med" onClick={() => giveQuickMed(mode === 'adult' ? 'Magnesium Sulfate 2g IV' : 'Magnesium Sulfate 25-50 mg/kg IV (max 2g)', 'Torsades de Pointes / HypoMg')} disabled={!actionsEnabled}>
                   <span>Magnesium SO4</span>
                   {' '}
-                  <span className="dose-sub">2g IV in D5W 10mL</span>
+                  <span className="dose-sub">{mode === 'adult' ? '2g IV in D5W 10mL' : '25-50 mg/kg (max 2g)'}</span>
                 </button>
                 {' '}
-                <button className="btn-quick-med" onClick={() => giveQuickMed('Push-Dose Epinephrine 10-20 mcg', 'Peri-arrest Hypotension')} disabled={!actionsEnabled}>
+                <button className="btn-quick-med" onClick={() => giveQuickMed(mode === 'adult' ? 'Push-Dose Epinephrine 10-20 mcg' : 'Push-Dose Epinephrine 1 mcg/kg (max 10-20 mcg)', 'Peri-arrest Hypotension')} disabled={!actionsEnabled}>
                   <span>Push-Dose Epi</span>
                   {' '}
-                  <span className="dose-sub">10-20 mcg (10mcg/mL)</span>
+                  <span className="dose-sub">{mode === 'adult' ? '10-20 mcg (10mcg/mL)' : '1 mcg/kg (max 10-20 mcg)'}</span>
                 </button>
                 {' '}
                 <button className="btn-quick-med" onClick={() => giveQuickMed('20% Lipid Emulsion 1.5 mL/kg', 'LAST / Lipophilic toxicity')} disabled={!actionsEnabled}>
@@ -493,10 +493,16 @@ export default function ResusTimer() {
                   <span className="dose-sub">1.5 mL/kg Bolus</span>
                 </button>
                 {' '}
-                <button className="btn-quick-med" onClick={() => giveQuickMed('Naloxone 0.4-2 mg IV/IM', 'Opioid Overdose')} disabled={!actionsEnabled}>
+                <button className="btn-quick-med" onClick={() => giveQuickMed(mode === 'adult' ? 'Naloxone 0.4-2 mg IV/IM' : 'Naloxone 0.1 mg/kg IV/IM (max 2 mg)', 'Opioid Overdose')} disabled={!actionsEnabled}>
                   <span>Naloxone</span>
                   {' '}
-                  <span className="dose-sub">0.4 - 2 mg IV/IO/IM</span>
+                  <span className="dose-sub">{mode === 'adult' ? '0.4 - 2 mg IV/IO/IM' : '0.1 mg/kg (max 2 mg)'}</span>
+                </button>
+                {' '}
+                <button className="btn-quick-med" onClick={() => giveQuickMed(mode === 'adult' ? 'D50W 25-50 mL IV' : 'D10W 2-5 mL/kg IV', 'Hypoglycemia')} disabled={!actionsEnabled}>
+                  <span>Rescue Dextrose</span>
+                  {' '}
+                  <span className="dose-sub">{mode === 'adult' ? 'D50W 25-50 mL IV' : 'D10W 2-5 mL/kg IV'}</span>
                 </button>
               </div>
             </div>
@@ -569,7 +575,7 @@ export default function ResusTimer() {
                 <span className="indication-tag">Acidosis / Hyperkalemia / TCA Overdose</span>
                 <p>
                   <strong>ขนาด:</strong>
-                  {' '}1 mEq/kg (50 mL = 50 mEq) IV/IO push ช้าๆ.
+                  {' '}1 mEq/kg (Thai 7.5% = 44.6 mEq/50 mL; 8.4% = 50 mEq/50 mL; ทารกเจือจาง 1:1) IV/IO push ช้าๆ.
                 </p>
                 <p>
                   <strong>ข้อบ่งชี้:</strong>
@@ -761,8 +767,8 @@ export default function ResusTimer() {
               <div className="rosc-item">
                 <strong>3. Hemodynamics & MAP</strong>
                 {' '}ป้องกันความดันตกอย่างเด็ดขาด! ตั้งเป้า{' '}
-                <strong>MAP ≥ 65 mmHg</strong>
-                {' '}(หรือ SBP ≥ 90). ให้ IV Fluid bolus และเริ่ม Norepinephrine / Epinephrine Drip ทันทีหากความดันต่ำ.
+                <strong>{mode === 'adult' ? 'MAP ≥ 65 mmHg' : 'SBP และ MAP > 10th percentile for age'}</strong>
+                {mode === 'adult' ? ' (หรือ SBP ≥ 90)' : ''}. ให้ IV Fluid bolus และเริ่ม Norepinephrine / Epinephrine Drip ทันทีหากความดันต่ำ.
               </div>
               <div className="rosc-item">
                 <strong>4. 12-Lead ECG</strong>

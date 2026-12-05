@@ -68,7 +68,12 @@ export default function Heparin() {
   }, [f, v]);
 
   const flow = useOrderPrint(generate);
-  const set = fieldSetter(setF, flow.invalidate);
+  const set = (k) => (e) => {
+    const val = e.target.type === 'checkbox' ? e.target.checked : e.target.value;
+    setF((p) => ({ ...p, [k]: val }));
+    if (k === 'conc') setTitration(null);
+    flow.invalidate();
+  };
   const setRisk = (i) => (e) => {
     const on = e.target.checked;
     setF((p) => ({ ...p, risks: p.risks.map((x, j) => (j === i ? on : x)) }));
@@ -76,8 +81,8 @@ export default function Heparin() {
   };
 
   const titrate = () => {
-    if (!v.range('aptt-ratio', tit.ratio, 0.1, 15.0, 'กรุณากรอก aPTT Ratio ให้ถูกต้อง')) return;
-    if (!v.range('current-rate-ml', tit.rate, 0.0, 100.0, 'กรุณากรอกอัตราการหยดเดิมให้ถูกต้อง')) return;
+    if (!v.range('aptt-ratio', tit.ratio, 0.1, 15.0, 'กรุณากรอก aPTT Ratio ให้ถูกต้อง')) { setTitration(null); return; }
+    if (!v.range('current-rate-ml', tit.rate, 0.0, 100.0, 'กรุณากรอกอัตราการหยดเดิมให้ถูกต้อง')) { setTitration(null); return; }
     v.clearWarn();
     const conc = parseInt(f.conc, 10);
     // The current mL/hr back to units/hr for the nomogram
@@ -185,12 +190,12 @@ export default function Heparin() {
             <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
               <div className="inline-input-group" style={{ marginBottom: '0', flex: '1', minWidth: '180px' }}>
                 <label htmlFor="aptt-ratio" style={{ width: '120px' }}>aPTT Ratio ปัจจุบัน:</label>{' '}
-                <input type="number" id="aptt-ratio" className={fieldClass(v.errors, 'aptt-ratio')} step="0.1" min="0.1" max="15.0" placeholder="เช่น 2.0" value={tit.ratio} onChange={(e) => setTit((t) => ({ ...t, ratio: e.target.value }))} />
+                <input type="number" id="aptt-ratio" className={fieldClass(v.errors, 'aptt-ratio')} step="0.1" min="0.1" max="15.0" placeholder="เช่น 2.0" value={tit.ratio} onChange={(e) => { setTit((t) => ({ ...t, ratio: e.target.value })); setTitration(null); }} />
               </div>
               <FieldError message={v.errors['aptt-ratio']} />
               <div className="inline-input-group" style={{ marginBottom: '0', flex: '1', minWidth: '180px' }}>
                 <label htmlFor="current-rate-ml" style={{ width: '120px' }}>อัตราหยดเดิม (mL/hr):</label>{' '}
-                <input type="number" id="current-rate-ml" className={fieldClass(v.errors, 'current-rate-ml')} step="0.1" min="0" placeholder="เช่น 10.0" value={tit.rate} onChange={(e) => setTit((t) => ({ ...t, rate: e.target.value }))} />
+                <input type="number" id="current-rate-ml" className={fieldClass(v.errors, 'current-rate-ml')} step="0.1" min="0" placeholder="เช่น 10.0" value={tit.rate} onChange={(e) => { setTit((t) => ({ ...t, rate: e.target.value })); setTitration(null); }} />
               </div>
               <FieldError message={v.errors['current-rate-ml']} />
               <button type="button" id="titrate-btn" className="btn" style={{ background: 'var(--clin-urgent-deep)', width: 'auto', marginTop: '0', padding: '9px 18px' }} onClick={titrate}>คำนวณการปรับยา</button>

@@ -508,7 +508,7 @@ const BurnEngine = (function () {
                 adjustedRateMax: ratePlus30,
                 suggestedRate: Math.round(rate * 1.20)
             };
-        } else if (uo > (maxTarget * 1.3)) {
+        } else if (uo > maxTarget) {
             const rateMinus10 = Math.round(rate * 0.90);
             const rateMinus30 = Math.round(rate * 0.70);
             return {

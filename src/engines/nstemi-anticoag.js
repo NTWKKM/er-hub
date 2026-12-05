@@ -57,8 +57,14 @@ const NSTEMI_ANTICOAG = {
             const enoxDose = enox.dose || 0;
 
             const chkEnox = chk('enox');
-            const chk40 = (choice === 'enox' && enoxDose < 50) ? '☑' : '☐';
-            const chk60 = (choice === 'enox' && enoxDose >= 50) ? '☑' : '☐';
+            // A standard syringe is ticked only when it holds exactly the calculated dose (0.4 mL = 40 mg,
+            // 0.6 mL = 60 mg); every other dose prints its own volume, so one order never carries two doses.
+            const standardDose = weight > 0 && (enoxDose === 40 || enoxDose === 60);
+            const chk40 = (choice === 'enox' && standardDose && enoxDose === 40) ? '☑' : '☐';
+            const chk60 = (choice === 'enox' && standardDose && enoxDose === 60) ? '☑' : '☐';
+            const customSyringeNote = (choice === 'enox' && weight > 0 && !standardDose)
+                ? ` <span style="color:var(--clin-danger);font-weight:bold;">(สั่งตามน้ำหนักจริง: ${enoxDose} mg = ${(enoxDose / 100).toFixed(2)} mL)</span>`
+                : '';
             const chkQ12 = (choice === 'enox' && freq === 'q12h') ? '☑' : '☐';
             const chkOD = (choice === 'enox' && freq === 'q24h') ? '☑' : '☐';
 
@@ -70,7 +76,7 @@ const NSTEMI_ANTICOAG = {
             html += `
             <div class="ac-opt ${enoxRecClass} ${enoxNA ? 'na' : ''}">
                 <strong>${chkEnox} Enoxaparin</strong>${enoxWarning}<br>
-                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<strong>${chk40} 0.4 ml</strong> &nbsp;<strong>${chk60} 0.6 ml</strong><br>
+                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<strong>${chk40} 0.4 ml</strong> &nbsp;<strong>${chk60} 0.6 ml</strong>${customSyringeNote}<br>
                 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;SC &nbsp;<strong>${chkQ12} q 12 hr</strong> &nbsp;<strong>${chkOD} OD</strong> × 5 Days<br>
                 <span style="font-size:9px;color:var(--color-muted);">(${enox.mgPerKg} mg/kg = ${weight > 0 ? enoxDose + ' mg' : '............ mg'} — GFR &lt; ${CLINICAL_ENGINE.ENOX_OD_EGFR} → 1 mg/kg once daily)<br>
                 (CI: eGFR &lt;${this.ENOX_MIN_EGFR} mL/min)<br>

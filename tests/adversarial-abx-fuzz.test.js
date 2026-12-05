@@ -146,7 +146,7 @@ describe('Adversarial Fuzzing: Stanford Antimicrobial Database & Protocols', () 
         // Object renal status with HD flag
         const doseHD = ABX_ENGINE.calculateDose('cefepime', { isHD: true });
         assert.strictEqual(doseHD.tier, 'hd');
-        assert.strictEqual(doseHD.recommendedDose, '1g');
+        assert.strictEqual(doseHD.recommendedDose, '1g load, then 500mg (febrile neutropenia: 1g)');
         assert.strictEqual(doseHD.interval, 'q24h');
     });
 

@@ -59,8 +59,7 @@ describe('Orders', () => {
       const w = await load(`orders/${name}.html`);
       setAll(w, { weight: 60 });
       if ($(w, 'age')) set(w, 'age', 50);
-      // STEMI never required an HN (legacy page either); every other order does.
-      const hnRequired = name !== 'stemi';
+      const hnRequired = true;
       assert.equal($(w, 'hn').required, hnRequired, 'HN required attribute');
       click($(w, 'oab-print'));
       const held = $(w, 'order-action-bar').classList.contains('is-ready');
@@ -110,8 +109,11 @@ describe('Anaphylaxis', () => {
     assert.match(text(w, 'p-steroid-dose'), /Hydrocortisone 100 mg.*Dexamethasone 8 mg/);
     assert.match(text(w, 'p-neb-dose'), /5 mg/);
   });
-  test('adult doses start at 12 years', async () => {
-    const w = await order(12, 45);
+  test('adult doses start above 12 years (RCUK band 6-12 includes 12)', async () => {
+    const child12 = await order(12, 45);
+    assert.match(text(child12, 'p-h1-dose'), /Chlorpheniramine 5 mg/);
+    assert.match(text(child12, 'p-steroid-dose'), /Hydrocortisone 100 mg/);
+    const w = await order(13, 45);
     assert.match(text(w, 'p-h1-dose'), /Chlorpheniramine 10 mg/);
     assert.match(text(w, 'p-steroid-dose'), /Hydrocortisone 200 mg/);
     assert.match(text(w, 'p-glucagon-dose'), /1-5 mg/);

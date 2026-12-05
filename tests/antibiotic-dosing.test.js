@@ -339,7 +339,7 @@ describe('Tier 2: Stanford Antibiotic Dosing Tiers across Core Drugs & All 6 Ren
             assert.strictEqual(tiers.crcl_lt_10.freq, 'q24h');
 
             // Tier 5: HD -> 1g q24h post-HD
-            assert.strictEqual(tiers.hd.dose, '1g');
+            assert.strictEqual(tiers.hd.dose, '1g load, then 500mg (febrile neutropenia: 1g)');
             assert.strictEqual(tiers.hd.freq, 'q24h');
             assert.match(tiers.hd.postHD || tiers.hd.notes || '', /post-HD/i);
 
@@ -644,7 +644,7 @@ describe('Tier 4: Real-World Clinical Scenarios, Boundary Conditions & Safety In
     // Scenario 5: End-Stage Renal Disease on Intermittent Hemodialysis
     test('Scenario 5: Hemodialysis patient receives post-HD dosing for dialyzable drugs', () => {
         const cefHD = ABX_ENGINE.calculateDose('cefepime', { rrt: 'hd' }, 'hap_vap');
-        assert.strictEqual(cefHD.recommendedDose, '1g');
+        assert.strictEqual(cefHD.recommendedDose, '1g load, then 500mg (febrile neutropenia: 1g)');
         assert.strictEqual(cefHD.interval, 'q24h');
         assert.match(cefHD.postHD || cefHD.adjustments, /post-HD/i, 'Must specify post-HD dosing');
 

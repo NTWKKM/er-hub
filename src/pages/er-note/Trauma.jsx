@@ -1,7 +1,9 @@
 import { useCallback, useRef, useState } from 'react';
-import { ErNoteFrame, useErNote, Investigation, Treatment } from './ErNote.jsx';
+import { ErNoteFrame, useErNote, Investigation, Treatment, legacyRadioValue } from './ErNote.jsx';
 
-function computeTraumaScores(form, syncDisabilityBand = false) {
+// syncDisabilityBand: a live GCS edit sets (or, for V = T, clears) the band.
+// clearIntubatedBand: on draft load, a V = T draft drops any saved band (no band applies to E+M).
+function computeTraumaScores(form, syncDisabilityBand = false, clearIntubatedBand = false) {
   let tetPlan = '— select wound type + history —';
   let tetCopy = 'Tetanus: not assessed';
   let gcsText = '—';
@@ -10,13 +12,18 @@ function computeTraumaScores(form, syncDisabilityBand = false) {
   if (form) {
     const wound = form.querySelector('input[name="tet-wound"]:checked');
     const hist = form.querySelector('input[name="tet-history"]:checked');
-    if (wound && hist) {
+    // An older draft's history wording matches no option: keep it visible until the interval is re-selected.
+    const legacyHistory = !hist ? legacyRadioValue(form, 'tet-history') : null;
+    if (legacyHistory) {
+      tetPlan = `Review tetanus history: saved answer "${legacyHistory}" matches no current option — re-select the interval`;
+      tetCopy = `Tetanus prophylaxis: review history (saved earlier: ${legacyHistory})`;
+    } else if (wound && hist) {
       const isDirty = wound.value === 'dirty / major';
       const doses = hist.value;
-      if (doses.includes('last ≤10 yr')) tetPlan = 'No Td/TIG needed';
-      else if (doses.includes('last >10 yr')) tetPlan = 'Td/Tdap booster only';
-      else if (isDirty && doses.includes('last >5 yr (dirty)')) tetPlan = 'Td/Tdap booster only';
-      else if (doses.includes('<3 doses or unknown')) tetPlan = isDirty ? 'Td/Tdap + TIG 250 U IM' : 'Td/Tdap booster only';
+      if (doses === '≥3 doses, last <5 yr') tetPlan = 'No Td/TIG needed';
+      else if (doses === '≥3 doses, last 5–<10 yr') tetPlan = isDirty ? 'Td/Tdap booster only' : 'No Td/TIG needed';
+      else if (doses === '≥3 doses, last ≥10 yr') tetPlan = 'Td/Tdap booster only';
+      else if (doses === '<3 doses or unknown') tetPlan = isDirty ? 'Td/Tdap + TIG 250 U IM' : 'Td/Tdap booster only';
       else tetPlan = 'Review tetanus history';
       tetCopy = 'Tetanus prophylaxis: ' + tetPlan;
     }
@@ -24,6 +31,10 @@ function computeTraumaScores(form, syncDisabilityBand = false) {
     const e = form.querySelector('input[name="gcs-e"]:checked');
     const v = form.querySelector('input[name="gcs-v"]:checked');
     const m = form.querySelector('input[name="gcs-m"]:checked');
+    // V = T: no band applies to E+M, complete or not, so clear it before the completeness check.
+    if (v && v.value === 'T' && (syncDisabilityBand || clearIntubatedBand)) {
+      form.querySelectorAll('input[name="trauma-d"]').forEach((r) => { r.checked = false; });
+    }
     if (e || v || m) {
       const parts = [];
       if (e) parts.push('E' + e.value);
@@ -32,10 +43,14 @@ function computeTraumaScores(form, syncDisabilityBand = false) {
       if (!e || !v || !m) {
         gcsText = parts.join(' ') + ' (incomplete)';
         gcsCopy = 'GCS: ' + gcsText;
+      } else if (v.value === 'T') {
+        const emTotal = parseInt(e.value, 10) + parseInt(m.value, 10);
+        gcsText = `${parts.join(' ')} (${emTotal}T)`;
+        gcsCopy = `GCS: ${gcsText} (intubated)`;
       } else {
-        const total = parseInt(e.value, 10) + (v.value === 'T' ? 1 : parseInt(v.value, 10)) + parseInt(m.value, 10);
+        const total = parseInt(e.value, 10) + parseInt(v.value, 10) + parseInt(m.value, 10);
         gcsText = parts.join(' ') + ' = ' + total;
-        gcsCopy = 'GCS: ' + gcsText + (v.value === 'T' ? ' (intubated)' : '');
+        gcsCopy = 'GCS: ' + gcsText;
         if (syncDisabilityBand) {
           const band = total === 15 ? 'Awake / obeying' : total >= 13 ? 'GCS 13–14' : total >= 9 ? 'GCS 9–12' : 'GCS ≤8';
           form.querySelectorAll('input[name="trauma-d"]').forEach((r) => { r.checked = r.value === band; });
@@ -49,7 +64,7 @@ function computeTraumaScores(form, syncDisabilityBand = false) {
 export default function Trauma() {
   const formRef = useRef(null);
   const [scores, setScores] = useState(() => computeTraumaScores(null));
-  const recompute = useCallback(() => setScores(computeTraumaScores(formRef.current, false)), []);
+  const recompute = useCallback((reason) => setScores(computeTraumaScores(formRef.current, false, reason === 'load')), []);
   const onFormChange = useCallback((evt) => {
     const syncBand = Boolean(evt?.target && ['gcs-e', 'gcs-v', 'gcs-m'].includes(evt.target.name));
     setScores(computeTraumaScores(formRef.current, syncBand));
@@ -522,18 +537,18 @@ export default function Trauma() {
               <label>Immunization history</label>
               <div className="radio-group">
                 <label>
-                  <input type="radio" name="tet-history" value="≥3 doses, last ≤10 yr" />
-                  {' '}≥3 doses, last ≤10 yr
+                  <input type="radio" name="tet-history" value="≥3 doses, last <5 yr" />
+                  {' '}{"≥3 doses, last <5 yr"}
                 </label>
                 {' '}
                 <label>
-                  <input type="radio" name="tet-history" value="≥3 doses, last >10 yr" />
-                  {' '}{"≥3 doses, last >10 yr (clean)"}
+                  <input type="radio" name="tet-history" value="≥3 doses, last 5–<10 yr" />
+                  {' '}{"≥3 doses, last 5–<10 yr"}
                 </label>
                 {' '}
                 <label>
-                  <input type="radio" name="tet-history" value="≥3 doses, last >5 yr (dirty)" />
-                  {' '}{"≥3 doses, last >5 yr (dirty)"}
+                  <input type="radio" name="tet-history" value="≥3 doses, last ≥10 yr" />
+                  {' '}{"≥3 doses, last ≥10 yr"}
                 </label>
                 {' '}
                 <label>

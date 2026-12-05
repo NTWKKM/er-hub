@@ -138,7 +138,15 @@ export function computeBurnView(s) {
     : '--';
   const hasUO = String(s.measuredUo).trim() !== '';
   const measuredUO = Number(s.measuredUo) || 0;
-  const titration = BurnEngine.getUrineOutputTitration(fluid.baselineFirst8hRate, measuredUO, targetUO, isHypo, weight, s.bolusMlKg);
+  // Titrate from the rate the patient is actually receiving; only a blank field falls back to the formula
+  // baseline. A non-blank rate must be > 0 and ≤ 5000 mL/hr, otherwise no titration advice is given.
+  const rateRaw = String(s.currentRate ?? '').trim();
+  // Unparseable text in the number field arrives as '' with badInput set: invalid, not blank.
+  const rateBadInput = Boolean(s.currentRateBadInput) && rateRaw === '';
+  const currentRateNum = rateRaw === '' ? null : Number(rateRaw);
+  const currentRateInvalid = rateBadInput || (currentRateNum !== null && !(Number.isFinite(currentRateNum) && currentRateNum > 0 && currentRateNum <= 5000));
+  const titrationBaseRate = currentRateNum !== null && !currentRateInvalid ? currentRateNum : fluid.baselineFirst8hRate;
+  const titration = BurnEngine.getUrineOutputTitration(titrationBaseRate, measuredUO, targetUO, isHypo, weight, s.bolusMlKg);
 
   let titrationClass = `titration-box ${titration.status === 'SHOCK_HYPOTENSION' ? 'alert-shock' : (titration.status === 'UNDER_RESUSCITATION' ? 'alert-under' : '')}`;
   let titrationTitleHtml; let titrationDescHtml;
@@ -146,10 +154,18 @@ export function computeBurnView(s) {
     titrationClass = 'titration-box alert-under';
     titrationTitleHtml = 'กรุณาใส่น้ำหนักผู้ป่วย';
     titrationDescHtml = 'ยังคำนวณอัตราสารน้ำ, bolus และเป้าหมายปัสสาวะไม่ได้';
+  } else if (currentRateInvalid) {
+    titrationClass = 'titration-box alert-under';
+    titrationTitleHtml = 'อัตราที่ให้อยู่ไม่ถูกต้อง';
+    titrationDescHtml = 'กรอกอัตราสารน้ำที่ให้อยู่ระหว่าง 1–5,000 mL/hr หรือเว้นว่างเพื่อใช้อัตราตามสูตร — ยังไม่แสดงคำแนะนำปรับอัตรา';
   } else if (!hasUO && !isHypo) {
     titrationClass = 'titration-box';
     titrationTitleHtml = 'ยังไม่ได้กรอกปริมาณปัสสาวะ';
     titrationDescHtml = 'กรอกปริมาณปัสสาวะ 1 ชม. ล่าสุดเพื่อรับคำแนะนำปรับอัตราสารน้ำ';
+  } else if (isHypo && currentRateNum !== null) {
+    // One instruction, from the rate being given; the formula estimate is labelled apart.
+    titrationTitleHtml = `<span style="color: var(--color-error);">ภาวะช็อก/ความดันตก: ให้ IV Fluid Bolus ทันที และปรับเพิ่มอัตราที่ให้อยู่ (${currentRateNum} mL/hr) เป็น ${titration.suggestedRate} mL/hr (+25%)</span>`;
+    titrationDescHtml = `<strong>${titration.bolusAdvice}</strong><br><span style="color:var(--color-error); font-weight:600;">ช่วงปรับที่แนะนำจากอัตราที่ให้อยู่: ${titration.adjustedRateMin}-${titration.adjustedRateMax} mL/hr</span><br><span style="color:var(--color-ink-2);">(ค่าประมาณตามสูตร +25%: ${fluid.first8hHourlyRate} mL/hr)</span>`;
   } else if (isHypo) {
     titrationTitleHtml = `<span style="color: var(--color-error);">ภาวะช็อก/ความดันตก: ให้ IV Fluid Bolus ทันที และปรับเพิ่มเรทสูตรหลักด้านบนเป็น ${fluid.first8hHourlyRate} mL/hr (+25%) แล้ว</span>`;
     titrationDescHtml = `<strong>${titration.bolusAdvice}</strong><br><span style="color:var(--color-error); font-weight:600;">อัตราสารน้ำในการ์ดสูตรหลัก (Modified Brooke & Parkland) ด้านบนถูกปรับเพิ่มขึ้น +25% เรียบร้อยแล้ว (ช่วงปรับที่แนะนำ: ${titration.adjustedRateMin}-${titration.adjustedRateMax} mL/hr)</span>`;
@@ -157,6 +173,15 @@ export function computeBurnView(s) {
     titrationTitleHtml = titration.message;
     titrationDescHtml = `${titration.bolusAdvice} | อัตราสารน้ำที่แนะนำ: ${titration.suggestedRate} mL/hr (ช่วงปรับ ${titration.adjustedRateMin}-${titration.adjustedRateMax} mL/hr)`;
   }
+
+  // The active titration plan in plain text, for the EMR note (formula estimates are reported separately there).
+  const plain = (h) => String(h).replace(/<br\s*\/?>/g, '; ').replace(/<[^>]+>/g, '').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim();
+  const titrationPlain = `${plain(titrationTitleHtml)} — ${plain(titrationDescHtml)}`;
+  const currentRateText = rateBadInput
+    ? 'incomplete / non-numeric entry — invalid, no titration advice'
+    : currentRateNum === null
+    ? 'not entered (titration from formula baseline)'
+    : currentRateInvalid ? `${rateRaw} mL/hr — invalid, no titration advice` : `${currentRateNum} mL/hr`;
 
   // 5. Inhalation Injury Triage
   const isLargeTbsa = resuscitativeTbsa > 40;
@@ -277,7 +302,7 @@ export function computeBurnView(s) {
     lblFirst8hTarget: isHypo ? 'ยอด 8 ชม. แรก (รวม Bolus)' : 'ยอด 8 ชม. แรก (50%)',
     lblFirst8hRate,
     timeRemainingHtml, parklandTimeHtml,
-    targetUoText, titrationClass, titrationTitleHtml, titrationDescHtml,
+    targetUoText, titrationClass, titrationTitleHtml, titrationDescHtml, titrationPlain, currentRateText,
     isLargeTbsa, inhalStyle, inhalTitleHtml, inhalDescHtml, inhalTitlePlain,
     hboThresholdLabel: isPreg ? 'เกณฑ์ COHb ≥15% (หญิงตั้งครรภ์)' : 'เกณฑ์ COHb ≥25%',
     meetsCohbThresh, coClearance, coBadge, coResultHtml,
@@ -309,6 +334,8 @@ export function buildBurnEmrNote(s, v, mechLabel) {
       - 1st 8h / Catch-up Infusion Rate: ${v.parklandFirst8hRate}
       - Next 16h Infusion Rate: ${v.parklandNext16hRate}${pedsMaintenanceNote}
     * Target Urine Output: ${v.targetUoText}
+    * Current Infusion Rate: ${v.currentRateText}
+    * Active Titration Plan: ${v.titrationPlain}
   - Toxicology & Airway:
     * Inhalation Risk: ${v.inhalTitlePlain}
     * Carbon Monoxide: COHb ${s.cohb}% (${v.coBadge.text}) | Est. 100% O2 Clearance Time: ${v.coClearance}

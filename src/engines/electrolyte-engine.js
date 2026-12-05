@@ -134,7 +134,7 @@ const ELECTROLYTE_ENGINE = {
             return { deficitMeq: Math.round(def), severity: 'Mild (3.5-3.9)', oralPreferred: true };
         }
         if (serumK >= 3.0) {
-            const drop = (4.0 - serumK) * 10;
+            const drop = (3.5 - serumK) * 10;
             const def = 100 + (drop * 20); // ~100-200 mEq
             return { deficitMeq: Math.round(def), severity: 'Moderate (3.0-3.4)', oralPreferred: true };
         }
@@ -161,7 +161,8 @@ const ELECTROLYTE_ENGINE = {
                 warnings.push('CAUTION: High central line infusion rate (20-40 mEq/hr). Continuous ECG/Telemetry monitoring mandatory.');
             }
             if (concentrationMeqL > 100) {
-                warnings.push('WARNING: Concentration exceeds maximum central line recommended limit (100 mEq/L).');
+                warnings.push('CRITICAL: Concentration exceeds maximum central line recommended limit (100 mEq/L).');
+                isBlocked = true;
             }
         } else {
             // Peripheral line
@@ -264,11 +265,14 @@ const ELECTROLYTE_ENGINE = {
             cautions: []
         };
 
-        if (ph >= 7.45 && etiology !== 'toxicology_tca' && etiology !== 'toxicology_salicylate') {
+        const isToxAlkalinization = etiology === 'toxicology_tca' || etiology === 'toxicology_salicylate';
+        if ((isToxAlkalinization && ph > 7.55) || (!isToxAlkalinization && ph >= 7.45)) {
             result.recommended = false;
             result.contraindicated = true;
             result.urgency = 'contraindicated';
-            result.summary = `Alkalemia Present (pH ${ph} ≥ 7.45): Sodium Bicarbonate is STRICTLY CONTRAINDICATED (causes tetany, ionized hypocalcemia, severe hypokalemia, and impairs oxygen delivery).`;
+            result.summary = isToxAlkalinization
+                ? `Target pH Exceeded (pH ${ph} > 7.55): Hold Sodium Bicarbonate to avoid severe alkalemia.`
+                : `Alkalemia Present (pH ${ph} ≥ 7.45): Sodium Bicarbonate is STRICTLY CONTRAINDICATED (causes tetany, ionized hypocalcemia, severe hypokalemia, and impairs oxygen delivery).`;
             return result;
         }
 
@@ -391,9 +395,9 @@ const ELECTROLYTE_ENGINE = {
         return result;
     },
 
-    calcMgRepletion: function(serumMgMgDl, hasArrhythmiaOrArrest = false, egfr = 90) {
+    calcMgRepletion: function(serumMgMgDl, hasArrhythmiaOrArrest = false, egfr = null) {
         if (!(serumMgMgDl >= 0)) return null;
-        const isRenalImpaired = egfr < 30;
+        const isRenalImpaired = egfr !== null && egfr < 30;
 
         // ADR-30: hypermagnesemia blocks IV magnesium, arrhythmia or not.
         if (serumMgMgDl > 2.4) {
@@ -419,9 +423,14 @@ const ELECTROLYTE_ENGINE = {
     },
 
     calcPhosphateRepletion: function(serumPo4MgDl, serumCaMgDl, weightKg) {
-        if (!(serumPo4MgDl >= 0) || !(weightKg > 0)) return null;
-        const caPo4Product = (serumCaMgDl > 0 && serumPo4MgDl > 0) ? Math.round(serumCaMgDl * serumPo4MgDl * 10) / 10 : null;
+        if (!(serumPo4MgDl >= 0)) return null;
+        const caPo4Product = (serumCaMgDl !== null && serumCaMgDl > 0 && serumPo4MgDl >= 0) ? Math.round(serumCaMgDl * serumPo4MgDl * 10) / 10 : null;
         const isHighProduct = caPo4Product !== null && caPo4Product >= 55;
+        // Without total calcium the product is unknown: never report it as safe.
+        const productStatus = caPo4Product === null ? 'unknown' : (isHighProduct ? 'high' : 'safe');
+        const safetyGate = caPo4Product === null
+            ? 'Ca × PO4 product not verified: enter Total Calcium (mg/dL) to check Ca × PO4 < 55 mg²/dL² before giving phosphate.'
+            : (isHighProduct ? 'CRITICAL WARNING: Ca × PO4 product ≥ 55 mg²/dL². High risk of metastatic tissue calcification and acute renal failure. Correct severe hypocalcemia first or administer with extreme caution.' : 'Safe Ca × PO4 product (< 55 mg²/dL²).');
 
         if (serumPo4MgDl > 4.5) {
             return {
@@ -429,7 +438,8 @@ const ELECTROLYTE_ENGINE = {
                 caPo4Product: caPo4Product,
                 isPrecipitationRisk: isHighProduct,
                 recommendedDoseMmol: 0,
-                safetyGate: isHighProduct ? 'CRITICAL WARNING: Ca × PO4 product ≥ 55 mg²/dL². High risk of metastatic tissue calcification and acute renal failure. Correct severe hypocalcemia first or administer with extreme caution.' : 'Safe Ca × PO4 product (< 55 mg²/dL²).',
+                safetyGate,
+                productStatus,
                 management: 'Restrict dietary phosphate, administer oral phosphate binders (Sevelamer, Calcium acetate). Avoid IV calcium unless severe symptomatic tetany.'
             };
         }
@@ -440,8 +450,20 @@ const ELECTROLYTE_ENGINE = {
                 caPo4Product: caPo4Product,
                 isPrecipitationRisk: isHighProduct,
                 recommendedDoseMmol: 0,
-                safetyGate: 'Safe physiological range.',
+                safetyGate: caPo4Product === null ? safetyGate : 'Safe physiological range.',
+                productStatus,
                 note: 'Phosphate within normal range (2.5 - 4.5 mg/dL)'
+            };
+        }
+
+        if (!(weightKg > 0)) {
+            return {
+                severity: serumPo4MgDl < 1.0 ? 'Severe (<1.0 mg/dL)' : 'Moderate (1.0 - 2.4 mg/dL)',
+                caPo4Product: caPo4Product,
+                isPrecipitationRisk: isHighProduct,
+                recommendedDoseMmol: null,
+                safetyGate,
+                productStatus
             };
         }
 
@@ -456,7 +478,8 @@ const ELECTROLYTE_ENGINE = {
             recommendedDoseMmol: totalMmol,
             infusionDuration: isSevere ? 'Infuse over 6 - 12 hours' : 'Infuse over 4 - 6 hours (Max rate ≤ 10 mmol/hr)',
             formulationWarning: 'Sodium Phosphate provides ~1.33 mEq Na/mmol PO4; Potassium Phosphate provides ~1.5 mEq K/mmol PO4. Monitor K+ and Ca2+.',
-            safetyGate: isHighProduct ? 'CRITICAL WARNING: Ca × PO4 product ≥ 55 mg²/dL². High risk of metastatic tissue calcification and acute renal failure. Correct severe hypocalcemia first or administer with extreme caution.' : 'Safe Ca × PO4 product (< 55 mg²/dL²).'
+            safetyGate,
+            productStatus
         };
     },
 

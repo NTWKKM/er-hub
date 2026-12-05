@@ -4,7 +4,7 @@ import { useBlankPrint } from '../../lib/useBlankPrint.js';
 import { ER_NOTE_SHEETS } from './sheets.js';
 import pageCss from './home-medication.css?inline';
 import {
-  readDraft, isDraftExpired, writeDraft, removeDraft, applyWeight, compileHomeMedNote,
+  readDraft, isDraftExpired, writeDraft, removeDraft, applyWeight, applyHrigUnit, compileHomeMedNote, effectiveErigVials,
 } from './homeMedicationModel.js';
 
 // Urgent clinic home medication sheet with a 24 h local draft (React state).
@@ -535,8 +535,8 @@ export default function HomeMedication() {
                       <span style={{ fontSize: "10.5px", color: "var(--muted)", float: "right" }}>(5-10 MKDose)</span>
                       <div style={{ paddingLeft: "20px", marginTop: "2px" }}>
                         sig{' '}
-                        <input aria-label="Ibuprofen syrup dose (tsp)" type="text" id="home-med-ibu-syr-tsp" style={{ width: "40px", textAlign: "center" }} {...txt('home-med-ibu-syr-tsp')} />
-                        {' '}tsp po prn q 6 hr{' '}
+                        <input aria-label="Ibuprofen syrup dose (mL)" type="text" id="home-med-ibu-syr-tsp" style={{ width: "40px", textAlign: "center" }} {...txt('home-med-ibu-syr-tsp')} />
+                        {' '}mL po prn q 6 hr{' '}
                         <span style={{ fontSize: "10.5px", color: "var(--muted)" }}>[~10kg → 4 mL]</span>
                         {' '}
                         <span style={{ float: "right" }}>
@@ -644,7 +644,7 @@ export default function HomeMedication() {
                               </span>
                             </div>
                             <div style={{ marginBottom: "6px", paddingLeft: "18px" }}>
-                              sig SC รอบแผล ไม่เกิน{' '}
+                              sig ฉีดรอบแผล + IM ส่วนที่เหลือ ไม่เกิน{' '}
                               <input aria-label="ERIG dose (IU)" type="text" id="home-med-erig-unit" style={{ width: "60px", textAlign: "center" }} {...txt('home-med-erig-unit')} />
                               {' '}Unit
                             </div>
@@ -662,7 +662,8 @@ export default function HomeMedication() {
                               </label>
                               {' '}
                               <span>
-                                <input aria-label="ERIG vials" type="text" id="home-med-erig-vials" style={{ width: "30px", textAlign: "center" }} {...txt('home-med-erig-vials')} />
+                                {/* Shows the vial count the note will request (1 for a small wound); the weight-based count returns when that is cleared. */}
+                                <input aria-label="ERIG vials" type="text" id="home-med-erig-vials" style={{ width: "30px", textAlign: "center" }} {...txt('home-med-erig-vials')} value={blank ? '' : effectiveErigVials(fields)} readOnly={!blank && Boolean(fields['home-med-erig-small'])} />
                                 {' '}Vial
                               </span>
                             </div>
@@ -682,10 +683,10 @@ export default function HomeMedication() {
                             </div>
                             <div style={{ paddingLeft: "18px", marginBottom: "2px" }}>
                               sig{' '}
-                              <input aria-label="HRIG dose (IU)" type="text" id="home-med-hrig-unit" style={{ width: "50px", textAlign: "center" }} {...txt('home-med-hrig-unit')} />
+                              <input aria-label="HRIG dose (IU)" type="text" id="home-med-hrig-unit" style={{ width: "50px", textAlign: "center" }} value={blank ? '' : (fields['home-med-hrig-unit'] ?? '')} onChange={(e) => update((prev) => applyHrigUnit(prev, e.target.value))} />
                               {' '}Unit (
-                              <input aria-label="HRIG volume (mL)" type="text" id="home-med-hrig-ml" style={{ width: "40px", textAlign: "center" }} {...txt('home-med-hrig-ml')} />
-                              {' '}ml) SC ฉีดรอบแผล
+                              <input aria-label="HRIG volume (mL)" type="text" id="home-med-hrig-ml" style={{ width: "50px", textAlign: "center" }} readOnly title="คำนวณจากขนาด Unit (150 IU/mL)" value={blank ? '' : (fields['home-med-hrig-ml'] ?? '')} />
+                              {' '}ml) ฉีดรอบแผล + IM ส่วนที่เหลือ
                             </div>
                             <div style={{ textAlign: "right", fontSize: "10px", color: "var(--muted)" }}>หมายเหตุ : 300 IU/Vial/2ml, 1,623 บาท</div>
                           </td>
@@ -706,10 +707,10 @@ export default function HomeMedication() {
                                 {' '}2 dose
                               </label>
                               {' '}
-                              <span style={{ fontSize: "10.5px", color: "var(--muted)" }}>{"Last dose > 6 mo"}</span>
+                              <span style={{ fontSize: "10.5px", color: "var(--muted)" }}>{"Last dose ≥ 6 mo"}</span>
                             </div>
                             <div style={{ borderTop: "1px dashed var(--line)", margin: "6px 0" }}></div>
-                            <div style={{ marginBottom: "4px", fontWeight: "bold" }}>Rabies vaccine 1 course</div>
+                            <div style={{ marginBottom: "4px", fontWeight: "bold" }}>Rabies vaccine 1 course <span style={{ fontWeight: "normal", fontSize: "10px", color: "var(--muted)" }}>(TRC-ID 2-2-2-0-2 / Essen IM)</span></div>
                             <div style={{ marginBottom: "2px", paddingLeft: "5px" }}>
                               <label>
                                 <input type="checkbox" id="home-med-rabies-course-id" {...chk('home-med-rabies-course-id')} />
@@ -759,7 +760,7 @@ export default function HomeMedication() {
                   </li>
                   <li>
                     <strong>Vaccine Regimens:</strong>
-                    {' '}{"Thai Red Cross ID 2-site (0.1 mL at 2 sites on Days 0, 3, 7, 28) or IM Essen 5-dose (Days 0, 3, 7, 14, 28). Previous complete PEP: Booster only (1 dose Day 0 if <6 months; 2 doses Days 0,3 if >6 months; no RIG needed)."}
+                    {' '}{"Thai Red Cross ID 2-site (0.1 mL at 2 sites on Days 0, 3, 7, 28) or IM Essen 5-dose (Days 0, 3, 7, 14, 28). Previous complete PEP: Booster only (1 dose Day 0 if <6 months; 2 doses Days 0,3 if ≥6 months; no RIG needed)."}
                   </li>
                   <li>
                     <strong>Tetanus Prophylaxis:</strong>

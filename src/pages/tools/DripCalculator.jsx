@@ -43,9 +43,12 @@ export function dripResult({ drug, prep, doseRaw, weightRaw, dropFactor }) {
     const perKg = drug.doseUnit.includes('/kg/');
     const perMin = drug.doseUnit.endsWith('/min');
     const rawPerHour = dose * (perKg ? weightVal : 1) * (perMin ? 60 : 1);
-    if (rawPerHour > drug.absoluteMaxPerHour) {
-      const capped = Math.round((drug.absoluteMaxPerHour / (perKg ? weightVal : 1) / (perMin ? 60 : 1)) * 100) / 100;
-      if (capped >= range.min) dose = capped;
+    // At the ceiling exactly the dose stands but is critical; above it, the dose is capped.
+    if (rawPerHour >= drug.absoluteMaxPerHour) {
+      if (rawPerHour > drug.absoluteMaxPerHour) {
+        const capped = Math.floor((drug.absoluteMaxPerHour / (perKg ? weightVal : 1) / (perMin ? 60 : 1)) * 100) / 100;
+        if (capped >= range.min) dose = capped;
+      }
       ceiling = `ระบบจำกัดขนาดยาไม่เกิน ${drug.absoluteMaxPerHour} ${drug.doseUnit.split('/')[0]}/hr (ปลอดภัยผู้ป่วย)`;
     }
   }
@@ -63,9 +66,11 @@ export function dripResult({ drug, prep, doseRaw, weightRaw, dropFactor }) {
   const dropRate = calcDropRate({ mlPerHour: rate, dropFactor });
   const dropInterval = calcDropIntervalSeconds({ mlPerHour: rate, dropFactor });
   const ratio = dose / range.max;
-  const safety = ratio < 0.6 ? { cls: 'safe', status: 'Safe (Normal range)', color: 'var(--clin-ok)' }
-    : ratio <= 0.85 ? { cls: 'amber', status: 'Warning (High dose)', color: 'var(--clin-urgent)' }
-      : { cls: 'red', status: 'Critical (Near max dose)', color: 'var(--clin-danger)' };
+  const safety = ceiling !== ''
+    ? { cls: 'red', status: 'Critical (At absolute max ceiling)', color: 'var(--clin-danger)' }
+    : ratio < 0.6 ? { cls: 'safe', status: 'Safe (Normal range)', color: 'var(--clin-ok)' }
+      : ratio <= 0.85 ? { cls: 'amber', status: 'Warning (High dose)', color: 'var(--clin-urgent)' }
+        : { cls: 'red', status: 'Critical (Near max dose)', color: 'var(--clin-danger)' };
   const guide = (
     <>
       {Array.isArray(drug.indications) && drug.indications.length
@@ -311,7 +316,6 @@ export default function DripCalculator() {
                       <strong>Calculated Rate:</strong>
                       {' '}
                       <span id="verify-rate">{r ? `${r.rate.toFixed(1)} mL/hr (${r.dropRate > 0 ? r.dropRate.toFixed(1) : '0.0'} gtt/min @ ${dropFactor} gtt/mL)` : null}</span>
-                      {' '}mL/hr
                     </div>
                     <div style={{ gridColumn: "span 2" }}>
                       <strong>Concentration:</strong>

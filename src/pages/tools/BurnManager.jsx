@@ -22,6 +22,10 @@ export default function BurnManager() {
   const [isDirectMode, setIsDirectMode] = useState(false);
   const [isDirectFocused, setIsDirectFocused] = useState(false);
   const [measuredUo, setMeasuredUo] = useState('40');
+  const [currentRate, setCurrentRate] = useState('');
+  // A number input reports '' for both a cleared field and unparseable text ("1e", "-"): keep them apart.
+  // badInput is read in onInput, which fires on every keystroke: React skips onChange while value stays ''.
+  const [currentRateBadInput, setCurrentRateBadInput] = useState(false);
   const [hypotensive, setHypotensive] = useState(false);
   const [bolusMlKg, setBolusMlKg] = useState(20);
   const [cohb, setCohb] = useState('15');
@@ -55,7 +59,7 @@ export default function BurnManager() {
 
   const stateObj = {
     age, weight, elapsed, prehospital, mechanism, pigmenturia, directTbsa, isDirectMode,
-    measuredUo, hypotensive, bolusMlKg, cohb, pregnant, coO2, lactate, paintedRegions,
+    measuredUo, currentRate, currentRateBadInput, hypotensive, bolusMlKg, cohb, pregnant, coO2, lactate, paintedRegions,
     inhal, hboManual, abaManual,
   };
   const v = computeBurnView(stateObj);
@@ -413,6 +417,12 @@ export default function BurnManager() {
                     <span style={{ fontSize: "var(--text-xs)", color: "var(--color-ink-2)", fontWeight: "600" }}>ปริมาณปัสสาวะ 1 ชม. ล่าสุด:</span>
                     {' '}
                     <input aria-label="ปริมาณปัสสาวะ 1 ชม. ล่าสุด (mL/hr)" type="number" id="input-measured-uo" className="input-control" value={measuredUo} onChange={(e) => setMeasuredUo(e.target.value)} min="0" max="500" step="5" style={{ width: "80px", padding: "4px 8px" }} />
+                    {' '}
+                    <span style={{ fontSize: "var(--text-xs)", color: "var(--color-muted)" }}>mL/hr</span>
+                    {' '}
+                    <span style={{ fontSize: "var(--text-xs)", color: "var(--color-ink-2)", fontWeight: "600" }}>อัตราที่ให้อยู่:</span>
+                    {' '}
+                    <input aria-label="อัตราสารน้ำที่ให้อยู่ปัจจุบัน (mL/hr)" type="number" id="input-current-rate" className="input-control" value={currentRate} onChange={(e) => setCurrentRate(e.target.value)} onInput={(e) => setCurrentRateBadInput(Boolean(e.currentTarget.validity && e.currentTarget.validity.badInput))} min="0" max="5000" step="10" placeholder="ตามสูตร" title="เว้นว่าง = ใช้อัตราตามสูตร" style={{ width: "90px", padding: "4px 8px" }} />
                     {' '}
                     <span style={{ fontSize: "var(--text-xs)", color: "var(--color-muted)" }}>mL/hr</span>
                     {' '}
@@ -1145,7 +1155,7 @@ export default function BurnManager() {
                     <div>
                       •{' '}
                       <strong>แขน (Upper Limbs):</strong>
-                      {' '}18% (ข้างละ 9%)
+                      {' '}19% (Lund & Browder: ข้างละ 9.5%; Rule of Nines: 18%)
                     </div>
                     <div>
                       •{' '}
@@ -1174,7 +1184,7 @@ export default function BurnManager() {
                   <ul style={{ margin: "0", paddingLeft: "18px" }}>
                     <li>
                       <strong>ATLS 11th Edition (2025/2026) / ABA Consensus Formula:</strong>
-                      {' '}{"Modified Brooke formula is first-line ($2\\text{ mL} \\times \\text{kg} \\times \\%TBSA$ for adults, $3\\text{ mL} \\times \\text{kg} \\times \\%TBSA$ for pediatrics $\\le 14\\text{y}$ / $\\le 30\\text{ kg}$, $4\\text{ mL} \\times \\text{kg} \\times \\%TBSA$ for electrical burns). 1st-degree erythema is"}{' '}
+                      {' '}{"Modified Brooke formula is first-line (2 mL × kg × %TBSA for adults ≥13 years, 3 mL × kg × %TBSA for pediatrics <13 years, 4 mL × kg × %TBSA for electrical burns). 1st-degree erythema is"}{' '}
                       <em>strictly excluded</em>
                       {' '}from %TBSA calculation.
                     </li>
@@ -1182,11 +1192,11 @@ export default function BurnManager() {
                       <strong>Timing & Maintenance:</strong>
                       {' '}Half of 24-hour resuscitation volume is infused over the first 8 hours calculated{' '}
                       <em>from time of injury</em>
-                      {' '}{"(not ED arrival). For children $\\le 30\\text{ kg}$, add maintenance fluid (D5LR via 4-2-1 rule) to prevent hypoglycemia."}
+                      {' '}{"(not ED arrival). For children ≤30 kg, add maintenance fluid (D5LR via 4-2-1 rule) to prevent hypoglycemia."}
                     </li>
                     <li>
                       <strong>Urine Output Targets:</strong>
-                      {' '}{"Adults: 0.5 mL/kg/hr (30-50 mL/hr); Children $\\le 30\\text{ kg}$: 1.0 mL/kg/hr; Electrical / Pigmenturia: 1.0-1.5 mL/kg/hr until urine clears."}
+                      {' '}{"Adults: 0.5 mL/kg/hr (30-50 mL/hr); Children ≤30 kg: 1.0 mL/kg/hr; Electrical / Pigmenturia: 1.0-1.5 mL/kg/hr until urine clears."}
                     </li>
                     <li>
                       <strong>Cyanide Toxicity Antidote:</strong>

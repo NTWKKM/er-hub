@@ -101,7 +101,7 @@ describe('RSI checklist', () => {
     test('a child is ventilated by weight, and small volumes keep two decimals', async () => {
         const w = await load('tools/rsi-checklist.html');
         setAll(w, { age: 5, height: 110, weight: 18 });
-        assert.match(text(w, 'vent-results'), /108 - 144 mL/);
+        assert.match(text(w, 'vent-results'), /112 - 149 mL/); // Traub-Kichen PBW 18.6 kg at 110 cm
         setAll(w, { weight: 3, age: 0 });
         assert.match(text(w, 'induction-card'), /0\.09 mL/);
     });

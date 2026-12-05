@@ -473,11 +473,11 @@ export default function AbxRenalDosing() {
                 <div className="discordance-body" id="discordance-text">
                   {v.discordanceBanner.mode === 'discordant' ? (
                     <>
-                      Cockcroft-Gault CrCl (<strong>{v.discordanceBanner.crclStr} mL/min</strong> [{v.discordanceBanner.disc.tierCrCl}]) and eGFR (<strong>{v.discordanceBanner.egfrStr} mL/min/1.73m²</strong> [{v.discordanceBanner.disc.tierEGFR}]) place this patient into <strong>DIFFERENT dosage adjustment tiers</strong>.<br />
+                      Cockcroft-Gault CrCl (<strong>{v.discordanceBanner.crclStr} mL/min</strong> [{v.discordanceBanner.disc.tierCrCl}]) and Abs GFR (<strong>{v.discordanceBanner.absEgfrStr} mL/min</strong> [{v.discordanceBanner.disc.tierEGFR}]) place this patient into <strong>DIFFERENT dosage adjustment tiers</strong>.<br />
                       <strong>Clinical Action:</strong> For narrow therapeutic index antibiotics (e.g. <em>Vancomycin, Aminoglycosides</em>), use the more conservative (lower clearance) tier to prevent accumulation/toxicity. For beta-lactams in septic shock, administer full loading dose to avoid underdosing.
                     </>
                   ) : v.discordanceBanner.mode === 'concordant' ? (
-                    'Cockcroft-Gault CrCl and CKD-EPI 2021 eGFR align in the same dosage tier. Renal dosing adjustments are consistent.'
+                    v.discordanceBanner.text
                   ) : (
                     'Cockcroft-Gault CrCl and CKD-EPI eGFR classify the patient into different renal dosing tiers.'
                   )}

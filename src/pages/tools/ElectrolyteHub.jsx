@@ -416,16 +416,29 @@ export default function ElectrolyteHub() {
             </div>
           </div>
           <div id="na-hyper-contraindicated-alert" className="alert-box alert-danger" style={{ display: v.naContraShow ? "flex" : "none", marginBottom: "14px" }}>
-            <span>
-              <strong>CONTRAINDICATION ALERT (Hypernatremia / Normonatremia):</strong>
-              {' '}Patient's measured Na⁺ is{' '}
-              <strong id="disp-na-contra-val">{v.measNa ?? '--'}</strong>
-              {' '}mEq/L (≥ 135 mEq/L).{' '}
-              <strong>Hypertonic Saline (3% NaCl) bolus and sodium-raising infusions are STRICTLY CONTRAINDICATED</strong>
-              {' '}(will worsen hyperosmolality and risk cerebral demyelination/hemorrhage). Please use{' '}
-              <strong>PART B below</strong>
-              {' '}for Hypernatremia Free Water Deficit (FWD) management.
-            </span>
+            {v.isPseudoHyponatremia ? (
+              <span>
+                <strong>CONTRAINDICATION ALERT (Hyperglycemia-corrected Sodium):</strong>
+                {' '}Patient's measured Na⁺ is{' '}
+                <strong id="disp-na-contra-val">{v.measNa ?? '--'}</strong>
+                {' '}mEq/L, but glucose-corrected Na⁺ (Hillier) is{' '}
+                <strong>{v.corrNaHillier}</strong>
+                {' '}mEq/L (≥ 135 mEq/L): the low measured Na⁺ is a hyperglycemic osmotic shift.{' '}
+                <strong>Hypertonic Saline (3% NaCl) bolus and sodium-raising infusions are STRICTLY CONTRAINDICATED</strong>
+                {' '}— treat the hyperglycemia (insulin + isotonic saline per DKA/HHS protocol).
+              </span>
+            ) : (
+              <span>
+                <strong>CONTRAINDICATION ALERT (Hypernatremia / Normonatremia):</strong>
+                {' '}Patient's measured Na⁺ is{' '}
+                <strong id="disp-na-contra-val">{v.measNa ?? '--'}</strong>
+                {' '}mEq/L (≥ 135 mEq/L).{' '}
+                <strong>Hypertonic Saline (3% NaCl) bolus and sodium-raising infusions are STRICTLY CONTRAINDICATED</strong>
+                {' '}(will worsen hyperosmolality and risk cerebral demyelination/hemorrhage). Please use{' '}
+                <strong>PART B below</strong>
+                {' '}for Hypernatremia Free Water Deficit (FWD) management.
+              </span>
+            )}
           </div>
           <div className="grid-2">
             {/* Acute Severe Hyponatremia Bolus */}
@@ -486,6 +499,11 @@ export default function ElectrolyteHub() {
                   {' '}
                   <input type="number" id="na-target-delta" className={clsWithLab("input-control-sm", "na-target-delta")} value={fields[fieldKey("na-target-delta")] ?? ""} min="2" max="10" style={{ width: "70px", height: "36px" }} onChange={(e) => setField("na-target-delta", e.target.value)} />
                 </div>
+                {v.naOdsWarning && (
+                  <div id="na-ods-warning" className="alert-box alert-danger" style={{ marginTop: "6px" }}>
+                    <span><strong>{v.naOdsWarning}</strong></span>
+                  </div>
+                )}
               </div>
               <div id="na-fluid-alert" className="alert-box alert-warning" style={{ display: v.naFluidAlertShow ? "flex" : "none", marginBottom: "8px" }}>
                 <span>
@@ -604,7 +622,8 @@ export default function ElectrolyteHub() {
                 <p className="u-line">
                   •{' '}
                   <strong>Regular Insulin 10 units IV + D50W 50 mL (25g)</strong>
-                  {' '}over 5 min.
+                  {' '}over 5 min. If pre-treatment glucose &lt; 126 mg/dL (7 mmol/L): follow with{' '}
+                  <strong>10% glucose 50 mL/hr for 5 hr</strong>; capillary glucose at 15, 30, 60, 90, 120 min, then hourly for 6 hr (RCUK 2025).
                   <br />
                   •{' '}
                   <strong>Salbutamol 10-20 mg</strong>
@@ -639,7 +658,7 @@ export default function ElectrolyteHub() {
           {/* General / Non-Emergent Hyperkalemia Card */}
           <div className="card" style={{ marginBottom: "20px" }}>
             <div className="card-header">
-              <span>2. General / Non-Emergent Hyperkalemia Management (K⁺ 5.5 - 6.4 mEq/L without ECG changes)</span>
+              <span>2. General / Non-Emergent Hyperkalemia Management (K⁺ 5.5 - 6.4 mEq/L without ECG changes — from K⁺ 6.0 also give Regular Insulin 10 U IV + D50W 50 mL, RCUK 2025)</span>
             </div>
             <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))", gap: "10px", fontSize: "12px" }}>
               <div className="card-sub">
@@ -783,9 +802,8 @@ export default function ElectrolyteHub() {
               <strong>CONTRAINDICATION ALERT (Alkalemia):</strong>
               {' '}Blood pH is{' '}
               <strong id="disp-acid-ph-val">{v.ph ?? '--'}</strong>
-              {' '}(≥ 7.45) or Serum HCO₃⁻ is{' '}
-              <strong id="disp-acid-hco3-val">{v.currHco3 !== null ? v.currHco3 : '--'}</strong>
-              {' '}mEq/L.{' '}
+              {' '}{v.isToxAlkalinization ? '(> 7.55)' : '(≥ 7.45) or Serum HCO₃⁻ is '}
+              {!v.isToxAlkalinization && <><strong id="disp-acid-hco3-val">{v.currHco3 !== null ? v.currHco3 : '--'}</strong>{' '}mEq/L.</>}{' '}
               <strong>Intravenous Sodium Bicarbonate is STRICTLY CONTRAINDICATED</strong>
               {' '}(will worsen metabolic alkalosis, drop ionized calcium causing tetany, trigger hypokalemia, and impair tissue oxygen delivery).
             </span>
@@ -1605,7 +1623,7 @@ export default function ElectrolyteHub() {
             <strong>Estimated TBW:</strong>
             {' '}
             <span id="p-tbw-disp">{v.tbwText}</span>
-            {' '}L &nbsp;|{' '}
+            {' '}&nbsp;|{' '}
             <strong>eGFR:</strong>
             {' '}
             <span id="p-egfr-disp">{fields['fs-egfr'] || '--'}</span>
