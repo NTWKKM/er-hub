@@ -141,8 +141,10 @@ export function computeBurnView(s) {
   // Titrate from the rate the patient is actually receiving; only a blank field falls back to the formula
   // baseline. A non-blank rate must be > 0 and ≤ 5000 mL/hr, otherwise no titration advice is given.
   const rateRaw = String(s.currentRate ?? '').trim();
+  // Unparseable text in the number field arrives as '' with badInput set: invalid, not blank.
+  const rateBadInput = Boolean(s.currentRateBadInput) && rateRaw === '';
   const currentRateNum = rateRaw === '' ? null : Number(rateRaw);
-  const currentRateInvalid = currentRateNum !== null && !(Number.isFinite(currentRateNum) && currentRateNum > 0 && currentRateNum <= 5000);
+  const currentRateInvalid = rateBadInput || (currentRateNum !== null && !(Number.isFinite(currentRateNum) && currentRateNum > 0 && currentRateNum <= 5000));
   const titrationBaseRate = currentRateNum !== null && !currentRateInvalid ? currentRateNum : fluid.baselineFirst8hRate;
   const titration = BurnEngine.getUrineOutputTitration(titrationBaseRate, measuredUO, targetUO, isHypo, weight, s.bolusMlKg);
 
@@ -175,7 +177,9 @@ export function computeBurnView(s) {
   // The active titration plan in plain text, for the EMR note (formula estimates are reported separately there).
   const plain = (h) => String(h).replace(/<br\s*\/?>/g, '; ').replace(/<[^>]+>/g, '').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim();
   const titrationPlain = `${plain(titrationTitleHtml)} — ${plain(titrationDescHtml)}`;
-  const currentRateText = currentRateNum === null
+  const currentRateText = rateBadInput
+    ? 'incomplete / non-numeric entry — invalid, no titration advice'
+    : currentRateNum === null
     ? 'not entered (titration from formula baseline)'
     : currentRateInvalid ? `${rateRaw} mL/hr — invalid, no titration advice` : `${currentRateNum} mL/hr`;
 

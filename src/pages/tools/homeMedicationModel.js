@@ -84,6 +84,13 @@ export function applyHrigUnit(prev, val) {
   return { ...prev, 'home-med-hrig-unit': val, 'home-med-hrig-ml': hrigVolumeMl(val) };
 }
 
+// ERIG vials to request: the small-wound option requests one vial; otherwise (or once it is cleared)
+// the weight-based count stands. Shared by the copied note, the on-screen field and filled printing.
+export function effectiveErigVials(f) {
+  if (f['home-med-erig-small']) return '1';
+  return String(f['home-med-erig-vials'] ?? '');
+}
+
 export function compileHomeMedNote(f) {
   const val = (id) => String(f[id] ?? '').trim();
   const checked = (id) => Boolean(f[id]);
@@ -181,8 +188,7 @@ export function compileHomeMedNote(f) {
 
   if (checked('home-med-erig')) {
     const erigUnit = val('home-med-erig-unit');
-    // The small-wound option requests one vial; otherwise the weight-based count stands.
-    const erigVials = checked('home-med-erig-small') ? '1' : val('home-med-erig-vials');
+    const erigVials = effectiveErigVials(f).trim();
     const erigVialSelect = checked('home-med-erig-small')
       ? 'แผลเล็ก/1 Vial'
       : (checked('home-med-erig-large') ? 'แผลใหญ่/เบิกตามน้ำหนัก' : '');

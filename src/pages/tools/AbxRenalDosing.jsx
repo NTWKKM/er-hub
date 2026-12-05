@@ -477,7 +477,7 @@ export default function AbxRenalDosing() {
                       <strong>Clinical Action:</strong> For narrow therapeutic index antibiotics (e.g. <em>Vancomycin, Aminoglycosides</em>), use the more conservative (lower clearance) tier to prevent accumulation/toxicity. For beta-lactams in septic shock, administer full loading dose to avoid underdosing.
                     </>
                   ) : v.discordanceBanner.mode === 'concordant' ? (
-                    'Cockcroft-Gault CrCl and CKD-EPI 2021 eGFR align in the same dosage tier. Renal dosing adjustments are consistent.'
+                    v.discordanceBanner.text
                   ) : (
                     'Cockcroft-Gault CrCl and CKD-EPI eGFR classify the patient into different renal dosing tiers.'
                   )}

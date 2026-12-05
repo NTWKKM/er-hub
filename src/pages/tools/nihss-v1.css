@@ -136,6 +136,8 @@ html, body { overflow-x: clip; }
     .toolbar-right { flex-wrap: wrap; justify-content: flex-end; }
     .toolbar button { white-space: nowrap; }
 
+    .x-reason-print { display: none; }
+
     @media print {
       @page {
         size: A4 portrait;
@@ -157,6 +159,22 @@ html, body { overflow-x: clip; }
       .top-nav,
       .toolbar {
         display: none !important;
+      }
+
+      /* A one-line input clips a long X reason on paper: print the wrapped text instead
+         (an empty reason keeps its box for handwriting). */
+      input.x-reason.has-reason {
+        display: none !important;
+      }
+
+      .x-reason-print:not(:empty) {
+        display: block;
+        font-size: 8pt;
+        line-height: 1.2;
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+        text-align: left;
+        margin-top: 2px;
       }
 
       .sheet {

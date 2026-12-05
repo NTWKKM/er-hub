@@ -42,9 +42,11 @@ export function clampNihss(key, raw) {
   if (v === '') return raw;
   const item = key.split('-')[0];
   if (/^x$/i.test(v)) return NIHSS_X_ALLOWED.has(item) ? 'X' : '';
-  const n = parseInt(v, 10);
+  // Same Number parser as the V1 total: trailing text ("1x") is cleared rather than kept as a cell the
+  // total silently skips; decimals ("1.5") stay as typed and are clamped to 0..item max.
+  const n = Number(v);
   const max = NIHSS_MAX[item];
-  if (Number.isNaN(n)) return '';
+  if (!Number.isFinite(n)) return '';
   if (max !== undefined && n > max) return String(max);
   if (n < 0) return '0';
   return raw;

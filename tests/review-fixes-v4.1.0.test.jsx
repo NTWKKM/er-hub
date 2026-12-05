@@ -374,7 +374,7 @@ describe('CodeRabbit CLI follow-up', () => {
     assert.match(text(w, 'print-orders-body'), /Pre-treatment glucose 100 mg\/dL .*10% glucose 50 mL\/hr for 5 hr/);
     set(w, 'fs-glu', 180);
     click($(w, 'btn-print'));
-    assert.match(text(w, 'print-orders-body'), /If pre-treatment glucose < 126 mg\/dL/);
+    assert.match(text(w, 'print-orders-body'), /Once insulin is given, if pre-treatment glucose was < 126 mg\/dL/);
   });
   test('electrolyte workup: hyperglycemic shift, pH-only change and missing weight are reported as such', async () => {
     const w = await load('tools/electrolyte-hub.html');

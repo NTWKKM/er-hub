@@ -243,31 +243,6 @@ export function computeAbxView(s) {
     }
   }
 
-  // Discordance banner
-  let discordanceBanner = { visible: false, className: 'discordance-banner', heading: 'Clearance Tier Discordance Detected', mode: 'hidden', disc: null };
-  if (hasSummary && s.rrt === 'none' && calc.crcl && calc.egfr) {
-    if (discEval && discEval.isDiscordant) {
-      discordanceBanner = {
-        visible: true,
-        className: 'discordance-banner active-discordant',
-        heading: 'Clearance Tier Discordance Detected (CrCl vs eGFR)',
-        mode: 'discordant',
-        disc: discEval,
-        crclStr: calc.crcl.toFixed(1),
-        egfrStr: calc.egfr.toFixed(1),
-        absEgfrStr: (calc.absGfr ?? calc.egfr).toFixed(1),
-      };
-    } else {
-      discordanceBanner = {
-        visible: true,
-        className: 'discordance-banner concordant',
-        heading: '✓ Clearance Estimates Concordant',
-        mode: 'concordant',
-        disc: discEval,
-      };
-    }
-  }
-
   // Renal status for drug calculations
   const renalStatus = {
     rrt: s.rrt,
@@ -323,6 +298,38 @@ export function computeAbxView(s) {
       pearls: getDrugPearls(item.drug),
     });
   });
+
+  // Discordance banner
+  let discordanceBanner = { visible: false, className: 'discordance-banner', heading: 'Clearance Tier Discordance Detected', mode: 'hidden', disc: null };
+  if (hasSummary && s.rrt === 'none' && calc.crcl && calc.egfr) {
+    if (discEval && discEval.isDiscordant) {
+      discordanceBanner = {
+        visible: true,
+        className: 'discordance-banner active-discordant',
+        heading: 'Clearance Tier Discordance Detected (CrCl vs eGFR)',
+        mode: 'discordant',
+        disc: discEval,
+        crclStr: calc.crcl.toFixed(1),
+        egfrStr: calc.egfr.toFixed(1),
+        absEgfrStr: (calc.absGfr ?? calc.egfr).toFixed(1),
+      };
+    } else {
+      // Same tier is tier-level agreement only: drug-specific cutoffs can still give different doses,
+      // so the banner reports the dose-discordant drugs counted for the table rows.
+      discordanceBanner = {
+        visible: true,
+        className: 'discordance-banner concordant',
+        heading: discordantCount > 0
+          ? `Clearance Tiers Concordant — Doses Still Differ for ${discordantCount} Drug${discordantCount === 1 ? '' : 's'}`
+          : '✓ Clearance Tiers Concordant (Tier-level Only)',
+        mode: 'concordant',
+        disc: discEval,
+        text: discordantCount > 0
+          ? `Cockcroft-Gault CrCl and CKD-EPI 2021 eGFR fall in the same renal tier, but ${discordantCount} drug${discordantCount === 1 ? '' : 's'} in the current list still ${discordantCount === 1 ? 'has' : 'have'} different CrCl- and eGFR-based doses (flagged in the table). Review each flagged dose.`
+          : 'Cockcroft-Gault CrCl and CKD-EPI 2021 eGFR fall in the same renal tier. Tier agreement does not guarantee identical doses: check the CrCl and eGFR dose for each drug.',
+      };
+    }
+  }
 
   const currentTier = ABX_ENGINE.getRenalTier(calc?.crcl, s.rrt === 'hd', s.rrt === 'crrt');
   const egfrTier =

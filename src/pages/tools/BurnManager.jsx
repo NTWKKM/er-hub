@@ -23,6 +23,8 @@ export default function BurnManager() {
   const [isDirectFocused, setIsDirectFocused] = useState(false);
   const [measuredUo, setMeasuredUo] = useState('40');
   const [currentRate, setCurrentRate] = useState('');
+  // A number input reports '' for both a cleared field and unparseable text ("1e", "-"): keep them apart.
+  const [currentRateBadInput, setCurrentRateBadInput] = useState(false);
   const [hypotensive, setHypotensive] = useState(false);
   const [bolusMlKg, setBolusMlKg] = useState(20);
   const [cohb, setCohb] = useState('15');
@@ -56,7 +58,7 @@ export default function BurnManager() {
 
   const stateObj = {
     age, weight, elapsed, prehospital, mechanism, pigmenturia, directTbsa, isDirectMode,
-    measuredUo, currentRate, hypotensive, bolusMlKg, cohb, pregnant, coO2, lactate, paintedRegions,
+    measuredUo, currentRate, currentRateBadInput, hypotensive, bolusMlKg, cohb, pregnant, coO2, lactate, paintedRegions,
     inhal, hboManual, abaManual,
   };
   const v = computeBurnView(stateObj);
@@ -419,7 +421,7 @@ export default function BurnManager() {
                     {' '}
                     <span style={{ fontSize: "var(--text-xs)", color: "var(--color-ink-2)", fontWeight: "600" }}>อัตราที่ให้อยู่:</span>
                     {' '}
-                    <input aria-label="อัตราสารน้ำที่ให้อยู่ปัจจุบัน (mL/hr)" type="number" id="input-current-rate" className="input-control" value={currentRate} onChange={(e) => setCurrentRate(e.target.value)} min="0" max="5000" step="10" placeholder="ตามสูตร" title="เว้นว่าง = ใช้อัตราตามสูตร" style={{ width: "90px", padding: "4px 8px" }} />
+                    <input aria-label="อัตราสารน้ำที่ให้อยู่ปัจจุบัน (mL/hr)" type="number" id="input-current-rate" className="input-control" value={currentRate} onChange={(e) => { setCurrentRate(e.target.value); setCurrentRateBadInput(Boolean(e.target.validity && e.target.validity.badInput)); }} min="0" max="5000" step="10" placeholder="ตามสูตร" title="เว้นว่าง = ใช้อัตราตามสูตร" style={{ width: "90px", padding: "4px 8px" }} />
                     {' '}
                     <span style={{ fontSize: "var(--text-xs)", color: "var(--color-muted)" }}>mL/hr</span>
                     {' '}

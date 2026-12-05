@@ -4,7 +4,7 @@ import { useBlankPrint } from '../../lib/useBlankPrint.js';
 import { ER_NOTE_SHEETS } from './sheets.js';
 import pageCss from './home-medication.css?inline';
 import {
-  readDraft, isDraftExpired, writeDraft, removeDraft, applyWeight, applyHrigUnit, compileHomeMedNote,
+  readDraft, isDraftExpired, writeDraft, removeDraft, applyWeight, applyHrigUnit, compileHomeMedNote, effectiveErigVials,
 } from './homeMedicationModel.js';
 
 // Urgent clinic home medication sheet with a 24 h local draft (React state).
@@ -662,7 +662,8 @@ export default function HomeMedication() {
                               </label>
                               {' '}
                               <span>
-                                <input aria-label="ERIG vials" type="text" id="home-med-erig-vials" style={{ width: "30px", textAlign: "center" }} {...txt('home-med-erig-vials')} />
+                                {/* Shows the vial count the note will request (1 for a small wound); the weight-based count returns when that is cleared. */}
+                                <input aria-label="ERIG vials" type="text" id="home-med-erig-vials" style={{ width: "30px", textAlign: "center" }} {...txt('home-med-erig-vials')} value={blank ? '' : effectiveErigVials(fields)} readOnly={!blank && Boolean(fields['home-med-erig-small'])} />
                                 {' '}Vial
                               </span>
                             </div>

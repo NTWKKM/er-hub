@@ -496,7 +496,12 @@ export function computeElectrolyteView(f) {
   let po4GuidanceHtml = 'Enter PO₄ to evaluate precipitation gate and weight-adjusted dose.';
   if (po4 !== null) {
     const po4Rep = ELECTROLYTE_ENGINE.calcPhosphateRepletion(po4, totCa, weight);
-    if (po4 < 1.0) {
+    // The engine returns null for an impossible value (negative); 0 mg/dL is a valid, critical result.
+    if (!po4Rep) {
+      po4Status = 'INVALID';
+      po4StatusColor = '#f87171';
+      po4Desc = `PO₄³⁻ ${po4} mg/dL (invalid value)`;
+    } else if (po4 < 1.0) {
       po4Status = 'SEVERE HYPO';
       po4StatusColor = '#f87171';
       po4Desc = `PO₄³⁻ ${po4} mg/dL (Critical < 1.0)`;
@@ -523,13 +528,15 @@ export function computeElectrolyteView(f) {
     const icaHyperWarn = totCa === null && ica !== null && ica > 1.33
       ? `<br><strong style="color:var(--clin-danger);">⚠️ Hypercalcemia (iCa²⁺ ${ica} mmol/L > 1.33) — enter Total Ca to verify Ca × PO₄ &lt; 55 before IV phosphate!</strong>`
       : '';
-    if (po4 < 2.5 && !(weight > 0)) {
+    if (!po4Rep) {
+      po4GuidanceHtml = `<strong>Invalid phosphate value:</strong> PO₄ ${po4} mg/dL cannot be evaluated — re-enter serum phosphate (≥ 0 mg/dL).`;
+    } else if (po4 < 2.5 && !(weight > 0)) {
       po4GuidanceHtml = `<strong>Dose:</strong> ${ENTER_WEIGHT}${icaHyperWarn}`;
     } else if (po4 < 2.5 && po4Rep) {
       po4GuidanceHtml = `<strong>Dose:</strong> ${po4Rep.recommendedDoseMmol} mmol IV (${po4Rep.infusionDuration}).<br><strong>Safety:</strong> ${po4Rep.safetyGate}${icaHyperWarn}`;
     } else if (po4 > 4.5 && po4Rep) {
       po4GuidanceHtml = `<strong>Hyperphosphatemia Alert (IV Phosphate Contraindicated):</strong><br><strong>Management:</strong> ${po4Rep.management}<br><strong>Safety:</strong> ${po4Rep.safetyGate}${icaHyperWarn}`;
-    } else {
+    } else if (po4 >= 2.5 && po4 <= 4.5) {
       po4GuidanceHtml = `✓ Serum Phosphate is within normal range (2.5 - 4.5 mg/dL).${icaHyperWarn}`;
     }
   }
@@ -542,9 +549,11 @@ export function computeElectrolyteView(f) {
   let gapInterpText = '--';
   let deltaRatioText = '--';
   let deltaInterpText = 'Enter Na⁺, Cl⁻, and HCO₃⁻ to calculate Delta-Delta ratio.';
+  let correctedAgValue = null;
   if (naGap !== null && clGap !== null && hco3Gap !== null) {
     const agResult = ELECTROLYTE_ENGINE.calcAnionGap(naGap, clGap, hco3Gap, alb || 4.0);
     if (agResult) {
+      correctedAgValue = agResult.correctedAg;
       gapCorrText = String(agResult.correctedAg);
       gapInterpText = agResult.interpretation;
       const dd = ELECTROLYTE_ENGINE.calcDeltaDelta(agResult.correctedAg, hco3Gap);
@@ -668,7 +677,8 @@ export function computeElectrolyteView(f) {
 
   // RCUK 2025 insulin-glucose safeguard: low pre-treatment glucose needs a follow-on 10% glucose infusion.
   const kGlu = numOrNull(f.glu);
-  const INSULIN_GLUCOSE_SAFEGUARD = `<br>• ${kGlu !== null && kGlu < 126 ? '<strong style="color:var(--clin-danger);">Pre-treatment glucose ' + kGlu + ' mg/dL (&lt; 126 mg/dL / 7 mmol/L): follow with 10% glucose 50 mL/hr for 5 hr</strong>' : 'If pre-treatment glucose &lt; 126 mg/dL (7 mmol/L): follow with 10% glucose 50 mL/hr for 5 hr'}; capillary glucose at 15, 30, 60, 90 and 120 min, then hourly for 6 hr`;
+  // The infusion is conditional on insulin actually being given (and, without a known value, on the threshold).
+  const INSULIN_GLUCOSE_SAFEGUARD = `<br>• ${kGlu !== null && kGlu < 126 ? '<strong style="color:var(--clin-danger);">Pre-treatment glucose ' + kGlu + ' mg/dL (&lt; 126 mg/dL / 7 mmol/L): once insulin is given, follow with 10% glucose 50 mL/hr for 5 hr</strong>' : 'Once insulin is given, if pre-treatment glucose was &lt; 126 mg/dL (7 mmol/L): follow with 10% glucose 50 mL/hr for 5 hr'}; capillary glucose at 15, 30, 60, 90 and 120 min, then hourly for 6 hr`;
   if (hypok !== null) {
     if (hypok < 3.5 && (!kInfusion || kInfusion.safety.isBlocked)) {
       ordersList.push(`<tr><td><strong style="color:var(--clin-urgent);">Hypokalemia</strong> (K⁺ ${hypok} mEq/L)</td><td><strong style="color:var(--clin-danger);">KCl NOT ORDERED (infusion settings blocked)</strong><br>${kInfusion ? kInfusion.safety.warnings.join('<br>') : 'Invalid infusion settings'}</td><td>--</td><td>Continuous ECG / Telemetry; K⁺ &amp; Mg²⁺ q4h</td></tr>`);
@@ -766,8 +776,12 @@ export function computeElectrolyteView(f) {
   }
   // A metabolic disorder needs an abnormal HCO₃⁻ that is not opposed by the pH; pH alone cannot tell
   // metabolic from respiratory, so an abnormal pH without that gets an undifferentiated line instead.
+  // A low HCO₃⁻ with a raised corrected anion gap establishes a metabolic acidosis on its own: an
+  // alkalemic pH (a mixed disorder) does not erase it. A low HCO₃⁻ with a normal gap in alkalemia may be
+  // compensation for a respiratory alkalosis, so it stays undifferentiated.
   const pco2Entered = numOrNull(f.pco2);
-  const metabolicAcidosis = currHco3 !== null && currHco3 < 22 && !(ph !== null && ph > 7.45);
+  const highAgLowHco3 = correctedAgValue !== null && correctedAgValue > 10 && currHco3 !== null && currHco3 < 22;
+  const metabolicAcidosis = highAgLowHco3 || (currHco3 !== null && currHco3 < 22 && !(ph !== null && ph > 7.45));
   const metabolicAlkalosis = currHco3 !== null && currHco3 > 28 && !(ph !== null && ph < 7.35);
   if (metabolicAcidosis) {
     workupLines.push(`<p><strong>• Metabolic Acidosis:</strong> ${formatWorkupPlain(acidoWorkup)}</p>`);

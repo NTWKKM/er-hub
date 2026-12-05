@@ -144,6 +144,7 @@ Features:
 - Self-contained local draft auto-saving to `localStorage` key `er-hub-home-med-draft` on change/input events, stored as `{ savedAt, fields }`. Drafts older than 24 h, or in the legacy un-timestamped format, are discarded on load.
 - Synchronization of patient weight input with the ERIG dose weight input field.
 - Auto-calculation of ERIG dose (40 IU/kg, max 3000 IU) and HRIG dose (20 IU/kg, max 1500 IU) from patient weight input.
+- ERIG vials requested come from one rule (`effectiveErigVials`) shared by the copied note, the on-screen field and filled printing: the small-wound option requests 1 vial; clearing it restores the weight-based count.
 - Custom clinical plain-text compiler copying checked prescriptions, patient weight, demographics, and immunizations to the clipboard.
 - @media print support that formats inputs as dotted underlines and checks (✓) inside square boxes on A4 paper prints.
 - Print blank order support that temporarily clears and restores form inputs to print a blank checklist template without losing current session data.
