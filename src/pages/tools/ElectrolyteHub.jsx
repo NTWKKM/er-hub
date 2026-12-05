@@ -622,7 +622,8 @@ export default function ElectrolyteHub() {
                 <p className="u-line">
                   •{' '}
                   <strong>Regular Insulin 10 units IV + D50W 50 mL (25g)</strong>
-                  {' '}over 5 min.
+                  {' '}over 5 min. If pre-treatment glucose &lt; 126 mg/dL (7 mmol/L): follow with{' '}
+                  <strong>10% glucose 50 mL/hr for 5 hr</strong>; capillary glucose at 15, 30, 60, 90, 120 min, then hourly for 6 hr (RCUK 2025).
                   <br />
                   •{' '}
                   <strong>Salbutamol 10-20 mg</strong>

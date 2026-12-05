@@ -666,6 +666,9 @@ export function computeElectrolyteView(f) {
     }
   }
 
+  // RCUK 2025 insulin-glucose safeguard: low pre-treatment glucose needs a follow-on 10% glucose infusion.
+  const kGlu = numOrNull(f.glu);
+  const INSULIN_GLUCOSE_SAFEGUARD = `<br>• ${kGlu !== null && kGlu < 126 ? '<strong style="color:var(--clin-danger);">Pre-treatment glucose ' + kGlu + ' mg/dL (&lt; 126 mg/dL / 7 mmol/L): follow with 10% glucose 50 mL/hr for 5 hr</strong>' : 'If pre-treatment glucose &lt; 126 mg/dL (7 mmol/L): follow with 10% glucose 50 mL/hr for 5 hr'}; capillary glucose at 15, 30, 60, 90 and 120 min, then hourly for 6 hr`;
   if (hypok !== null) {
     if (hypok < 3.5 && (!kInfusion || kInfusion.safety.isBlocked)) {
       ordersList.push(`<tr><td><strong style="color:var(--clin-urgent);">Hypokalemia</strong> (K⁺ ${hypok} mEq/L)</td><td><strong style="color:var(--clin-danger);">KCl NOT ORDERED (infusion settings blocked)</strong><br>${kInfusion ? kInfusion.safety.warnings.join('<br>') : 'Invalid infusion settings'}</td><td>--</td><td>Continuous ECG / Telemetry; K⁺ &amp; Mg²⁺ q4h</td></tr>`);
@@ -673,12 +676,12 @@ export function computeElectrolyteView(f) {
       const kFluidName = K_FLUID_LABELS[kFluidSel] || kFluidSel;
       ordersList.push(`<tr><td><strong style="color:var(--clin-urgent);">Hypokalemia</strong> (K⁺ ${hypok} mEq/L)</td><td>${kFluidName} + KCl ${kInfusion.kclMeqAdded} mEq via <strong>${kRoute.toUpperCase()}</strong> line (Deficit: ${hypokDeficitText})</td><td><strong>${kInfusion.pumpRateMlHr} mL/hr</strong> (${kDeliveryRateText})</td><td>Continuous ECG / Telemetry; K⁺ &amp; Mg²⁺ q4h</td></tr>`);
     } else if (hypok >= 6.5) {
-      ordersList.push(`<tr><td><strong style="color:var(--clin-danger);">Severe Hyperkalemia</strong> (K⁺ ${hypok} mEq/L)</td><td>• <strong>10% Calcium Gluconate 10-20 mL IV</strong> over 2-5 min<br>• <strong>Regular Insulin 10 units IV + D50W 50 mL</strong> over 5 min<br>• <strong>Lokelma 10g PO TID</strong></td><td>Emergency STAT Protocol</td><td>Continuous ECG monitor; Repeat K⁺ in 1-2h</td></tr>`);
+      ordersList.push(`<tr><td><strong style="color:var(--clin-danger);">Severe Hyperkalemia</strong> (K⁺ ${hypok} mEq/L)</td><td>• <strong>10% Calcium Gluconate 10-20 mL IV</strong> over 2-5 min<br>• <strong>Regular Insulin 10 units IV + D50W 50 mL</strong> over 5 min${INSULIN_GLUCOSE_SAFEGUARD}<br>• <strong>Lokelma 10g PO TID</strong></td><td>Emergency STAT Protocol</td><td>Continuous ECG monitor; Repeat K⁺ in 1-2h</td></tr>`);
     } else if (hypok >= 6.0) {
       // RCUK 2025: moderate hyperkalemia (6.0-6.4) gets an insulin-glucose shift whether or not the ECG has changed.
-      ordersList.push(`<tr><td><strong style="color:var(--clin-danger);">Moderate Hyperkalemia</strong> (K⁺ ${hypok} mEq/L)</td><td>• <strong>Obtain 12-lead ECG STAT</strong> (if ECG changes: add 10% Calcium Gluconate 10-20 mL IV)<br>• <strong>Regular Insulin 10 units IV + D50W 50 mL</strong> over 5 min (K⁺ 6.0-6.4, RCUK 2025)<br>• <strong>Lokelma 10g PO TID</strong> / potassium excretion measures; IV KCl contraindicated</td><td>Insulin-glucose shift + ECG</td><td>Continuous ECG monitor; Capillary glucose q1h for 6h; Repeat K⁺ in 1-2h</td></tr>`);
+      ordersList.push(`<tr><td><strong style="color:var(--clin-danger);">Moderate Hyperkalemia</strong> (K⁺ ${hypok} mEq/L)</td><td>• <strong>Obtain 12-lead ECG STAT</strong> (if ECG changes: add 10% Calcium Gluconate 10-20 mL IV)<br>• <strong>Regular Insulin 10 units IV + D50W 50 mL</strong> over 5 min (K⁺ 6.0-6.4, RCUK 2025)${INSULIN_GLUCOSE_SAFEGUARD}<br>• <strong>Lokelma 10g PO TID</strong> / potassium excretion measures; IV KCl contraindicated</td><td>Insulin-glucose shift + ECG</td><td>Continuous ECG monitor; Capillary glucose q1h for 6h; Repeat K⁺ in 1-2h</td></tr>`);
     } else if (hypok >= 5.5) {
-      ordersList.push(`<tr><td><strong style="color:var(--clin-danger);">Moderate Hyperkalemia</strong> (K⁺ ${hypok} mEq/L)</td><td>• <strong>Obtain 12-lead ECG STAT</strong> (if ECG changes: give 10% Calcium Gluconate 10-20 mL IV + Regular Insulin 10U + D50W 50 mL)<br>• <strong>Lokelma 10g PO TID</strong> / potassium excretion measures; IV KCl contraindicated</td><td>ECG-guided STAT Protocol</td><td>Continuous ECG monitor; Repeat K⁺ in 1-2h</td></tr>`);
+      ordersList.push(`<tr><td><strong style="color:var(--clin-danger);">Moderate Hyperkalemia</strong> (K⁺ ${hypok} mEq/L)</td><td>• <strong>Obtain 12-lead ECG STAT</strong> (if ECG changes: give 10% Calcium Gluconate 10-20 mL IV + Regular Insulin 10U + D50W 50 mL)${INSULIN_GLUCOSE_SAFEGUARD}<br>• <strong>Lokelma 10g PO TID</strong> / potassium excretion measures; IV KCl contraindicated</td><td>ECG-guided STAT Protocol</td><td>Continuous ECG monitor; Repeat K⁺ in 1-2h</td></tr>`);
     } else if (hypok >= 5.0) {
       ordersList.push(`<tr><td><strong style="color:var(--clin-urgent);">Mild hyperkalemia</strong> (K⁺ ${hypok} mEq/L, ≥ 5.0)</td><td>IV potassium contraindicated</td><td>--</td><td>Repeat K⁺; review ECG, medications and renal function</td></tr>`);
     } else {
@@ -702,7 +705,7 @@ export function computeElectrolyteView(f) {
       const pSal = ELECTROLYTE_ENGINE.calcSalicylateAlkalinization({ weightKg: weight, formulation: bicarbForm });
       ordersList.push(`<tr><td><strong style="color:var(--clin-neuro);">Metabolic Acidosis</strong> (${acidLabs})</td><td>${[bicarbDecision.summary, ...bicarbDecision.cautions].join('<br>')}<br>${pSal.recipe}</td><td>${pSal.recommendedRateMlHr === null ? ENTER_WEIGHT : `<strong>${pSal.recommendedRateMlHr}</strong>`}</td><td>Urine pH q1-2h, ABG / VBG q2h, Serum K⁺ q2-4h</td></tr>`);
     } else if (indicated && noDeficitOrReached) {
-      ordersList.push(`<tr><td><strong style="color:var(--clin-urgent);">Metabolic Acidosis — REVIEW</strong> (${acidLabs})</td><td>${bicarbDecision.summary}<br><em>${currHco3 === null ? 'Enter serum HCO₃⁻ to calculate deficit: no infusion ordered.' : 'Target reached / calculated replacement is 0 mEq: no infusion ordered.'}</em></td><td>--</td><td>ABG / VBG and Serum HCO₃⁻ recheck</td></tr>`);
+      ordersList.push(`<tr><td><strong style="color:var(--clin-urgent);">Metabolic Acidosis — REVIEW</strong> (${acidLabs})</td><td>${bicarbDecision.summary}<br><em>${currHco3 === null ? 'Enter serum HCO₃⁻ to calculate deficit: no infusion ordered.' : !(weight > 0) ? 'Enter weight to calculate deficit: no infusion ordered.' : 'Target reached / calculated replacement is 0 mEq: no infusion ordered.'}</em></td><td>--</td><td>ABG / VBG and Serum HCO₃⁻ recheck</td></tr>`);
     } else if (indicated) {
       const isDka = etiology === 'dka';
       ordersList.push(`<tr><td><strong style="color:var(--clin-neuro);">Metabolic Acidosis</strong> (${acidLabs})</td><td>${[bicarbDecision.summary, ...bicarbDecision.cautions].join('<br>')}${isDka ? '' : `<br>${bicarbFormBadge}: Isotonic NaHCO₃ in D5W (~150 mEq/L)<br><em>${bicarbHalfText}</em>`}</td><td>${isDka ? 'Over 2 hours' : '<strong>100 - 250 mL/hr</strong> (titrated)'}</td><td>ABG / VBG, Serum K⁺, and Ionized Ca²⁺ q2-4h</td></tr>`);
@@ -748,7 +751,10 @@ export function computeElectrolyteView(f) {
 
   const workupLines = [];
   // Each row prints the workup that matches the direction of the disorder.
-  if (measNa !== null && measNa < 135) {
+  if (measNa !== null && measNa < 135 && isPseudoHyponatremia) {
+    // Hyperglycemic (translocational) shift: no hypotonic / SIADH workup and no fluid restriction.
+    workupLines.push(`<p><strong>• Hyperglycemia-related hyponatremia:</strong> Measured Na⁺ ${measNa}, glucose-corrected Na⁺ ${corrNaHillier} mEq/L — osmotic shift, not hypotonic hyponatremia. Treat the hyperglycemia; no hypotonic workup or fluid restriction.</p>`);
+  } else if (measNa !== null && measNa < 135) {
     workupLines.push(`<p><strong>• Hyponatremia:</strong> ${formatWorkupPlain(naWorkup)}</p>`);
   } else if (measNa !== null && measNa > 145) {
     workupLines.push(`<p><strong>• Hypernatremia:</strong> ${formatWorkupPlain(hyperNaWorkup)}</p>`);
@@ -758,13 +764,17 @@ export function computeElectrolyteView(f) {
   } else if (hypok !== null && hypok >= 5.0) {
     workupLines.push(`<p><strong>• Hyperkalemia:</strong> ${formatWorkupPlain(hyperKWorkup)}</p>`);
   }
-  // Acid-base direction from pH when known, otherwise from HCO₃⁻; a normal panel prints no differential.
-  const acidBaseAlkalosis = ph !== null ? ph > 7.45 : (currHco3 !== null && currHco3 > 28);
-  const acidBaseAcidosis = ph !== null ? ph < 7.35 || (ph <= 7.45 && currHco3 !== null && currHco3 < 22) : (currHco3 !== null && currHco3 < 22);
-  if (acidBaseAlkalosis) {
-    workupLines.push(`<p><strong>• Metabolic Alkalosis:</strong> ${formatWorkupPlain(alkaloWorkup)}</p>`);
-  } else if (acidBaseAcidosis) {
+  // A metabolic disorder needs an abnormal HCO₃⁻ that is not opposed by the pH; pH alone cannot tell
+  // metabolic from respiratory, so an abnormal pH without that gets an undifferentiated line instead.
+  const pco2Entered = numOrNull(f.pco2);
+  const metabolicAcidosis = currHco3 !== null && currHco3 < 22 && !(ph !== null && ph > 7.45);
+  const metabolicAlkalosis = currHco3 !== null && currHco3 > 28 && !(ph !== null && ph < 7.35);
+  if (metabolicAcidosis) {
     workupLines.push(`<p><strong>• Metabolic Acidosis:</strong> ${formatWorkupPlain(acidoWorkup)}</p>`);
+  } else if (metabolicAlkalosis) {
+    workupLines.push(`<p><strong>• Metabolic Alkalosis:</strong> ${formatWorkupPlain(alkaloWorkup)}</p>`);
+  } else if (ph !== null && (ph < 7.35 || ph > 7.45)) {
+    workupLines.push(`<p><strong>• Acid-Base Disorder (undifferentiated):</strong> pH ${ph}, pCO₂ ${pco2Entered === null ? '--' : pco2Entered} mmHg, HCO₃⁻ ${currHco3 === null ? '--' : currHco3} mEq/L — no metabolic component established from HCO₃⁻; assess a respiratory cause (pCO₂) before a metabolic workup.</p>`);
   }
   if (ica !== null || totCa !== null) {
     workupLines.push(`<p><strong>• Calcium Disorder:</strong> ${formatWorkupPlain(caWorkup)}</p>`);

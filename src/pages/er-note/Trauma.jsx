@@ -21,8 +21,8 @@ function computeTraumaScores(form, syncDisabilityBand = false, clearIntubatedBan
       const isDirty = wound.value === 'dirty / major';
       const doses = hist.value;
       if (doses === '≥3 doses, last <5 yr') tetPlan = 'No Td/TIG needed';
-      else if (doses === '≥3 doses, last 5–10 yr') tetPlan = isDirty ? 'Td/Tdap booster only' : 'No Td/TIG needed';
-      else if (doses === '≥3 doses, last >10 yr') tetPlan = 'Td/Tdap booster only';
+      else if (doses === '≥3 doses, last 5–<10 yr') tetPlan = isDirty ? 'Td/Tdap booster only' : 'No Td/TIG needed';
+      else if (doses === '≥3 doses, last ≥10 yr') tetPlan = 'Td/Tdap booster only';
       else if (doses === '<3 doses or unknown') tetPlan = isDirty ? 'Td/Tdap + TIG 250 U IM' : 'Td/Tdap booster only';
       else tetPlan = 'Review tetanus history';
       tetCopy = 'Tetanus prophylaxis: ' + tetPlan;
@@ -31,6 +31,10 @@ function computeTraumaScores(form, syncDisabilityBand = false, clearIntubatedBan
     const e = form.querySelector('input[name="gcs-e"]:checked');
     const v = form.querySelector('input[name="gcs-v"]:checked');
     const m = form.querySelector('input[name="gcs-m"]:checked');
+    // V = T: no band applies to E+M, complete or not, so clear it before the completeness check.
+    if (v && v.value === 'T' && (syncDisabilityBand || clearIntubatedBand)) {
+      form.querySelectorAll('input[name="trauma-d"]').forEach((r) => { r.checked = false; });
+    }
     if (e || v || m) {
       const parts = [];
       if (e) parts.push('E' + e.value);
@@ -43,8 +47,6 @@ function computeTraumaScores(form, syncDisabilityBand = false, clearIntubatedBan
         const emTotal = parseInt(e.value, 10) + parseInt(m.value, 10);
         gcsText = `${parts.join(' ')} (${emTotal}T)`;
         gcsCopy = `GCS: ${gcsText} (intubated)`;
-        // E+M is not a full GCS: no band applies, so clear any band set from an earlier numeric V.
-        if (syncDisabilityBand || clearIntubatedBand) form.querySelectorAll('input[name="trauma-d"]').forEach((r) => { r.checked = false; });
       } else {
         const total = parseInt(e.value, 10) + parseInt(v.value, 10) + parseInt(m.value, 10);
         gcsText = parts.join(' ') + ' = ' + total;
@@ -540,13 +542,13 @@ export default function Trauma() {
                 </label>
                 {' '}
                 <label>
-                  <input type="radio" name="tet-history" value="≥3 doses, last 5–10 yr" />
-                  {' '}≥3 doses, last 5–10 yr
+                  <input type="radio" name="tet-history" value="≥3 doses, last 5–<10 yr" />
+                  {' '}{"≥3 doses, last 5–<10 yr"}
                 </label>
                 {' '}
                 <label>
-                  <input type="radio" name="tet-history" value="≥3 doses, last >10 yr" />
-                  {' '}{"≥3 doses, last >10 yr"}
+                  <input type="radio" name="tet-history" value="≥3 doses, last ≥10 yr" />
+                  {' '}{"≥3 doses, last ≥10 yr"}
                 </label>
                 {' '}
                 <label>

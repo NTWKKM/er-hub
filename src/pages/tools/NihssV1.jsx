@@ -286,16 +286,19 @@ export default function NihssV1() {
                     <div>0 = ไม่มี (No ataxia)</div>
                     <div>1 = พบในแขนหรือขาข้างเดียว</div>
                     <div>2 = พบทั้งสองข้าง (Two limbs)</div>
-                    <div>X = ประเมินไม่ได้ (ตัดแขนขา/ข้อติดแข็ง joint fusion) — ระบุเหตุผล</div>
+                    <div>X = ประเมินไม่ได้ (ตัดแขนขา/ข้อติดแข็ง joint fusion) — ระบุเหตุผลในช่องใต้คะแนน</div>
                   </td>
                   <td>
                     <input aria-label="NIHSS 7. การเสียการประสานงานของแขนขา Limb Ataxia — score, assessment 1" className="cell" data-key="7-1" value={cell('7-1')} onChange={onCell('7-1')} onBlur={onBlurClamp('7-1')} />
+                    <input aria-label="NIHSS 7. Limb Ataxia — reason if untestable (X), assessment 1" className="x-reason" placeholder="เหตุผลถ้า X" style={{ width: "100%", fontSize: "10px", marginTop: "2px" }} value={cell('7-reason-1')} onChange={onCell('7-reason-1')} />
                   </td>
                   <td>
                     <input aria-label="NIHSS 7. การเสียการประสานงานของแขนขา Limb Ataxia — score, assessment 2" className="cell" data-key="7-2" value={cell('7-2')} onChange={onCell('7-2')} onBlur={onBlurClamp('7-2')} />
+                    <input aria-label="NIHSS 7. Limb Ataxia — reason if untestable (X), assessment 2" className="x-reason" placeholder="เหตุผลถ้า X" style={{ width: "100%", fontSize: "10px", marginTop: "2px" }} value={cell('7-reason-2')} onChange={onCell('7-reason-2')} />
                   </td>
                   <td>
                     <input aria-label="NIHSS 7. การเสียการประสานงานของแขนขา Limb Ataxia — score, assessment 3" className="cell" data-key="7-3" value={cell('7-3')} onChange={onCell('7-3')} onBlur={onBlurClamp('7-3')} />
+                    <input aria-label="NIHSS 7. Limb Ataxia — reason if untestable (X), assessment 3" className="x-reason" placeholder="เหตุผลถ้า X" style={{ width: "100%", fontSize: "10px", marginTop: "2px" }} value={cell('7-reason-3')} onChange={onCell('7-reason-3')} />
                   </td>
                 </tr>
                 <tr>

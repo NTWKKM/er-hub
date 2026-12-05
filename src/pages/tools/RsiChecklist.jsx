@@ -92,13 +92,13 @@ export function rsiView(f) {
   const inches = height / 2.54;
   const devine = f.sex === 'M' ? 50 + 2.3 * (inches - 60) : 45.5 + 2.3 * (inches - 60);
   // Tidal volume goes by predicted body weight, never actual weight (except an infant, ventilated by its weight).
-  // Child ≥ 1 yr: Traub-Kichen below 152 cm (2.396 × e^(0.01863 × height)), Devine from 152 cm.
+  // Every child ≥ 1 yr keeps one pediatric method, Traub-Kichen (2.396 × e^(0.01863 × height)), at any height:
+  // switching to the adult Devine formula at 152 cm would make the weight jump (~41 → ~50 kg at the boundary).
   let ibw;
   let weightLabel = 'Ideal Body Weight (IBW)';
   if (!isPediatric) ibw = devine;
   else if (age < 1) { ibw = weight; weightLabel = 'Weight used (infant: actual weight)'; }
-  else if (height < 152) { ibw = 2.396 * Math.exp(0.01863 * height); weightLabel = 'Predicted body weight (Traub-Kichen, by height)'; }
-  else { ibw = devine; weightLabel = 'Predicted body weight (Devine, by height)'; }
+  else { ibw = 2.396 * Math.exp(0.01863 * height); weightLabel = 'Predicted body weight (Traub-Kichen, by height)'; }
   // Devine reaches <= 0 kg at ~97 cm (M) / ~102 cm (F): an IBW under 1 kg is a height error.
   if (!(ibw >= 1) && !(isPediatric && age < 1)) {
     return { eq, vent: <em>IBW คำนวณไม่ได้จากส่วนสูง {height} cm กรุณาตรวจสอบส่วนสูง</em>, ...drugs(f, weight) };

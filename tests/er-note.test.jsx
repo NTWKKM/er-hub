@@ -127,7 +127,7 @@ describe('ER NOTE templates', () => {
     pick(w, 'tet-wound', 'dirty / major');
     pick(w, 'tet-history', '≥3 doses, last <5 yr');
     assert.match(box(), /LOW.*None/);
-    pick(w, 'tet-history', '≥3 doses, last 5–10 yr');
+    pick(w, 'tet-history', '≥3 doses, last 5–<10 yr');
     assert.match(box(), /MEDIUM.*Booster/);
     pick(w, 'tet-history', '<3 doses or unknown');
     assert.match(box(), /HIGH.*Td\+TIG/);
@@ -135,7 +135,7 @@ describe('ER NOTE templates', () => {
   test('trauma: no TIG after 3 doses, GCS needs all parts, 15 is not 13-14, and the band is saved', async () => {
     const w = await load('tools/er-note/trauma.html');
     pick(w, 'tet-wound', 'dirty / major');
-    pick(w, 'tet-history', '≥3 doses, last 5–10 yr');
+    pick(w, 'tet-history', '≥3 doses, last 5–<10 yr');
     assert.equal(text(w, 'tet-plan'), 'Td/Tdap booster only');
     const band = (x) => x.document.querySelector('input[name="trauma-d"]:checked')?.value;
     pick(w, 'gcs-e', '4');

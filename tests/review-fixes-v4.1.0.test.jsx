@@ -6,7 +6,7 @@ import { describe, test, afterAll } from 'vitest';
 import assert from 'node:assert/strict';
 import { act } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { load, unload, $, text, set, setAll, pick, click, flush } from './helpers/page.jsx';
+import { load, unload, $, text, set, setAll, setValue, pick, click, flush } from './helpers/page.jsx';
 import { ABX_ENGINE } from '../src/engines/abx-engine.js';
 import { ELECTROLYTE_ENGINE } from '../src/engines/electrolyte-engine.js';
 import { EMERGENCY_DRUG_DATA } from '../src/engines/drug-data.js';
@@ -17,7 +17,7 @@ import { applyHrigUnit, applyWeight, compileHomeMedNote, hrigVolumeMl, readDraft
 import { computeTB } from '../src/pages/tools/tbCalculatorModel.js';
 import { evalNEWS2 } from '../src/pages/tools/scoreHubModel.js';
 import { NSTEMI_ANTICOAG } from '../src/engines/nstemi-anticoag.js';
-import { computeBurnView, INITIAL_INHAL, INITIAL_HBO } from '../src/pages/tools/burnManagerModel.js';
+import { computeBurnView, buildBurnEmrNote, INITIAL_INHAL, INITIAL_HBO } from '../src/pages/tools/burnManagerModel.js';
 
 afterAll(unload);
 const call = (fn) => act(() => { fn(); });
@@ -141,8 +141,8 @@ describe('ER NOTE', () => {
     set(w, 'trauma-other', 'edit elsewhere'); // saves the draft
     const saved = () => JSON.parse(w.localStorage.getItem('ernote-draft-trauma-d_leg_1'));
     assert.equal(saved()['tet-history'], '≥3 doses, last ≤10 yr');
-    pick(w, 'tet-history', '≥3 doses, last >10 yr');
-    assert.equal(saved()['tet-history'], '≥3 doses, last >10 yr');
+    pick(w, 'tet-history', '≥3 doses, last ≥10 yr');
+    assert.equal(saved()['tet-history'], '≥3 doses, last ≥10 yr');
     assert.equal(text(w, 'tet-plan'), 'Td/Tdap booster only');
   });
 });
@@ -150,6 +150,9 @@ describe('ER NOTE', () => {
 describe('Orders', () => {
   test('anaphylaxis: age bands for chlorpheniramine/hydrocortisone/salbutamol, CDC < 40 kg for famotidine/dexamethasone/glucagon', () => {
     assert.match(adjunctDoses(12, 45).h1, /Chlorpheniramine 5 mg/); // RCUK: adult means more than 12 years
+    const adult30 = adjunctDoses(45, 30); // an adult is never prepubertal: adult doses at any weight
+    assert.match(adult30.h2, /Famotidine 20 mg/);
+    assert.match(adult30.glucagon, /^1-5 mg/);
     const teen30 = adjunctDoses(13, 30); // a 13-year-old of 30 kg: adult age-band doses, child weight-based doses
     assert.equal(teen30.h1, 'Chlorpheniramine 10 mg IV');
     assert.match(teen30.steroid, /^Hydrocortisone 200 mg IV หรือ Dexamethasone 8 mg IV \(0\.6 mg\/kg\)/);
@@ -290,14 +293,17 @@ describe('CodeRabbit CLI follow-up', () => {
     assert.equal(ABX_ENGINE.calculateDose('cephalexin', { crcl: 7 }).interval, 'q24h');
     assert.equal(ABX_ENGINE.calculateDose('cephalexin', { crcl: 2 }).interval, 'q48-60h');
   });
-  test('NSTEMI enoxaparin: a standard syringe and a custom volume are never both printed', () => {
+  test('NSTEMI enoxaparin: a standard syringe only when it holds exactly the dose; otherwise one custom volume', () => {
     const html = (weight) => NSTEMI_ANTICOAG.printHTML({ choice: 'enox', weight, egfr: 90, freq: 'q12h' });
-    const at651 = html(65.1); // 65 mg → standard 0.6 mL syringe, no custom note
-    assert.match(at651, /☑ 0\.6 ml/);
-    assert.doesNotMatch(at651, /สั่งตามน้ำหนักจริง/);
-    const at80 = html(80); // 80 mg → custom only
-    assert.match(at80, /สั่งตามน้ำหนักจริง: 80 mg/);
-    assert.doesNotMatch(at80, /☑ 0\.[46] ml/);
+    const at60 = html(60);
+    assert.match(at60, /☑ 0\.6 ml/);
+    assert.doesNotMatch(at60, /สั่งตามน้ำหนักจริง/);
+    assert.match(html(40), /☑ 0\.4 ml/);
+    for (const [w, mg] of [[50, 50], [65.1, 65], [80, 80]]) {
+      const h = html(w);
+      assert.match(h, new RegExp(`สั่งตามน้ำหนักจริง: ${mg} mg`), String(w));
+      assert.doesNotMatch(h, /☑ 0\.[46] ml/, String(w));
+    }
   });
   test('burn: a zero or out-of-range current rate gives no titration advice; blank uses the formula', () => {
     const base = { age: '35', weight: '70', elapsed: '1', prehospital: '0', mechanism: 'thermal', pigmenturia: false, directTbsa: '20', isDirectMode: true,
@@ -351,5 +357,91 @@ describe('CodeRabbit CLI follow-up', () => {
     assert.match(text(t, 'gcs-total'), /2T/);
     const n = await load('tools/er-note/trauma.html', { storage: seed({ 'gcs-e': '4', 'gcs-v': '4', 'gcs-m': '6', 'trauma-d': 'GCS 13–14' }), search: '?draft=d_gcs_1' });
     assert.equal(band(n), 'GCS 13–14');
+  });
+  test('cephalexin CrCl 30-59 never exceeds 1 g/day', () => {
+    for (const c of [35, 45, 55]) {
+      const d = ABX_ENGINE.calculateDose('cephalexin', { crcl: c });
+      assert.equal(d.recommendedDose, '500mg', String(c));
+      assert.equal(d.interval, 'q12h', String(c));
+      assert.match(d.adjustments, /max 1 g\/day/, String(c));
+    }
+    assert.equal(ABX_ENGINE.calculateDose('cephalexin', { crcl: 80 }).interval, 'q6-12h');
+  });
+  test('insulin orders carry the RCUK glucose safeguard, flagged when pre-treatment glucose is low', async () => {
+    const w = await load('tools/electrolyte-hub.html');
+    setAll(w, { 'fs-k': 6.2, 'fs-glu': 100 });
+    click($(w, 'btn-print'));
+    assert.match(text(w, 'print-orders-body'), /Pre-treatment glucose 100 mg\/dL .*10% glucose 50 mL\/hr for 5 hr/);
+    set(w, 'fs-glu', 180);
+    click($(w, 'btn-print'));
+    assert.match(text(w, 'print-orders-body'), /If pre-treatment glucose < 126 mg\/dL/);
+  });
+  test('electrolyte workup: hyperglycemic shift, pH-only change and missing weight are reported as such', async () => {
+    const w = await load('tools/electrolyte-hub.html');
+    setAll(w, { 'fs-na': 130, 'fs-glu': 500 });
+    let sum = text(w, 'print-workup-summary');
+    assert.match(sum, /Hyperglycemia-related hyponatremia/);
+    assert.doesNotMatch(sum, /SIADH|Fluid restriction \(/);
+    const r = await load('tools/electrolyte-hub.html');
+    setAll(r, { 'fs-ph': 7.5, 'fs-hco3': 23, 'fs-pco2': 30 });
+    sum = text(r, 'print-workup-summary');
+    assert.match(sum, /Acid-Base Disorder \(undifferentiated\)/);
+    assert.doesNotMatch(sum, /Metabolic Alkalosis:/);
+    const b = await load('tools/electrolyte-hub.html');
+    setAll(b, { 'fs-ph': 7.1, 'fs-hco3': 10, 'acid-etiology': 'lactic_sepsis' }); // indicated, but no weight
+    click($(b, 'btn-print'));
+    const rows = text(b, 'print-orders-body');
+    assert.match(rows, /REVIEW.*Enter weight to calculate deficit/);
+    assert.doesNotMatch(rows, /Target reached/);
+  });
+  test('trauma: V = T clears the band even before E and M are complete', async () => {
+    const w = await load('tools/er-note/trauma.html');
+    const band = () => w.document.querySelector('input[name="trauma-d"]:checked')?.value;
+    pick(w, 'trauma-d', 'GCS ≤8');
+    pick(w, 'gcs-e', '4');
+    pick(w, 'gcs-v', 'T');
+    assert.equal(band(), undefined);
+    assert.match(text(w, 'gcs-total'), /incomplete/);
+  });
+  test('tetanus: exactly 10 years falls in the ≥10 yr booster band; an old "> 10 yr" answer converts', async () => {
+    const w = await load('tools/er-note/trauma.html');
+    pick(w, 'tet-wound', 'clean minor');
+    pick(w, 'tet-history', '≥3 doses, last ≥10 yr');
+    assert.equal(text(w, 'tet-plan'), 'Td/Tdap booster only');
+    pick(w, 'tet-history', '≥3 doses, last 5–<10 yr');
+    assert.equal(text(w, 'tet-plan'), 'No Td/TIG needed');
+    const storage = {
+      'ernote-registry': JSON.stringify({ version: 2, drafts: [{ id: 'd_tet_2', template: 'mammalian-bite', hn: '9', cc: '', updatedAt: Date.now() }] }),
+      'ernote-draft-mammalian-bite-d_tet_2': JSON.stringify({ 'tet-wound': 'clean minor', 'tet-history': '≥3 doses, last >10 yr' }),
+    };
+    const b = await load('tools/er-note/mammalian-bite.html', { storage, search: '?draft=d_tet_2' });
+    assert.equal(b.document.querySelector('input[name="tet-history"]:checked')?.value, '≥3 doses, last ≥10 yr');
+  });
+  test('NIHSS: "." entries never total NaN; item 7 has a reason field per assessment', async () => {
+    const w = await load('tools/nihss.html');
+    setValue(w.document.querySelector('[data-key="1a-1"]'), '.5');
+    assert.doesNotMatch(w.document.body.textContent, /NaN/);
+    assert.equal(w.document.querySelectorAll('.x-reason').length, 3);
+  });
+  test('RSI: one pediatric PBW method across 152 cm (no jump at the boundary)', () => {
+    const base = { sex: 'M', induction: 'Ketamine', paralytic: 'Rocuronium', weight: '45', age: '13' };
+    const kg = (h) => parseFloat(renderToStaticMarkup(rsiView({ ...base, height: h }).vent).replace(/<!-- -->/g, '').match(/([\d.]+) kg/)[1]);
+    assert.ok(Math.abs(kg('152') - kg('151.9')) < 0.2);
+    assert.match(renderToStaticMarkup(rsiView({ ...base, height: '160' }).vent), /Traub-Kichen/);
+  });
+  test('burn EMR note carries the current rate and the active titration plan', () => {
+    const s = { age: '35', weight: '70', elapsed: '1', prehospital: '0', mechanism: 'thermal', pigmenturia: false, directTbsa: '20', isDirectMode: true,
+      measuredUo: '20', currentRate: '400', hypotensive: false, bolusMlKg: 20, cohb: '0', pregnant: false, coO2: 'nrb_100', lactate: '', paintedRegions: {},
+      inhal: INITIAL_INHAL, hboManual: INITIAL_HBO, abaManual: {} };
+    const note = buildBurnEmrNote(s, computeBurnView(s), 'Thermal');
+    assert.match(note, /Current Infusion Rate: 400 mL\/hr/);
+    assert.match(note, /Active Titration Plan: .*480 mL\/hr/);
+    assert.doesNotMatch(note, /<[a-z]/);
+  });
+  test('HN inputs on antivenom and NSTEMI V1/V2 expose aria-required', async () => {
+    for (const page of ['orders/antivenom.html', 'orders/nstemi.html', 'orders/nstemi-v2.html']) {
+      const w = await load(page);
+      assert.equal($(w, 'hn').getAttribute('aria-required'), 'true', page);
+    }
   });
 });

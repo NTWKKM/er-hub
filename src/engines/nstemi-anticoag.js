@@ -57,10 +57,11 @@ const NSTEMI_ANTICOAG = {
             const enoxDose = enox.dose || 0;
 
             const chkEnox = chk('enox');
-            // One predicate: a dose in the 35-65 mg band ticks a standard syringe, any other dose is a custom volume.
-            const standardDose = weight > 0 && enoxDose >= 35 && enoxDose <= 65;
-            const chk40 = (choice === 'enox' && standardDose && enoxDose < 50) ? '☑' : '☐';
-            const chk60 = (choice === 'enox' && standardDose && enoxDose >= 50) ? '☑' : '☐';
+            // A standard syringe is ticked only when it holds exactly the calculated dose (0.4 mL = 40 mg,
+            // 0.6 mL = 60 mg); every other dose prints its own volume, so one order never carries two doses.
+            const standardDose = weight > 0 && (enoxDose === 40 || enoxDose === 60);
+            const chk40 = (choice === 'enox' && standardDose && enoxDose === 40) ? '☑' : '☐';
+            const chk60 = (choice === 'enox' && standardDose && enoxDose === 60) ? '☑' : '☐';
             const customSyringeNote = (choice === 'enox' && weight > 0 && !standardDose)
                 ? ` <span style="color:var(--clin-danger);font-weight:bold;">(สั่งตามน้ำหนักจริง: ${enoxDose} mg = ${(enoxDose / 100).toFixed(2)} mL)</span>`
                 : '';

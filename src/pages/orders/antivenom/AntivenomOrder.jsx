@@ -260,7 +260,7 @@ export function AntivenomOrder({ v2 }) {
               <div className="patient-fields">
                 <div className="patient-field">
                   <label htmlFor="hn">HN:</label>{' '}
-                  <input type="text" id="hn" className={fieldClass(v.errors, 'hn')} placeholder="HN" value={f.hn} onChange={set('hn')} />
+                  <input type="text" id="hn" className={fieldClass(v.errors, 'hn')} placeholder="HN" aria-required="true" value={f.hn} onChange={set('hn')} />
                   <FieldError message={v.errors.hn} />
                 </div>
                 <div className="patient-field">

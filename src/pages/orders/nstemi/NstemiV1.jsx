@@ -194,7 +194,7 @@ export default function NstemiV1() {
                     <div className="patient-field">
                       <label htmlFor="hn">HN:</label>
                       {' '}
-                      <input type="text" id="hn" placeholder="HN" value={f.hn} onChange={set('hn')} className={fieldClass(v.errors, 'hn')} />
+                      <input type="text" id="hn" placeholder="HN" aria-required="true" value={f.hn} onChange={set('hn')} className={fieldClass(v.errors, 'hn')} />
       <FieldError message={v.errors['hn']} />
                     </div>
                     <div className="patient-field">

@@ -172,6 +172,13 @@ export function computeBurnView(s) {
     titrationDescHtml = `${titration.bolusAdvice} | อัตราสารน้ำที่แนะนำ: ${titration.suggestedRate} mL/hr (ช่วงปรับ ${titration.adjustedRateMin}-${titration.adjustedRateMax} mL/hr)`;
   }
 
+  // The active titration plan in plain text, for the EMR note (formula estimates are reported separately there).
+  const plain = (h) => String(h).replace(/<br\s*\/?>/g, '; ').replace(/<[^>]+>/g, '').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim();
+  const titrationPlain = `${plain(titrationTitleHtml)} — ${plain(titrationDescHtml)}`;
+  const currentRateText = currentRateNum === null
+    ? 'not entered (titration from formula baseline)'
+    : currentRateInvalid ? `${rateRaw} mL/hr — invalid, no titration advice` : `${currentRateNum} mL/hr`;
+
   // 5. Inhalation Injury Triage
   const isLargeTbsa = resuscitativeTbsa > 40;
   const inhalChecklist = {
@@ -291,7 +298,7 @@ export function computeBurnView(s) {
     lblFirst8hTarget: isHypo ? 'ยอด 8 ชม. แรก (รวม Bolus)' : 'ยอด 8 ชม. แรก (50%)',
     lblFirst8hRate,
     timeRemainingHtml, parklandTimeHtml,
-    targetUoText, titrationClass, titrationTitleHtml, titrationDescHtml,
+    targetUoText, titrationClass, titrationTitleHtml, titrationDescHtml, titrationPlain, currentRateText,
     isLargeTbsa, inhalStyle, inhalTitleHtml, inhalDescHtml, inhalTitlePlain,
     hboThresholdLabel: isPreg ? 'เกณฑ์ COHb ≥15% (หญิงตั้งครรภ์)' : 'เกณฑ์ COHb ≥25%',
     meetsCohbThresh, coClearance, coBadge, coResultHtml,
@@ -323,6 +330,8 @@ export function buildBurnEmrNote(s, v, mechLabel) {
       - 1st 8h / Catch-up Infusion Rate: ${v.parklandFirst8hRate}
       - Next 16h Infusion Rate: ${v.parklandNext16hRate}${pedsMaintenanceNote}
     * Target Urine Output: ${v.targetUoText}
+    * Current Infusion Rate: ${v.currentRateText}
+    * Active Titration Plan: ${v.titrationPlain}
   - Toxicology & Airway:
     * Inhalation Risk: ${v.inhalTitlePlain}
     * Carbon Monoxide: COHb ${s.cohb}% (${v.coBadge.text}) | Est. 100% O2 Clearance Time: ${v.coClearance}

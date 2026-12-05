@@ -399,6 +399,9 @@ export function useErNote(template, formRef, onRefresh) {
     if (draftParam) {
       try {
         const d = JSON.parse(localStorage.getItem(draftKey(template, draftParam)) || '{}');
+        // Tetanus history "> 10 yr" became "≥ 10 yr" (CDC: booster at 10 years or more): the old answer is
+        // inside the new band, so it converts. The old "5–10 yr" may mean exactly 10 yr and is kept for review.
+        if (d['tet-history'] === '≥3 doses, last >10 yr') d['tet-history'] = '≥3 doses, last ≥10 yr';
         // sepsis-onset → narr-sepsis-hpi-free (older sepsis drafts)
         if (template === 'sepsis' && d['sepsis-onset'] && !d['narr-sepsis-hpi-free']) {
           d['narr-sepsis-hpi-free'] = d['sepsis-onset'];

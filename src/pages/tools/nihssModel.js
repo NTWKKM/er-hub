@@ -18,8 +18,9 @@ export function nihssTotals(cells, { strict }) {
     NIHSS_ITEMS.forEach((k) => {
       const v = String(cells[`${k}-${col}`] || '').trim();
       if (!strict) {
-        if (v !== '' && !Number.isNaN(Number(v))) {
-          const n = Math.max(0, Math.min(NIHSS_MAX[k] ?? 4, parseInt(v, 10)));
+        const num = Number(v);
+        if (v !== '' && Number.isFinite(num)) { // one parser: '.5' is 0.5, never NaN from parseInt
+          const n = Math.max(0, Math.min(NIHSS_MAX[k] ?? 4, Math.trunc(num)));
           sum += n;
           any = true;
         }

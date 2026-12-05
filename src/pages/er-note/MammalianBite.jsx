@@ -36,11 +36,11 @@ function computeBiteScores(form) {
     const isDirty = wound === 'dirty / major';
     if (doses === '≥3 doses, last <5 yr') {
       tetanus = { plan: 'No Td/TIG needed', copy: 'Tetanus prophylaxis: No Td/TIG needed', risk: 'low', short: 'None' };
-    } else if (doses === '≥3 doses, last 5–10 yr') {
+    } else if (doses === '≥3 doses, last 5–<10 yr') {
       tetanus = isDirty
         ? { plan: 'Td/Tdap booster only', copy: 'Tetanus prophylaxis: Td/Tdap booster only', risk: 'medium', short: 'Booster' }
         : { plan: 'No Td/TIG needed', copy: 'Tetanus prophylaxis: No Td/TIG needed', risk: 'low', short: 'None' };
-    } else if (doses === '≥3 doses, last >10 yr') {
+    } else if (doses === '≥3 doses, last ≥10 yr') {
       tetanus = { plan: 'Td/Tdap booster only', copy: 'Tetanus prophylaxis: Td/Tdap booster only', risk: 'medium', short: 'Booster' };
     } else if (doses === '<3 doses or unknown') {
       tetanus = isDirty
@@ -530,13 +530,13 @@ export default function MammalianBite() {
                 </label>
                 {' '}
                 <label className="btn-tile">
-                  <input type="radio" name="tet-history" value="≥3 doses, last 5–10 yr" />
-                  <span className="tile-label">≥3 doses, last 5–10 yr</span>
+                  <input type="radio" name="tet-history" value="≥3 doses, last 5–<10 yr" />
+                  <span className="tile-label">{"≥3 doses, last 5–<10 yr"}</span>
                 </label>
                 {' '}
                 <label className="btn-tile">
-                  <input type="radio" name="tet-history" value="≥3 doses, last >10 yr" />
-                  <span className="tile-label">{"≥3 doses, last >10 yr"}</span>
+                  <input type="radio" name="tet-history" value="≥3 doses, last ≥10 yr" />
+                  <span className="tile-label">{"≥3 doses, last ≥10 yr"}</span>
                 </label>
                 {' '}
                 <label className="btn-tile">

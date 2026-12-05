@@ -950,8 +950,10 @@ const ABX_ENGINE = {
             route: 'PO',
             stdDose: '500mg PO q6-12h',
             renalTiers: {
-                crcl_gt_50: { dose: '500mg', freq: 'q6-12h', infusion: 'PO', notes: 'UTI: 500mg q12h; SSTI: 500mg q6h' },
-                crcl_30_50: { dose: '500mg', freq: 'q8-12h', infusion: 'PO', notes: 'Renal adjustment' },
+                // Product label: CrCl 30-59 → max 1 g/day (cephalexin only; the shared tier boundaries are unchanged).
+                crcl_gt_50: { dose: '500mg', freq: 'q6-12h', infusion: 'PO', notes: 'UTI: 500mg q12h; SSTI: 500mg q6h; CrCl 50-59: max 1 g/day (500mg q12h)',
+                    subBands: [{ min: 50, max: 60, dose: '500mg', freq: 'q12h', notes: 'CrCl 50-59 mL/min: max 1 g/day' }] },
+                crcl_30_50: { dose: '500mg', freq: 'q12h', infusion: 'PO', notes: 'CrCl 30-59: max 1 g/day' },
                 // Cephalexin splits this tier at 15 mL/min (cephalexin only: the shared getRenalTier boundary is unchanged).
                 crcl_10_29: { dose: '250mg', freq: 'q8-12h (CrCl 15-29, max 750 mg/day) / q24h (CrCl 10-14)', infusion: 'PO', notes: 'CrCl 15-29: 250mg q8-12h, max 750 mg/day; CrCl 10-14: 250mg q24h',
                     subBands: [
