@@ -114,7 +114,7 @@ export default function HomeMedication() {
                     {' '}
                     <input type="checkbox" id="home-med-has-underlying" {...chk('home-med-has-underlying')} />
                     {' '}โรคประจำตัว : PU, ตับ, หัวใจ, Stroke{' '}
-                    <span style={{ fontSize: "11px", color: "var(--muted)", fontWeight: "normal" }}>(เลี่ยง NSAIDs)</span>
+                    <span style={{ fontSize: "var(--hm-fs-11, 11px)", color: "var(--muted)", fontWeight: "normal" }}>(เลี่ยง NSAIDs)</span>
                     {' '}
                   </label>
                 </div>
@@ -139,7 +139,7 @@ export default function HomeMedication() {
                   {' '}
                   <span style={{ display: "inline-flex", alignItems: "center", gap: "6px", marginLeft: "auto" }}>
                     {' '}BW{' '}
-                    <input aria-label="Body weight (kg)" type="text" id="home-med-weight" placeholder="น้ำหนัก" style={{ width: "60px", textAlign: "center" }} {...weightInput} />
+                    <input aria-label="Body weight (kg)" type="text" id="home-med-weight" placeholder="น้ำหนัก" style={{ width: "var(--hm-bw-w, 60px)", textAlign: "center" }} {...weightInput} />
                     {' '}kg{' '}
                   </span>
                 </div>
@@ -149,14 +149,14 @@ export default function HomeMedication() {
               <thead>
                 <tr className="header-row">
                   <th style={{ width: "4%" }}></th>
-                  <th style={{ width: "48%", fontSize: "13.5px", padding: "4px" }}>Adult</th>
-                  <th style={{ width: "48%", fontSize: "13.5px", padding: "4px" }}>Pediatric</th>
+                  <th style={{ width: "48%", fontSize: "var(--hm-fs-13-5, 13.5px)", padding: "4px" }}>Adult</th>
+                  <th style={{ width: "48%", fontSize: "var(--hm-fs-13-5, 13.5px)", padding: "4px" }}>Pediatric</th>
                 </tr>
               </thead>
               <tbody>
                 {/* สัตว์/คนกัด */}
                 <tr>
-                  <td className="side-header" style={{ fontSize: "11px", width: "4%" }}>
+                  <td className="side-header" style={{ fontSize: "var(--hm-fs-11, 11px)", width: "4%" }}>
                     <div style={{ writingMode: "vertical-rl", transform: "rotate(180deg)", fontWeight: "bold", letterSpacing: "2px" }}>สัตว์/คนกัด</div>
                   </td>
                   <td>
@@ -170,7 +170,7 @@ export default function HomeMedication() {
                         <span style={{ marginLeft: "10px" }}>15 cap</span>
                       </div>
                     </div>
-                    <div style={{ paddingLeft: "20px", fontSize: "11px", color: "var(--muted)", marginBottom: "6px" }}>(บาดแผลสุนัขกัดทั่วไป)</div>
+                    <div style={{ paddingLeft: "20px", fontSize: "var(--hm-fs-11, 11px)", color: "var(--muted)", marginBottom: "6px" }}>(บาดแผลสุนัขกัดทั่วไป)</div>
                     <div style={{ marginBottom: "2px" }}>
                       <label>
                         <input type="checkbox" id="home-med-coamox-1g" {...chk('home-med-coamox-1g')} />
@@ -181,8 +181,8 @@ export default function HomeMedication() {
                         <span style={{ marginLeft: "10px" }}>10 tab</span>
                       </div>
                     </div>
-                    <div style={{ paddingLeft: "20px", fontSize: "11px", color: "var(--muted)", marginBottom: "8px" }}>(สุนัขกัดที่มือ, แผลลึกหรือแผลฉีกขาด, แมวกัด, คนกัด)</div>
-                    <div style={{ fontWeight: "bold", textDecoration: "underline", marginBottom: "4px", fontSize: "11.5px" }}>แพ้ penicillins</div>
+                    <div style={{ paddingLeft: "20px", fontSize: "var(--hm-fs-11, 11px)", color: "var(--muted)", marginBottom: "8px" }}>(สุนัขกัดที่มือ, แผลลึกหรือแผลฉีกขาด, แมวกัด, คนกัด)</div>
+                    <div style={{ fontWeight: "bold", textDecoration: "underline", marginBottom: "4px", fontSize: "var(--hm-fs-11-5, 11.5px)" }}>แพ้ penicillins</div>
                     <div style={{ marginBottom: "3px" }}>
                       <label>
                         <input type="checkbox" id="home-med-doxy-100" {...chk('home-med-doxy-100')} />
@@ -221,12 +221,12 @@ export default function HomeMedication() {
                         {' '}Amoxicillin syrup (250 mg/5 mL)
                       </label>
                       {' '}
-                      <span style={{ fontSize: "10.5px", color: "var(--muted)", float: "right" }}>(25-50 MKDay)</span>
+                      <span style={{ fontSize: "var(--hm-fs-10-5, 10.5px)", color: "var(--muted)", float: "right" }}>(25-50 MKDay)</span>
                       <div style={{ paddingLeft: "20px", marginTop: "2px" }}>
                         sig{' '}
                         <input aria-label="Amoxicillin syrup dose (tsp)" type="text" id="home-med-amox-syr-tsp" style={{ width: "40px", textAlign: "center" }} {...txt('home-med-amox-syr-tsp')} />
                         {' '}tsp tid po pc{' '}
-                        <span style={{ fontSize: "10.5px", color: "var(--muted)" }}>[~10 kg → ½ tsp]</span>
+                        <span style={{ fontSize: "var(--hm-fs-10-5, 10.5px)", color: "var(--muted)" }}>[~10 kg → ½ tsp]</span>
                         {' '}
                         <span style={{ float: "right" }}>
                           <input aria-label="Amoxicillin syrup quantity" type="text" id="home-med-amox-syr-qty" style={{ width: "30px", textAlign: "center" }} {...txt('home-med-amox-syr-qty')} />
@@ -240,12 +240,12 @@ export default function HomeMedication() {
                         {' '}Co-amoxiclav syrup (400+57mg/5 mL)
                       </label>
                       {' '}
-                      <span style={{ fontSize: "10.5px", color: "var(--muted)", float: "right" }}>(25-50 MKDay)</span>
+                      <span style={{ fontSize: "var(--hm-fs-10-5, 10.5px)", color: "var(--muted)", float: "right" }}>(25-50 MKDay)</span>
                       <div style={{ paddingLeft: "20px", marginTop: "2px" }}>
                         sig{' '}
                         <input aria-label="Amoxicillin-clavulanate syrup dose (tsp)" type="text" id="home-med-coamox-syr-tsp" style={{ width: "40px", textAlign: "center" }} {...txt('home-med-coamox-syr-tsp')} />
                         {' '}tsp bid po pc{' '}
-                        <span style={{ fontSize: "10.5px", color: "var(--muted)" }}>[~10 kg → ½ tsp]</span>
+                        <span style={{ fontSize: "var(--hm-fs-10-5, 10.5px)", color: "var(--muted)" }}>[~10 kg → ½ tsp]</span>
                         {' '}
                         <span style={{ float: "right" }}>
                           <input aria-label="Amoxicillin-clavulanate syrup quantity" type="text" id="home-med-coamox-syr-qty" style={{ width: "30px", textAlign: "center" }} {...txt('home-med-coamox-syr-qty')} />
@@ -253,19 +253,19 @@ export default function HomeMedication() {
                         </span>
                       </div>
                     </div>
-                    <div style={{ fontWeight: "bold", textDecoration: "underline", marginBottom: "4px", fontSize: "11.5px", borderTop: "1px dashed var(--line)", paddingTop: "4px" }}>แพ้ penicillins</div>
+                    <div style={{ fontWeight: "bold", textDecoration: "underline", marginBottom: "4px", fontSize: "var(--hm-fs-11-5, 11.5px)", borderTop: "1px dashed var(--line)", paddingTop: "4px" }}>แพ้ penicillins</div>
                     <div style={{ marginBottom: "4px" }}>
                       <label>
                         <input type="checkbox" id="home-med-cotri-susp" {...chk('home-med-cotri-susp')} />
                         {' '}Cotrimoxazole susp. (40+200/5mL)
                       </label>
                       {' '}
-                      <span style={{ fontSize: "10.5px", color: "var(--muted)", float: "right" }}>(8-10MKDay)</span>
+                      <span style={{ fontSize: "var(--hm-fs-10-5, 10.5px)", color: "var(--muted)", float: "right" }}>(8-10MKDay)</span>
                       <div style={{ paddingLeft: "20px", marginTop: "2px" }}>
                         sig{' '}
                         <input aria-label="Co-trimoxazole suspension dose (tsp)" type="text" id="home-med-cotri-susp-tsp" style={{ width: "40px", textAlign: "center" }} {...txt('home-med-cotri-susp-tsp')} />
                         {' '}tsp bid po pc{' '}
-                        <span style={{ fontSize: "10.5px", color: "var(--muted)" }}>[~10 kg → 1 tsp]</span>
+                        <span style={{ fontSize: "var(--hm-fs-10-5, 10.5px)", color: "var(--muted)" }}>[~10 kg → 1 tsp]</span>
                         {' '}
                         <span style={{ float: "right" }}>
                           <input aria-label="Co-trimoxazole suspension quantity" type="text" id="home-med-cotri-susp-qty" style={{ width: "30px", textAlign: "center" }} {...txt('home-med-cotri-susp-qty')} />
@@ -279,12 +279,12 @@ export default function HomeMedication() {
                         {' '}+ Metronidazole susp. (200mg/5mL) 60 ml
                       </label>
                       {' '}
-                      <span style={{ fontSize: "10.5px", color: "var(--muted)", float: "right" }}>(20-30MKDay)</span>
+                      <span style={{ fontSize: "var(--hm-fs-10-5, 10.5px)", color: "var(--muted)", float: "right" }}>(20-30MKDay)</span>
                       <div style={{ paddingLeft: "20px", marginTop: "2px" }}>
                         sig{' '}
                         <input aria-label="Metronidazole suspension dose (tsp)" type="text" id="home-med-metro-susp-tsp" style={{ width: "40px", textAlign: "center" }} {...txt('home-med-metro-susp-tsp')} />
                         {' '}tsp tid po pc{' '}
-                        <span style={{ fontSize: "10.5px", color: "var(--muted)" }}>[~10 kg → ½ tsp]</span>
+                        <span style={{ fontSize: "var(--hm-fs-10-5, 10.5px)", color: "var(--muted)" }}>[~10 kg → ½ tsp]</span>
                         {' '}
                         <span style={{ float: "right" }}>
                           <input aria-label="Metronidazole suspension quantity" type="text" id="home-med-metro-susp-qty" style={{ width: "30px", textAlign: "center" }} {...txt('home-med-metro-susp-qty')} />
@@ -296,7 +296,7 @@ export default function HomeMedication() {
                 </tr>
                 {/* บาดแผล/แผลสด */}
                 <tr>
-                  <td className="side-header" style={{ fontSize: "11px", width: "4%" }}>
+                  <td className="side-header" style={{ fontSize: "var(--hm-fs-11, 11px)", width: "4%" }}>
                     <div style={{ writingMode: "vertical-rl", transform: "rotate(180deg)", fontWeight: "bold", letterSpacing: "2px" }}>บาดแผล/แผลสด</div>
                   </td>
                   <td>
@@ -320,8 +320,8 @@ export default function HomeMedication() {
                         <span style={{ marginLeft: "10px" }}>12 cap</span>
                       </div>
                     </div>
-                    <div style={{ fontSize: "10.5px", color: "var(--muted)", marginBottom: "6px" }}>*จ่ายยาปฏิชีวนะเฉพาะกรณีมีความเสี่ยงต่อการติดเชื้อสูงเท่านั้น</div>
-                    <div style={{ fontWeight: "bold", textDecoration: "underline", marginBottom: "4px", fontSize: "11.5px" }}>แพ้ penicillins</div>
+                    <div style={{ fontSize: "var(--hm-fs-10-5, 10.5px)", color: "var(--muted)", marginBottom: "6px" }}>*จ่ายยาปฏิชีวนะเฉพาะกรณีมีความเสี่ยงต่อการติดเชื้อสูงเท่านั้น</div>
+                    <div style={{ fontWeight: "bold", textDecoration: "underline", marginBottom: "4px", fontSize: "var(--hm-fs-11-5, 11.5px)" }}>แพ้ penicillins</div>
                     <div style={{ marginBottom: "2px" }}>
                       <label>
                         <input type="checkbox" id="home-med-clinda-300-wound" {...chk('home-med-clinda-300-wound')} />
@@ -340,12 +340,12 @@ export default function HomeMedication() {
                         {' '}Dicloxacillin syrup (125 mg/5mL)
                       </label>
                       {' '}
-                      <span style={{ fontSize: "10.5px", color: "var(--muted)", float: "right" }}>(25-50 MKDay)</span>
+                      <span style={{ fontSize: "var(--hm-fs-10-5, 10.5px)", color: "var(--muted)", float: "right" }}>(25-50 MKDay)</span>
                       <div style={{ paddingLeft: "20px", marginTop: "2px" }}>
                         sig{' '}
                         <input aria-label="Dicloxacillin syrup dose (tsp)" type="text" id="home-med-diclox-syr-tsp" style={{ width: "40px", textAlign: "center" }} {...txt('home-med-diclox-syr-tsp')} />
                         {' '}tsp qid po ac hs{' '}
-                        <span style={{ fontSize: "10.5px", color: "var(--muted)" }}>[~10 kg → 1 tsp]</span>
+                        <span style={{ fontSize: "var(--hm-fs-10-5, 10.5px)", color: "var(--muted)" }}>[~10 kg → 1 tsp]</span>
                         {' '}
                         <span style={{ float: "right" }}>
                           <input aria-label="Dicloxacillin syrup quantity" type="text" id="home-med-diclox-syr-qty" style={{ width: "30px", textAlign: "center" }} {...txt('home-med-diclox-syr-qty')} />
@@ -359,12 +359,12 @@ export default function HomeMedication() {
                         {' '}Cephalexin syrup (125 mg/5mL)
                       </label>
                       {' '}
-                      <span style={{ fontSize: "10.5px", color: "var(--muted)", float: "right" }}>(25-50 MKDay)</span>
+                      <span style={{ fontSize: "var(--hm-fs-10-5, 10.5px)", color: "var(--muted)", float: "right" }}>(25-50 MKDay)</span>
                       <div style={{ paddingLeft: "20px", marginTop: "2px" }}>
                         sig{' '}
                         <input aria-label="Cephalexin syrup dose (tsp)" type="text" id="home-med-cepha-syr-tsp" style={{ width: "40px", textAlign: "center" }} {...txt('home-med-cepha-syr-tsp')} />
                         {' '}tsp po tid ac{' '}
-                        <span style={{ fontSize: "10.5px", color: "var(--muted)" }}>[~10kg → 1 tsp]</span>
+                        <span style={{ fontSize: "var(--hm-fs-10-5, 10.5px)", color: "var(--muted)" }}>[~10kg → 1 tsp]</span>
                         {' '}
                         <span style={{ float: "right" }}>
                           <input aria-label="Cephalexin syrup quantity" type="text" id="home-med-cepha-syr-qty" style={{ width: "30px", textAlign: "center" }} {...txt('home-med-cepha-syr-qty')} />
@@ -382,19 +382,19 @@ export default function HomeMedication() {
                         <span style={{ marginLeft: "10px" }}>8 cap</span>
                       </div>
                     </div>
-                    <div style={{ fontWeight: "bold", textDecoration: "underline", marginBottom: "4px", fontSize: "11.5px", borderTop: "1px dashed var(--line)", paddingTop: "4px" }}>แพ้ penicillins</div>
+                    <div style={{ fontWeight: "bold", textDecoration: "underline", marginBottom: "4px", fontSize: "var(--hm-fs-11-5, 11.5px)", borderTop: "1px dashed var(--line)", paddingTop: "4px" }}>แพ้ penicillins</div>
                     <div style={{ marginBottom: "2px" }}>
                       <label>
                         <input type="checkbox" id="home-med-eryth-syr" {...chk('home-med-eryth-syr')} />
                         {' '}Erythromycin syrup (125 mg/5mL)
                       </label>
                       {' '}
-                      <span style={{ fontSize: "10.5px", color: "var(--muted)", float: "right" }}>(20-50 MKDay)</span>
+                      <span style={{ fontSize: "var(--hm-fs-10-5, 10.5px)", color: "var(--muted)", float: "right" }}>(20-50 MKDay)</span>
                       <div style={{ paddingLeft: "20px", marginTop: "2px" }}>
                         sig{' '}
                         <input aria-label="Erythromycin syrup dose (tsp)" type="text" id="home-med-eryth-syr-tsp" style={{ width: "40px", textAlign: "center" }} {...txt('home-med-eryth-syr-tsp')} />
                         {' '}tsp po qid ac{' '}
-                        <span style={{ fontSize: "10.5px", color: "var(--muted)" }}>[~10kg → 1 tsp]</span>
+                        <span style={{ fontSize: "var(--hm-fs-10-5, 10.5px)", color: "var(--muted)" }}>[~10kg → 1 tsp]</span>
                         {' '}
                         <span style={{ float: "right" }}>
                           <input aria-label="Erythromycin syrup quantity" type="text" id="home-med-eryth-syr-qty" style={{ width: "30px", textAlign: "center" }} {...txt('home-med-eryth-syr-qty')} />
@@ -406,13 +406,13 @@ export default function HomeMedication() {
                 </tr>
                 {/* หมายเหตุ antibiotic */}
                 <tr>
-                  <td colSpan="3" style={{ textAlign: "center", padding: "6px", fontSize: "12px", backgroundColor: "var(--paper-2)", fontWeight: "500" }}>
+                  <td colSpan="3" style={{ textAlign: "center", padding: "6px", fontSize: "var(--hm-fs-12, 12px)", backgroundColor: "var(--paper-2)", fontWeight: "500" }}>
                     หมายเหตุ: กรณีแผลสดจากอุบัติเหตุทั่วไป สามารถให้ยา antibiotic นาน 2 วัน | *กรณีสัตว์/คนกัดสามารถให้ยานาน 3-5 วัน*
                   </td>
                 </tr>
                 {/* Analgesics */}
                 <tr>
-                  <td className="side-header" style={{ fontSize: "11px", width: "4%" }}>
+                  <td className="side-header" style={{ fontSize: "var(--hm-fs-11, 11px)", width: "4%" }}>
                     <div style={{ writingMode: "vertical-rl", transform: "rotate(180deg)", fontWeight: "bold", letterSpacing: "2px" }}>Analgesics</div>
                   </td>
                   <td>
@@ -474,7 +474,7 @@ export default function HomeMedication() {
                       <label>
                         <input type="checkbox" id="home-med-vine" {...chk('home-med-vine')} />
                         {' '}ยาเถาวัลย์เปรียง 2x3 po pc{' '}
-                        <span style={{ fontSize: "10.5px", color: "var(--muted)" }}>(ไม่ใช้ร่วมกับ NSAIDs)</span>
+                        <span style={{ fontSize: "var(--hm-fs-10-5, 10.5px)", color: "var(--muted)" }}>(ไม่ใช้ร่วมกับ NSAIDs)</span>
                       </label>
                       {' '}
                       <span>
@@ -502,12 +502,12 @@ export default function HomeMedication() {
                         {' '}Paracetamol syrup (120mg/5mL)
                       </label>
                       {' '}
-                      <span style={{ fontSize: "10.5px", color: "var(--muted)", float: "right" }}>(10-15 MKDose)</span>
+                      <span style={{ fontSize: "var(--hm-fs-10-5, 10.5px)", color: "var(--muted)", float: "right" }}>(10-15 MKDose)</span>
                       <div style={{ paddingLeft: "20px", marginTop: "2px" }}>
                         sig{' '}
                         <input aria-label="Paracetamol syrup dose (tsp)" type="text" id="home-med-para-syr-tsp" style={{ width: "40px", textAlign: "center" }} {...txt('home-med-para-syr-tsp')} />
                         {' '}tsp po prn q 6 hr{' '}
-                        <span style={{ fontSize: "10.5px", color: "var(--muted)" }}>[~10kg → 1 tsp]</span>
+                        <span style={{ fontSize: "var(--hm-fs-10-5, 10.5px)", color: "var(--muted)" }}>[~10kg → 1 tsp]</span>
                         {' '}
                         <span style={{ float: "right" }}>
                           <input aria-label="Paracetamol syrup quantity" type="text" id="home-med-para-syr-qty" style={{ width: "30px", textAlign: "center" }} {...txt('home-med-para-syr-qty')} />
@@ -532,12 +532,12 @@ export default function HomeMedication() {
                         {' '}Ibuprofen syrup (100 mg/5mL)
                       </label>
                       {' '}
-                      <span style={{ fontSize: "10.5px", color: "var(--muted)", float: "right" }}>(5-10 MKDose)</span>
+                      <span style={{ fontSize: "var(--hm-fs-10-5, 10.5px)", color: "var(--muted)", float: "right" }}>(5-10 MKDose)</span>
                       <div style={{ paddingLeft: "20px", marginTop: "2px" }}>
                         sig{' '}
                         <input aria-label="Ibuprofen syrup dose (mL)" type="text" id="home-med-ibu-syr-tsp" style={{ width: "40px", textAlign: "center" }} {...txt('home-med-ibu-syr-tsp')} />
                         {' '}mL po prn q 6 hr{' '}
-                        <span style={{ fontSize: "10.5px", color: "var(--muted)" }}>[~10kg → 4 mL]</span>
+                        <span style={{ fontSize: "var(--hm-fs-10-5, 10.5px)", color: "var(--muted)" }}>[~10kg → 4 mL]</span>
                         {' '}
                         <span style={{ float: "right" }}>
                           <input aria-label="Ibuprofen syrup quantity" type="text" id="home-med-ibu-syr-qty" style={{ width: "30px", textAlign: "center" }} {...txt('home-med-ibu-syr-qty')} />
@@ -560,7 +560,7 @@ export default function HomeMedication() {
                 </tr>
                 {/* ยาอื่นๆ */}
                 <tr>
-                  <td className="side-header" style={{ fontSize: "11px", width: "4%" }}>
+                  <td className="side-header" style={{ fontSize: "var(--hm-fs-11, 11px)", width: "4%" }}>
                     <div style={{ writingMode: "vertical-rl", transform: "rotate(180deg)", fontWeight: "bold", letterSpacing: "2px" }}>ยาอื่นๆ</div>
                   </td>
                   <td colSpan="2">
@@ -598,13 +598,13 @@ export default function HomeMedication() {
                 </tr>
                 {/* Emergency Immunization */}
                 <tr>
-                  <td className="side-header" style={{ fontSize: "11px", width: "4%" }}>
+                  <td className="side-header" style={{ fontSize: "var(--hm-fs-11, 11px)", width: "4%" }}>
                     <div style={{ writingMode: "vertical-rl", transform: "rotate(180deg)", fontWeight: "bold", letterSpacing: "1px" }}>Emergency Immunization</div>
                   </td>
                   <td colSpan="2" className="no-padding-print" style={{ padding: "0" }}>
                     <table className="sub-table" style={{ width: "100%" }}>
                       <thead>
-                        <tr className="header-row" style={{ backgroundColor: "var(--accent)", color: "var(--on-fill)", fontSize: "11.5px" }}>
+                        <tr className="header-row" style={{ backgroundColor: "var(--accent)", color: "var(--on-fill)", fontSize: "var(--hm-fs-11-5, 11.5px)" }}>
                           <th style={{ width: "25%", borderRight: "1px solid var(--line)", padding: "3px" }}>dT</th>
                           <th style={{ width: "40%", borderRight: "1px solid var(--line)", padding: "3px" }}>RIG</th>
                           <th style={{ width: "35%", padding: "3px" }}>Rabies vaccine</th>
@@ -619,7 +619,7 @@ export default function HomeMedication() {
                                 {' '}1 dose (1 เข็ม)
                               </label>
                               <br />
-                              <span style={{ paddingLeft: "18px", fontSize: "11px", color: "var(--muted)" }}>0.5 mL IM</span>
+                              <span style={{ paddingLeft: "18px", fontSize: "var(--hm-fs-11, 11px)", color: "var(--muted)" }}>0.5 mL IM</span>
                             </div>
                             <div>
                               <label>
@@ -627,7 +627,7 @@ export default function HomeMedication() {
                                 {' '}1 course (3 เข็ม 0,1,7 mo)
                               </label>
                               <br />
-                              <span style={{ paddingLeft: "18px", fontSize: "11px", color: "var(--muted)" }}>0.5 mL IM</span>
+                              <span style={{ paddingLeft: "18px", fontSize: "var(--hm-fs-11, 11px)", color: "var(--muted)" }}>0.5 mL IM</span>
                             </div>
                           </td>
                           <td style={{ width: "40%", verticalAlign: "top", padding: "6px", borderRight: "1px solid var(--line)" }}>
@@ -637,7 +637,7 @@ export default function HomeMedication() {
                                 {' '}ERIG (Max 40 IU/kg)
                               </label>
                               {' '}
-                              <span style={{ fontSize: "11px" }}>
+                              <span style={{ fontSize: "var(--hm-fs-11, 11px)" }}>
                                 BW ={' '}
                                 <input aria-label="ERIG body weight (kg)" type="text" id="home-med-erig-weight" style={{ width: "45px", textAlign: "center" }} {...txt('home-med-erig-weight')} />
                                 {' '}kg
@@ -648,7 +648,7 @@ export default function HomeMedication() {
                               <input aria-label="ERIG dose (IU)" type="text" id="home-med-erig-unit" style={{ width: "60px", textAlign: "center" }} {...txt('home-med-erig-unit')} />
                               {' '}Unit
                             </div>
-                            <div style={{ textDecoration: "underline", marginBottom: "4px", fontWeight: "bold", fontSize: "11px", paddingLeft: "18px" }}>กรุณาระบุจำนวนที่ต้องการเบิก</div>
+                            <div style={{ textDecoration: "underline", marginBottom: "4px", fontWeight: "bold", fontSize: "var(--hm-fs-11, 11px)", paddingLeft: "18px" }}>กรุณาระบุจำนวนที่ต้องการเบิก</div>
                             <div style={{ marginBottom: "2px", paddingLeft: "18px" }}>
                               <label>
                                 <input type="checkbox" id="home-med-erig-small" {...chk('home-med-erig-small')} />
@@ -673,7 +673,7 @@ export default function HomeMedication() {
                                 {' '}ให้สังเกตอาการหลังฉีด 30 นาที
                               </label>
                             </div>
-                            <div style={{ textAlign: "right", fontSize: "10px", color: "var(--muted)", marginBottom: "6px" }}>หมายเหตุ : 1,000 IU/Vial/5 ml, 511 บาท</div>
+                            <div style={{ textAlign: "right", fontSize: "var(--hm-fs-10, 10px)", color: "var(--muted)", marginBottom: "6px" }}>หมายเหตุ : 1,000 IU/Vial/5 ml, 511 บาท</div>
                             <div style={{ fontWeight: "bold", textDecoration: "underline", marginBottom: "4px", borderTop: "1px dashed var(--line)", paddingTop: "4px" }}>กรณีแพ้ ERIG</div>
                             <div style={{ marginBottom: "2px" }}>
                               <label>
@@ -688,18 +688,18 @@ export default function HomeMedication() {
                               <input aria-label="HRIG volume (mL)" type="text" id="home-med-hrig-ml" style={{ width: "50px", textAlign: "center" }} readOnly title="คำนวณจากขนาด Unit (150 IU/mL)" value={blank ? '' : (fields['home-med-hrig-ml'] ?? '')} />
                               {' '}ml) ฉีดรอบแผล + IM ส่วนที่เหลือ
                             </div>
-                            <div style={{ textAlign: "right", fontSize: "10px", color: "var(--muted)" }}>หมายเหตุ : 300 IU/Vial/2ml, 1,623 บาท</div>
+                            <div style={{ textAlign: "right", fontSize: "var(--hm-fs-10, 10px)", color: "var(--muted)" }}>หมายเหตุ : 300 IU/Vial/2ml, 1,623 บาท</div>
                           </td>
                           <td style={{ width: "35%", verticalAlign: "top", padding: "6px" }}>
                             <div style={{ marginBottom: "2px", fontWeight: "bold" }}>Complete Vaccinated</div>
-                            <div style={{ marginBottom: "2px", paddingLeft: "5px", fontSize: "11px", color: "var(--muted)" }}>Booster IM</div>
+                            <div style={{ marginBottom: "2px", paddingLeft: "5px", fontSize: "var(--hm-fs-11, 11px)", color: "var(--muted)" }}>Booster IM</div>
                             <div style={{ display: "flex", justifyContent: "space-between", marginBottom: "2px", paddingLeft: "5px", alignItems: "center" }}>
                               <label>
                                 <input type="checkbox" id="home-med-rabies-booster-1dose" {...chk('home-med-rabies-booster-1dose')} />
                                 {' '}1 dose
                               </label>
                               {' '}
-                              <span style={{ fontSize: "10.5px", color: "var(--muted)" }}>{"Last dose < 6 mo"}</span>
+                              <span style={{ fontSize: "var(--hm-fs-10-5, 10.5px)", color: "var(--muted)" }}>{"Last dose < 6 mo"}</span>
                             </div>
                             <div style={{ display: "flex", justifyContent: "space-between", marginBottom: "8px", paddingLeft: "5px", alignItems: "center" }}>
                               <label>
@@ -707,10 +707,10 @@ export default function HomeMedication() {
                                 {' '}2 dose
                               </label>
                               {' '}
-                              <span style={{ fontSize: "10.5px", color: "var(--muted)" }}>{"Last dose ≥ 6 mo"}</span>
+                              <span style={{ fontSize: "var(--hm-fs-10-5, 10.5px)", color: "var(--muted)" }}>{"Last dose ≥ 6 mo"}</span>
                             </div>
                             <div style={{ borderTop: "1px dashed var(--line)", margin: "6px 0" }}></div>
-                            <div style={{ marginBottom: "4px", fontWeight: "bold" }}>Rabies vaccine 1 course <span style={{ fontWeight: "normal", fontSize: "10px", color: "var(--muted)" }}>(TRC-ID 2-2-2-0-2 / Essen IM)</span></div>
+                            <div style={{ marginBottom: "4px", fontWeight: "bold" }}>Rabies vaccine 1 course <span style={{ fontWeight: "normal", fontSize: "var(--hm-fs-10, 10px)", color: "var(--muted)" }}>(TRC-ID 2-2-2-0-2 / Essen IM)</span></div>
                             <div style={{ marginBottom: "2px", paddingLeft: "5px" }}>
                               <label>
                                 <input type="checkbox" id="home-med-rabies-course-id" {...chk('home-med-rabies-course-id')} />
@@ -723,7 +723,7 @@ export default function HomeMedication() {
                                 {' '}IM
                               </label>
                             </div>
-                            <div style={{ fontSize: "11px", display: "flex", alignItems: "center", gap: "4px" }}>
+                            <div style={{ fontSize: "var(--hm-fs-11, 11px)", display: "flex", alignItems: "center", gap: "4px" }}>
                               หมายเหตุ:{' '}
                               <input aria-label="Rabies vaccine note" type="text" id="home-med-rabies-note" style={{ flex: "1" }} {...txt('home-med-rabies-note')} />
                             </div>
@@ -735,18 +735,18 @@ export default function HomeMedication() {
                 </tr>
               </tbody>
             </table>
-            <div style={{ textAlign: "right", marginTop: "20px", fontSize: "14px", color: "var(--text)" }}>
+            <div style={{ textAlign: "right", marginTop: "20px", fontSize: "var(--hm-fs-14, 14px)", color: "var(--text)" }}>
               แพทย์{' '}
               <input aria-label="Prescribing physician" type="text" id="home-med-doctor" style={{ width: "200px", textAlign: "center" }} {...txt('home-med-doctor')} />
             </div>
           </div>
           {/* Clinical Evidence & Guidelines Drawer */}
-          <div className="reference-card no-print" style={{ maxWidth: "850px", margin: "16px auto 0 auto", padding: "14px 18px", background: "var(--paper)", border: "1px solid var(--line)", borderRadius: "8px", fontSize: "12.5px", color: "var(--muted)" }}>
+          <div className="reference-card no-print" style={{ maxWidth: "850px", margin: "16px auto 0 auto", padding: "14px 18px", background: "var(--paper)", border: "1px solid var(--line)", borderRadius: "8px", fontSize: "var(--hm-fs-12-5, 12.5px)", color: "var(--muted)" }}>
             <details>
               <summary style={{ fontWeight: "700", cursor: "pointer", color: "var(--ink)", display: "flex", alignItems: "center", justifyContent: "space-between" }}>
                 <span>ข้อมูลอ้างอิงและแนวทางเวชปฏิบัติ (Rabies & Tetanus PEP Guidelines)</span>
                 {' '}
-                <span style={{ fontSize: "11px", color: "var(--muted)" }}>WHO 2024 / Thai DDC CPG / Queen Saovabha</span>
+                <span style={{ fontSize: "var(--hm-fs-11, 11px)", color: "var(--muted)" }}>WHO 2024 / Thai DDC CPG / Queen Saovabha</span>
               </summary>
               <div style={{ marginTop: "10px", paddingTop: "8px", borderTop: "1px dashed var(--line)", lineHeight: "1.6" }}>
                 <ul style={{ margin: "0", paddingLeft: "18px" }}>

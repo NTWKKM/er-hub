@@ -1,4 +1,8 @@
-/* Hallmark · checked: 2026-12-04 · genre: modern-minimal · redesign: restyle · system: src/styles/ui/tokens.css + base.css (DESIGN.md, Flat System) · copy: verbatim · v2.0.0 */
+/* Hallmark · checked: 2026-12-06 · genre: modern-minimal · shape: app screen · redesign: full · copy: verbatim · system: DESIGN.md Clinical Density · v2.0.0
+ * screen: patient and assessment as surfaces, the GRACE result panel on an accent edge, then DAPT | anticoagulant, then the live order sheet; screen text 13px and up */
+/* Hallmark · pre-emit critique: P3 H4 E4 S4 R4 V3 · weakest: P, the order sheet stays below the result (it is the live A4 preview), so the result panel is not a sticky aside */
+/* Hallmark · dismissed 67 · "CKD-EPI 2021" is the equation's name, typed capitals, not a caps label style */
+/* Hallmark · dismissed 30a · ☑ / ☐ are the printed order's check glyphs, written into the A4 sheet text */
 /* ══ NSTEMI V2 Unified Layout ══ */
         .patient-section {
             background: var(--color-paper);
@@ -308,3 +312,36 @@
         .order-list { list-style: none !important; padding-left: 0 !important; }
             button { white-space: nowrap; }
         [hidden] { display: none !important; }
+
+/* ══ Clinical Density (2026-12-06): screen reading sizes and surfaces. Print rules above are unchanged. ══
+   Inline sizes in the screen part of the JSX read var(--ns-fs-*, <old size>); print never sets them. */
+@media screen {
+  .form-container, .results-container {
+    --ns-fs-10: 0.8125rem; --ns-fs-10-5: 0.8125rem; --ns-fs-11: var(--text-sm); --ns-fs-12: var(--text-sm);
+    --ns-fs-12-5: var(--text-md); --ns-fs-13: var(--text-sm); --ns-fs-14: var(--text-md);
+  }
+  /* One surface per clinical step: patient, assessment; the GRACE result carries the accent edge. */
+  .form-container .patient-section, .form-container .input-layout {
+    background: var(--color-surface); border: var(--rule-hair) solid var(--color-rule-soft);
+    border-radius: var(--radius-card); padding: var(--space-lg); margin-bottom: var(--space-lg);
+  }
+  .form-container h3, .results-container > h3 { font-size: var(--text-lg); }
+  .patient-field label, .patient-field > span { font-size: var(--text-sm); }
+  .patient-field input:not([type="checkbox"]):not([type="radio"]) { font-size: var(--text-md); }
+  .flag-label, .ac-radio-label, .killip-group-vertical label { font-size: var(--text-md); }
+  .grace-summary {
+    background: var(--color-surface); border: var(--rule-hair) solid var(--color-accent-edge);
+    border-radius: var(--radius-card); padding: var(--space-lg);
+  }
+  .grace-label, .grace-breakdown { font-size: var(--text-sm); }
+  .ac-badge { font-size: var(--text-xs); }
+  #dapt-panel, #anticoag-panel { border-radius: var(--radius-card) !important; padding: var(--space-lg) !important; }
+  /* The per-panel reset was a 19px chip; now a 32px control with a 44px reach on touch. */
+  #reset-dapt-btn, #reset-anticoag-btn {
+    min-height: 32px; padding: 0 var(--space-sm) !important; border-radius: var(--radius-sm) !important; white-space: nowrap;
+  }
+  @media (pointer: coarse) { #reset-dapt-btn, #reset-anticoag-btn { min-height: 44px; } }
+}
+@media screen and (max-width: 40rem) {
+  .form-container .patient-section, .form-container .input-layout, .grace-summary { padding: var(--space-md); }
+}

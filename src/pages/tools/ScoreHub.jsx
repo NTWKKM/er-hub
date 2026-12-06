@@ -191,7 +191,7 @@ export default function ScoreHub() {
               <div className="calc-card-title">
                 <span>Clinical Institute Withdrawal Assessment for Alcohol (CIWA-Ar)</span>
                 {' '}
-                <span style={{ fontSize: "12px", fontWeight: "normal", color: "var(--graphite)" }}>คะแนนรวมเต็ม 67</span>
+                <span style={{ fontSize: "var(--sh-fs-12, 12px)", fontWeight: "normal", color: "var(--graphite)" }}>คะแนนรวมเต็ม 67</span>
               </div>
               <div className="item-grid">
                 <div className="input-group">
@@ -559,7 +559,7 @@ export default function ScoreHub() {
                       <button type="button" id="news-spo2-scale-2" className={'choice-btn' + (spo2Scale === '2' ? ' selected' : '')} aria-pressed={spo2Scale === '2'} onClick={() => selectSpo2Scale('2')}><span className="choice-text">Scale 2 (hypercapnic, target 88–92%)</span></button>
                     </div>
                     {spo2Scale === '2' ? (
-                      <div id="news-spo2-scale2-note" style={{ fontSize: "11px", color: "var(--color-muted)", margin: "2px 0 6px" }}>
+                      <div id="news-spo2-scale2-note" style={{ fontSize: "var(--sh-fs-11, 11px)", color: "var(--color-muted)", margin: "2px 0 6px" }}>
                         Scale 2 สำหรับ hypercapnic respiratory failure ที่แพทย์กำหนดเป้าหมาย SpO2 88–92% — ค่า ≥ 93% คิดคะแนนตามการได้ O2 (ปุ่มจะตั้งค่า Air or Oxygen ให้ตรงกัน). (RCP NEWS2 chart, 2017)
                       </div>
                     ) : null}
@@ -1094,7 +1094,7 @@ export default function ScoreHub() {
             <div id="pe-sub-perc" style={{ display: peSub === 'perc' ? 'block' : 'none' }}>
               <div className="calc-card">
                 <div className="calc-card-title">Pulmonary Embolism Rule-out Criteria (PERC Rule)</div>
-                <p style={{ fontSize: "13px", color: "var(--graphite)", marginTop: "-8px", marginBottom: "14px" }}>
+                <p style={{ fontSize: "var(--sh-fs-13, 13px)", color: "var(--graphite)", marginTop: "-8px", marginBottom: "14px" }}>
                   ใช้ในผู้ป่วยที่มีความเสี่ยงต่อ PE ต่ำ (Low risk / PE unlikely) หากเข้าเกณฑ์ครบทั้ง 8 ข้อ สามารถ Rule out PE ได้โดยไม่ต้องส่ง D-dimer หรือ CTA
                 </p>
                 <div style={{ display: "flex", flexDirection: "column", gap: "10px" }}>
@@ -1155,12 +1155,12 @@ export default function ScoreHub() {
             </div>
           </div>
           {/* Clinical Evidence & Guidelines Drawer */}
-          <div className="reference-card no-print" style={{ marginTop: "24px", padding: "14px 18px", background: "var(--color-paper)", border: "1px solid var(--color-rule)", borderRadius: "8px", fontSize: "12.5px", color: "var(--color-muted)" }}>
+          <div className="reference-card no-print" style={{ marginTop: "24px", padding: "14px 18px", background: "var(--color-paper)", border: "1px solid var(--color-rule)", borderRadius: "8px", fontSize: "var(--sh-fs-12-5, 12.5px)", color: "var(--color-muted)" }}>
             <details>
               <summary style={{ fontWeight: "700", cursor: "pointer", color: "var(--color-ink)", display: "flex", alignItems: "center", justifyContent: "space-between" }}>
                 <span>ข้อมูลอ้างอิงและแนวทางเวชปฏิบัติ (Clinical Scoring Evidence & SSC 2026)</span>
                 {' '}
-                <span style={{ fontSize: "11px", color: "var(--color-muted)" }}>SSC 2026 / CIWA-Ar / HEART / Wells & PERC / ABCD2</span>
+                <span style={{ fontSize: "var(--sh-fs-11, 11px)", color: "var(--color-muted)" }}>SSC 2026 / CIWA-Ar / HEART / Wells & PERC / ABCD2</span>
               </summary>
               <div style={{ marginTop: "10px", paddingTop: "8px", borderTop: "1px dashed var(--color-rule)", lineHeight: "1.6" }}>
                 <ul style={{ margin: "0", paddingLeft: "18px" }}>

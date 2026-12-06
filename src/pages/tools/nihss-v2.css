@@ -1,4 +1,7 @@
-/* Hallmark · checked: 2026-12-04 · genre: modern-minimal · redesign: restyle · system: src/styles/ui/tokens.css + base.css (DESIGN.md, Flat System) · copy: verbatim · v2.0.0 */
+/* Hallmark · checked: 2026-12-06 · genre: modern-minimal · shape: app screen · redesign: full · copy: verbatim · system: DESIGN.md Clinical Density · v2.0.0
+ * screen: the NIHSS grid with score pickers 40px and 16px, item names 13px and up; on phones the grid scrolls in its sheet with the item column pinned */
+/* Hallmark · pre-emit critique: P3 H4 E4 S4 R4 V3 · weakest: P, the NIHSS grid is the standard sheet; the change is reading size and a phone layout that scrolls instead of crushing columns */
+/* Hallmark · dismissed 47a · .title-bar is the printed sheet heading (hidden on screen under the top bar), not drawn window chrome */
 :root {
       --rule-dark: var(--color-ink-2);
       --header-bg: #3d5a80;
@@ -268,3 +271,19 @@
     }
     /* phones: the five-column sheet scrolls inside itself; the body clips (Hallmark 34) */
     @media screen and (max-width: 40rem) { .sheet { overflow-x: auto; max-width: 100%; min-width: 0; } }
+
+/* ══ Clinical Density (2026-12-06), screen only. ══ */
+@media screen {
+  :root { --nv-fs-11: 0.8125rem; --nv-fs-12: var(--text-sm); }
+  .cat-en { font-size: 0.8125rem; }
+  thead th, .sig-row th, .footer-note, .score-list div { font-size: var(--text-sm); }
+  select.cell, input.cell { min-height: var(--control-h); font-size: var(--text-md); }
+  @media (pointer: coarse) { select.cell, input.cell { min-height: var(--control-h-touch); } }
+
+  /* Phones: the five-column sheet keeps readable columns and scrolls inside .sheet, the item column pinned. */
+  @media (max-width: 40rem) {
+    .sheet table { min-width: 40rem; }
+    .sheet tbody td:first-child:not([colspan]), .sheet thead th:first-child:not([colspan]) { position: sticky; left: 0; z-index: 1; background: var(--color-surface); }
+    .sheet thead th:first-child:not([colspan]) { background: var(--color-paper-2); }
+  }
+}

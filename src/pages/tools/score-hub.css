@@ -1,4 +1,7 @@
-/* Hallmark · checked: 2026-12-04 · genre: modern-minimal · redesign: restyle · system: src/styles/ui/tokens.css + base.css (DESIGN.md, Flat System) · copy: verbatim · v2.0.0 */
+/* Hallmark · checked: 2026-12-06 · genre: modern-minimal · shape: app screen · redesign: full · copy: verbatim · system: DESIGN.md Clinical Density · posture: restrained · v2.0.0
+ * screen: tabs, then each score as its item grid with 16px answers; a picked answer is pale navy with a navy edge (the solid fill painted 11% of the screen); the total sits in a result panel on a 1px accent edge */
+/* Hallmark · pre-emit critique: P3 H4 E4 S4 R5 V3 · weakest: P, a score sheet is a familiar form on purpose; the change is weight: answers you can read, and colour only where a choice was made */
+/* Hallmark · waive 39b · .choice-btn holds a whole sentence answer (Thai and English), so it wraps to two lines at 54px · the answer text is never cut or reworded */
 :root {
             --rule-dark: var(--color-muted);
             --signal-orange: var(--color-accent);
@@ -406,3 +409,20 @@
         }
 
         @media (prefers-reduced-motion: reduce) { .tab-panel.active { animation: none; } }
+
+/* ══ Clinical Density (2026-12-06), screen only; the print block above is unchanged. ══ */
+@media screen {
+  :root { --sh-fs-11: 0.8125rem; --sh-fs-12: var(--text-sm); --sh-fs-12-5: var(--text-sm); --sh-fs-13: var(--text-sm); }
+  .input-group label, .check-item label { font-size: var(--text-md); }
+  .tab-btn, .search-result-title { font-size: var(--text-sm); }
+  .choice-btn { font-size: var(--text-md); font-weight: 400; }
+  .choice-btn.selected {
+    background: var(--color-accent-soft); color: var(--color-ink); border-color: var(--color-accent);
+    box-shadow: inset 0 0 0 1px var(--color-accent); font-weight: 700;
+  }
+  .result-banner { border: var(--rule-hair) solid var(--color-accent-edge); border-radius: var(--radius-card); background: var(--color-surface); }
+  .score-val-large { font-size: var(--text-3xl); font-variant-numeric: tabular-nums; color: var(--color-accent); }
+  .risk-badge { font-size: var(--text-sm); letter-spacing: 0; }
+  .clinical-guidance-box { font-size: var(--text-md); }
+  .clinical-guidance-box h5 { font-size: var(--text-md); }
+}

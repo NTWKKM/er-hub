@@ -1,5 +1,6 @@
 /* Hallmark · component: top bar · genre: modern-minimal · theme: Dose, accent navy (DESIGN.md locked) · states: rest, hover, focus-visible, active, online, offline · contrast: pass · v2.0.0 */
 /* Hallmark · pre-emit critique: P4 H4 E3 S4 R4 V3 · weakest: E, the portal's bar on purpose; the page name is the only heading on screen */
+/* Hallmark · dismissed 56 · .top-nav is the bar on orders and tools and .bar the portal's own; no page renders both, so only one sticks at top 0 */
 /* The bar ED_COMPONENTS.injectNavBar() builds on every order and tool; same navy, hairline and type as .bar in portal.css.
  * --page-pad: the page's body padding, which the bar breaks out of. --bar-max: width of the page's content column. */
 @import url("./tokens.css");
@@ -44,7 +45,7 @@
 }
 .nav-switch-link:first-child { border-radius: var(--radius-input) 0 0 var(--radius-input); }
 .nav-switch-link:last-child { border-radius: 0 var(--radius-input) var(--radius-input) 0; border-left: var(--rule-hair) solid var(--bar-muted); }
-.nav-switch-link:hover { background: var(--bar-hover); color: var(--bar-ink); }
+.nav-switch-link:not([aria-current]):hover { background: var(--bar-hover); color: var(--bar-ink); } /* the open version keeps its own fill: ink on the hover navy was 1.75:1 */
 .nav-switch-link:active { background: var(--bar-active); }
 .nav-switch-link[aria-current] { color: var(--color-ink); font-weight: 500; cursor: default; }
 .nav-switch-link[data-ver="v1"][aria-current] { background: var(--color-ver1); }

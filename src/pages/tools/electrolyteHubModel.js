@@ -757,12 +757,21 @@ export function computeElectrolyteView(f) {
       ? ordersList.join('')
       : '<tr><td colspan="4" style="text-align:center; color:var(--color-muted); padding:12px;">No laboratory values entered.</td></tr>';
 
+  const esc = (v) =>
+    v === undefined || v === null || v === ''
+      ? '--'
+      : String(v)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
   const printAssessHtml = `
-    <tr><td><strong>Serum Sodium</strong></td><td>${f.na || '--'} mEq/L</td><td>Corrected: ${corrNaHillier} mEq/L</td><td>${f.na !== '' && parseFloat(f.na) < 135 ? 'Hyponatremia' : f.na !== '' ? 'Normo/Hypernatremia' : '--'}</td></tr>
-    <tr><td><strong>Serum Potassium</strong></td><td>${f.k || '--'} mEq/L</td><td>Deficit: ${hypokDeficitText}</td><td>${hypokSeverityText}</td></tr>
-    <tr><td><strong>Anion Gap</strong></td><td>Na ${f.na || '--'} | Cl ${f.cl || '--'} | HCO₃ ${f.hco3 || '--'}</td><td>Corrected AG: ${gapCorrText} mEq/L</td><td>${gapInterpText} (ΔΔ = ${deltaRatioText})</td></tr>
-    <tr><td><strong>Osmolar Gap</strong></td><td>Meas: ${f.osm || '--'} mOsm/kg</td><td>Gap: ${osmGapText} mOsm/kg</td><td>${osmGapText !== '--' && parseFloat(osmGapText) > 10 ? 'High Osmolar Gap (>10)' : osmGapText !== '--' ? 'Normal' : '--'}</td></tr>
-    <tr><td><strong>Fractional Excretions</strong></td><td>U_Cr ${f.uCr || '--'} | S_Cr ${f.cr || '--'}</td><td>FE_Na: ${feNaVal} | FE_Urea: ${feUreaVal}</td><td>${feNaInterp}</td></tr>
+    <tr><td><strong>Serum Sodium</strong></td><td>${esc(f.na)} mEq/L</td><td>Corrected: ${corrNaHillier} mEq/L</td><td>${f.na !== '' && parseFloat(f.na) < 135 ? 'Hyponatremia' : f.na !== '' ? 'Normo/Hypernatremia' : '--'}</td></tr>
+    <tr><td><strong>Serum Potassium</strong></td><td>${esc(f.k)} mEq/L</td><td>Deficit: ${hypokDeficitText}</td><td>${hypokSeverityText}</td></tr>
+    <tr><td><strong>Anion Gap</strong></td><td>Na ${esc(f.na)} | Cl ${esc(f.cl)} | HCO₃ ${esc(f.hco3)}</td><td>Corrected AG: ${gapCorrText} mEq/L</td><td>${gapInterpText} (ΔΔ = ${deltaRatioText})</td></tr>
+    <tr><td><strong>Osmolar Gap</strong></td><td>Meas: ${esc(f.osm)} mOsm/kg</td><td>Gap: ${osmGapText} mOsm/kg</td><td>${osmGapText !== '--' && parseFloat(osmGapText) > 10 ? 'High Osmolar Gap (>10)' : osmGapText !== '--' ? 'Normal' : '--'}</td></tr>
+    <tr><td><strong>Fractional Excretions</strong></td><td>U_Cr ${esc(f.uCr)} | S_Cr ${esc(f.cr)}</td><td>FE_Na: ${feNaVal} | FE_Urea: ${feUreaVal}</td><td>${feNaInterp}</td></tr>
   `;
 
   const workupLines = [];

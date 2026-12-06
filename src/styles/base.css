@@ -7,6 +7,7 @@
  * dismissed 63 · the printed version-attribution lines and Electrolyte bullet lists (•) are print and list markup, not meta strings
  * dismissed 40 · NIHSS score cells are borderless inputs inside a ruled table; the cell rule is the field edge
  * dismissed 73 · ABX table rows sit in their own scrolling wrap; the note card below never covers visible text
+ * dismissed 41 · .theme-cardiac .btn-calculate only swaps the fill; .btn sets --color-accent-ink as its text in the same cascade
  * built: the project · redesign: restyle · copy: verbatim · v2.0.0 */
 /* Shared Dose/navy tokens (same file as the portal); the vars below map the legacy names onto them. */
 @import url("./ui/tokens.css");

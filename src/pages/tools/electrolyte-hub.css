@@ -1,4 +1,7 @@
-/* Hallmark · checked: 2026-12-04 · genre: modern-minimal · redesign: restyle · system: src/styles/ui/tokens.css + base.css (DESIGN.md, Flat System) · copy: verbatim · v2.0.0 */
+/* Hallmark · checked: 2026-12-06 · genre: modern-minimal · shape: app screen · redesign: full · copy: verbatim · system: DESIGN.md Clinical Density · v2.0.0
+ * screen: the patient strip and flowsheet keep their order; every wizard and treatment card opens on a real h3, the hyperkalemia steps are lists, field labels 14px, values 16px, lab chips 32px in the body face */
+/* Hallmark · pre-emit critique: P3 H4 E4 S4 R4 V3 · weakest: P, the flowsheet is a dense lab sheet by nature; density comes down through size and air, not by hiding values */
+/* Hallmark · waive 64 · #his-note-text is the plain-text HIS note copied into the EMR · mono keeps its lab columns lined up as they paste */
 :root {
             --rule-dark: var(--color-muted);
             --signal-orange: var(--color-accent);
@@ -867,3 +870,32 @@
         .u-edge-blue.u-edge-blue { border-left-color:var(--signal-blue); }
         .u-edge-cyan.u-edge-cyan { border-left-color:var(--signal-cyan); }
         .u-edge-muted.u-edge-muted { border-left-color:var(--color-muted); }
+
+/* ══ Clinical Density (2026-12-06), screen only; the print block above is unchanged.
+   Inline sizes in ElectrolyteHub.jsx read var(--el-fs-*, <print size>). ══ */
+@media screen {
+  :root {
+    --el-fs-10: 0.8125rem; --el-fs-11: 0.8125rem; --el-fs-11-5: var(--text-sm); --el-fs-12: var(--text-sm);
+    --el-fs-12-5: var(--text-sm); --el-fs-13: var(--text-sm); --el-fs-13-5: var(--text-md); --el-fs-14: var(--text-md);
+  }
+  /* Every card header, div or h3, reads at the one section-head size. */
+  .card-header { font-size: var(--text-lg); }
+  h3.card-header { margin: 0 0 var(--space-sm); padding: 0 0 var(--space-xs); max-width: none; line-height: 1.25; }
+  /* Each tab's h2 (its partition bars, or its title) sits over the card h3s, under the top bar's h1. */
+  h2.partition-header, h2.tab-panel-title { font-size: var(--text-lg); max-width: none; line-height: 1.25; }
+  h2.tab-panel-title { margin: 0 0 var(--space-md); color: var(--ink); }
+  .pt-field label, .fs-field label { font-size: var(--text-sm); }
+  .pt-telemetry-badge, .segmented-option, .btn-xs, .flowsheet-panel-title { font-size: var(--text-sm); }
+  .telemetry-val { font-size: var(--text-md); font-variant-numeric: tabular-nums; }
+  .panel-tag { font-size: var(--text-xs); }
+  /* Lab-value chips: body face, 32px, a 44px reach on touch (they were 20px mono). */
+  .chip-btn { font-family: var(--font-body); font-size: var(--text-sm); font-weight: 400; min-height: 32px; padding: 0 var(--space-sm); font-variant-numeric: tabular-nums; }
+  @media (pointer: coarse) { .chip-btn { min-height: 44px; } }
+  .u-line.u-line { font-size: var(--text-md); }
+  /* Helper text (Presets:, model and target notes) reads at the 14px helper size, like field labels. */
+  .u-hint.u-hint, .u-small.u-small { font-size: var(--text-sm); }
+  .u-list { margin: var(--space-xs) 0 0; padding-left: var(--space-lg); }
+  .u-list li + li { margin-top: var(--space-xs); }
+}
+/* The lists replace "•" typed in the text; print keeps the same bullets. */
+.u-list { list-style: disc; }

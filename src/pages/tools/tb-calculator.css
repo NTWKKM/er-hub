@@ -1,4 +1,6 @@
-/* Hallmark · checked: 2026-12-04 · genre: modern-minimal · redesign: restyle · system: src/styles/ui/tokens.css + base.css (DESIGN.md, Flat System) · copy: verbatim · v2.0.0 */
+/* Hallmark · checked: 2026-12-06 · genre: modern-minimal · shape: app screen · redesign: full · copy: verbatim · system: DESIGN.md Clinical Density · v2.0.0
+ * screen: patient and clinical status side by side, then the regimen cards and the per-drug dose table; weight presets 32px (44px on touch), table heads 14px, drug notes and tags 13px and up */
+
 :root {
             --brand-navy: var(--color-accent);
             --brand-navy-dark: var(--color-accent-deep);
@@ -475,3 +477,14 @@
                 padding: var(--space-md) 20px;
             }
         }
+/* Hallmark · pre-emit critique: P3 H4 E4 S4 R4 V3 · weakest: P, the dosing table is the right object already; it now reads at arm's length */
+
+/* ══ Clinical Density (2026-12-06), screen only; print uses the rules above unchanged. ══ */
+@media screen {
+  :root { --tb-fs-11: 0.8125rem; --tb-fs-12-5: var(--text-sm); }
+  .preset-pill { min-height: 32px; font-size: var(--text-sm); padding-inline: var(--space-sm); }
+  @media (pointer: coarse) { .preset-pill { min-height: 44px; } }
+  .meta-badge, .fdc-subtitle, .clinical-table th, .tablet-suggestion { font-size: var(--text-sm); }
+  .fdc-phase-tag, .drug-name-col small, .dose-range-tag { font-size: 0.8125rem; }
+  .note-preview { font-size: var(--text-sm); }
+}

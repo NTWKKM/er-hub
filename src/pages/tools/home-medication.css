@@ -1,4 +1,6 @@
-/* Hallmark · checked: 2026-12-04 · genre: modern-minimal · redesign: restyle · system: src/styles/ui/tokens.css + base.css (DESIGN.md, Flat System) · copy: verbatim · v2.0.0 */
+/* Hallmark · checked: 2026-12-06 · genre: modern-minimal · shape: app screen · redesign: full · copy: verbatim · system: DESIGN.md Clinical Density (er-note.css tokens) · v2.0.0
+ * screen: each table row is a grid on screen, its category a full-width heading bar over Adult | Pediatric (one column under 48rem, each cell labelled); 16px drug lines, 13px hints; print keeps the original A4 table */
+/* Hallmark · pre-emit critique: P4 H4 E4 S4 R4 V3 · weakest: V, the sheet must stay one printable A4 table, so the screen only regroups the same cells; the vertical Thai side labels became readable heading bars */
 /* The top bar is the heading on screen; these two print on paper only. */
 @media screen { .print-title, .strip-label { display: none; } }
 
@@ -112,6 +114,89 @@
   outline: none;
 }
 
+/* Screen reading sizes. JSX inline sizes read var(--hm-fs-*, <print size>); print never sets these,
+   so the A4 sheet keeps its original sizes while the screen reads at arm's length. */
+@media screen {
+  /* er-note.css roots the page at 15px; the DESIGN.md type floor assumes a 16px rem. Print keeps its 10px root. */
+  html { font-size: 16px; }
+  /* The guideline drawer sits outside .med-card, so it gets its own scope: 16px body, 12px source label. */
+  .reference-card { --hm-fs-12-5: var(--text-md); --hm-fs-11: var(--text-xs); }
+  .med-card {
+    --hm-fs-10: var(--text-xs);
+    --hm-fs-10-5: 0.8125rem;
+    --hm-fs-11: 0.8125rem;
+    --hm-fs-11-5: var(--text-sm);
+    --hm-fs-12: var(--text-sm);
+    --hm-fs-12-5: var(--text-sm);
+    --hm-fs-13-5: var(--text-md);
+    --hm-fs-14: var(--text-md);
+    --hm-bw-w: 6rem;
+  }
+
+  /* The table regrouped: a category heading bar, then Adult | Pediatric. */
+  .med-table { display: block; font-size: var(--text-md); line-height: 1.5; border: var(--rule-hair) solid var(--line-soft); border-radius: var(--radius-card); overflow: clip; }
+  .med-table > thead, .med-table > tbody { display: block; }
+  .med-table > thead > tr, .med-table > tbody > tr { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .med-table > thead > tr > th:first-child { display: none; }
+  .med-table > thead > tr > th, .med-table > tbody > tr > td { width: auto !important; border: none; }
+  .med-table > thead > tr > th {
+    background: var(--paper-2); color: var(--ink); font-size: var(--text-sm) !important;
+    padding: var(--space-xs) var(--space-sm) !important; text-align: left; border-bottom: var(--rule-hair) solid var(--line-soft);
+  }
+  .med-table > tbody > tr > td { padding: var(--space-sm) var(--space-md); }
+  .med-table > tbody > tr > td + td:not([colspan]) { border-left: var(--rule-hair) solid var(--line-soft); }
+  .med-table > tbody > tr > td.side-header {
+    grid-column: 1 / -1; text-align: left; font-size: var(--text-sm) !important;
+    padding: var(--space-xs) var(--space-md); background: var(--paper-2);
+    border-top: var(--rule-hair) solid var(--line-soft); border-bottom: var(--rule-hair) solid var(--line-soft);
+  }
+  .med-table > tbody > tr:first-child > td.side-header { border-top: none; }
+  .med-table td.side-header > div { writing-mode: horizontal-tb !important; transform: none !important; letter-spacing: 0 !important; }
+  .med-table > tbody > tr > td[colspan] { grid-column: 1 / -1; }
+  .med-table label { font-weight: 400; }
+  .med-table label input[type="checkbox"] { width: 20px; height: 20px; flex-shrink: 0; }
+  .med-table input[type="text"], .med-table input[type="number"] { font-size: var(--text-md); }
+  /* Dose and quantity boxes carry 30-60px inline widths sized for the printed sheet. A min-width
+     beats an inline width without !important, so the full value shows at 16px; print never sees it. */
+  .med-table input[id$="-tsp"], .med-table input[id$="-qty"], #home-med-erig-vials { min-width: 4.5rem; }
+  #home-med-erig-weight, #home-med-erig-unit, #home-med-hrig-unit, #home-med-hrig-ml { min-width: 6rem; }
+
+  /* Immunization sub-table: quiet head, columns parted by hairlines. */
+  .med-table .sub-table thead tr.header-row { background: var(--paper-2) !important; color: var(--ink) !important; }
+  .med-table .sub-table thead th { background: var(--paper-2) !important; color: var(--ink) !important; font-size: var(--text-sm); padding: var(--space-xs) var(--space-sm) !important; text-align: left; border-color: var(--line-soft) !important; }
+  .med-table .sub-table > tbody > tr > td { padding: var(--space-sm) var(--space-md) !important; border-color: var(--line-soft) !important; }
+
+  .meta-field label { font-size: var(--text-sm); color: var(--ink); font-weight: 700; }
+
+  /* One filled primary (Print); the rest outline, Clear a quiet danger text button. */
+  .action-bar .btn-secondary { background: var(--surface); border-color: var(--muted); }
+  .action-bar .btn-danger { background: transparent; border-color: transparent; color: var(--clin-danger-deep); }
+}
+
+@media screen and (max-width: 48rem) {
+  .med-card { padding: var(--space-md); }
+  /* Inline flex: 2 squeezed Diagnosis beside Wound category; each field takes the row. */
+  .meta-field { flex: 1 1 100% !important; }
+  .med-table > thead { display: none; }
+  .med-table > tbody > tr { grid-template-columns: minmax(0, 1fr); }
+  .med-table > tbody > tr > td + td:not([colspan]) { border-left: none; border-top: var(--rule-hair) solid var(--line-soft); }
+  /* The column head is hidden here, so each cell names its column. */
+  .med-table > tbody > tr > td.side-header + td:not([colspan])::before,
+  .med-table > tbody > tr > td.side-header + td + td:not([colspan])::before {
+    display: block; margin-bottom: var(--space-xs); font-size: var(--text-sm); font-weight: 700; color: var(--muted);
+  }
+  .med-table > tbody > tr > td.side-header + td:not([colspan])::before { content: "Adult"; }
+  .med-table > tbody > tr > td.side-header + td + td:not([colspan])::before { content: "Pediatric"; }
+  .med-table .sub-table, .med-table .sub-table > thead, .med-table .sub-table > tbody,
+  .med-table .sub-table > tbody > tr, .med-table .sub-table > tbody > tr > td { display: block; width: auto !important; }
+  .med-table .sub-table > thead { display: none; }
+  .med-table .sub-table > tbody > tr > td { border-right: none !important; border-bottom: var(--rule-hair) solid var(--line-soft); }
+  .med-table .sub-table > tbody > tr > td:nth-child(1)::before { content: "dT"; }
+  .med-table .sub-table > tbody > tr > td:nth-child(2)::before { content: "RIG"; }
+  .med-table .sub-table > tbody > tr > td:nth-child(3)::before { content: "Rabies vaccine"; }
+  .med-table .sub-table > tbody > tr > td::before { display: block; margin-bottom: var(--space-xs); font-size: var(--text-sm); font-weight: 700; color: var(--muted); }
+}
+
 /* Print layout overrides to enforce pure black-and-white A4 paper style */
 @media print {
   .top-nav, .skip-link, .no-print {
@@ -121,7 +206,8 @@
     size: A4 portrait;
     margin: 6mm 8mm;
   }
-  body {
+  /* er-note.css paints html in --paper; below a short sheet that showed as a grey block. */
+  html, body {
     background: var(--print-paper) !important;
     color: var(--print-ink) !important;
     font-size: 10px !important;
@@ -140,7 +226,13 @@
     margin: 0 !important;
     box-shadow: none !important;
   }
-  
+  /* er-note.css keeps each .card whole on one page. This card is the whole sheet, so that rule
+     pushed it past the patient strip onto page 2; let it flow from the top of page 1. */
+  .med-card {
+    break-inside: auto !important;
+    page-break-inside: auto !important;
+  }
+
   /* Compact title and patient strip */
   .print-title {
     font-size: 13.5px !important;
@@ -168,6 +260,7 @@
     font-size: 12px !important;
     font-weight: bold !important;
     width: 110px !important;
+    min-height: 0 !important;
     padding: 0 !important;
   }
   .strip-label {
@@ -193,11 +286,14 @@
     font-size: 10.5px !important;
     color: var(--print-ink) !important;
   }
-  .meta-field input {
+  /* er-note.css gives every text input min-height: 40px, which beats height; reset it so
+     these heights hold on paper. Checkboxes are excluded so they keep their 10px square. */
+  .meta-field input:not([type="checkbox"]) {
     background-color: var(--paper-2); /* no !important: the print checkbox rule below must win */
     font-size: 11px !important;
     padding: 1px var(--space-3xs) !important;
     height: 18px !important;
+    min-height: 0 !important;
   }
   
   /* Compact table */
@@ -236,6 +332,7 @@
     border-radius: 0 !important;
     padding: 0 1px !important;
     height: 16px !important;
+    min-height: 0 !important;
     font-size: 10px !important;
   }
 
@@ -276,6 +373,9 @@
     -webkit-appearance: none;
     width: 10px;
     height: 10px;
+    min-height: 0;
+    padding: 0; /* .meta-field input's screen padding stretched these into wide pills */
+    border-radius: 0;
     border: 1px solid var(--print-ink);
     display: inline-flex;
     align-items: center;
@@ -298,6 +398,8 @@
   }
   #home-med-doctor {
     width: 130px !important;
+    height: 16px !important;
+    min-height: 0 !important;
     font-size: 11px !important;
     border: none !important;
     border-bottom: 1px dotted var(--print-ink) !important;

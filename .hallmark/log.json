@@ -1,6 +1,33 @@
 [
  {
   "mode": "redesign",
+  "depth": "full",
+  "scope": "app",
+  "shape": "app screen",
+  "theme": "locked (DESIGN.md Dose navy, Flat System, Clinical Density 2026-12-06)",
+  "signature": "each screen's result figure in a result panel; screen text 16/14px with print sizes as var() fallbacks",
+  "sections": [
+   "portal",
+   "rt-PA V1/V2",
+   "NSTEMI V1/V2",
+   "Drip",
+   "NIHSS V1/V2",
+   "TB",
+   "Electrolyte",
+   "Burn",
+   "MgSO4",
+   "Home Medication",
+   "Score Hub"
+  ],
+  "waived": [
+   "39b",
+   "64"
+  ],
+  "prompt": "improve UI/UX of the active screens, skip prototypes; team says too dense / too small",
+  "date": "2026-12-06"
+ },
+ {
+  "mode": "redesign",
   "depth": "restyle",
   "scope": "site",
   "shape": "app screen",

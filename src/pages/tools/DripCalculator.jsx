@@ -184,7 +184,7 @@ export default function DripCalculator() {
                         </div>
                         <div style={{ marginTop: "8px", display: "flex", flexDirection: "column", gap: "4px" }}>
                           <input type="range" id="dose-slider" style={{ width: "100%", cursor: "pointer" }} aria-label="Dose adjustment slider" disabled={!drug} min={range ? range.min : undefined} max={range ? range.max : undefined} step={range ? range.step : undefined} value={drug ? (r ? r.dose : sliderDose) : '0'} onChange={(e) => setDose(e.target.value)} onKeyDown={onDoseKey} aria-valuenow={r ? r.dose : undefined} aria-valuetext={r ? `${r.dose} ${drug.doseUnit}` : undefined} />
-                          <div style={{ display: "flex", justifyContent: "space-between", fontSize: "11px", color: "var(--color-muted)", padding: "0 2px" }}>
+                          <div style={{ display: "flex", justifyContent: "space-between", fontSize: "var(--dr-fs-11, 11px)", color: "var(--color-muted)", padding: "0 2px" }}>
                             <span id="slider-min">{range ? range.min : 'min'}</span>
                             {' '}
                             <span id="slider-start">{range ? `${range.default} (start)` : 'start'}</span>
@@ -195,12 +195,12 @@ export default function DripCalculator() {
                       </div>
                     </div>
                     <div id="esmolol-dual-display" style={{ display: r && r.alt ? 'block' : 'none', paddingLeft: '150px', marginTop: '-5px', marginBottom: '10px' }}>
-                      <span id="esmolol-alt-value" style={{ fontWeight: "bold", color: "var(--clin-urgent)", fontSize: "13.5px" }}>{r && r.alt ? `เทียบเท่ากับ: ${r.alt}` : ''}</span>
+                      <span id="esmolol-alt-value" style={{ fontWeight: "bold", color: "var(--clin-urgent)", fontSize: "var(--dr-fs-13-5, 13.5px)" }}>{r && r.alt ? `เทียบเท่ากับ: ${r.alt}` : ''}</span>
                     </div>
                     <div className="inline-input-group">
                       <label>Concentration:</label>
                       {' '}
-                      <span id="concentration-display" style={{ padding: "9px 0", fontSize: "15px", fontWeight: "bold", color: "var(--color-ink-2)", display: "inline-block", verticalAlign: "middle" }}>{concText}</span>
+                      <span id="concentration-display" style={{ padding: "9px 0", fontSize: "var(--dr-fs-15, 15px)", fontWeight: "bold", color: "var(--color-ink-2)", display: "inline-block", verticalAlign: "middle" }}>{concText}</span>
                     </div>
                     <div className="inline-input-group">
                       <label htmlFor="weight-input">Patient Weight (BW):</label>
@@ -211,7 +211,7 @@ export default function DripCalculator() {
                           <span className="unit-label-small">kg</span>
                         </div>
                         <input type="range" id="weight" min="30" max="250" step="0.1" aria-label="Weight adjustment slider" disabled={drug ? !drug.isWeightBased : false} style={{ width: '100%', cursor: 'pointer', marginTop: '8px', opacity: drug && !drug.isWeightBased ? 0.4 : 1 }} value={sliderWeight} onChange={(e) => setWeight(e.target.value)} aria-valuenow={r ? sliderWeight : undefined} aria-valuetext={r ? `${sliderWeight} kg` : undefined} />
-                        <div id="weight-error" role="alert" style={{ color: "var(--clin-danger)", fontSize: "13px", fontWeight: "bold", marginTop: "4px" }} hidden={!weightBlocked}>น้ำหนักต้องอยู่ระหว่าง 30–250 kg</div>
+                        <div id="weight-error" role="alert" style={{ color: "var(--clin-danger)", fontSize: "var(--dr-fs-13, 13px)", fontWeight: "bold", marginTop: "4px" }} hidden={!weightBlocked}>น้ำหนักต้องอยู่ระหว่าง 30–250 kg</div>
                       </div>
                     </div>
                   </div>
@@ -221,11 +221,11 @@ export default function DripCalculator() {
               <div id="result-container" className={r ? undefined : 'hidden'}>
                 <div className={'result-box' + (r ? ' ' + r.safety.cls : '')}>
                   <div>
-                    <strong style={{ fontSize: "15px", color: "var(--color-ink-2)" }}>
+                    <strong style={{ fontSize: "var(--dr-fs-15, 15px)", color: "var(--color-ink-2)" }}>
                       <span id="res-drug-name">{r ? r.name : null}</span>
                       {' '}อัตราการบริหารยาทาง Infusion Pump:
                     </strong>
-                    <div style={{ fontSize: "12px", color: "var(--color-muted)", marginTop: "4px" }}>
+                    <div style={{ fontSize: "var(--dr-fs-12, 12px)", color: "var(--color-muted)", marginTop: "4px" }}>
                       คำนวณสำหรับน้ำหนัก{' '}
                       <span id="res-weight">{r ? r.weightText : '--'}</span>
                       {' '}kg | ขนาดที่ต้องการ{' '}
@@ -241,7 +241,7 @@ export default function DripCalculator() {
                 {/* Interactive Dual-Rate Visualizer (gtt/min vs cc/hr) */}
                 <div className="dual-rate-card">
                   <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "8px", marginBottom: "10px" }}>
-                    <strong style={{ fontSize: "14px", color: "var(--color-ink-2)" }}>คำนวณอัตราหยด IV Infusion (Drop Rate Conversion):</strong>
+                    <strong style={{ fontSize: "var(--dr-fs-14, 14px)", color: "var(--color-ink-2)" }}>คำนวณอัตราหยด IV Infusion (Drop Rate Conversion):</strong>
                     <div className="drop-factor-btn-group" role="group" aria-label="IV Set Drop Factor">
                       <button type="button" id="factor-btn-60" data-factor="60" className={'drop-factor-btn' + (dropFactor === 60 ? ' active' : '')} onClick={() => setDropFactor(60)}>Micro (60 gtt/mL)</button>
                       {' '}
@@ -254,14 +254,14 @@ export default function DripCalculator() {
                     <div style={{ display: "flex", alignItems: "baseline", gap: "8px" }}>
                       <span id="res-drop-rate" style={{ fontSize: "2em", fontWeight: "800", fontFamily: "var(--font-mono, monospace)", color: "var(--color-accent)" }}>{r ? r.dropRateText : '--'}</span>
                       {' '}
-                      <span style={{ fontSize: "14px", fontWeight: "700", color: "var(--color-accent)" }}>gtt/min (หยด/นาที)</span>
+                      <span style={{ fontSize: "var(--dr-fs-14, 14px)", fontWeight: "700", color: "var(--color-accent)" }}>gtt/min (หยด/นาที)</span>
                     </div>
-                    <div id="drop-interval-wrap" style={{ fontSize: "13px", fontWeight: "600", color: "var(--color-muted)", display: "flex", alignItems: "center", gap: "8px" }}>
+                    <div id="drop-interval-wrap" style={{ fontSize: "var(--dr-fs-13, 13px)", fontWeight: "600", color: "var(--color-muted)", display: "flex", alignItems: "center", gap: "8px" }}>
                       <span className="drip-pulse-dot" id="drip-pulse-indicator" style={r && r.dropInterval > 0 ? { animationDuration: `${Math.min(6, Math.max(0.25, r.dropInterval)).toFixed(2)}s`, display: 'inline-block' } : { display: 'none' }}></span>
                       {' '}
                       <span>
                         อัตราจังหวะ:{' '}
-                        <strong id="res-drop-interval" style={{ color: "var(--color-ink)", fontSize: "14px" }}>{r && r.dropInterval > 0 ? r.dropInterval.toFixed(1) : '--'}</strong>
+                        <strong id="res-drop-interval" style={{ color: "var(--color-ink)", fontSize: "var(--dr-fs-14, 14px)" }}>{r && r.dropInterval > 0 ? r.dropInterval.toFixed(1) : '--'}</strong>
                         {' '}วินาที / 1 หยด
                       </span>
                     </div>
@@ -269,12 +269,12 @@ export default function DripCalculator() {
                 </div>
                 {/* Recommend Guide */}
                 <div id="guide-container" className="guide-box">
-                  <strong style={{ fontSize: "15px", color: "var(--color-ink-2)", display: "block", marginBottom: "6px" }}>
+                  <strong style={{ fontSize: "var(--dr-fs-15, 15px)", color: "var(--color-ink-2)", display: "block", marginBottom: "6px" }}>
                     {' '}แนวทางการบริหารยา{' '}
                     <span id="guide-drug-name">{r ? '(' + r.name + ')' : null}</span>
                     :
                   </strong>
-                  <div id="guide-text" style={{ margin: "0", fontSize: "14px", fontWeight: "500", color: "var(--color-ink-2)", lineHeight: "1.5" }}>{r ? r.guide : null}</div>
+                  <div id="guide-text" style={{ margin: "0", fontSize: "var(--dr-fs-14, 14px)", fontWeight: "500", color: "var(--color-ink-2)", lineHeight: "1.5" }}>{r ? r.guide : null}</div>
                 </div>
                 {/* Safety Warnings */}
                 <div id="warning-container" className="warning-box">
@@ -287,7 +287,7 @@ export default function DripCalculator() {
                   <br />
                   <span id="ref-source" style={{ fontWeight: "600", color: "var(--color-ink)" }}>{r && drug.guidelineSource ? drug.guidelineSource : '--'}</span>
                   <br />
-                  <span style={{ fontSize: "11px", color: "var(--color-muted)" }}>
+                  <span style={{ fontSize: "var(--dr-fs-11, 11px)", color: "var(--color-muted)" }}>
                     Citation:{' '}
                     <span id="ref-citation">{r && drug.guidelineSource ? (drug.citation || '--') : '--'}</span>
                   </span>
@@ -295,7 +295,7 @@ export default function DripCalculator() {
                 {/* Verify Before Print Card */}
                 <div id="verify-card" className="no-print" style={{ background: "var(--color-paper-2)", border: "2px solid var(--color-accent-mid)", borderRadius: "8px", padding: "15px", marginTop: "15px" }}>
                   <h4 style={{ marginTop: "0", color: "var(--color-accent)" }}>Verify Before Print</h4>
-                  <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "10px", fontSize: "14px" }}>
+                  <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "10px", fontSize: "var(--dr-fs-14, 14px)" }}>
                     <div>
                       <strong>Drug:</strong>
                       {' '}

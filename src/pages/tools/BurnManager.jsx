@@ -210,7 +210,7 @@ export default function BurnManager() {
                 {' '}
                 <input type="number" id="input-age" className="input-control" value={age} onChange={(e) => setAge(e.target.value)} min="0" max="120" step="0.5" />
                 {' '}
-                <span id="lund-column-badge" style={{ fontSize: "var(--text-xs)", fontWeight: "700", color: "var(--burn-primary-dark)", marginTop: "2px" }}>{v.lundBadge}</span>
+                <span id="lund-column-badge" style={{ fontSize: "var(--bm-xs, var(--text-xs))", fontWeight: "700", color: "var(--burn-primary-dark)", marginTop: "2px" }}>{v.lundBadge}</span>
               </div>
               <div className="input-group">
                 <label htmlFor="input-weight">Weight (kg)</label>
@@ -240,7 +240,7 @@ export default function BurnManager() {
                   <option value="electrical">High-Voltage Electrical Burn</option>
                   <option value="chemical">Chemical Burn</option>
                 </select>
-                <label style={{ marginTop: "6px", fontSize: "var(--text-xs)", display: "flex", alignItems: "center", gap: "4px", cursor: "pointer" }}>
+                <label style={{ marginTop: "6px", fontSize: "var(--bm-xs, var(--text-xs))", display: "flex", alignItems: "center", gap: "4px", cursor: "pointer" }}>
                   {' '}
                   <input type="checkbox" id="check-pigmenturia" checked={pigmenturia} onChange={(e) => setPigmenturia(e.target.checked)} style={{ accentColor: "var(--burn-primary)" }} />
                   {' '}Dark / Pigmented Urine (Pigmenturia / Myoglobin){' '}
@@ -264,9 +264,9 @@ export default function BurnManager() {
               {/* Direct % TBSA Input Box */}
               <div style={{ background: "var(--color-paper-2)", padding: "6px 12px", borderRadius: "8px", border: "1.5px solid var(--burn-border)", display: "flex", alignItems: "center", gap: "10px" }}>
                 <div>
-                  <label htmlFor="input-direct-tbsa" style={{ fontSize: "var(--text-xs)", fontWeight: "700", color: "var(--color-warn)", display: "block" }}>Direct % TBSA Entry:</label>
+                  <label htmlFor="input-direct-tbsa" style={{ fontSize: "var(--bm-xs, var(--text-xs))", fontWeight: "700", color: "var(--color-warn)", display: "block" }}>Direct % TBSA Entry:</label>
                   {' '}
-                  <span style={{ fontSize: "var(--text-xs)", color: "var(--color-warn)" }}>(ป้อน % แผลไหม้โดยตรง)</span>
+                  <span style={{ fontSize: "var(--bm-xs, var(--text-xs))", color: "var(--color-warn)" }}>(ป้อน % แผลไหม้โดยตรง)</span>
                 </div>
                 <div style={{ display: "flex", alignItems: "center", gap: "4px" }}>
                   <input type="number" id="input-direct-tbsa" className="input-control" value={displayedDirectTbsa} onFocus={() => setIsDirectFocused(true)} onBlur={() => setIsDirectFocused(false)} onChange={(e) => { setIsDirectMode(true); setDirectTbsa(e.target.value); }} min="0" max="100" step="0.5" style={{ width: "75px", textAlign: "center", fontSize: "1.15rem", fontWeight: "700", color: "var(--burn-primary-dark)", padding: "4px 6px" }} />
@@ -317,10 +317,10 @@ export default function BurnManager() {
               </div>
               <div className="accordion-content">
                 {/* Prehospital Initial Rate Banner (ATLS 11th Table 8-3) */}
-                <div style={{ background: "var(--color-paper-3)", border: "1.5px solid var(--color-rule-2)", borderRadius: "8px", padding: "8px 12px", marginBottom: "12px", display: "flex", alignItems: "center", justifyContent: "space-between", fontSize: "var(--text-xs)" }}>
+                <div style={{ background: "var(--color-paper-3)", border: "1.5px solid var(--color-rule-2)", borderRadius: "8px", padding: "8px 12px", marginBottom: "12px", display: "flex", alignItems: "center", justifyContent: "space-between", fontSize: "var(--bm-xs, var(--text-xs))" }}>
                   <div>
                     <strong style={{ color: "var(--color-ink)" }}>EMS Prehospital Initial IV Rate (ATLS 11th Table 8-3):</strong>
-                    <div style={{ color: "var(--color-ink)", fontSize: "var(--text-xs)" }}>อัตราเริ่มให้สารน้ำเบื้องต้นทาง EMS/ER ก่อนคำนวณ % TBSA ละเอียด</div>
+                    <div style={{ color: "var(--color-ink)", fontSize: "var(--bm-xs, var(--text-xs))" }}>อัตราเริ่มให้สารน้ำเบื้องต้นทาง EMS/ER ก่อนคำนวณ % TBSA ละเอียด</div>
                   </div>
                   <div style={{ fontVariantNumeric: "tabular-nums", fontSize: "1.15rem", fontWeight: "700", color: "var(--color-ink)" }} id="val-prehospital-rate">{v.prehospitalRate}</div>
                 </div>
@@ -332,29 +332,29 @@ export default function BurnManager() {
                       <div>
                         <strong style={{ color: "var(--color-warn)", fontSize: "var(--text-sm)", display: "block" }}>Modified Brooke (ATLS 11th)</strong>
                         {' '}
-                        <span style={{ fontSize: "var(--text-xs)", color: "var(--color-warn)", fontWeight: "600" }}>Consensus Standard (Recommended)</span>
+                        <span style={{ fontSize: "var(--bm-xs, var(--text-xs))", color: "var(--color-warn)", fontWeight: "600" }}>Consensus Standard (Recommended)</span>
                       </div>
-                      <span className="badge-atls" id="badge-modified-brooke-coeff" style={{ fontSize: "var(--text-xs)", fontWeight: "700" }}>{v.guidelineCoeff}</span>
+                      <span className="badge-atls" id="badge-modified-brooke-coeff" style={{ fontSize: "var(--bm-xs, var(--text-xs))", fontWeight: "700" }}>{v.guidelineCoeff}</span>
                     </div>
                     <div className="fluid-hero-rate-box" id="box-modified-rate" style={{ borderColor: "var(--color-warn-line)", transition: "color 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease, opacity 0.2s ease" }}>
                       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                        <div style={{ fontSize: "var(--text-xs)", fontWeight: "700", color: "var(--color-warn)" }} id="lbl-first8h-rate">{v.lblFirst8hRate}</div>
-                        <span id="badge-modified-shock" style={{ display: v.isHypo ? 'inline-block' : 'none', background: "var(--color-error)", color: "var(--color-paper-2)", fontSize: "var(--text-xs)", fontWeight: "700", padding: "1px 6px", borderRadius: "4px" }}>{v.modifiedShockBadge}</span>
+                        <div style={{ fontSize: "var(--bm-xs, var(--text-xs))", fontWeight: "700", color: "var(--color-warn)" }} id="lbl-first8h-rate">{v.lblFirst8hRate}</div>
+                        <span id="badge-modified-shock" style={{ display: v.isHypo ? 'inline-block' : 'none', background: "var(--color-error)", color: "var(--color-paper-2)", fontSize: "var(--bm-xs, var(--text-xs))", fontWeight: "700", padding: "1px 6px", borderRadius: "4px" }}>{v.modifiedShockBadge}</span>
                       </div>
                       <div className="fluid-rate-big" id="val-first8h-rate" style={{ fontSize: "2.2rem", color: "var(--color-warn)", margin: "4px 0" }}>{v.first8hRate}</div>
-                      <div style={{ fontSize: "var(--text-xs)", color: "var(--color-warn)" }} id="val-time-remaining-desc" dangerouslySetInnerHTML={html(v.timeRemainingHtml)} />
+                      <div style={{ fontSize: "var(--bm-xs, var(--text-xs))", color: "var(--color-warn)" }} id="val-time-remaining-desc" dangerouslySetInnerHTML={html(v.timeRemainingHtml)} />
                     </div>
                     <div className="fluid-formula-grid">
                       <div className="fluid-mini-stat" style={{ borderColor: "var(--color-warn-line)" }}>
-                        <div style={{ color: "var(--color-warn)", fontSize: "var(--text-xs)", fontWeight: "600" }} id="lbl-total-24h">{v.lblTotal24h}</div>
+                        <div style={{ color: "var(--color-warn)", fontSize: "var(--bm-xs, var(--text-xs))", fontWeight: "600" }} id="lbl-total-24h">{v.lblTotal24h}</div>
                         <strong style={{ color: "var(--color-ink)", fontSize: "var(--text-sm)" }} id="val-total-24h">{v.total24h}</strong>
                       </div>
                       <div className="fluid-mini-stat" style={{ borderColor: "var(--color-warn-line)" }}>
-                        <div style={{ color: "var(--color-warn)", fontSize: "var(--text-xs)", fontWeight: "600" }} id="lbl-first8h-target">{v.lblFirst8hTarget}</div>
+                        <div style={{ color: "var(--color-warn)", fontSize: "var(--bm-xs, var(--text-xs))", fontWeight: "600" }} id="lbl-first8h-target">{v.lblFirst8hTarget}</div>
                         <strong style={{ color: "var(--color-ink)", fontSize: "var(--text-sm)" }} id="val-first8h-target">{v.first8hTarget}</strong>
                       </div>
                       <div className="fluid-mini-stat" style={{ gridColumn: "span 2", borderColor: "var(--color-warn-line)", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                        <span style={{ color: "var(--color-warn)", fontSize: "var(--text-xs)", fontWeight: "600" }} id="lbl-next16h-rate">อัตราช่วง 16 ชม. ถัดไป (Next 16h):</span>
+                        <span style={{ color: "var(--color-warn)", fontSize: "var(--bm-xs, var(--text-xs))", fontWeight: "600" }} id="lbl-next16h-rate">อัตราช่วง 16 ชม. ถัดไป (Next 16h):</span>
                         {' '}
                         <strong style={{ color: "var(--color-ink)", fontSize: "var(--text-sm)" }} id="val-next16h-rate">{v.next16hRate}</strong>
                       </div>
@@ -366,29 +366,29 @@ export default function BurnManager() {
                       <div>
                         <strong style={{ color: "var(--color-ink-2)", fontSize: "var(--text-sm)", display: "block" }}>Classic Parkland (Baxter)</strong>
                         {' '}
-                        <span style={{ fontSize: "var(--text-xs)", color: "var(--color-muted)", fontWeight: "600" }}>Traditional Formula</span>
+                        <span style={{ fontSize: "var(--bm-xs, var(--text-xs))", color: "var(--color-muted)", fontWeight: "600" }}>Traditional Formula</span>
                       </div>
-                      <span style={{ fontSize: "var(--text-xs)", fontWeight: "700", padding: "2px 6px", borderRadius: "4px", background: "var(--color-accent-ob-soft)", color: "var(--color-ink-2)" }}>4 mL/kg/%</span>
+                      <span style={{ fontSize: "var(--bm-xs, var(--text-xs))", fontWeight: "700", padding: "2px 6px", borderRadius: "4px", background: "var(--color-accent-ob-soft)", color: "var(--color-ink-2)" }}>4 mL/kg/%</span>
                     </div>
                     <div className="fluid-hero-rate-box" id="box-parkland-rate" style={{ borderColor: "var(--color-rule)", transition: "color 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease, opacity 0.2s ease" }}>
                       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                        <div style={{ fontSize: "var(--text-xs)", fontWeight: "700", color: "var(--color-ink-2)" }} id="lbl-parkland-first8h-rate">{v.lblFirst8hRate}</div>
-                        <span id="badge-parkland-shock" style={{ display: v.isHypo ? 'inline-block' : 'none', background: "var(--color-error)", color: "var(--color-paper-2)", fontSize: "var(--text-xs)", fontWeight: "700", padding: "1px 6px", borderRadius: "4px" }}>{v.parklandShockBadge}</span>
+                        <div style={{ fontSize: "var(--bm-xs, var(--text-xs))", fontWeight: "700", color: "var(--color-ink-2)" }} id="lbl-parkland-first8h-rate">{v.lblFirst8hRate}</div>
+                        <span id="badge-parkland-shock" style={{ display: v.isHypo ? 'inline-block' : 'none', background: "var(--color-error)", color: "var(--color-paper-2)", fontSize: "var(--bm-xs, var(--text-xs))", fontWeight: "700", padding: "1px 6px", borderRadius: "4px" }}>{v.parklandShockBadge}</span>
                       </div>
                       <div className="fluid-rate-big" id="val-parkland-first8h-rate" style={{ fontSize: "2.2rem", color: "var(--color-ink-2)", margin: "4px 0" }}>{v.parklandFirst8hRate}</div>
-                      <div style={{ fontSize: "var(--text-xs)", color: "var(--color-muted)" }} id="val-parkland-time-desc" dangerouslySetInnerHTML={html(v.parklandTimeHtml)} />
+                      <div style={{ fontSize: "var(--bm-xs, var(--text-xs))", color: "var(--color-muted)" }} id="val-parkland-time-desc" dangerouslySetInnerHTML={html(v.parklandTimeHtml)} />
                     </div>
                     <div className="fluid-formula-grid">
                       <div className="fluid-mini-stat" style={{ borderColor: "var(--color-rule)" }}>
-                        <div style={{ color: "var(--color-muted)", fontSize: "var(--text-xs)", fontWeight: "600" }} id="lbl-parkland-total">{v.lblTotal24h}</div>
+                        <div style={{ color: "var(--color-muted)", fontSize: "var(--bm-xs, var(--text-xs))", fontWeight: "600" }} id="lbl-parkland-total">{v.lblTotal24h}</div>
                         <strong style={{ color: "var(--color-ink)", fontSize: "var(--text-sm)" }} id="val-parkland-total">{v.parklandTotal}</strong>
                       </div>
                       <div className="fluid-mini-stat" style={{ borderColor: "var(--color-rule)" }}>
-                        <div style={{ color: "var(--color-muted)", fontSize: "var(--text-xs)", fontWeight: "600" }} id="lbl-parkland-first8h-target">{v.lblFirst8hTarget}</div>
+                        <div style={{ color: "var(--color-muted)", fontSize: "var(--bm-xs, var(--text-xs))", fontWeight: "600" }} id="lbl-parkland-first8h-target">{v.lblFirst8hTarget}</div>
                         <strong style={{ color: "var(--color-ink)", fontSize: "var(--text-sm)" }} id="val-parkland-first8h-target">{v.parklandFirst8hTarget}</strong>
                       </div>
                       <div className="fluid-mini-stat" style={{ gridColumn: "span 2", borderColor: "var(--color-rule)", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                        <span style={{ color: "var(--color-muted)", fontSize: "var(--text-xs)", fontWeight: "600" }} id="lbl-parkland-next16h-rate">อัตราช่วง 16 ชม. ถัดไป (Next 16h):</span>
+                        <span style={{ color: "var(--color-muted)", fontSize: "var(--bm-xs, var(--text-xs))", fontWeight: "600" }} id="lbl-parkland-next16h-rate">อัตราช่วง 16 ชม. ถัดไป (Next 16h):</span>
                         {' '}
                         <strong style={{ color: "var(--color-ink)", fontSize: "var(--text-sm)" }} id="val-parkland-next16h-rate">{v.parklandNext16hRate}</strong>
                       </div>
@@ -396,7 +396,7 @@ export default function BurnManager() {
                   </div>
                 </div>
                 {/* Pediatric Maintenance Banner (if <= 30kg) */}
-                <div id="peds-maintenance-banner" style={{ background: "var(--color-paper-3)", border: "1.5px solid var(--color-rule-2)", borderRadius: "8px", padding: "10px 12px", marginBottom: "12px", fontSize: "var(--text-xs)", display: v.fluid.requiresMaintenanceDextrose ? 'block' : 'none' }}>
+                <div id="peds-maintenance-banner" style={{ background: "var(--color-paper-3)", border: "1.5px solid var(--color-rule-2)", borderRadius: "8px", padding: "10px 12px", marginBottom: "12px", fontSize: "var(--bm-xs, var(--text-xs))", display: v.fluid.requiresMaintenanceDextrose ? 'block' : 'none' }}>
                   <strong style={{ color: "var(--color-ink-2)" }}>Pediatric Maintenance Fluid (Holliday-Segar 4-2-1):</strong>
                   <div style={{ color: "var(--color-ink-2)", marginTop: "2px" }}>
                     ให้{' '}
@@ -413,20 +413,20 @@ export default function BurnManager() {
                     {' '}
                     <span id="val-target-uo-text" style={{ color: "var(--burn-primary-dark)", fontVariantNumeric: "tabular-nums" }}>{v.targetUoText}</span>
                   </div>
-                  <div style={{ display: "flex", gap: "10px", alignItems: "center", marginTop: "8px" }}>
-                    <span style={{ fontSize: "var(--text-xs)", color: "var(--color-ink-2)", fontWeight: "600" }}>ปริมาณปัสสาวะ 1 ชม. ล่าสุด:</span>
+                  <div style={{ display: "flex", flexWrap: "wrap", gap: "10px", alignItems: "center", marginTop: "8px" }}>
+                    <span style={{ fontSize: "var(--bm-xs, var(--text-xs))", color: "var(--color-ink-2)", fontWeight: "600" }}>ปริมาณปัสสาวะ 1 ชม. ล่าสุด:</span>
                     {' '}
                     <input aria-label="ปริมาณปัสสาวะ 1 ชม. ล่าสุด (mL/hr)" type="number" id="input-measured-uo" className="input-control" value={measuredUo} onChange={(e) => setMeasuredUo(e.target.value)} min="0" max="500" step="5" style={{ width: "80px", padding: "4px 8px" }} />
                     {' '}
-                    <span style={{ fontSize: "var(--text-xs)", color: "var(--color-muted)" }}>mL/hr</span>
+                    <span style={{ fontSize: "var(--bm-xs, var(--text-xs))", color: "var(--color-muted)" }}>mL/hr</span>
                     {' '}
-                    <span style={{ fontSize: "var(--text-xs)", color: "var(--color-ink-2)", fontWeight: "600" }}>อัตราที่ให้อยู่:</span>
+                    <span style={{ fontSize: "var(--bm-xs, var(--text-xs))", color: "var(--color-ink-2)", fontWeight: "600" }}>อัตราที่ให้อยู่:</span>
                     {' '}
                     <input aria-label="อัตราสารน้ำที่ให้อยู่ปัจจุบัน (mL/hr)" type="number" id="input-current-rate" className="input-control" value={currentRate} onChange={(e) => setCurrentRate(e.target.value)} onInput={(e) => setCurrentRateBadInput(Boolean(e.currentTarget.validity && e.currentTarget.validity.badInput))} min="0" max="5000" step="10" placeholder="ตามสูตร" title="เว้นว่าง = ใช้อัตราตามสูตร" style={{ width: "90px", padding: "4px 8px" }} />
                     {' '}
-                    <span style={{ fontSize: "var(--text-xs)", color: "var(--color-muted)" }}>mL/hr</span>
+                    <span style={{ fontSize: "var(--bm-xs, var(--text-xs))", color: "var(--color-muted)" }}>mL/hr</span>
                     {' '}
-                    <label style={{ fontSize: "var(--text-xs)", marginLeft: "auto", color: "var(--color-error)", display: "flex", alignItems: "center", gap: "4px", fontWeight: "700", cursor: "pointer" }}>
+                    <label style={{ fontSize: "var(--bm-xs, var(--text-xs))", marginLeft: "auto", color: "var(--color-error)", display: "flex", alignItems: "center", gap: "4px", fontWeight: "700", cursor: "pointer" }}>
                       {' '}
                       <input type="checkbox" id="check-hypotensive" checked={hypotensive} onChange={(e) => setHypotensive(e.target.checked)} style={{ accentColor: "var(--color-error)" }} />
                       {' '}ภาวะช็อก/ความดันตก (Shock){' '}
@@ -436,8 +436,8 @@ export default function BurnManager() {
                   <div id="shock-bolus-panel" style={{ display: v.isHypo ? 'block' : 'none', background: "var(--color-error-soft)", border: "1.5px solid var(--color-error-line)", borderRadius: "8px", padding: "10px 12px", marginTop: "10px" }}>
                     <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "8px" }}>
                       <div>
-                        <strong style={{ color: "var(--color-error)", fontSize: "var(--text-xs)" }}>Shock / Hypotension Fluid Bolus (ATLS 11th & Tintinalli):</strong>
-                        <div style={{ fontSize: "var(--text-xs)", color: "var(--color-error)" }}>เลือกขนาดสารน้ำอุ่น (Warmed Balanced LR) ที่ต้องการให้ IV Bolus ทันที:</div>
+                        <strong style={{ color: "var(--color-error)", fontSize: "var(--bm-xs, var(--text-xs))" }}>Shock / Hypotension Fluid Bolus (ATLS 11th & Tintinalli):</strong>
+                        <div style={{ fontSize: "var(--bm-xs, var(--text-xs))", color: "var(--color-error)" }}>เลือกขนาดสารน้ำอุ่น (Warmed Balanced LR) ที่ต้องการให้ IV Bolus ทันที:</div>
                       </div>
                       <div className="shock-bolus-selector" style={{ display: "flex", gap: "6px" }}>
                         <button type="button" className={'bolus-btn' + (bolusMlKg === 10 ? ' active' : '')} data-bolus="10" onClick={() => setBolusMlKg(10)} style={{ padding: '4px 10px', fontSize: 'var(--text-xs)', fontWeight: '700', borderRadius: '4px', cursor: 'pointer', border: '1.5px solid var(--color-error)', background: bolusMlKg === 10 ? 'var(--color-error)' : 'var(--color-paper-2)', color: bolusMlKg === 10 ? 'var(--color-paper-2)' : 'var(--color-error)' }}>10 mL/kg</button>
@@ -448,11 +448,11 @@ export default function BurnManager() {
                       </div>
                     </div>
                     <div style={{ marginTop: "8px", display: "flex", alignItems: "baseline", gap: "8px", background: "var(--color-paper-2)", padding: "6px 10px", borderRadius: "5px", border: "1px solid var(--color-error-line)" }}>
-                      <span style={{ fontSize: "var(--text-xs)", fontWeight: "600", color: "var(--color-error)" }}>ปริมาณ Bolus ที่คำนวณได้:</span>
+                      <span style={{ fontSize: "var(--bm-xs, var(--text-xs))", fontWeight: "600", color: "var(--color-error)" }}>ปริมาณ Bolus ที่คำนวณได้:</span>
                       {' '}
                       <span id="val-shock-bolus-vol" style={{ fontVariantNumeric: "tabular-nums", fontSize: "1.25rem", fontWeight: "700", color: "var(--color-error)" }}>{v.shockBolusVol}</span>
                       {' '}
-                      <span style={{ fontSize: "var(--text-xs)", color: "var(--color-error)" }}>IV over 15-30 min (Warmed LR / Hartmann’s)</span>
+                      <span style={{ fontSize: "var(--bm-xs, var(--text-xs))", color: "var(--color-error)" }}>IV over 15-30 min (Warmed LR / Hartmann’s)</span>
                     </div>
                   </div>
                   {/* Dynamic Titration Advice Box */}
@@ -478,7 +478,7 @@ export default function BurnManager() {
                 </div>
               </div>
               <div className="accordion-content">
-                <div style={{ background: "var(--color-paper-3)", border: "1.5px solid var(--color-rule-2)", borderRadius: "6px", padding: "8px 12px", marginBottom: "10px", fontSize: "var(--text-xs)", lineHeight: "1.45" }}>
+                <div style={{ background: "var(--color-paper-3)", border: "1.5px solid var(--color-rule-2)", borderRadius: "6px", padding: "8px 12px", marginBottom: "10px", fontSize: "var(--bm-xs, var(--text-xs))", lineHeight: "1.45" }}>
                   <div style={{ display: "flex", gap: "6px", alignItems: "flex-start" }}>
                     <span style={{ fontSize: "var(--text-sm)" }}></span>
                     <div>
@@ -500,7 +500,7 @@ export default function BurnManager() {
                     </div>
                   </div>
                 </div>
-                <div style={{ fontSize: "var(--text-xs)", color: "var(--color-ink-2)", marginBottom: "8px" }}>
+                <div style={{ fontSize: "var(--bm-xs, var(--text-xs))", color: "var(--color-ink-2)", marginBottom: "8px" }}>
                   ประเมินสัญญาณเตือนทางเดินหายใจอุดกั้นและพิษจากควันไฟตามแนวทาง{' '}
                   <strong>ATLS 11th Edition</strong>
                   :
@@ -602,7 +602,7 @@ export default function BurnManager() {
                     <div>
                       <strong>{"Large TBSA Burn (>40%):"}</strong>
                       {' '}แผลไหม้กว้างเกิน 40% TBSA (เสี่ยงทางเดินหายใจบวมรุนแรง){' '}
-                      <span id="badge-largetbsa-status" style={{ fontSize: "var(--text-xs)", fontWeight: "700", color: v.isLargeTbsa ? 'var(--color-error)' : undefined }}>{v.isLargeTbsa ? '(Auto-flagged: Score +2)' : ''}</span>
+                      <span id="badge-largetbsa-status" style={{ fontSize: "var(--bm-xs, var(--text-xs))", fontWeight: "700", color: v.isLargeTbsa ? 'var(--color-error)' : undefined }}>{v.isLargeTbsa ? '(Auto-flagged: Score +2)' : ''}</span>
                     </div>
                   </label>
                 </div>
@@ -644,44 +644,44 @@ export default function BurnManager() {
                     <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
                       <strong style={{ color: "var(--color-ink)", fontSize: "var(--text-sm)" }}>1. Carbon Monoxide (CO) Poisoning</strong>
                       {' '}
-                      <span id="co-severity-badge" style={{ fontSize: "var(--text-xs)", fontWeight: "700", padding: "2px 8px", borderRadius: "4px", background: v.coBadge.bg, color: v.coBadge.color }}>{v.coBadge.text}</span>
+                      <span id="co-severity-badge" style={{ fontSize: "var(--bm-xs, var(--text-xs))", fontWeight: "700", padding: "2px 8px", borderRadius: "4px", background: v.coBadge.bg, color: v.coBadge.color }}>{v.coBadge.text}</span>
                     </div>
-                    <div style={{ background: "var(--color-error-soft)", border: "1px solid var(--color-error-line)", color: "var(--color-error)", padding: "8px 10px", borderRadius: "6px", fontSize: "var(--text-xs)", lineHeight: "1.4" }}>
+                    <div style={{ background: "var(--color-error-soft)", border: "1px solid var(--color-error-line)", color: "var(--color-error)", padding: "8px 10px", borderRadius: "6px", fontSize: "var(--bm-xs, var(--text-xs))", lineHeight: "1.4" }}>
                       <strong>Pulse Oximeter ลวง:</strong>
                       {' '}SpO2 ทั่วไปจะอ่านได้ 98-100% เสมอเพราะแยก Carboxyhemoglobin ไม่ออก: ต้องตรวจ{' '}
                       <strong>COHb จาก Co-oximetry (ABG/VBG)</strong>
                     </div>
                     <div style={{ display: "flex", gap: "10px", alignItems: "center", background: "var(--color-paper-2)", padding: "8px 10px", borderRadius: "6px", border: "1px solid var(--color-rule)", flexWrap: "wrap" }}>
-                      <label style={{ fontSize: "var(--text-xs)", fontWeight: "600", color: "var(--color-ink-2)" }}>Carboxyhemoglobin (% COHb):</label>
+                      <label style={{ fontSize: "var(--bm-xs, var(--text-xs))", fontWeight: "600", color: "var(--color-ink-2)" }}>Carboxyhemoglobin (% COHb):</label>
                       {' '}
                       <input aria-label="Carboxyhemoglobin (% COHb):" type="number" id="input-cohb" className="input-control" value={cohb} onChange={(e) => setCohb(e.target.value)} min="0" max="100" style={{ width: "70px", padding: "4px 8px", textAlign: "center", fontWeight: "700" }} />
                       {' '}
-                      <label style={{ fontSize: "var(--text-xs)", display: "flex", alignItems: "center", gap: "4px", cursor: "pointer", color: "var(--color-ink-2)", fontWeight: "600", marginLeft: "auto" }}>
+                      <label style={{ fontSize: "var(--bm-xs, var(--text-xs))", display: "flex", alignItems: "center", gap: "4px", cursor: "pointer", color: "var(--color-ink-2)", fontWeight: "600", marginLeft: "auto" }}>
                         {' '}
                         <input type="checkbox" id="check-pregnant" checked={pregnant} onChange={(e) => setPregnant(e.target.checked)} style={{ accentColor: "var(--color-accent)" }} />
                         {' '}หญิงตั้งครรภ์{' '}
                       </label>
                     </div>
                     {/* Half-life Comparison & Dynamic Estimator */}
-                    <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: "6px", fontSize: "var(--text-xs)", textAlign: "center" }}>
+                    <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: "6px", fontSize: "var(--bm-xs, var(--text-xs))", textAlign: "center" }}>
                       <div style={{ background: "var(--color-paper-2)", border: "1px solid var(--color-rule)", borderRadius: "5px", padding: "6px 4px" }}>
-                        <div style={{ color: "var(--color-muted)", fontSize: "var(--text-xs)" }}>Room Air T½</div>
-                        <strong style={{ color: "var(--color-ink)", fontSize: "var(--text-xs)" }}>~4-5 ชม.</strong>
+                        <div style={{ color: "var(--color-muted)", fontSize: "var(--bm-xs, var(--text-xs))" }}>Room Air T½</div>
+                        <strong style={{ color: "var(--color-ink)", fontSize: "var(--bm-xs, var(--text-xs))" }}>~4-5 ชม.</strong>
                       </div>
                       <div style={{ background: "var(--color-paper-3)", border: "1px solid var(--color-rule-2)", borderRadius: "5px", padding: "6px 4px" }}>
-                        <div style={{ color: "var(--color-ink)", fontSize: "var(--text-xs)" }}>100% O2 T½</div>
-                        <strong style={{ color: "var(--color-ink)", fontSize: "var(--text-xs)" }}>40-80 นาที</strong>
+                        <div style={{ color: "var(--color-ink)", fontSize: "var(--bm-xs, var(--text-xs))" }}>100% O2 T½</div>
+                        <strong style={{ color: "var(--color-ink)", fontSize: "var(--bm-xs, var(--text-xs))" }}>40-80 นาที</strong>
                       </div>
                       <div style={{ background: "var(--color-paper-3)", border: "1px solid var(--color-rule-2)", borderRadius: "5px", padding: "6px 4px" }}>
-                        <div style={{ color: "var(--color-ink-2)", fontSize: "var(--text-xs)" }}>HBO T½</div>
-                        <strong style={{ color: "var(--color-ink-2)", fontSize: "var(--text-xs)" }}>20-30 นาที</strong>
+                        <div style={{ color: "var(--color-ink-2)", fontSize: "var(--bm-xs, var(--text-xs))" }}>HBO T½</div>
+                        <strong style={{ color: "var(--color-ink-2)", fontSize: "var(--bm-xs, var(--text-xs))" }}>20-30 นาที</strong>
                       </div>
                     </div>
                     {/* Dynamic Clearance Estimator */}
-                    <div style={{ background: "var(--color-success-soft)", border: "1px solid var(--color-success-line)", borderRadius: "6px", padding: "8px 10px", fontSize: "var(--text-xs)" }}>
+                    <div style={{ background: "var(--color-success-soft)", border: "1px solid var(--color-success-line)", borderRadius: "6px", padding: "8px 10px", fontSize: "var(--bm-xs, var(--text-xs))" }}>
                       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "6px", flexWrap: "wrap" }}>
                         <label htmlFor="select-co-o2" style={{ fontWeight: "700", color: "var(--color-success)" }}>อุปกรณ์ให้ออกซิเจน:</label>
-                        <select id="select-co-o2" className="input-control" value={coO2} onChange={(e) => setCoO2(e.target.value)} style={{ padding: "2px 6px", fontSize: "var(--text-xs)", width: "auto" }}>
+                        <select id="select-co-o2" className="input-control" value={coO2} onChange={(e) => setCoO2(e.target.value)} style={{ padding: "2px 6px", fontSize: "var(--bm-xs, var(--text-xs))", width: "auto" }}>
                           <option value="nrb_100">100% High-Flow O2 (NRB Mask) [T½ ~60m]</option>
                           <option value="ett_100">100% O2 via ETT (Ventilator) [T½ ~45m]</option>
                           <option value="hbo_3ata">Hyperbaric O2 (HBO 3.0 ATA) [T½ ~23m]</option>
@@ -689,7 +689,7 @@ export default function BurnManager() {
                         </select>
                       </div>
                       <div style={{ marginTop: "6px", display: "flex", justifyContent: "space-between", alignItems: "baseline" }}>
-                        <span style={{ color: "var(--color-success)", fontSize: "var(--text-xs)" }}>{"เวลาโดยประมาณสู่ระดับปลอดภัย (COHb <5%):"}</span>
+                        <span style={{ color: "var(--color-success)", fontSize: "var(--bm-xs, var(--text-xs))" }}>{"เวลาโดยประมาณสู่ระดับปลอดภัย (COHb <5%):"}</span>
                         {' '}
                         <strong id="val-co-clearance-time" style={{ fontVariantNumeric: "tabular-nums", fontSize: "var(--text-sm)", color: "var(--color-success)" }}>{v.coClearance}</strong>
                       </div>
@@ -697,11 +697,11 @@ export default function BurnManager() {
                     {/* HBO Indications Checklist */}
                     <div style={{ background: "var(--color-paper-2)", border: "1px solid var(--color-rule)", borderRadius: "6px", padding: "10px" }}>
                       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "6px" }}>
-                        <strong style={{ fontSize: "var(--text-xs)", color: "var(--color-ink)" }}>เกณฑ์ส่งพิจารณา Hyperbaric O2 (HBO):</strong>
+                        <strong style={{ fontSize: "var(--bm-xs, var(--text-xs))", color: "var(--color-ink)" }}>เกณฑ์ส่งพิจารณา Hyperbaric O2 (HBO):</strong>
                         {' '}
-                        <span id="hbo-threshold-label" style={{ fontSize: "var(--text-xs)", fontWeight: "700", color: "var(--color-warn)" }}>{v.hboThresholdLabel}</span>
+                        <span id="hbo-threshold-label" style={{ fontSize: "var(--bm-xs, var(--text-xs))", fontWeight: "700", color: "var(--color-warn)" }}>{v.hboThresholdLabel}</span>
                       </div>
-                      <div className="check-grid" style={{ gridTemplateColumns: "1fr", gap: "4px", fontSize: "var(--text-xs)" }}>
+                      <div className="check-grid" style={{ gridTemplateColumns: "1fr", gap: "4px", fontSize: "var(--bm-xs, var(--text-xs))" }}>
                         <label className="check-card" id="card-hbo-cohb" style={{ padding: "4px 8px" }}>
                           {' '}
                           <input type="checkbox" id="chk-hbo-cohb" checked={v.meetsCohbThresh} readOnly disabled />
@@ -749,28 +749,28 @@ export default function BurnManager() {
                       </div>
                     </div>
                     {/* HBO Dynamic Status Banner */}
-                    <div id="co-assessment-result" style={{ fontSize: "var(--text-xs)", color: "var(--color-ink-2)" }} dangerouslySetInnerHTML={html(v.coResultHtml)} />
+                    <div id="co-assessment-result" style={{ fontSize: "var(--bm-xs, var(--text-xs))", color: "var(--color-ink-2)" }} dangerouslySetInnerHTML={html(v.coResultHtml)} />
                   </div>
                   {/* Cyanide Poisoning & Hydroxocobalamin */}
                   <div style={{ background: "var(--color-paper-2)", border: "1px solid var(--color-rule)", borderRadius: "8px", padding: "14px", display: "flex", flexDirection: "column", gap: "10px" }}>
                     <strong style={{ color: "var(--color-ink)", fontSize: "var(--text-sm)" }}>2. Cyanide (CN) Poisoning & Antidotes</strong>
                     <div style={{ display: "flex", gap: "8px", alignItems: "center", background: "var(--color-paper-2)", padding: "8px 10px", borderRadius: "6px", border: "1px solid var(--color-rule)" }}>
-                      <label htmlFor="input-lactate" style={{ fontSize: "var(--text-xs)", fontWeight: "600", color: "var(--color-ink-2)" }}>Serum Lactate (mmol/L):</label>
+                      <label htmlFor="input-lactate" style={{ fontSize: "var(--bm-xs, var(--text-xs))", fontWeight: "600", color: "var(--color-ink-2)" }}>Serum Lactate (mmol/L):</label>
                       {' '}
                       <input type="number" id="input-lactate" className="input-control" value={lactate} onChange={(e) => setLactate(e.target.value)} min="0" max="30" step="0.5" style={{ width: "65px", padding: "3px 6px", textAlign: "center", fontWeight: "700" }} />
                       {' '}
-                      <span style={{ fontSize: "var(--text-xs)", color: "var(--color-muted)" }}>(เกณฑ์สงสัย ≥ 8-10)</span>
+                      <span style={{ fontSize: "var(--bm-xs, var(--text-xs))", color: "var(--color-muted)" }}>(เกณฑ์สงสัย ≥ 8-10)</span>
                     </div>
                     {/* ATLS 11th Presumptive Cyanide Triad Alert */}
-                    <div id="val-cn-presumptive-result" style={{ fontSize: "var(--text-xs)", padding: "8px 10px", borderRadius: "6px", background: v.cnPresumptiveStyle.background, border: `1.5px solid ${v.cnPresumptiveStyle.borderColor}`, borderColor: v.cnPresumptiveStyle.borderColor, color: v.cnPresumptiveStyle.color, marginBottom: "8px" }} dangerouslySetInnerHTML={html(v.cnPresumptiveHtml)} />
+                    <div id="val-cn-presumptive-result" style={{ fontSize: "var(--bm-xs, var(--text-xs))", padding: "8px 10px", borderRadius: "6px", background: v.cnPresumptiveStyle.background, border: `1.5px solid ${v.cnPresumptiveStyle.borderColor}`, borderColor: v.cnPresumptiveStyle.borderColor, color: v.cnPresumptiveStyle.color, marginBottom: "8px" }} dangerouslySetInnerHTML={html(v.cnPresumptiveHtml)} />
                     {/* 1st Line Antidote: Hydroxocobalamin */}
                     <div style={{ background: "var(--color-success-soft)", border: "1.5px solid var(--color-success-line)", borderRadius: "6px", padding: "10px 12px" }}>
                       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                        <div style={{ fontSize: "var(--text-xs)", fontWeight: "700", color: "var(--color-success)" }}>1st-Line Antidote: Hydroxocobalamin (Cyanokit)</div>
-                        <span style={{ fontSize: "var(--text-xs)", fontWeight: "700", color: "var(--color-success)", background: "var(--color-success-soft)", padding: "1px 6px", borderRadius: "4px" }}>70 mg/kg (Max 5g)</span>
+                        <div style={{ fontSize: "var(--bm-xs, var(--text-xs))", fontWeight: "700", color: "var(--color-success)" }}>1st-Line Antidote: Hydroxocobalamin (Cyanokit)</div>
+                        <span style={{ fontSize: "var(--bm-xs, var(--text-xs))", fontWeight: "700", color: "var(--color-success)", background: "var(--color-success-soft)", padding: "1px 6px", borderRadius: "4px" }}>70 mg/kg (Max 5g)</span>
                       </div>
                       <div style={{ fontVariantNumeric: "tabular-nums", fontSize: "1.35rem", fontWeight: "700", color: "var(--color-success)", margin: "4px 0" }} id="val-cyanide-dose">{v.cyanideDoseText}</div>
-                      <div style={{ fontSize: "var(--text-xs)", color: "var(--color-success)", lineHeight: "1.4" }}>
+                      <div style={{ fontSize: "var(--bm-xs, var(--text-xs))", color: "var(--color-success)", lineHeight: "1.4" }}>
                         ผสมใน{' '}
                         <strong>0.9% NaCl 200 mL</strong>
                         {' '}(หรือ LR / D5W) หยดทาง IV ใน{' '}
@@ -781,18 +781,18 @@ export default function BurnManager() {
                     {/* 2nd Line / Alternative Antidote: Sodium Thiosulfate 25% */}
                     <div style={{ background: "var(--color-paper-2)", border: "1.5px solid var(--color-rule-2)", borderRadius: "6px", padding: "10px 12px" }}>
                       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                        <strong style={{ fontSize: "var(--text-xs)", color: "var(--color-ink-2)" }}>Alternative Antidote: Sodium Thiosulfate 25%</strong>
+                        <strong style={{ fontSize: "var(--bm-xs, var(--text-xs))", color: "var(--color-ink-2)" }}>Alternative Antidote: Sodium Thiosulfate 25%</strong>
                         {' '}
-                        <span style={{ fontSize: "var(--text-xs)", color: "var(--color-muted)" }}>(หากไม่มี Cyanokit)</span>
+                        <span style={{ fontSize: "var(--bm-xs, var(--text-xs))", color: "var(--color-muted)" }}>(หากไม่มี Cyanokit)</span>
                       </div>
                       <div style={{ marginTop: "4px", display: "flex", alignItems: "baseline", gap: "8px" }}>
                         <div style={{ fontVariantNumeric: "tabular-nums", fontSize: "1.15rem", fontWeight: "700", color: "var(--color-ink-2)" }} id="val-thiosulfate-dose">{v.thiosulfateText}</div>
-                        <span style={{ fontSize: "var(--text-xs)", color: "var(--color-muted)" }}>IV over 10-20 min</span>
+                        <span style={{ fontSize: "var(--bm-xs, var(--text-xs))", color: "var(--color-muted)" }}>IV over 10-20 min</span>
                       </div>
-                      <div style={{ fontSize: "var(--text-xs)", color: "var(--color-muted)", marginTop: "2px" }}>ขนาดเด็ก: 412.5 mg/kg (1.65 mL/kg ของสารละลาย 25%) สูงสุด 12.5 g (50 mL)</div>
+                      <div style={{ fontSize: "var(--bm-xs, var(--text-xs))", color: "var(--color-muted)", marginTop: "2px" }}>ขนาดเด็ก: 412.5 mg/kg (1.65 mL/kg ของสารละลาย 25%) สูงสุด 12.5 g (50 mL)</div>
                     </div>
                     {/* Clinical Warnings Box */}
-                    <div style={{ background: "var(--color-warn-soft)", border: "1px solid var(--color-warn-line)", borderRadius: "6px", padding: "8px 10px", fontSize: "var(--text-xs)", color: "var(--color-warn)", lineHeight: "1.45" }}>
+                    <div style={{ background: "var(--color-warn-soft)", border: "1px solid var(--color-warn-line)", borderRadius: "6px", padding: "8px 10px", fontSize: "var(--bm-xs, var(--text-xs))", color: "var(--color-warn)", lineHeight: "1.45" }}>
                       <strong>ข้อควรระวังสำคัญ (Toxicology Pearls):</strong>
                       <ul style={{ margin: "4px 0 0 0", paddingLeft: "16px" }}>
                         <li>ผิวหนัง เยื่อบุ และปัสสาวะจะเปลี่ยนเป็นสีแดงเข้ม (Dark Red/Purple) ชั่วคราว 24-72 ชม.</li>
@@ -825,7 +825,7 @@ export default function BurnManager() {
                 <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "16px" }}>
                   <div>
                     <strong style={{ color: "var(--color-ink)", fontSize: "var(--text-sm)" }}>สัญญาณเตือน Compartment Syndrome & ข้อบ่งชี้ Escharotomy:</strong>
-                    <ul style={{ margin: "6px 0", paddingLeft: "18px", fontSize: "var(--text-xs)", color: "var(--color-ink-2)" }}>
+                    <ul style={{ margin: "6px 0", paddingLeft: "18px", fontSize: "var(--bm-xs, var(--text-xs))", color: "var(--color-ink-2)" }}>
                       <li>แผลไหม้ระดับลึกรอบแขนขา (Circumferential full-thickness extremity burn)</li>
                       <li>ปวดรุนแรงผิดปกติเมื่อขยับกล้ามเนื้อตามแนวยาว (Pain on passive stretch)</li>
                       <li>ช่องกล้ามเนื้อบวมตึงมาก (Tense swollen compartment), ชาปลายมือปลายเท้า (Paresthesia)</li>
@@ -859,9 +859,9 @@ export default function BurnManager() {
                     <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "6px" }}>
                       <strong style={{ color: "var(--color-ink)", fontSize: "var(--text-sm)" }}>เกณฑ์ส่งต่อศูนย์รักษาแผลไหม้ (ABA 2023 Referral Criteria):</strong>
                       {' '}
-                      <span id="aba-referral-badge" style={{ fontSize: "var(--text-xs)", fontWeight: "700", padding: "2px 8px", borderRadius: "4px", background: v.abaCount > 0 ? 'var(--color-error-soft)' : 'var(--color-success-soft)', color: v.abaCount > 0 ? 'var(--color-error)' : 'var(--color-success)' }}>{`${v.abaCount}/10 ข้อ`}</span>
+                      <span id="aba-referral-badge" style={{ fontSize: "var(--bm-xs, var(--text-xs))", fontWeight: "700", padding: "2px 8px", borderRadius: "4px", background: v.abaCount > 0 ? 'var(--color-error-soft)' : 'var(--color-success-soft)', color: v.abaCount > 0 ? 'var(--color-error)' : 'var(--color-success)' }}>{`${v.abaCount}/10 ข้อ`}</span>
                     </div>
-                    <div id="aba-referral-banner" style={{ padding: "6px 10px", borderRadius: "6px", fontSize: "var(--text-xs)", marginBottom: "8px", background: v.abaCount > 0 ? 'var(--color-error-soft)' : 'var(--color-success-soft)', border: `1.5px solid ${v.abaCount > 0 ? 'var(--color-error-line)' : 'var(--color-success-line)'}`, borderColor: v.abaCount > 0 ? 'var(--color-error-line)' : 'var(--color-success-line)', color: v.abaCount > 0 ? 'var(--color-error)' : 'var(--color-success)' }} dangerouslySetInnerHTML={html(v.abaCount > 0 ? `<strong>เข้าเกณฑ์ส่งต่อศูนย์รักษาแผลไหม้ (Burn Center Referral):</strong> พบข้อบ่งชี้ ${v.abaCount} ข้อ: แนะนำเตรียมส่งต่อ` : '<strong>ยังไม่เข้าเกณฑ์ส่งต่อศูนย์เฉพาะทาง:</strong> ดูแลรักษาตามมาตรฐานในโรงพยาบาลทั่วไป')} />
+                    <div id="aba-referral-banner" style={{ padding: "6px 10px", borderRadius: "6px", fontSize: "var(--bm-xs, var(--text-xs))", marginBottom: "8px", background: v.abaCount > 0 ? 'var(--color-error-soft)' : 'var(--color-success-soft)', border: `1.5px solid ${v.abaCount > 0 ? 'var(--color-error-line)' : 'var(--color-success-line)'}`, borderColor: v.abaCount > 0 ? 'var(--color-error-line)' : 'var(--color-success-line)', color: v.abaCount > 0 ? 'var(--color-error)' : 'var(--color-success)' }} dangerouslySetInnerHTML={html(v.abaCount > 0 ? `<strong>เข้าเกณฑ์ส่งต่อศูนย์รักษาแผลไหม้ (Burn Center Referral):</strong> พบข้อบ่งชี้ ${v.abaCount} ข้อ: แนะนำเตรียมส่งต่อ` : '<strong>ยังไม่เข้าเกณฑ์ส่งต่อศูนย์เฉพาะทาง:</strong> ดูแลรักษาตามมาตรฐานในโรงพยาบาลทั่วไป')} />
                     <div className="check-grid" style={{ gridTemplateColumns: "1fr", gap: "4px" }} id="aba-criteria-container">
                 {v.abaItems.map((item) => (
                   <label key={item.id} className="check-card" id={`card-${item.id}`} style={{ padding: '4px 8px', fontSize: 'var(--text-xs)' }}>
@@ -921,23 +921,23 @@ export default function BurnManager() {
                     {' '}3rd/4th Degree (Full Thickness)
                   </button>
                   {' '}
-                  <button type="button" id="btn-palm-plus" className="btn-action btn-outline" onClick={palmPlus} style={{ padding: "4px 10px", fontSize: "var(--text-xs)", marginLeft: "auto" }}>+1% Palm</button>
+                  <button type="button" id="btn-palm-plus" className="btn-action btn-outline" onClick={palmPlus} style={{ padding: "4px 10px", fontSize: "var(--bm-xs, var(--text-xs))", marginLeft: "auto" }}>+1% Palm</button>
                 </div>
                 {/* Quick Anatomical Presets */}
                 <div style={{ display: "flex", gap: "6px", alignItems: "center", marginBottom: "12px", flexWrap: "wrap", background: "var(--color-paper-2)", padding: "6px 10px", borderRadius: "6px", border: "1px solid var(--color-rule)" }}>
-                  <span style={{ fontSize: "var(--text-xs)", fontWeight: "700", color: "var(--color-ink-2)" }}>ลัดระบายทั้งส่วน (Quick Presets):</span>
+                  <span style={{ fontSize: "var(--bm-xs, var(--text-xs))", fontWeight: "700", color: "var(--color-ink-2)" }}>ลัดระบายทั้งส่วน (Quick Presets):</span>
                   {' '}
-                  <button type="button" className="preset-btn btn-action btn-outline" data-preset="head_all" onClick={() => applyPreset('head_all')} style={{ padding: "2px 8px", fontSize: "var(--text-xs)" }}>ทั้งศีรษะ (Head)</button>
+                  <button type="button" className="preset-btn btn-action btn-outline" data-preset="head_all" onClick={() => applyPreset('head_all')} style={{ padding: "2px 8px", fontSize: "var(--bm-xs, var(--text-xs))" }}>ทั้งศีรษะ (Head)</button>
                   {' '}
-                  <button type="button" className="preset-btn btn-action btn-outline" data-preset="trunk_ant_all" onClick={() => applyPreset('trunk_ant_all')} style={{ padding: "2px 8px", fontSize: "var(--text-xs)" }}>ลำตัวหน้า (Ant Trunk)</button>
+                  <button type="button" className="preset-btn btn-action btn-outline" data-preset="trunk_ant_all" onClick={() => applyPreset('trunk_ant_all')} style={{ padding: "2px 8px", fontSize: "var(--bm-xs, var(--text-xs))" }}>ลำตัวหน้า (Ant Trunk)</button>
                   {' '}
-                  <button type="button" className="preset-btn btn-action btn-outline" data-preset="trunk_post_all" onClick={() => applyPreset('trunk_post_all')} style={{ padding: "2px 8px", fontSize: "var(--text-xs)" }}>หลัง/ก้น (Post Trunk)</button>
+                  <button type="button" className="preset-btn btn-action btn-outline" data-preset="trunk_post_all" onClick={() => applyPreset('trunk_post_all')} style={{ padding: "2px 8px", fontSize: "var(--bm-xs, var(--text-xs))" }}>หลัง/ก้น (Post Trunk)</button>
                   {' '}
-                  <button type="button" className="preset-btn btn-action btn-outline" data-preset="arm_r_all" onClick={() => applyPreset('arm_r_all')} style={{ padding: "2px 8px", fontSize: "var(--text-xs)" }}>แขนขวา (R Arm)</button>
+                  <button type="button" className="preset-btn btn-action btn-outline" data-preset="arm_r_all" onClick={() => applyPreset('arm_r_all')} style={{ padding: "2px 8px", fontSize: "var(--bm-xs, var(--text-xs))" }}>แขนขวา (R Arm)</button>
                   {' '}
-                  <button type="button" className="preset-btn btn-action btn-outline" data-preset="arm_l_all" onClick={() => applyPreset('arm_l_all')} style={{ padding: "2px 8px", fontSize: "var(--text-xs)" }}>แขนซ้าย (L Arm)</button>
+                  <button type="button" className="preset-btn btn-action btn-outline" data-preset="arm_l_all" onClick={() => applyPreset('arm_l_all')} style={{ padding: "2px 8px", fontSize: "var(--bm-xs, var(--text-xs))" }}>แขนซ้าย (L Arm)</button>
                   {' '}
-                  <button type="button" className="preset-btn btn-action btn-outline" data-preset="legs_both_all" onClick={() => applyPreset('legs_both_all')} style={{ padding: "2px 8px", fontSize: "var(--text-xs)" }}>ขาทั้งสองข้าง (Both Legs)</button>
+                  <button type="button" className="preset-btn btn-action btn-outline" data-preset="legs_both_all" onClick={() => applyPreset('legs_both_all')} style={{ padding: "2px 8px", fontSize: "var(--bm-xs, var(--text-xs))" }}>ขาทั้งสองข้าง (Both Legs)</button>
                 </div>
                 {/* Dual SVG Body Diagrams (Anterior & Posterior) */}
                 <div className={`body-mapper-wrapper ${v.modelColClass}`} id="body-mapper-wrapper">
@@ -1119,16 +1119,16 @@ export default function BurnManager() {
                   </div>
                 </div>
                 {/* Instructions & Lund-Browder Quick Reference */}
-                <div style={{ display: "flex", gap: "8px", alignItems: "center", justifyContent: "space-between", fontSize: "var(--text-xs)", color: "var(--color-muted)", marginBottom: "8px" }}>
+                <div style={{ display: "flex", gap: "8px", alignItems: "center", justifyContent: "space-between", fontSize: "var(--bm-xs, var(--text-xs))", color: "var(--color-muted)", marginBottom: "8px" }}>
                   <span>คลิกหรือลากระบายสีบนร่างกายเพื่อกำหนดระดับความลึกของแผล: คำนวณ % ตามสัดส่วน Lund & Browder อัตโนมัติ</span>
                 </div>
-                <div style={{ background: "var(--color-paper-2)", border: "1px solid var(--color-rule)", borderRadius: "6px", padding: "8px 10px", fontSize: "var(--text-xs)", color: "var(--color-ink-2)" }}>
+                <div style={{ background: "var(--color-paper-2)", border: "1px solid var(--color-rule)", borderRadius: "6px", padding: "8px 10px", fontSize: "var(--bm-xs, var(--text-xs))", color: "var(--color-ink-2)" }}>
                   <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
                     <strong style={{ color: "var(--color-ink)" }}>Lund & Browder Age Proportions Reference:</strong>
                     {' '}
                     <span id="lund-ref-active-tag" style={{ fontWeight: "700", color: "var(--burn-primary-dark)" }}>{`${v.colName} Bracket`}</span>
                   </div>
-                  <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(130px, 1fr))", gap: "4px", marginTop: "6px", fontSize: "var(--text-xs)" }}>
+                  <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(130px, 1fr))", gap: "4px", marginTop: "6px", fontSize: "var(--bm-xs, var(--text-xs))" }}>
                     <div>
                       •{' '}
                       <strong>ศีรษะ (Head):</strong>
@@ -1178,7 +1178,7 @@ export default function BurnManager() {
                 <summary style={{ fontWeight: "700", cursor: "pointer", color: "var(--color-ink)", display: "flex", alignItems: "center", justifyContent: "space-between" }}>
                   <span>ข้อมูลอ้างอิงและแนวทางเวชปฏิบัติ (Burn Resuscitation Guidelines & Evidence)</span>
                   {' '}
-                  <span style={{ fontSize: "var(--text-xs)", color: "var(--color-muted)" }}>ATLS 11th Edition (2025/2026) / ABA 2023 / ISBI</span>
+                  <span style={{ fontSize: "var(--bm-xs, var(--text-xs))", color: "var(--color-muted)" }}>ATLS 11th Edition (2025/2026) / ABA 2023 / ISBI</span>
                 </summary>
                 <div style={{ marginTop: "10px", paddingTop: "8px", borderTop: "1px dashed var(--color-rule)", lineHeight: "1.6" }}>
                   <ul style={{ margin: "0", paddingLeft: "18px" }}>
