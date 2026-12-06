@@ -144,7 +144,7 @@ html, body { overflow-x: clip; }
     @media print {
       @page {
         size: A4 portrait;
-        margin: 8mm 16mm;
+        margin: 6mm 16mm; /* 8mm pushed the examiner row to page 2 when all three X reasons were long */
       }
 
       html,
@@ -172,8 +172,8 @@ html, body { overflow-x: clip; }
 
       .x-reason-print:not(:empty) {
         display: block;
-        font-size: 8pt;
-        line-height: 1.2;
+        font-size: 7pt;
+        line-height: 1.1;
         white-space: pre-wrap;
         overflow-wrap: anywhere;
         text-align: left;
