@@ -120,15 +120,33 @@ export function computeBurnView(s) {
 
   const capNote = (formulaRate) => `<br><strong style="color: var(--color-error);">จำกัดไว้ไม่เกิน 2 เท่าของอัตราตามแผน (สูตรคำนวณได้ ${formulaRate.toLocaleString()} mL/hr) ห้ามเร่งชดเชย ให้ titrate ตาม urine output</strong>`;
 
+  // In shock the card says +25% only when it was added; at the ADR-48 ceiling the rate stays at the baseline.
+  const shockLine = (rate, baseline) => (rate > baseline || baseline === 0
+    ? `<span style="color: var(--color-error); font-weight: 700;">ปรับเพิ่ม +25% สำหรับภาวะช็อก (Baseline: ${baseline} mL/hr)</span>`
+    : `<span style="color: var(--color-error); font-weight: 700;">ภาวะช็อก: ไม่ปรับเพิ่ม +25% เพราะอัตราตามสูตรถึงเพดานแล้ว (Baseline: ${baseline} mL/hr)</span>`);
   let timeRemainingHtml = isHypo
-    ? `<span style="color: var(--color-error); font-weight: 700;">ปรับเพิ่ม +25% สำหรับภาวะช็อก (Baseline: ${fluid.baselineFirst8hRate} mL/hr)</span>`
+    ? shockLine(fluid.first8hHourlyRate, fluid.baselineFirst8hRate)
     : (elapsed >= 8.0 ? 'อัตราชดเชยเวลาที่เหลือใน 24 ชม.' : 'เวลาที่เหลือใน 8 ชม. แรก (หักลบก่อนถึง รพ.)');
   if (fluid.isFirst8hRateCapped) timeRemainingHtml += capNote(fluid.first8hFormulaRate);
 
   let parklandTimeHtml = isHypo
-    ? `<span style="color: var(--color-error); font-weight: 700;">ปรับเพิ่ม +25% สำหรับภาวะช็อก (Baseline: ${fluid.parklandBaselineFirst8hRate} mL/hr)</span>`
+    ? shockLine(fluid.parklandFirst8hHourlyRate, fluid.parklandBaselineFirst8hRate)
     : (elapsed >= 8.0 ? 'อัตราชดเชยเวลาที่เหลือใน 24 ชม.' : 'เวลาที่เหลือใน 8 ชม. แรก (หักลบก่อนถึง รพ.)');
   if (fluid.isParklandFirst8hRateCapped) parklandTimeHtml += capNote(fluid.parklandFirst8hFormulaRate);
+
+  // The formula cards are estimates. One above the 5,000 mL/hr input bound says so and points to the titration
+  // advice, which never exceeds it; the shock badge says +25% only when 25% was actually added.
+  const overLimitNote = (rate) => (hasWeight && rate > RATE_MAX_ML_HR
+    ? `<br><strong style="color: var(--color-error);">ค่าประมาณตามสูตร ไม่ใช่อัตราที่สั่ง: เกินอัตราสูงสุดที่ให้ได้ ${RATE_MAX_ML_HR.toLocaleString()} mL/hr — ใช้อัตราในคำแนะนำ Titration ด้านล่าง</strong>`
+    : '');
+  timeRemainingHtml += overLimitNote(fluid.first8hHourlyRate);
+  parklandTimeHtml += overLimitNote(fluid.parklandFirst8hHourlyRate);
+  const shockBadge = (rate, baseline) => {
+    const raised = rate > baseline || baseline === 0 ? 'Shock +25%' : 'Shock: ถึงเพดาน ไม่ +25%';
+    return rate > RATE_MAX_ML_HR ? `${raised} · ค่าประมาณ` : raised;
+  };
+  const modifiedShockBadge = shockBadge(fluid.first8hHourlyRate, fluid.baselineFirst8hRate);
+  const parklandShockBadge = shockBadge(fluid.parklandFirst8hHourlyRate, fluid.parklandBaselineFirst8hRate);
 
   const lblFirst8hRate = elapsed >= 8.0
     ? `อัตราชดเชยหลัง 8 ชม. (Catch-up: ${Math.max(1, 24 - elapsed)}h Left)`
@@ -334,7 +352,7 @@ export function computeBurnView(s) {
     lblTotal24h: isHypo ? 'ยอดรวม 24 ชม. (แผนกู้ชีพ)' : 'ยอดรวม 24 ชม.',
     lblFirst8hTarget: isHypo ? 'ยอด 8 ชม. แรก (รวม Bolus)' : 'ยอด 8 ชม. แรก (50%)',
     lblFirst8hRate,
-    timeRemainingHtml, parklandTimeHtml,
+    timeRemainingHtml, parklandTimeHtml, modifiedShockBadge, parklandShockBadge,
     targetUoText, titrationClass, titrationTitleHtml, titrationDescHtml, titrationPlain, currentRateText,
     isLargeTbsa, inhalStyle, inhalTitleHtml, inhalDescHtml, inhalTitlePlain,
     hboThresholdLabel: isPreg ? 'เกณฑ์ COHb ≥15% (หญิงตั้งครรภ์)' : 'เกณฑ์ COHb ≥25%',

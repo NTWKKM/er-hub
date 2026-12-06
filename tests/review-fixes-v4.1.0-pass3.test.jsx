@@ -250,6 +250,31 @@ describe('v4.1.0 review pass 3', () => {
     assert.equal(evalNEWS2({ ...INITIAL_CHOICES, 'news-spo2': '' }).incomplete, true);
   });
 
+  test('burn page: formula cards above 5,000 mL/hr are labelled estimates; the shock badge says +25% only when added', async () => {
+    const w = await load('tools/burn-manager.html');
+    // 150 kg, 80% TBSA, electrical, 4 h, shock, blank rate: formula 6,000 mL/hr (at the ADR-48 ceiling).
+    set(w, 'input-weight', '150');
+    set(w, 'select-mechanism', 'electrical');
+    set(w, 'input-elapsed', '4');
+    set(w, 'input-direct-tbsa', '80');
+    click($(w, 'check-hypotensive'));
+    assert.equal(text(w, 'val-first8h-rate'), '6000 mL/hr');
+    assert.match(text(w, 'val-time-remaining-desc'), /ค่าประมาณตามสูตร ไม่ใช่อัตราที่สั่ง: เกินอัตราสูงสุดที่ให้ได้ 5,000 mL\/hr/);
+    assert.equal(text(w, 'badge-modified-shock'), 'Shock: ถึงเพดาน ไม่ +25% · ค่าประมาณ');
+    assert.match(text(w, 'val-time-remaining-desc'), /ไม่ปรับเพิ่ม \+25% เพราะอัตราตามสูตรถึงเพดานแล้ว/);
+    assert.doesNotMatch(text(w, 'val-time-remaining-desc'), /ปรับเพิ่ม \+25% สำหรับภาวะช็อก/);
+    assert.match(text(w, 'val-parkland-time-desc'), /ค่าประมาณตามสูตร ไม่ใช่อัตราที่สั่ง/);
+    assert.match(text(w, 'titration-status-title'), /ห้ามเพิ่มอัตรา: ให้ไม่เกิน 5,000 mL\/hr/);
+    // A small burn in shock: the +25% was added and no estimate note appears.
+    set(w, 'input-weight', '70');
+    set(w, 'select-mechanism', 'thermal');
+    set(w, 'input-elapsed', '1');
+    set(w, 'input-direct-tbsa', '20');
+    assert.equal(text(w, 'badge-modified-shock'), 'Shock +25%');
+    assert.match(text(w, 'val-time-remaining-desc'), /ปรับเพิ่ม \+25% สำหรับภาวะช็อก/);
+    assert.doesNotMatch(text(w, 'val-time-remaining-desc'), /ค่าประมาณตามสูตร/);
+  });
+
   test('burn page: badInput is read on every input event, even when the value stays empty', async () => {
     const w = await load('tools/burn-manager.html');
     set(w, 'input-weight', '70');

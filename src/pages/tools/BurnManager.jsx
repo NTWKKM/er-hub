@@ -339,7 +339,7 @@ export default function BurnManager() {
                     <div className="fluid-hero-rate-box" id="box-modified-rate" style={{ borderColor: "var(--color-warn-line)", transition: "color 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease, opacity 0.2s ease" }}>
                       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
                         <div style={{ fontSize: "var(--text-xs)", fontWeight: "700", color: "var(--color-warn)" }} id="lbl-first8h-rate">{v.lblFirst8hRate}</div>
-                        <span id="badge-modified-shock" style={{ display: v.isHypo ? 'inline-block' : 'none', background: "var(--color-error)", color: "var(--color-paper-2)", fontSize: "var(--text-xs)", fontWeight: "700", padding: "1px 6px", borderRadius: "4px" }}>Shock +25%</span>
+                        <span id="badge-modified-shock" style={{ display: v.isHypo ? 'inline-block' : 'none', background: "var(--color-error)", color: "var(--color-paper-2)", fontSize: "var(--text-xs)", fontWeight: "700", padding: "1px 6px", borderRadius: "4px" }}>{v.modifiedShockBadge}</span>
                       </div>
                       <div className="fluid-rate-big" id="val-first8h-rate" style={{ fontSize: "2.2rem", color: "var(--color-warn)", margin: "4px 0" }}>{v.first8hRate}</div>
                       <div style={{ fontSize: "var(--text-xs)", color: "var(--color-warn)" }} id="val-time-remaining-desc" dangerouslySetInnerHTML={html(v.timeRemainingHtml)} />
@@ -373,7 +373,7 @@ export default function BurnManager() {
                     <div className="fluid-hero-rate-box" id="box-parkland-rate" style={{ borderColor: "var(--color-rule)", transition: "color 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease, opacity 0.2s ease" }}>
                       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
                         <div style={{ fontSize: "var(--text-xs)", fontWeight: "700", color: "var(--color-ink-2)" }} id="lbl-parkland-first8h-rate">{v.lblFirst8hRate}</div>
-                        <span id="badge-parkland-shock" style={{ display: v.isHypo ? 'inline-block' : 'none', background: "var(--color-error)", color: "var(--color-paper-2)", fontSize: "var(--text-xs)", fontWeight: "700", padding: "1px 6px", borderRadius: "4px" }}>Shock +25%</span>
+                        <span id="badge-parkland-shock" style={{ display: v.isHypo ? 'inline-block' : 'none', background: "var(--color-error)", color: "var(--color-paper-2)", fontSize: "var(--text-xs)", fontWeight: "700", padding: "1px 6px", borderRadius: "4px" }}>{v.parklandShockBadge}</span>
                       </div>
                       <div className="fluid-rate-big" id="val-parkland-first8h-rate" style={{ fontSize: "2.2rem", color: "var(--color-ink-2)", margin: "4px 0" }}>{v.parklandFirst8hRate}</div>
                       <div style={{ fontSize: "var(--text-xs)", color: "var(--color-muted)" }} id="val-parkland-time-desc" dangerouslySetInnerHTML={html(v.parklandTimeHtml)} />
