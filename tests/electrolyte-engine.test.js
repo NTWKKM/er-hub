@@ -285,6 +285,10 @@ describe('ELECTROLYTE_ENGINE: Diagnostic Decision Trees', () => {
         const rta1 = ELECTROLYTE_ENGINE.evaluateMetabolicAcidosisWorkup({ anionGap: 8, uag: 15, urinePh: 6.5, serumK: 3.0 });
         assert.ok(rta1.category.includes('Type 1 RTA'));
 
+        const rtaNoPh = ELECTROLYTE_ENGINE.evaluateMetabolicAcidosisWorkup({ anionGap: 8, uag: 15, urinePh: null, serumK: 3.0 });
+        assert.ok(rtaNoPh.category.includes('Positive UAG'));
+        assert.ok(rtaNoPh.nextAction.includes('Measure urine pH'));
+
         const metAlkResp = ELECTROLYTE_ENGINE.evaluateMetabolicAlkalosisWorkup({ uCl: 10 });
         assert.ok(metAlkResp.category.includes('Chloride-Responsive'));
 

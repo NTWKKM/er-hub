@@ -113,6 +113,36 @@ describe('v4.1.0 review pass 3', () => {
     assert.doesNotMatch(at.titrationDescHtml, /ปรับลด/);
   });
 
+  test('burn: blank-rate shock headline stays within the limit and is not called an increase once at it', () => {
+    const base = { age: '35', weight: '150', elapsed: '4', prehospital: '0', mechanism: 'electrical', pigmenturia: false, directTbsa: '80', isDirectMode: true,
+      measuredUo: '20', hypotensive: true, bolusMlKg: 20, cohb: '0', pregnant: false, coO2: 'nrb_100', lactate: '', paintedRegions: {},
+      inhal: INITIAL_INHAL, hboManual: INITIAL_HBO, abaManual: {}, currentRate: '' };
+    // 150 kg, 80%, electrical (4 mL/kg/%) at 4 h: formula 6,000 mL/hr, above the 5,000 mL/hr input bound.
+    const v = computeBurnView(base);
+    const shown = v.titrationTitleHtml + v.titrationDescHtml;
+    assert.doesNotMatch(shown, /6000 mL\/hr|เป็น 6/);
+    assert.doesNotMatch(v.titrationTitleHtml, /ปรับเพิ่ม/);
+    assert.match(v.titrationTitleHtml, /ห้ามเพิ่มอัตรา: ให้ไม่เกิน 5,000 mL\/hr \(อัตราสูงสุดที่กรอกได้ 5,000 mL\/hr\) \(อัตราตามสูตร 6,000 mL\/hr เกินขีดจำกัด\)/);
+    assert.match(v.titrationDescHtml, /IV Bolus Warmed/);
+    // A small burn below every limit keeps the +25% increase wording.
+    const small = computeBurnView({ ...base, weight: '70', directTbsa: '20', mechanism: 'thermal', elapsed: '1' });
+    assert.match(small.titrationTitleHtml, /ปรับเพิ่มเรทสูตรหลักด้านบนเป็น \d+ mL\/hr \(\+25%\)/);
+  });
+
+  test('electrolyte: the printed acidosis workup uses the measured urine pH, never the wizard default', () => {
+    const posUag = { ...INITIAL_ELECTROLYTE_FIELDS, na: '140', cl: '114', hco3: '18', ph: '7.30', uNa: '40', uK: '30', uCl: '30' };
+    const blank = computeElectrolyteView(posUag);
+    assert.match(blank.printWorkupHtml, /Positive UAG.*Measure urine pH/);
+    assert.doesNotMatch(blank.printWorkupHtml, /Distal Renal Tubular Acidosis/);
+    const alk = computeElectrolyteView({ ...posUag, uPh: '6.5', 'w-acido-uph': 'acid' });
+    assert.match(alk.printWorkupHtml, /Distal Renal Tubular Acidosis/);
+    const acid = computeElectrolyteView({ ...posUag, uPh: '5.0' });
+    assert.match(acid.printWorkupHtml, /Proximal RTA \(Type 2 RTA\)/);
+    assert.doesNotMatch(acid.printWorkupHtml, /Distal/);
+    const implausible = computeElectrolyteView({ ...posUag, uPh: '12' });
+    assert.match(implausible.printWorkupHtml, /Measure urine pH/);
+  });
+
   test('electrolyte: the printed acidosis workup uses the measured UAG, not the wizard default', () => {
     const nag = { ...INITIAL_ELECTROLYTE_FIELDS, na: '140', cl: '114', hco3: '18', ph: '7.30' };
     // No urine values: UAG is null, so the line asks for it instead of the wizard's default (negative → GI loss).

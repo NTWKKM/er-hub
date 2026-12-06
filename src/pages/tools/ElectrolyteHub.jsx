@@ -312,6 +312,11 @@ export default function ElectrolyteHub() {
                     <input type="number" id="fs-u-cl" className={clsWithLab("fs-input", "fs-u-cl")} value={fields[fieldKey("fs-u-cl")] ?? ""} onChange={(e) => setField("fs-u-cl", e.target.value)} />
                   </div>
                   <div className="fs-field">
+                    <label htmlFor="fs-u-ph">Urine pH</label>
+                    {' '}
+                    <input type="number" step="0.1" id="fs-u-ph" className={clsWithLab("fs-input", "fs-u-ph")} value={fields[fieldKey("fs-u-ph")] ?? ""} onChange={(e) => setField("fs-u-ph", e.target.value)} />
+                  </div>
+                  <div className="fs-field">
                     <label htmlFor="fs-u-cr">Urine Cr</label>
                     {' '}
                     <input type="number" id="fs-u-cr" className={clsWithLab("fs-input", "fs-u-cr")} value={fields[fieldKey("fs-u-cr")] ?? ""} onChange={(e) => setField("fs-u-cr", e.target.value)} />
@@ -1243,6 +1248,8 @@ export default function ElectrolyteHub() {
                   <input aria-label="Urine chloride (mEq/L)" type="number" id="gap-u-cl" className={clsWithLab("input-control-sm", "gap-u-cl")} style={{ fontFamily: "var(--font-mono)", fontSize: "13px", height: "36px" }} value={fields[fieldKey("gap-u-cl")] ?? ""} onChange={(e) => setField("gap-u-cl", e.target.value)} />
                 </div>
                 <p id="disp-uag-interp" style={{ fontSize: "12px", margin: "6px 0 0", color: "var(--graphite)" }}>{v.uagInterpText}</p>
+                <label htmlFor="gap-u-ph" style={{ display: "block", fontSize: "12px", marginTop: "8px" }}>Urine pH (measured)</label>
+                <input type="number" step="0.1" id="gap-u-ph" className={clsWithLab("input-control-sm", "gap-u-ph")} style={{ fontFamily: "var(--font-mono)", fontSize: "13px", height: "36px", width: "100%" }} value={fields[fieldKey("gap-u-ph")] ?? ""} onChange={(e) => setField("gap-u-ph", e.target.value)} />
               </div>
             </div>
           </div>

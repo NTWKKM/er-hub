@@ -890,6 +890,13 @@ const ELECTROLYTE_ENGINE = {
                     treatment: 'Negative UAG confirms intact renal ammonium (NH4+) excretion. Treat with volume and bicarbonate repletion.'
                 };
             } else if (uag !== null && uag !== undefined && uag > 0) {
+                // Without a urine pH the RTA type cannot be told apart: ask for it rather than assume one.
+                if (urinePh === null || urinePh === undefined || Number.isNaN(Number(urinePh))) {
+                    return {
+                        category: 'NAGMA: Positive UAG (Impaired Renal NH4+ Excretion — Renal Tubular Acidosis)',
+                        nextAction: 'Measure urine pH: > 5.5 suggests distal (Type 1) RTA; ≤ 5.5 with high serum K+ suggests Type 4 RTA, with normal/low K+ proximal (Type 2) RTA.'
+                    };
+                }
                 if (urinePh > 5.5) {
                     return {
                         category: 'NAGMA: Distal Renal Tubular Acidosis (Classic Type 1 RTA)',

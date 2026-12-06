@@ -70,6 +70,7 @@ export const FIELD_KEY_BY_ID = {
   'fs-u-na': 'uNa', 'gap-u-na': 'uNa',
   'fs-u-k': 'uK', 'gap-u-k': 'uK',
   'fs-u-cl': 'uCl', 'gap-u-cl': 'uCl',
+  'fs-u-ph': 'uPh', 'gap-u-ph': 'uPh',
   'fs-u-cr': 'uCr', 'fe-u-cr': 'uCr',
   'fs-u-urea': 'uUrea', 'fe-u-urea': 'uUrea',
   'fs-u-urate': 'uUrate', 'fe-u-urate': 'uUrate',
@@ -87,7 +88,7 @@ export const INITIAL_ELECTROLYTE_FIELDS = {
   na: '', k: '', cl: '', hco3: '', bun: '', cr: '', glu: '',
   'fs-egfr': '',
   ica: '', totalCa: '', alb: '', mg: '', po4: '', ph: '', pco2: '',
-  osm: '', ethanol: '', uNa: '', uK: '', uCl: '', uCr: '', uUrea: '', uUrate: '',
+  osm: '', ethanol: '', uNa: '', uK: '', uCl: '', uPh: '', uCr: '', uUrea: '', uUrate: '',
   'fe-s-urea': '', 'fe-s-urate': '', 'fe-u-ca': '',
   // Controls & clinical options
   'na-fluid-choice': 'nacl_3',
@@ -116,7 +117,7 @@ export const NORMAL_LAB_TEMPLATE = {
   'pt-weight': '60', 'pt-age': '60',
   na: '140', k: '4.0', cl: '106', hco3: '24', bun: '15', cr: '1.0', glu: '100', 'fs-egfr': '90',
   ica: '1.22', totalCa: '9.5', alb: '4.0', mg: '2.0', po4: '3.5', ph: '7.40', pco2: '40',
-  osm: '290', ethanol: '0', uNa: '30', uK: '40', uCl: '30', uCr: '100', uUrea: '800', uUrate: '35',
+  osm: '290', ethanol: '0', uNa: '30', uK: '40', uCl: '30', uPh: '6.0', uCr: '100', uUrea: '800', uUrate: '35',
   'fe-s-urea': '32', 'fe-s-urate': '5.0', 'fe-u-ca': '10',
 };
 
@@ -124,7 +125,7 @@ export const PATIENT_LAB_CLEAR_PATCH = {
   'pt-hn': '', 'pt-weight': '', 'pt-age': '',
   na: '', k: '', cl: '', hco3: '', bun: '', cr: '', glu: '', 'fs-egfr': '',
   ica: '', totalCa: '', alb: '', mg: '', po4: '', ph: '', pco2: '',
-  osm: '', ethanol: '', uNa: '', uK: '', uCl: '', uCr: '', uUrea: '', uUrate: '',
+  osm: '', ethanol: '', uNa: '', uK: '', uCl: '', uPh: '', uCr: '', uUrea: '', uUrate: '',
   'acid-aki-stage': '', 'fe-s-urea': '', 'fe-s-urate': '', 'fe-u-ca': '',
 };
 
@@ -582,6 +583,9 @@ export function computeElectrolyteView(f) {
   const uCl = numOrNull(f.uCl);
   let uagInterpText = 'Enter Urine Na⁺, K⁺, and Cl⁻ to calculate Urine Anion Gap';
   let measuredUag = null; // null unless all three urine electrolytes are entered
+  // Measured urine pH: null when blank or outside the physiological 4.0–9.0 range, never a wizard default.
+  const uPhEntered = numOrNull(f.uPh);
+  const measuredUrinePh = uPhEntered !== null && uPhEntered >= 4.0 && uPhEntered <= 9.0 ? uPhEntered : null;
   if (uNa !== null && uK !== null && uCl !== null) {
     const uGaps = ELECTROLYTE_ENGINE.calcUrineGaps(uNa, uK, uCl);
     if (uGaps) measuredUag = uGaps.urineAnionGap;
@@ -787,13 +791,13 @@ export function computeElectrolyteView(f) {
   const metabolicAlkalosis = currHco3 !== null && currHco3 > 28 && !(ph !== null && ph < 7.35);
   if (metabolicAcidosis) {
     // The differential follows the calculated corrected gap when there is one, so it cannot contradict the
-    // gap that admitted the line; without labs it falls back to the wizard's Step 1 selection. The UAG is the
-    // measured one too (null without all three urine values), never the wizard default.
+    // gap that admitted the line; without labs it falls back to the wizard's Step 1 selection. The UAG and
+    // urine pH are the measured ones too (null when not entered), never the wizard defaults.
     const printAcidoWorkup = correctedAgValue !== null
       ? ELECTROLYTE_ENGINE.evaluateMetabolicAcidosisWorkup({
         anionGap: correctedAgValue,
         uag: measuredUag,
-        urinePh: f['w-acido-uph'] === 'alk' ? 6.2 : 5.0,
+        urinePh: measuredUrinePh,
         serumK: hypok || 4.0,
       })
       : acidoWorkup;

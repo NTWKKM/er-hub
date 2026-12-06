@@ -191,8 +191,16 @@ export function computeBurnView(s) {
     // One instruction, from the rate being given; the formula estimate is labelled apart.
     titrationTitleHtml = `<span style="color: var(--color-error);">ภาวะช็อก/ความดันตก: ให้ IV Fluid Bolus ทันที และปรับเพิ่มอัตราที่ให้อยู่ (${currentRateNum} mL/hr) เป็น ${recRate} mL/hr (${isRecLimited ? 'ถึงเพดาน' : '+25%'})</span>`;
     titrationDescHtml = `<strong>${titration.bolusAdvice}</strong><br><span style="color:var(--color-error); font-weight:600;">ช่วงปรับที่แนะนำจากอัตราที่ให้อยู่: ${recMin}-${recMax} mL/hr${limitNote}</span><br><span style="color:var(--color-ink-2);">(ค่าประมาณตามสูตร +25%: ${fluid.first8hHourlyRate} mL/hr)</span>`;
+  } else if (isHypo && Math.min(fluid.first8hHourlyRate, rateLimit) <= fluid.baselineFirst8hRate) {
+    // Blank rate, but the formula rate is already at the limit: the bolus only, never described as an increase.
+    const shownRate = Math.min(fluid.first8hHourlyRate, rateLimit);
+    const overNote = fluid.baselineFirst8hRate > shownRate ? ` (อัตราตามสูตร ${fluid.baselineFirst8hRate.toLocaleString()} mL/hr เกินขีดจำกัด)` : '';
+    titrationTitleHtml = `<span style="color: var(--color-error);">ภาวะช็อก/ความดันตก: ให้ IV Fluid Bolus ทันที — ห้ามเพิ่มอัตรา: ให้ไม่เกิน ${shownRate.toLocaleString()} mL/hr (${limitLabel})${overNote}</span>`;
+    titrationDescHtml = `<strong>${titration.bolusAdvice}</strong><br><span style="color:var(--color-error); font-weight:600;">อัตราตามสูตรถึงขีดจำกัดแล้ว ไม่มีการปรับเพิ่ม +25% — ประเมินหาสาเหตุอื่นของภาวะช็อก (เลือดออก, ระบบหัวใจ) แทนการเพิ่มสารน้ำ</span>`;
   } else if (isHypo) {
-    titrationTitleHtml = `<span style="color: var(--color-error);">ภาวะช็อก/ความดันตก: ให้ IV Fluid Bolus ทันที และปรับเพิ่มเรทสูตรหลักด้านบนเป็น ${fluid.first8hHourlyRate} mL/hr (+25%) แล้ว</span>`;
+    const shownRate = Math.min(fluid.first8hHourlyRate, rateLimit);
+    const increaseLabel = shownRate < fluid.first8hHourlyRate ? `ถึงขีดจำกัด — ${limitLabel}` : '+25%';
+    titrationTitleHtml = `<span style="color: var(--color-error);">ภาวะช็อก/ความดันตก: ให้ IV Fluid Bolus ทันที และปรับเพิ่มเรทสูตรหลักด้านบนเป็น ${shownRate} mL/hr (${increaseLabel}) แล้ว</span>`;
     titrationDescHtml = `<strong>${titration.bolusAdvice}</strong><br><span style="color:var(--color-error); font-weight:600;">อัตราสารน้ำในการ์ดสูตรหลัก (Modified Brooke & Parkland) ด้านบนถูกปรับเพิ่มขึ้น +25% เรียบร้อยแล้ว (ช่วงปรับที่แนะนำ: ${recMin}-${recMax} mL/hr${limitNote})</span>`;
   } else {
     titrationTitleHtml = titration.message;
