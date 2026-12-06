@@ -1,5 +1,9 @@
 shots/
 before/
+before-*/
 before.json
+before-*.json
 before.txt
+before-*.txt
 compare.html
+compare-*.html

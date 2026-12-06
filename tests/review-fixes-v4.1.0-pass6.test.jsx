@@ -158,4 +158,20 @@ describe('v4.1.0 review pass 6', () => {
     const capped = computeBurnView({ ...BURN, elapsed: '7.9', hypotensive: true });
     assert.equal(capped.modifiedShockBadge, 'Shock: ถึงเพดาน ไม่ +25%');
   });
+
+  test('electrolyte hub: printAssessHtml escapes raw field strings before dangerouslySetInnerHTML', () => {
+    const payload = '<img src=x onerror="alert(1)">';
+    const v = computeElectrolyteView({
+      ...INITIAL_ELECTROLYTE_FIELDS,
+      na: payload,
+      k: payload,
+      cl: payload,
+      hco3: payload,
+      osm: payload,
+      uCr: payload,
+      cr: payload,
+    });
+    assert.doesNotMatch(v.printAssessHtml, /<img\b/i);
+    assert.match(v.printAssessHtml, /&lt;img src=x onerror=&quot;alert\(1\)&quot;&gt;/);
+  });
 });
