@@ -8,7 +8,7 @@ import { act } from 'react';
 import { load, unload, $, text, click, set } from './helpers/page.jsx';
 import { evalNEWS2, INITIAL_CHOICES } from '../src/pages/tools/scoreHubModel.js';
 import { computeAbxView, INITIAL_ABX_STATE } from '../src/pages/tools/abxRenalDosingModel.js';
-import { computeBurnView, INITIAL_INHAL, INITIAL_HBO } from '../src/pages/tools/burnManagerModel.js';
+import { computeBurnView, buildBurnEmrNote, INITIAL_INHAL, INITIAL_HBO } from '../src/pages/tools/burnManagerModel.js';
 import { computeElectrolyteView, INITIAL_ELECTROLYTE_FIELDS } from '../src/pages/tools/electrolyteHubModel.js';
 import { compileHomeMedNote, effectiveErigVials } from '../src/pages/tools/homeMedicationModel.js';
 import { clampNihss, nihssTotals } from '../src/pages/tools/nihssModel.js';
@@ -61,6 +61,42 @@ describe('v4.1.0 review pass 3', () => {
     const nag = computeElectrolyteView({ ...INITIAL_ELECTROLYTE_FIELDS, na: '140', cl: '114', hco3: '18', ph: '7.48', pco2: '24' });
     assert.doesNotMatch(nag.printWorkupHtml, /Metabolic Acidosis:/);
     assert.match(nag.printWorkupHtml, /Acid-Base Disorder \(undifferentiated\)/);
+  });
+
+  test('burn: a current rate below 1 mL/hr is invalid, so no adjusted rate rounds to 0; EMR labels formula rates', () => {
+    const base = { age: '35', weight: '70', elapsed: '1', prehospital: '0', mechanism: 'thermal', pigmenturia: false, directTbsa: '20', isDirectMode: true,
+      measuredUo: '20', hypotensive: true, bolusMlKg: 20, cohb: '0', pregnant: false, coO2: 'nrb_100', lactate: '', paintedRegions: {},
+      inhal: INITIAL_INHAL, hboManual: INITIAL_HBO, abaManual: {} };
+    assert.equal(computeBurnView({ ...base, currentRate: '0.3' }).titrationTitleHtml, 'อัตราที่ให้อยู่ไม่ถูกต้อง');
+    const one = computeBurnView({ ...base, currentRate: '1' });
+    assert.notEqual(one.titrationTitleHtml, 'อัตราที่ให้อยู่ไม่ถูกต้อง');
+    assert.doesNotMatch(one.titrationTitleHtml + one.titrationDescHtml, /\b0 mL\/hr|\b0-|-0 mL/);
+    const note = buildBurnEmrNote({ ...base, currentRate: '400' }, computeBurnView({ ...base, currentRate: '400' }), 'Thermal');
+    assert.match(note, /1st 8h \/ Catch-up Infusion Rate \(formula estimate, not the active titration rate\):/);
+  });
+
+  test('electrolyte: the acidosis differential follows the calculated gap, not a conflicting wizard selection', () => {
+    const normalGap = computeElectrolyteView({ ...INITIAL_ELECTROLYTE_FIELDS, na: '140', cl: '114', hco3: '18', ph: '7.30' });
+    assert.match(normalGap.printWorkupHtml, /Metabolic Acidosis:.*NAGMA|Metabolic Acidosis:.*Normal Anion Gap/);
+    assert.doesNotMatch(normalGap.printWorkupHtml, /HAGMA/);
+    const highGap = computeElectrolyteView({ ...INITIAL_ELECTROLYTE_FIELDS, na: '140', cl: '100', hco3: '18', ph: '7.30', 'w-acido-ag': 'normal' });
+    assert.match(highGap.printWorkupHtml, /Metabolic Acidosis:.*HAGMA/);
+    const noLabs = computeElectrolyteView({ ...INITIAL_ELECTROLYTE_FIELDS, hco3: '18', ph: '7.30' });
+    assert.match(noLabs.printWorkupHtml, /Metabolic Acidosis:.*HAGMA/, 'default high selection still drives it without a gap');
+  });
+
+  test('NEWS2: missing SpO2 stays incomplete but escalates on the tier the known parameters already reach', () => {
+    const high = evalNEWS2({ ...INITIAL_CHOICES, 'news-spo2': '', 'news-rr': '3', 'news-sbp': '3', 'news-hr': '1' });
+    assert.equal(high.incomplete, true);
+    assert.equal(high.display, '--');
+    assert.match(high.badgeClass, /risk-vhigh/);
+    assert.match(high.html, /High Risk/);
+    const mid = evalNEWS2({ ...INITIAL_CHOICES, 'news-spo2': '', 'news-rr': '2', 'news-sbp': '2', 'news-hr': '1' });
+    assert.match(mid.badgeText, /at least Medium/);
+    const single = evalNEWS2({ ...INITIAL_CHOICES, 'news-spo2': '', 'news-rr': '3' });
+    assert.match(single.html, /แจ้งทีมแพทย์/);
+    const low = evalNEWS2({ ...INITIAL_CHOICES, 'news-spo2': '' });
+    assert.equal(low.badgeText, 'Incomplete — select SpO2 band');
   });
 
   test('home medication: one ERIG vial count for note and field; clearing small wound restores weight-based count', () => {

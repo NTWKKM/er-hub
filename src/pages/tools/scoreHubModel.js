@@ -86,6 +86,38 @@ export function evalNEWS2(choices) {
   // points. An absent key keeps its 0-point default, as before.
   const missing = NEWS_IDS.filter((id) => choices[id] === '');
   if (missing.length > 0) {
+    // A missing band can only add points, so a tier the known parameters already reach is a floor: escalate
+    // on it now, but never show the known subtotal as the NEWS2 score.
+    const known = NEWS_IDS.filter((id) => choices[id] !== '').map((id) => parseInt(choices[id], 10) || 0);
+    const knownSum = known.reduce((a, b) => a + b, 0);
+    const ask = 'เลือกช่วง SpO2 ของ scale ที่ใช้เพื่อคำนวณคะแนนให้ครบ';
+    if (knownSum >= 7) {
+      return {
+        display: '--',
+        badgeClass: 'risk-badge risk-vhigh',
+        badgeText: 'Incomplete — already High Risk (≥ 7 without SpO2)',
+        html: `<strong>NEWS2 ยังไม่ครบ แต่พารามิเตอร์ที่ทราบรวมกันได้ ≥ 7 แล้ว: High Risk</strong> — ตามแพทย์ฉุกเฉิน/แพทย์เจ้าของไข้ทันที เฝ้าระวังระบบทางเดินหายใจและสัญญาณชีพแบบต่อเนื่อง — ${ask}`,
+        incomplete: true,
+      };
+    }
+    if (knownSum >= 5) {
+      return {
+        display: '--',
+        badgeClass: 'risk-badge risk-mod',
+        badgeText: 'Incomplete — at least Medium Risk (≥ 5 without SpO2)',
+        html: `<strong>NEWS2 ยังไม่ครบ แต่พารามิเตอร์ที่ทราบรวมกันได้ ≥ 5 แล้ว: อย่างน้อย Medium Risk</strong> — รายงานแพทย์ทันที ประเมินสัญญาณชีพซ้ำทุก 1 ชั่วโมง — ${ask}`,
+        incomplete: true,
+      };
+    }
+    if (known.includes(3)) {
+      return {
+        display: '--',
+        badgeClass: 'risk-badge risk-mod',
+        badgeText: 'Incomplete — at least Low-Medium Risk (single parameter = 3)',
+        html: `<strong>NEWS2 ยังไม่ครบ แต่มี 3 คะแนนในข้อใดข้อหนึ่งแล้ว: อย่างน้อย Low-Medium Risk</strong> — <strong>พยาบาลแจ้งทีมแพทย์ให้มาประเมินผู้ป่วย</strong> และประเมินสัญญาณชีพซ้ำทุก 1 ชั่วโมง — ${ask}`,
+        incomplete: true,
+      };
+    }
     return {
       display: '--',
       badgeClass: 'risk-badge risk-mod',

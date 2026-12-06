@@ -784,7 +784,17 @@ export function computeElectrolyteView(f) {
   const metabolicAcidosis = highAgLowHco3 || (currHco3 !== null && currHco3 < 22 && !(ph !== null && ph > 7.45));
   const metabolicAlkalosis = currHco3 !== null && currHco3 > 28 && !(ph !== null && ph < 7.35);
   if (metabolicAcidosis) {
-    workupLines.push(`<p><strong>• Metabolic Acidosis:</strong> ${formatWorkupPlain(acidoWorkup)}</p>`);
+    // The differential follows the calculated corrected gap when there is one, so it cannot contradict the
+    // gap that admitted the line; without labs it falls back to the wizard's Step 1 selection.
+    const printAcidoWorkup = correctedAgValue !== null
+      ? ELECTROLYTE_ENGINE.evaluateMetabolicAcidosisWorkup({
+        anionGap: correctedAgValue,
+        uag: f['w-acido-uag'] === 'neg' ? -15 : 15,
+        urinePh: f['w-acido-uph'] === 'alk' ? 6.2 : 5.0,
+        serumK: hypok || 4.0,
+      })
+      : acidoWorkup;
+    workupLines.push(`<p><strong>• Metabolic Acidosis:</strong> ${formatWorkupPlain(printAcidoWorkup)}</p>`);
   } else if (metabolicAlkalosis) {
     workupLines.push(`<p><strong>• Metabolic Alkalosis:</strong> ${formatWorkupPlain(alkaloWorkup)}</p>`);
   } else if (ph !== null && (ph < 7.35 || ph > 7.45)) {

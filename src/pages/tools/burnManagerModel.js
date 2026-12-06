@@ -139,12 +139,13 @@ export function computeBurnView(s) {
   const hasUO = String(s.measuredUo).trim() !== '';
   const measuredUO = Number(s.measuredUo) || 0;
   // Titrate from the rate the patient is actually receiving; only a blank field falls back to the formula
-  // baseline. A non-blank rate must be > 0 and ≤ 5000 mL/hr, otherwise no titration advice is given.
+  // baseline. A non-blank rate must be 1–5000 mL/hr (the range the UI states), otherwise no titration advice
+  // is given; at ≥ 1 mL/hr every rounded adjustment (×0.70–×1.30) stays ≥ 1 mL/hr, never 0.
   const rateRaw = String(s.currentRate ?? '').trim();
   // Unparseable text in the number field arrives as '' with badInput set: invalid, not blank.
   const rateBadInput = Boolean(s.currentRateBadInput) && rateRaw === '';
   const currentRateNum = rateRaw === '' ? null : Number(rateRaw);
-  const currentRateInvalid = rateBadInput || (currentRateNum !== null && !(Number.isFinite(currentRateNum) && currentRateNum > 0 && currentRateNum <= 5000));
+  const currentRateInvalid = rateBadInput || (currentRateNum !== null && !(Number.isFinite(currentRateNum) && currentRateNum >= 1 && currentRateNum <= 5000));
   const titrationBaseRate = currentRateNum !== null && !currentRateInvalid ? currentRateNum : fluid.baselineFirst8hRate;
   const titration = BurnEngine.getUrineOutputTitration(titrationBaseRate, measuredUO, targetUO, isHypo, weight, s.bolusMlKg);
 
@@ -327,11 +328,11 @@ export function buildBurnEmrNote(s, v, mechLabel) {
     * EMS Initial Rate: ${v.prehospitalRate} (ATLS Table 8-3)
     * Modified Brooke / ATLS 11th (${v.guidelineCoeff}):
       - Total 24h: ${v.total24h}
-      - 1st 8h / Catch-up Infusion Rate: ${v.first8hRate} (Warmed Lactated Ringer's)
+      - 1st 8h / Catch-up Infusion Rate (formula estimate, not the active titration rate): ${v.first8hRate} (Warmed Lactated Ringer's)
       - Next 16h Infusion Rate: ${v.next16hRate}
     * Classic Parkland (4 mL/kg/%):
       - Total 24h: ${v.parklandTotal}
-      - 1st 8h / Catch-up Infusion Rate: ${v.parklandFirst8hRate}
+      - 1st 8h / Catch-up Infusion Rate (formula estimate): ${v.parklandFirst8hRate}
       - Next 16h Infusion Rate: ${v.parklandNext16hRate}${pedsMaintenanceNote}
     * Target Urine Output: ${v.targetUoText}
     * Current Infusion Rate: ${v.currentRateText}
