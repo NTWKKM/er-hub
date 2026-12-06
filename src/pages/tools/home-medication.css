@@ -117,6 +117,10 @@
 /* Screen reading sizes. JSX inline sizes read var(--hm-fs-*, <print size>); print never sets these,
    so the A4 sheet keeps its original sizes while the screen reads at arm's length. */
 @media screen {
+  /* er-note.css roots the page at 15px; the DESIGN.md type floor assumes a 16px rem. Print keeps its 10px root. */
+  html { font-size: 16px; }
+  /* The guideline drawer sits outside .med-card, so it gets its own scope: 16px body, 12px source label. */
+  .reference-card { --hm-fs-12-5: var(--text-md); --hm-fs-11: var(--text-xs); }
   .med-card {
     --hm-fs-10: var(--text-xs);
     --hm-fs-10-5: 0.8125rem;
@@ -152,6 +156,10 @@
   .med-table label { font-weight: 400; }
   .med-table label input[type="checkbox"] { width: 20px; height: 20px; flex-shrink: 0; }
   .med-table input[type="text"], .med-table input[type="number"] { font-size: var(--text-md); }
+  /* Dose and quantity boxes carry 30-60px inline widths sized for the printed sheet. A min-width
+     beats an inline width without !important, so the full value shows at 16px; print never sees it. */
+  .med-table input[id$="-tsp"], .med-table input[id$="-qty"], #home-med-erig-vials { min-width: 4.5rem; }
+  #home-med-erig-weight, #home-med-erig-unit, #home-med-hrig-unit, #home-med-hrig-ml { min-width: 6rem; }
 
   /* Immunization sub-table: quiet head, columns parted by hairlines. */
   .med-table .sub-table thead tr.header-row { background: var(--paper-2) !important; color: var(--ink) !important; }

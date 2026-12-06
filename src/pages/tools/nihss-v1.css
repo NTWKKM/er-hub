@@ -342,7 +342,7 @@ html, body { overflow-x: clip; }
   /* Phones: the five-column sheet keeps readable columns and scrolls inside .sheet, the item column pinned. */
   @media (max-width: 40rem) {
     .sheet table { min-width: 40rem; }
-    .sheet tbody td:first-child, .sheet thead th:first-child { position: sticky; left: 0; z-index: 1; background: var(--color-surface); }
-    .sheet thead th:first-child { background: var(--color-paper-2); }
+    .sheet tbody td:first-child:not([colspan]), .sheet thead th:first-child:not([colspan]) { position: sticky; left: 0; z-index: 1; background: var(--color-surface); }
+    .sheet thead th:first-child:not([colspan]) { background: var(--color-paper-2); }
   }
 }

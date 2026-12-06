@@ -878,7 +878,12 @@
     --el-fs-10: 0.8125rem; --el-fs-11: 0.8125rem; --el-fs-11-5: var(--text-sm); --el-fs-12: var(--text-sm);
     --el-fs-12-5: var(--text-sm); --el-fs-13: var(--text-sm); --el-fs-13-5: var(--text-md); --el-fs-14: var(--text-md);
   }
-  h3.card-header { font-size: var(--text-lg); margin: 0 0 var(--space-sm); padding: 0 0 var(--space-xs); }
+  /* Every card header, div or h3, reads at the one section-head size. */
+  .card-header { font-size: var(--text-lg); }
+  h3.card-header { margin: 0 0 var(--space-sm); padding: 0 0 var(--space-xs); max-width: none; line-height: 1.25; }
+  /* Each tab's h2 (its partition bars, or its title) sits over the card h3s, under the top bar's h1. */
+  h2.partition-header, h2.tab-panel-title { font-size: var(--text-lg); max-width: none; line-height: 1.25; }
+  h2.tab-panel-title { margin: 0 0 var(--space-md); color: var(--ink); }
   .pt-field label, .fs-field label { font-size: var(--text-sm); }
   .pt-telemetry-badge, .segmented-option, .btn-xs, .flowsheet-panel-title { font-size: var(--text-sm); }
   .telemetry-val { font-size: var(--text-md); font-variant-numeric: tabular-nums; }

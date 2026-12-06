@@ -357,11 +357,11 @@ export default function ElectrolyteHub() {
       ════════════════════════════════════════ */}
         <div id="tab-sodium" role="tabpanel" aria-labelledby="tab-btn-sodium" className={'tab-panel' + (activeTab === 'tab-sodium' ? ' active' : '')}>
           {/* 🔵 PART A: HYPONATREMIA MANAGEMENT */}
-          <div className="partition-header partition-hypo">
+          <h2 className="partition-header partition-hypo">
             <span>{"Part A: Hyponatremia management (Na⁺ < 135 mEq/L)"}</span>
             {' '}
             <span style={{ fontSize: "var(--el-fs-11, 11px)", fontWeight: "600" }}>2026 ESE / ERBP Guidelines</span>
-          </div>
+          </h2>
           {/* Hyperglycemia Sodium Correction */}
           <div className="card" style={{ marginBottom: "16px" }}>
             <div className="card-header">
@@ -530,9 +530,9 @@ export default function ElectrolyteHub() {
             </div>
           </div>
           {/* 🔴 PART B: HYPERNATREMIA MANAGEMENT */}
-          <div className="partition-header partition-hyper" style={{ marginTop: "24px" }}>
+          <h2 className="partition-header partition-hyper" style={{ marginTop: "24px" }}>
             <span>{"Part B: Hypernatremia management (Na⁺ > 145 mEq/L)"}</span>
-          </div>
+          </h2>
           <div className="card">
             <div className="card-header">
               <span>Hypernatremia & Free Water Deficit (FWD)</span>
@@ -583,9 +583,9 @@ export default function ElectrolyteHub() {
       ════════════════════════════════════════ */}
         <div id="tab-potassium" role="tabpanel" aria-labelledby="tab-btn-potassium" className={'tab-panel' + (activeTab === 'tab-potassium' ? ' active' : '')}>
           {/* 🔴 PART A: HYPERKALEMIA PROTOCOL */}
-          <div className="partition-header partition-hyper">
+          <h2 className="partition-header partition-hyper">
             <span>{"Part A: Hyperkalemia management (K⁺ > 5.0 mEq/L)"}</span>
-          </div>
+          </h2>
           <div id="k-hypo-contraindicated-alert" className="alert-box alert-danger" style={{ display: v.kHypoContraShow ? "flex" : "none", marginBottom: "14px" }}>
             <span>
               <strong>CONTRAINDICATION ALERT (Hypokalemia):</strong>
@@ -695,9 +695,9 @@ export default function ElectrolyteHub() {
             </div>
           </div>
           {/* 🔵 PART B: HYPOKALEMIA MANAGEMENT */}
-          <div className="partition-header partition-hypo">
+          <h2 className="partition-header partition-hypo">
             <span>{"Part B: Hypokalemia management & IV drip calculator (K⁺ < 3.5 mEq/L)"}</span>
-          </div>
+          </h2>
           <div className="grid-2">
             {/* Hypokalemia Deficit & ROMK Lock */}
             <div className="card">
@@ -805,6 +805,7 @@ export default function ElectrolyteHub() {
            TAB 3: METABOLIC ACIDOSIS
       ════════════════════════════════════════ */}
         <div id="tab-acidosis" role="tabpanel" aria-labelledby="tab-btn-acidosis" className={'tab-panel' + (activeTab === 'tab-acidosis' ? ' active' : '')}>
+          <h2 className="tab-panel-title">Metabolic Acidosis</h2>
           <div id="acid-alkalemia-alert" className="alert-box alert-danger" style={{ display: v.isAlkalemic ? "flex" : "none", marginBottom: "14px" }}>
             <span>
               <strong>CONTRAINDICATION ALERT (Alkalemia):</strong>
@@ -1030,6 +1031,7 @@ export default function ElectrolyteHub() {
            TAB 4: CALCIUM, MAGNESIUM & PHOSPHATE
       ════════════════════════════════════════ */}
         <div id="tab-minerals" role="tabpanel" aria-labelledby="tab-btn-minerals" className={'tab-panel' + (activeTab === 'tab-minerals' ? ' active' : '')}>
+          <h2 className="tab-panel-title">Calcium, Mg & PO₄</h2>
           <div className="alert-box alert-danger" style={{ marginBottom: "16px" }}>
             <span>
               <strong>IFCC/IOF/EFLM 2026 & KDIGO Consensus:</strong>
@@ -1163,6 +1165,7 @@ export default function ElectrolyteHub() {
            TAB 5: ACID-BASE, GAPS & EXCRETIONS
       ════════════════════════════════════════ */}
         <div id="tab-gaps" role="tabpanel" aria-labelledby="tab-btn-gaps" className={'tab-panel' + (activeTab === 'tab-gaps' ? ' active' : '')}>
+          <h2 className="tab-panel-title">Gaps & Excretions</h2>
           <div className="grid-2">
             {/* Serum Anion Gap & Delta-Delta */}
             <div className="card">
@@ -1345,6 +1348,7 @@ export default function ElectrolyteHub() {
            TAB 6: DIAGNOSTIC WORK-UP ENGINE
       ════════════════════════════════════════ */}
         <div id="tab-workup" role="tabpanel" aria-labelledby="tab-btn-workup" className={'tab-panel' + (activeTab === 'tab-workup' ? ' active' : '')}>
+          <h2 className="tab-panel-title">Diagnostic Work-up</h2>
           <div className="grid-2">
             {/* 1. Hyponatremia Wizard (Blue Theme) */}
             <div className="card" style={{ borderTop: "4px solid var(--signal-blue)" }}>

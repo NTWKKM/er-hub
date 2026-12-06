@@ -520,7 +520,7 @@
 
 /* ══ Clinical Density (2026-12-06), screen only; the print rules above are unchanged. ══ */
 @media screen {
-  :root { --rp-fs-11: 0.8125rem; --rp-fs-12-5: var(--text-sm); }
+  :root { --rp-fs-11: 0.8125rem; --rp-fs-12-5: var(--text-md); }
   /* The live dose is the result panel: Total, Push and Drip read at arm's length. */
   .live-dose-line {
     gap: var(--space-sm) var(--space-lg); padding: var(--space-md) var(--space-lg); margin-bottom: var(--space-md);
