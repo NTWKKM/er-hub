@@ -136,7 +136,11 @@ describe('v4.1.0 review pass 3', () => {
     assert.doesNotMatch(blank.printWorkupHtml, /Distal Renal Tubular Acidosis/);
     const alk = computeElectrolyteView({ ...posUag, uPh: '6.5', 'w-acido-uph': 'acid' });
     assert.match(alk.printWorkupHtml, /Distal Renal Tubular Acidosis/);
-    const acid = computeElectrolyteView({ ...posUag, uPh: '5.0' });
+    // Acidic urine: Type 4 vs Type 2 needs a measured serum K⁺ (blank K⁺ is never read as 4.0).
+    const acidNoK = computeElectrolyteView({ ...posUag, uPh: '5.0' });
+    assert.match(acidNoK.printWorkupHtml, /Measure serum K⁺/);
+    assert.doesNotMatch(acidNoK.printWorkupHtml, /Proximal RTA \(Type 2 RTA\)|Distal/);
+    const acid = computeElectrolyteView({ ...posUag, uPh: '5.0', k: '4.0' });
     assert.match(acid.printWorkupHtml, /Proximal RTA \(Type 2 RTA\)/);
     assert.doesNotMatch(acid.printWorkupHtml, /Distal/);
     const implausible = computeElectrolyteView({ ...posUag, uPh: '12' });

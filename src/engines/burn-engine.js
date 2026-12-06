@@ -477,12 +477,19 @@ const BurnEngine = (function () {
         const maxTarget = target && target.targetMlHrMax ? target.targetMlHrMax : 50;
         const wt = Number(weightKg) || 70;
         const chosenBolusMlKg = typeof bolusMlKg === 'number' && !isNaN(bolusMlKg) ? Math.max(10, Math.min(20, bolusMlKg)) : 20;
+        // Whole mL/hr, unless rounding would erase the change (e.g. 1.1 × 1.25 → 1): then keep 0.1 mL/hr, so an
+        // increase is never shown as a rate at or below the current one (nor a decrease at or above it).
+        const adj = (factor) => {
+            const whole = Math.round(rate * factor);
+            const lost = factor > 1 ? whole <= rate : factor < 1 ? whole >= rate : false;
+            return lost ? Math.round(rate * factor * 10) / 10 : whole;
+        };
 
         if (isHypotensive) {
             const bolusMin = Math.round(wt * 10);
             const bolusMax = Math.round(wt * 20);
             const exactBolus = Math.round(wt * chosenBolusMlKg);
-            const newRate = Math.round(rate * 1.25);
+            const newRate = adj(1.25);
             return {
                 status: 'SHOCK_HYPOTENSION',
                 action: 'FLUID_BOLUS_AND_INCREASE',
@@ -492,15 +499,15 @@ const BurnEngine = (function () {
                 bolusTotalMl: exactBolus,
                 bolusRangeMinMl: bolusMin,
                 bolusRangeMaxMl: bolusMax,
-                adjustedRateMin: Math.round(rate * 1.20),
-                adjustedRateMax: Math.round(rate * 1.30),
+                adjustedRateMin: adj(1.20),
+                adjustedRateMax: adj(1.30),
                 suggestedRate: newRate
             };
         }
 
         if (uo < minTarget) {
-            const ratePlus10 = Math.round(rate * 1.10);
-            const ratePlus30 = Math.round(rate * 1.30);
+            const ratePlus10 = adj(1.10);
+            const ratePlus30 = adj(1.30);
             return {
                 status: 'UNDER_RESUSCITATION',
                 action: 'INCREASE_RATE',
@@ -508,11 +515,11 @@ const BurnEngine = (function () {
                 bolusAdvice: 'ไม่แนะนำให้ Bolus หากไม่มีภาวะช็อก/ความดันตก ให้ปรับเพิ่มอัตราต่อเนื่อง (Gradual Titration)',
                 adjustedRateMin: ratePlus10,
                 adjustedRateMax: ratePlus30,
-                suggestedRate: Math.round(rate * 1.20)
+                suggestedRate: adj(1.20)
             };
         } else if (uo > maxTarget) {
-            const rateMinus10 = Math.round(rate * 0.90);
-            const rateMinus30 = Math.round(rate * 0.70);
+            const rateMinus10 = adj(0.90);
+            const rateMinus30 = adj(0.70);
             return {
                 status: 'OVER_RESUSCITATION',
                 action: 'DECREASE_RATE',
@@ -520,7 +527,7 @@ const BurnEngine = (function () {
                 bolusAdvice: 'ลดอัตราสารน้ำลงอย่างต่อเนื่อง',
                 adjustedRateMin: rateMinus30,
                 adjustedRateMax: rateMinus10,
-                suggestedRate: Math.round(rate * 0.80)
+                suggestedRate: adj(0.80)
             };
         } else {
             return {

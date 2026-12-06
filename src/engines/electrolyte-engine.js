@@ -423,7 +423,8 @@ const ELECTROLYTE_ENGINE = {
     },
 
     calcPhosphateRepletion: function(serumPo4MgDl, serumCaMgDl, weightKg) {
-        if (!(serumPo4MgDl >= 0)) return null;
+        // Missing phosphate is unknown, not 0: `null >= 0` is true in JS, so test the type first. 0 mg/dL stays valid.
+        if (typeof serumPo4MgDl !== 'number' || !Number.isFinite(serumPo4MgDl) || serumPo4MgDl < 0) return null;
         const caPo4Product = (serumCaMgDl !== null && serumCaMgDl > 0 && serumPo4MgDl >= 0) ? Math.round(serumCaMgDl * serumPo4MgDl * 10) / 10 : null;
         const isHighProduct = caPo4Product !== null && caPo4Product >= 55;
         // Without total calcium the product is unknown: never report it as safe.
@@ -904,6 +905,14 @@ const ELECTROLYTE_ENGINE = {
                         nextAction: 'Positive UAG + alkaline urine (pH > 5.5) indicates impaired distal H+ secretion. Treat with oral Sodium/Potassium Citrate.'
                     };
                 } else {
+                    // Type 4 vs Type 2 turns on serum K⁺: without a measured value, ask for it rather than assume one.
+                    const kKnown = typeof serumK === 'number' && Number.isFinite(serumK) && serumK > 0;
+                    if (!kKnown) {
+                        return {
+                            category: 'NAGMA: Positive UAG with acidic urine (pH ≤ 5.5) — Type 4 vs Proximal (Type 2) RTA',
+                            nextAction: 'Measure serum K⁺: > 5.0 mEq/L suggests Type 4 RTA (aldosterone deficiency/resistance); normal/low K⁺ suggests proximal (Type 2) RTA.'
+                        };
+                    }
                     if (serumK > 5.0) {
                         return {
                             category: 'NAGMA: Hyperkalemic RTA (Type 4 RTA / Aldosterone Deficiency or Resistance)',

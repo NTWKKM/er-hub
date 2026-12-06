@@ -654,7 +654,7 @@ export function computeElectrolyteView(f) {
     anionGap: f['w-acido-ag'] === 'high' ? 18 : 8,
     uag: f['w-acido-uag'] === 'neg' ? -15 : 15,
     urinePh: f['w-acido-uph'] === 'alk' ? 6.2 : 5.0,
-    serumK: hypok || 4.0,
+    serumK: hypok,
   });
   const alkaloWorkup = ELECTROLYTE_ENGINE.evaluateMetabolicAlkalosisWorkup({
     uCl: f['w-alkalo-ucl'] === 'low' ? 10 : 35,
@@ -798,7 +798,7 @@ export function computeElectrolyteView(f) {
         anionGap: correctedAgValue,
         uag: measuredUag,
         urinePh: measuredUrinePh,
-        serumK: hypok || 4.0,
+        serumK: hypok,
       })
       : acidoWorkup;
     workupLines.push(`<p><strong>• Metabolic Acidosis:</strong> ${formatWorkupPlain(printAcidoWorkup)}</p>`);
