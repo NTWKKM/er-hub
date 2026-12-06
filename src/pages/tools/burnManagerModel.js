@@ -130,32 +130,41 @@ export function computeBurnView(s) {
 
   const capNote = (formulaRate) => `<br><strong style="color: var(--color-error);">จำกัดไว้ไม่เกิน 2 เท่าของอัตราตามแผน (สูตรคำนวณได้ ${formulaRate.toLocaleString()} mL/hr) ห้ามเร่งชดเชย ให้ titrate ตาม urine output</strong>`;
 
-  // In shock a card says +25% only when the full 25% was added. The ADR-48 ceiling can cut it short (a partial
-  // increase, shown as the actual %) or leave the rate at the baseline (no increase).
-  const shockRaise = (rate, baseline) => {
-    // An unchanged rate (0 at a 0 baseline included) is no increase.
-    if (rate <= baseline) return { kind: baseline > 0 ? 'none' : 'nobase', pct: 0 };
-    if (rate >= Math.round(baseline * 1.25)) return { kind: 'full', pct: 25 };
-    return { kind: 'partial', pct: Math.round(((rate - baseline) / baseline) * 1000) / 10 };
+  // The % a raise actually adds once rounded; "+25%" only when that rounds to 25.
+  const raisePct = (from, to) => Math.round(((to - from) / from) * 1000) / 10;
+  const raiseLabel = (from, to) => {
+    const pct = raisePct(from, to);
+    return Math.round(pct) === 25 ? '+25%' : `+${pct}%`;
   };
-  const shockLine = (rate, baseline) => {
-    const r = shockRaise(rate, baseline);
+  // In shock a card names the raise actually added. The ADR-48 ceiling can cut it short (a partial increase)
+  // or leave the rate at the baseline (no increase); "ถึงเพดาน" is claimed only when the ceiling did the cutting.
+  const shockRaise = (rate, baseline, capped) => {
+    if (!(baseline > 0)) return { kind: 'nobase', pct: 0 };
+    const raised = BurnEngine.scaleRate(baseline, 1.25);
+    const cut = capped && rate < raised;
+    if (rate <= baseline) return { kind: cut ? 'none' : 'unchanged', pct: 0 };
+    return { kind: cut ? 'partial' : 'full', pct: raisePct(baseline, rate), label: raiseLabel(baseline, rate) };
+  };
+  const shockLine = (rate, baseline, capped) => {
+    const r = shockRaise(rate, baseline, capped);
     const text = r.kind === 'full'
-      ? `ปรับเพิ่ม +25% สำหรับภาวะช็อก (Baseline: ${baseline} mL/hr)`
+      ? `ปรับเพิ่ม ${r.label} สำหรับภาวะช็อก (Baseline: ${baseline} mL/hr)`
       : r.kind === 'partial'
         ? `ปรับเพิ่มสำหรับภาวะช็อกได้เพียง +${r.pct}% เพราะถึงเพดานแล้ว ไม่ครบ +25% (Baseline: ${baseline} mL/hr)`
         : r.kind === 'none'
           ? `ภาวะช็อก: ไม่ปรับเพิ่ม +25% เพราะอัตราตามสูตรถึงเพดานแล้ว (Baseline: ${baseline} mL/hr)`
-          : 'ภาวะช็อก: ยังไม่มีอัตราตามสูตรให้ปรับเพิ่ม (Baseline: 0 mL/hr)';
+          : r.kind === 'unchanged'
+            ? `ภาวะช็อก: อัตราไม่เปลี่ยนจากอัตราตามสูตร (Baseline: ${baseline} mL/hr)`
+            : 'ภาวะช็อก: ยังไม่มีอัตราตามสูตรให้ปรับเพิ่ม (Baseline: 0 mL/hr)';
     return `<span style="color: var(--color-error); font-weight: 700;">${text}</span>`;
   };
   let timeRemainingHtml = isHypo
-    ? shockLine(fluid.first8hHourlyRate, fluid.baselineFirst8hRate)
+    ? shockLine(fluid.first8hHourlyRate, fluid.baselineFirst8hRate, fluid.isFirst8hRateCapped)
     : (elapsed >= 8.0 ? 'อัตราชดเชยเวลาที่เหลือใน 24 ชม.' : 'เวลาที่เหลือใน 8 ชม. แรก (หักลบก่อนถึง รพ.)');
   if (fluid.isFirst8hRateCapped) timeRemainingHtml += capNote(fluid.first8hFormulaRate);
 
   let parklandTimeHtml = isHypo
-    ? shockLine(fluid.parklandFirst8hHourlyRate, fluid.parklandBaselineFirst8hRate)
+    ? shockLine(fluid.parklandFirst8hHourlyRate, fluid.parklandBaselineFirst8hRate, fluid.isParklandFirst8hRateCapped)
     : (elapsed >= 8.0 ? 'อัตราชดเชยเวลาที่เหลือใน 24 ชม.' : 'เวลาที่เหลือใน 8 ชม. แรก (หักลบก่อนถึง รพ.)');
   if (fluid.isParklandFirst8hRateCapped) parklandTimeHtml += capNote(fluid.parklandFirst8hFormulaRate);
 
@@ -166,15 +175,16 @@ export function computeBurnView(s) {
     : '');
   timeRemainingHtml += overLimitNote(fluid.first8hHourlyRate);
   parklandTimeHtml += overLimitNote(fluid.parklandFirst8hHourlyRate);
-  const shockBadge = (rate, baseline) => {
-    const r = shockRaise(rate, baseline);
-    const raised = r.kind === 'full' ? 'Shock +25%'
+  const shockBadge = (rate, baseline, capped) => {
+    const r = shockRaise(rate, baseline, capped);
+    const raised = r.kind === 'full' ? `Shock ${r.label}`
       : r.kind === 'partial' ? `Shock +${r.pct}% (ถึงเพดาน)`
-        : r.kind === 'none' ? 'Shock: ถึงเพดาน ไม่ +25%' : 'Shock: ไม่มีอัตราให้ปรับ';
+        : r.kind === 'none' ? 'Shock: ถึงเพดาน ไม่ +25%'
+          : r.kind === 'unchanged' ? 'Shock: อัตราไม่เปลี่ยน' : 'Shock: ไม่มีอัตราให้ปรับ';
     return hasWeight && rate > rateLimit ? `${raised} · ค่าประมาณ` : raised;
   };
-  const modifiedShockBadge = shockBadge(fluid.first8hHourlyRate, fluid.baselineFirst8hRate);
-  const parklandShockBadge = shockBadge(fluid.parklandFirst8hHourlyRate, fluid.parklandBaselineFirst8hRate);
+  const modifiedShockBadge = shockBadge(fluid.first8hHourlyRate, fluid.baselineFirst8hRate, fluid.isFirst8hRateCapped);
+  const parklandShockBadge = shockBadge(fluid.parklandFirst8hHourlyRate, fluid.parklandBaselineFirst8hRate, fluid.isParklandFirst8hRateCapped);
 
   const lblFirst8hRate = elapsed >= 8.0
     ? `อัตราชดเชยหลัง 8 ชม. (Catch-up: ${Math.max(1, 24 - elapsed)}h Left)`
@@ -209,11 +219,12 @@ export function computeBurnView(s) {
   const isRecRateLimited = titration.suggestedRate > rateLimit;
   const isRecLimited = isRecRateLimited || titration.adjustedRateMax > rateLimit;
   // The shock formula estimate is labelled with what was actually added, as on the cards (ADR-48 can cut the +25%).
-  const formulaRaise = shockRaise(fluid.first8hHourlyRate, fluid.baselineFirst8hRate);
+  const formulaRaise = shockRaise(fluid.first8hHourlyRate, fluid.baselineFirst8hRate, fluid.isFirst8hRateCapped);
   const formulaEstimateLabel = formulaRaise.kind === 'full'
-    ? '+25%'
+    ? formulaRaise.label
     : formulaRaise.kind === 'partial' ? `+${formulaRaise.pct}% — ถึงเพดาน ไม่ครบ +25%`
-      : formulaRaise.kind === 'none' ? 'ไม่ปรับเพิ่ม — ถึงเพดาน' : 'ไม่มีอัตราให้ปรับ';
+      : formulaRaise.kind === 'none' ? 'ไม่ปรับเพิ่ม — ถึงเพดาน'
+        : formulaRaise.kind === 'unchanged' ? 'ไม่ปรับเพิ่ม' : 'ไม่มีอัตราให้ปรับ';
   const formulaEstimateNote = `<span style="color:var(--color-ink-2);">(ค่าประมาณตามสูตรสำหรับภาวะช็อก ${formulaEstimateLabel}: ${fluid.first8hHourlyRate} mL/hr)</span>`;
   const limitNote = (isRecLimited ? ` — จำกัดไว้ไม่เกิน${limitLabel}` : '')
     + (isRecFloored ? ` — ไม่ต่ำกว่าอัตราต่ำสุดที่กรอกได้ ${RATE_MIN_ML_HR} mL/hr` : '');
@@ -253,7 +264,7 @@ export function computeBurnView(s) {
     titrationDescHtml = `<strong>${titration.bolusAdvice}</strong><br><span style="color:var(--color-error); font-weight:600;">${currentRateNum > rateLimit ? `ปรับลดอัตราลงไม่เกิน ${rateLimit.toLocaleString()} mL/hr และ` : ''}ประเมินหาสาเหตุอื่นของภาวะช็อก (เลือดออก, ระบบหัวใจ) แทนการเพิ่มสารน้ำ</span><br>${formulaEstimateNote}`;
   } else if (isHypo && currentRateNum !== null) {
     // One instruction, from the rate being given; the formula estimate is labelled apart.
-    titrationTitleHtml = `<span style="color: var(--color-error);">ภาวะช็อก/ความดันตก: ให้ IV Fluid Bolus ทันที และปรับเพิ่มอัตราที่ให้อยู่ (${currentRateNum} mL/hr) เป็น ${recRate} mL/hr (${isRecRateLimited ? 'ถึงเพดาน' : '+25%'})</span>`;
+    titrationTitleHtml = `<span style="color: var(--color-error);">ภาวะช็อก/ความดันตก: ให้ IV Fluid Bolus ทันที และปรับเพิ่มอัตราที่ให้อยู่ (${currentRateNum} mL/hr) เป็น ${recRate} mL/hr (${isRecRateLimited ? 'ถึงเพดาน' : raiseLabel(currentRateNum, recRate)})</span>`;
     titrationDescHtml = `<strong>${titration.bolusAdvice}</strong><br><span style="color:var(--color-error); font-weight:600;">ช่วงปรับที่แนะนำจากอัตราที่ให้อยู่: ${recMin}-${recMax} mL/hr${limitNote}</span><br>${formulaEstimateNote}`;
   } else if (isHypo && Math.min(fluid.first8hHourlyRate, rateLimit) <= fluid.baselineFirst8hRate) {
     // Blank rate, but the formula rate is already at the limit: the bolus only, never described as an increase.
@@ -263,10 +274,9 @@ export function computeBurnView(s) {
     titrationDescHtml = `<strong>${titration.bolusAdvice}</strong><br><span style="color:var(--color-error); font-weight:600;">อัตราตามสูตรถึงขีดจำกัดแล้ว ไม่มีการปรับเพิ่ม +25% — ประเมินหาสาเหตุอื่นของภาวะช็อก (เลือดออก, ระบบหัวใจ) แทนการเพิ่มสารน้ำ</span>`;
   } else if (isHypo) {
     const shownRate = Math.min(fluid.first8hHourlyRate, rateLimit);
-    const raise = shockRaise(fluid.first8hHourlyRate, fluid.baselineFirst8hRate);
     const increaseLabel = shownRate < fluid.first8hHourlyRate
       ? `ถึงขีดจำกัด — ${limitLabel}`
-      : raise.kind === 'partial' ? `+${raise.pct}% — ถึงเพดาน ไม่ครบ +25%` : '+25%';
+      : formulaRaise.kind === 'partial' ? `+${formulaRaise.pct}% — ถึงเพดาน ไม่ครบ +25%` : formulaRaise.label;
     titrationTitleHtml = `<span style="color: var(--color-error);">ภาวะช็อก/ความดันตก: ให้ IV Fluid Bolus ทันที และปรับเพิ่มเรทสูตรหลักด้านบนเป็น ${shownRate} mL/hr (${increaseLabel}) แล้ว</span>`;
     titrationDescHtml = `<strong>${titration.bolusAdvice}</strong><br><span style="color:var(--color-error); font-weight:600;">อัตราสารน้ำในการ์ดสูตรหลัก (Modified Brooke & Parkland) ด้านบนถูกปรับเพิ่มสำหรับภาวะช็อกแล้ว ตามป้ายบนการ์ดแต่ละใบ (ช่วงปรับที่แนะนำ: ${recMin}-${recMax} mL/hr${limitNote})</span>`;
   } else if (isRecRateLimited && titration.status === 'UNDER_RESUSCITATION' && recRate <= titrationBaseRate) {

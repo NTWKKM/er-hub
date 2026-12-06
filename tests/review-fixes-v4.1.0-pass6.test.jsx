@@ -60,7 +60,8 @@ describe('v4.1.0 review pass 6', () => {
 
   test('burn shock: a fractional rate is raised, never lowered, in the headline', () => {
     const v = computeBurnView({ ...BURN, hypotensive: true, currentRate: '1.1' });
-    assert.match(v.titrationTitleHtml, /\(1\.1 mL\/hr\) เป็น 1\.4 mL\/hr \(\+25%\)/);
+    // 1.1 × 1.25 = 1.375 → 1.4: the label names the +27.3% actually added.
+    assert.match(v.titrationTitleHtml, /\(1\.1 mL\/hr\) เป็น 1\.4 mL\/hr \(\+27\.3%\)/);
   });
 
   test('burn shock: only a clipped suggested rate is "ถึงเพดาน"; a clipped range maximum keeps +25% and its note', () => {
@@ -119,7 +120,8 @@ describe('v4.1.0 review pass 6', () => {
     assert.match(atFloor.titrationTitleHtml, /อยู่ที่อัตราต่ำสุดที่กรอกได้ \(1 mL\/hr\) แล้ว ไม่ปรับลดต่อ/);
     assert.doesNotMatch(atFloor.titrationTitleHtml + atFloor.titrationDescHtml, /0\.\d mL\/hr|10%–30%/);
     const near = computeBurnView({ ...BURN, currentRate: '1.2', measuredUo: '200' });
-    assert.match(near.titrationDescHtml, /อัตราสารน้ำที่แนะนำ: 1 mL\/hr \(ช่วงปรับ 1-1 mL\/hr\)/);
+    // 1.2 × 0.8 = 0.96 → floored to 1; the range keeps 1.2 × 0.9 = 1.08 → 1.1.
+    assert.match(near.titrationDescHtml, /อัตราสารน้ำที่แนะนำ: 1 mL\/hr \(ช่วงปรับ 1-1\.1 mL\/hr/);
   });
 
   test('burn: a capped over-resuscitation decrease names the capped rate, not 10–30%', () => {
@@ -132,5 +134,28 @@ describe('v4.1.0 review pass 6', () => {
     const partial = computeBurnView({ ...BURN, weight: '150', mechanism: 'electrical', elapsed: '4', directTbsa: '80', measuredUo: '200' });
     assert.match(partial.titrationTitleHtml, /ปรับลดอัตราสารน้ำลง 10%–30%/);
     assert.match(partial.titrationDescHtml, /4800 mL\/hr \(ช่วงปรับ 4200-5000 mL\/hr — จำกัดไว้ไม่เกิน/);
+  });
+
+  test('burn: rounding never changes the % a shock raise states (1.2 → 1.5, not 2)', () => {
+    assert.equal(BurnEngine.scaleRate(1.2, 1.25), 1.5);
+    assert.equal(BurnEngine.scaleRate(1, 1.25), 1.3);
+    assert.equal(BurnEngine.scaleRate(270, 1.25), 338);
+    const v = computeBurnView({ ...BURN, hypotensive: true, currentRate: '1.2' });
+    assert.match(v.titrationTitleHtml, /\(1\.2 mL\/hr\) เป็น 1\.5 mL\/hr \(\+25%\)/);
+    assert.doesNotMatch(v.titrationTitleHtml, /เป็น 2 mL\/hr/);
+  });
+
+  test('burn shock: a small baseline is raised, not reported as capped by the ceiling', () => {
+    // 1,393 mL prehospital leaves 7 mL over 7 h: baseline 1 mL/hr, ceiling 350. Before: 1 × 1.25 rounded to 1 → "ถึงเพดาน".
+    const v = computeBurnView({ ...BURN, hypotensive: true, prehospital: '1393' });
+    assert.equal(v.fluid.baselineFirst8hRate, 1);
+    assert.equal(v.fluid.first8hHourlyRate, 1.3);
+    assert.equal(v.modifiedShockBadge, 'Shock +30%');
+    const text = v.timeRemainingHtml + v.modifiedShockBadge + v.titrationTitleHtml + v.titrationDescHtml;
+    assert.doesNotMatch(text, /ถึงเพดาน|ถึงขีดจำกัด/);
+    assert.match(v.titrationTitleHtml, /เป็น 1\.3 mL\/hr \(\+30%\)/);
+    // A ceiling that really cuts the raise still says so.
+    const capped = computeBurnView({ ...BURN, elapsed: '7.9', hypotensive: true });
+    assert.equal(capped.modifiedShockBadge, 'Shock: ถึงเพดาน ไม่ +25%');
   });
 });
