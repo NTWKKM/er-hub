@@ -121,7 +121,8 @@
     size: A4 portrait;
     margin: 6mm 8mm;
   }
-  body {
+  /* er-note.css paints html in --paper; below a short sheet that showed as a grey block. */
+  html, body {
     background: var(--print-paper) !important;
     color: var(--print-ink) !important;
     font-size: 10px !important;
@@ -140,7 +141,13 @@
     margin: 0 !important;
     box-shadow: none !important;
   }
-  
+  /* er-note.css keeps each .card whole on one page. This card is the whole sheet, so that rule
+     pushed it past the patient strip onto page 2; let it flow from the top of page 1. */
+  .med-card {
+    break-inside: auto !important;
+    page-break-inside: auto !important;
+  }
+
   /* Compact title and patient strip */
   .print-title {
     font-size: 13.5px !important;
@@ -168,6 +175,7 @@
     font-size: 12px !important;
     font-weight: bold !important;
     width: 110px !important;
+    min-height: 0 !important;
     padding: 0 !important;
   }
   .strip-label {
@@ -193,11 +201,14 @@
     font-size: 10.5px !important;
     color: var(--print-ink) !important;
   }
-  .meta-field input {
+  /* er-note.css gives every text input min-height: 40px, which beats height; reset it so
+     these heights hold on paper. Checkboxes are excluded so they keep their 10px square. */
+  .meta-field input:not([type="checkbox"]) {
     background-color: var(--paper-2); /* no !important: the print checkbox rule below must win */
     font-size: 11px !important;
     padding: 1px var(--space-3xs) !important;
     height: 18px !important;
+    min-height: 0 !important;
   }
   
   /* Compact table */
@@ -236,6 +247,7 @@
     border-radius: 0 !important;
     padding: 0 1px !important;
     height: 16px !important;
+    min-height: 0 !important;
     font-size: 10px !important;
   }
 
@@ -276,6 +288,9 @@
     -webkit-appearance: none;
     width: 10px;
     height: 10px;
+    min-height: 0;
+    padding: 0; /* .meta-field input's screen padding stretched these into wide pills */
+    border-radius: 0;
     border: 1px solid var(--print-ink);
     display: inline-flex;
     align-items: center;
@@ -298,6 +313,8 @@
   }
   #home-med-doctor {
     width: 130px !important;
+    height: 16px !important;
+    min-height: 0 !important;
     font-size: 11px !important;
     border: none !important;
     border-bottom: 1px dotted var(--print-ink) !important;

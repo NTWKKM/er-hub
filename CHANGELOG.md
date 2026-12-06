@@ -1,5 +1,10 @@
 # Changelog
 
+## [Unreleased]
+
+- **Home Medication print:** the sheet prints on one A4 page again. Quantity and dose boxes keep their compact print height (the 40px screen minimum no longer applies on paper), so they stay on the drug's line instead of wrapping; the sheet starts under the HN strip instead of on page 2; checkboxes print as squares; and no grey block prints below the signature.
+- **NIHSS V1 print:** item 7 (Limb Ataxia) no longer prints an empty reason box or the "ระบุเหตุผลในช่องใต้คะแนน" prompt. A reason entered for an X score still prints under that assessment.
+
 ## [4.1.0] — 2026-12-04
 
 - **Design (ADR-51):** one flat, minimal system on all 33 screens. Sections are told apart by hairlines instead of drop shadows, the page frame is no longer a card around cards, corners use four radii, decorative coloured stripes and folder tabs are gone (Electrolyte and Score Hub tabs are underlined words), and the page ground is a cool near-white. Layouts, wording, doses and printed sheets are unchanged.

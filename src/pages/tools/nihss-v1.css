@@ -161,9 +161,9 @@ html, body { overflow-x: clip; }
         display: none !important;
       }
 
-      /* A one-line input clips a long X reason on paper: print the wrapped text instead
-         (an empty reason keeps its box for handwriting). */
-      input.x-reason.has-reason {
+      /* The reason input is a screen prompt only. A filled reason prints as wrapped text
+         below (a one-line input would clip it); an empty one prints nothing. */
+      input.x-reason {
         display: none !important;
       }
 

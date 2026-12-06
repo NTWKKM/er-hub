@@ -374,7 +374,7 @@ Standalone worksheets located directly in `tools/` (e.g., `nihss.html`, `Urgent-
 
 - **Theme**: Screen mode uses the dark glassmorphism styling parameters (`#0f1115` body, `#181b21` cards) by importing `er-note/er-note.css`, with custom local overrides to manage the tabular layout on screen.
 - **Form Layout**: Structured table separating Adult (left) and Pediatric (right) medication checklists. Includes numeric and text inputs inside table cells for doses/concentrations/vials.
-- **Print Layout**: Pure black-and-white A4 print stylesheet. Thick border lines are preserved, inputs are converted into transparent borders with dotted underlines, and checkboxes are styled as custom `☐` and `☑` print marks.
+- **Print Layout**: Pure black-and-white A4 print stylesheet that fits the whole sheet on one page (print inputs reset `er-note.css`'s 40px `min-height`, and the sheet card may break, unlike other ER NOTE cards). Thick border lines are preserved, inputs are converted into transparent borders with dotted underlines, and checkboxes are styled as custom `☐` and `☑` print marks.
 - **Autosave Engine**: Local self-contained script listening to form `input` and `change` events, compiling form values into a single JSON object saved to local storage under `er-hub-home-med-draft`. Values are automatically restored on page initialization.
 - **Note Formatting**: Local clipboard copy script compiling medication details, patient demographics, and immunizations into a clinical summary notes template.
 
