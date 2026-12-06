@@ -24,7 +24,7 @@ body.tool-screen {
   font-size: var(--text-md);
 }
 
-.screen { width: 100%; max-width: var(--container); margin: var(--space-lg) auto 0; display: grid; gap: var(--space-lg); }
+.screen { width: 100%; max-width: var(--container); margin: var(--space-lg) auto 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-lg); } /* an implicit auto track grew past a 375 screen when a disclosure opened */
 
 /* ── Printed heading (the top bar is the heading on screen) ─── */
 @media screen { .screen-head { display: none; } }
@@ -140,4 +140,9 @@ details.disclosure > .disclosure-body { padding: 0 var(--space-lg) var(--space-l
   .tool-screen .top-nav, .no-print { display: none !important; }
   body.tool-screen { background: var(--color-paper-2); padding: 0; }
   details.disclosure { break-inside: avoid; }
+}
+
+/* ══ Clinical Density (2026-12-06, DESIGN.md): helper lines read at 14px on screen; print keeps 12px. ══ */
+@media screen {
+  .field-hint { font-size: var(--text-sm); }
 }

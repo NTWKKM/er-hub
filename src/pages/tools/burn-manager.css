@@ -1,8 +1,10 @@
-/* Hallmark · checked: 2026-12-04 · genre: modern-minimal · redesign: restyle · system: src/styles/ui/tokens.css + base.css (DESIGN.md, Flat System) · copy: verbatim · v2.0.0 */
+/* Hallmark · checked: 2026-12-06 · genre: modern-minimal · shape: app screen · redesign: full · copy: verbatim · system: DESIGN.md Clinical Density · v2.0.0
+ * screen: the sticky summary aside (patient, TBSA panel) beside the modules from 60rem; helper and unit lines 14px on screen (inline sizes read var(--bm-xs, var(--text-xs)), so print keeps 12px); modules stack in one shrinkable track */
+/* Hallmark · pre-emit critique: P4 H4 E4 S4 R4 V3 · weakest: V, the 2026-11-22 layout already led with the TBSA panel; this pass fixed the 375 overflow and the 12px helper text */
 /* Burn screen: page rules on the shared tool-screen system (tools/screen/tool-screen.css) */
         .burn-layout { display: grid; grid-template-columns: minmax(0, 21rem) minmax(0, 1fr); gap: var(--space-lg); align-items: start; }
         .burn-summary { position: sticky; top: calc(64px + var(--space-md)); display: grid; gap: var(--space-md); }
-        .burn-modules { display: grid; gap: var(--space-sm); min-width: 0; }
+        .burn-modules { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-sm); min-width: 0; } /* an implicit auto track grew to its widest card and ran 102px past a 375 screen */
 
         /* Patient inputs */
         .patient-strip { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--space-sm); background: var(--color-paper-2); border: var(--rule-hair) solid var(--color-rule); border-radius: var(--radius-card); padding: var(--space-md); }
@@ -148,3 +150,9 @@
             .accordion-content { display: block !important; }
             .body-painter-section { break-inside: avoid; }
         }
+
+/* ══ Clinical Density (2026-12-06), screen only. ══ */
+@media screen {
+  :root { --bm-xs: var(--text-sm); }
+  .input-group label:not(:first-child), .tbsa-subtext, .clinical-img-caption { font-size: var(--text-sm); }
+}

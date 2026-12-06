@@ -283,12 +283,12 @@ export default function RtpaV2() {
                   </div>
                 </div>
                 {/* Clinical Evidence & Guidelines Drawer */}
-                <div className="reference-card" style={{ marginTop: "16px", padding: "12px 16px", background: "var(--color-paper)", border: "1px solid var(--color-rule)", borderRadius: "8px", fontSize: "12.5px", color: "var(--color-muted)" }}>
+                <div className="reference-card" style={{ marginTop: "16px", padding: "12px 16px", background: "var(--color-paper)", border: "1px solid var(--color-rule)", borderRadius: "8px", fontSize: "var(--rp-fs-12-5, 12.5px)", color: "var(--color-muted)" }}>
                   <details>
                     <summary style={{ fontWeight: "700", cursor: "pointer", color: "var(--color-ink)", display: "flex", alignItems: "center", justifyContent: "space-between" }}>
                       <span>ข้อมูลอ้างอิงและแนวทางเวชปฏิบัติ (Clinical Guidelines & Evidence)</span>
                       {' '}
-                      <span style={{ fontSize: "11px", color: "var(--color-muted)" }}>AHA/ASA 2026 / ESO 2023 / Thai Stroke Society</span>
+                      <span style={{ fontSize: "var(--rp-fs-11, 11px)", color: "var(--color-muted)" }}>AHA/ASA 2026 / ESO 2023 / Thai Stroke Society</span>
                     </summary>
                     <div style={{ marginTop: "10px", paddingTop: "8px", borderTop: "1px dashed var(--color-rule)", lineHeight: "1.6" }}>
                       <ul style={{ margin: "0", paddingLeft: "18px" }}>

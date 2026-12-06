@@ -18,9 +18,9 @@ import {
 // NSTEMI standing order V2: a live sheet (every edit redraws it), GRACE, DAPT and the
 // eGFR-guarded anticoagulant choice (a contraindicated drug needs a second, confirming click).
 
-const HINT_STYLE = { marginTop: '6px', padding: '8px', background: 'var(--clin-warn-bg)', border: '1px solid var(--clin-warn-edge)', borderRadius: '4px', fontSize: '11px' };
-const CI_STYLE = { fontSize: '10px', color: 'var(--clin-danger)', fontWeight: 'bold' };
-const OVR_STYLE = { fontSize: '10px', color: 'var(--clin-urgent)' };
+const HINT_STYLE = { marginTop: '6px', padding: '8px', background: 'var(--clin-warn-bg)', border: '1px solid var(--clin-warn-edge)', borderRadius: '4px', fontSize: 'var(--ns-fs-11, 11px)' };
+const CI_STYLE = { fontSize: 'var(--ns-fs-10, 10px)', color: 'var(--clin-danger)', fontWeight: 'bold' };
+const OVR_STYLE = { fontSize: 'var(--ns-fs-10, 10px)', color: 'var(--clin-urgent)' };
 const BLANK2 = { long: '....................' };
 const tick = (on) => (on ? '☑' : '☐');
 
@@ -164,7 +164,7 @@ export default function NstemiV2() {
                 <div className="patient-section">
                   <div className="patient-header-row">
                     <h3>1. ข้อมูลผู้ป่วย (Patient Information)</h3>
-                    <label style={{ fontSize: "12px", fontWeight: "normal", color: "var(--graphite)", cursor: "pointer", display: "flex", alignItems: "center", gap: "4px" }}>
+                    <label style={{ fontSize: "var(--ns-fs-12, 12px)", fontWeight: "normal", color: "var(--graphite)", cursor: "pointer", display: "flex", alignItems: "center", gap: "4px" }}>
                       {' '}
                       <input type="checkbox" id="use-current-time" checked={f.useTime} onChange={set('useTime')} />
                       {' '}บันทึกเวลาปัจจุบัน (Use Current Time){' '}
@@ -214,7 +214,7 @@ export default function NstemiV2() {
                       <div className="egfr-badge-box">
                         <span id="screen-egfr">{egfr !== null ? egfr.toFixed(0) : '--'}</span>
                         {' '}
-                        <small style={{ fontSize: "10px", fontWeight: "normal", color: "var(--color-muted)" }}>mL/min</small>
+                        <small style={{ fontSize: "var(--ns-fs-10, 10px)", fontWeight: "normal", color: "var(--color-muted)" }}>mL/min</small>
                       </div>
                     </div>
                     <div className="patient-field asa-field">
@@ -235,7 +235,7 @@ export default function NstemiV2() {
                   {/* Troponin Box */}
                   <div className="troponin-box">
                     <div className="troponin-header">
-                      <strong style={{ fontSize: "13px" }}>hs-Troponin I (ng/L)</strong>
+                      <strong style={{ fontSize: "var(--ns-fs-13, 13px)" }}>hs-Troponin I (ng/L)</strong>
                       {' '}
                       <label className="flag-label" style={{ fontWeight: "normal", margin: "0" }}>
                         {' '}
@@ -431,12 +431,12 @@ export default function NstemiV2() {
             
                 </div>
                 {/* Clinical Evidence & Guidelines Drawer */}
-                <div className="reference-card" style={{ marginTop: "16px", padding: "12px 16px", background: "var(--color-paper)", border: "1px solid var(--color-rule)", borderRadius: "8px", fontSize: "12.5px", color: "var(--color-muted)" }}>
+                <div className="reference-card" style={{ marginTop: "16px", padding: "12px 16px", background: "var(--color-paper)", border: "1px solid var(--color-rule)", borderRadius: "8px", fontSize: "var(--ns-fs-12-5, 12.5px)", color: "var(--color-muted)" }}>
                   <details>
                     <summary style={{ fontWeight: "700", cursor: "pointer", color: "var(--color-ink)", display: "flex", alignItems: "center", justifyContent: "space-between" }}>
                       <span>ข้อมูลอ้างอิงและแนวทางเวชปฏิบัติ (Clinical Guidelines & Evidence)</span>
                       {' '}
-                      <span style={{ fontSize: "11px", color: "var(--color-muted)" }}>2025 ACC/AHA / 2023 ESC ACS / Thai ACS CPG</span>
+                      <span style={{ fontSize: "var(--ns-fs-11, 11px)", color: "var(--color-muted)" }}>2025 ACC/AHA / 2023 ESC ACS / Thai ACS CPG</span>
                     </summary>
                     <div style={{ marginTop: "10px", paddingTop: "8px", borderTop: "1px dashed var(--color-rule)", lineHeight: "1.6" }}>
                       <ul style={{ margin: "0", paddingLeft: "18px" }}>
@@ -477,7 +477,7 @@ export default function NstemiV2() {
                   </div>
                 </div>
                 <div className="grace-breakdown">
-                  <strong style={{ fontSize: "11px", color: "var(--color-muted)" }}>Score Breakdown</strong>
+                  <strong style={{ fontSize: "var(--ns-fs-11, 11px)", color: "var(--color-muted)" }}>Score Breakdown</strong>
                   <table style={{ marginTop: "4px" }}>
                     <tbody id="grace-breakdown-body">
                       <tr id="grace-row-age" style={{ display: bd ? 'table-row' : 'none' }}>
@@ -540,9 +540,9 @@ export default function NstemiV2() {
                   <div className="panel-header">
                     <strong>Antiplatelet Loading (DAPT)</strong>
                     {' '}
-                    <button type="button" id="reset-dapt-btn" style={{ fontSize: "10px", padding: "2px 8px", cursor: "pointer", background: "var(--clin-danger-tint)", border: "1px solid var(--clin-danger-edge)", borderRadius: "4px", color: "var(--clin-danger-deep)", fontWeight: "bold" }} onClick={resetDapt}>ล้างตัวเลือก</button>
+                    <button type="button" id="reset-dapt-btn" style={{ fontSize: "var(--ns-fs-10, 10px)", padding: "2px 8px", cursor: "pointer", background: "var(--clin-danger-tint)", border: "1px solid var(--clin-danger-edge)", borderRadius: "4px", color: "var(--clin-danger-deep)", fontWeight: "bold" }} onClick={resetDapt}>ล้างตัวเลือก</button>
                   </div>
-                  <div style={{ fontSize: "12px", display: "flex", flexDirection: "column", gap: "6px" }}>
+                  <div style={{ fontSize: "var(--ns-fs-12, 12px)", display: "flex", flexDirection: "column", gap: "6px" }}>
                     <div style={{ paddingBottom: "6px", borderBottom: "1px solid var(--color-rule-soft)" }}>
                       <label className="ac-radio-label" style={{ margin: "0" }}>
                         {' '}
@@ -560,7 +560,7 @@ export default function NstemiV2() {
                       <input type="radio" name="dapt-p2y12" value="hold" checked={f.p2y12 === 'hold'} onChange={set('p2y12')} />
                       <div>
                         <strong>ไม่โหลด P2Y12 / Hold to Cath Lab</strong>
-                        <div style={{ fontSize: "10.5px", color: "var(--color-muted)" }}>{"(แนะนำหาก Early Invasive < 24h)"}</div>
+                        <div style={{ fontSize: "var(--ns-fs-10-5, 10.5px)", color: "var(--color-muted)" }}>{"(แนะนำหาก Early Invasive < 24h)"}</div>
                       </div>
                     </label>
                     {' '}
@@ -570,7 +570,7 @@ export default function NstemiV2() {
                       <div>
                         <strong>Clopidogrel 300 mg</strong>
                         {' '}(75 mg x 4 tabs) stat
-                        <div style={{ fontSize: "10.5px", color: "var(--color-muted)" }}>(Conservative หรือ High bleeding risk)</div>
+                        <div style={{ fontSize: "var(--ns-fs-10-5, 10.5px)", color: "var(--color-muted)" }}>(Conservative หรือ High bleeding risk)</div>
                       </div>
                     </label>
                     {' '}
@@ -580,7 +580,7 @@ export default function NstemiV2() {
                       <div>
                         <strong>Clopidogrel 600 mg</strong>
                         {' '}(75 mg x 8 tabs) stat
-                        <div style={{ fontSize: "10.5px", color: "var(--color-muted)" }}>(Standard PCI strategy)</div>
+                        <div style={{ fontSize: "var(--ns-fs-10-5, 10.5px)", color: "var(--color-muted)" }}>(Standard PCI strategy)</div>
                       </div>
                     </label>
                     {' '}
@@ -590,7 +590,7 @@ export default function NstemiV2() {
                       <div>
                         <strong>Ticagrelor 180 mg</strong>
                         {' '}(90 mg x 2 tabs) stat
-                        <div style={{ fontSize: "10.5px", color: "var(--color-muted)" }}>(Preferred Upstream/Loading)</div>
+                        <div style={{ fontSize: "var(--ns-fs-10-5, 10.5px)", color: "var(--color-muted)" }}>(Preferred Upstream/Loading)</div>
                       </div>
                     </label>
                     {' '}
@@ -600,7 +600,7 @@ export default function NstemiV2() {
                       <div>
                         <strong style={{ color: "var(--cardiac-primary)" }}>Prasugrel 60 mg</strong>
                         {' '}(10 mg x 6 tabs) stat
-                        <div style={{ fontSize: "10.5px", color: "var(--color-muted)" }}>— ให้ใน Cath Lab เท่านั้น</div>
+                        <div style={{ fontSize: "var(--ns-fs-10-5, 10.5px)", color: "var(--color-muted)" }}>— ให้ใน Cath Lab เท่านั้น</div>
                       </div>
                     </label>
                     <div id="dapt-hint-box" style={{ ...HINT_STYLE, display: daptHint ? 'block' : 'none' }}>{daptHint}</div>
@@ -612,9 +612,9 @@ export default function NstemiV2() {
                     <div className="panel-header">
                       <strong>Anticoagulant Selection</strong>
                       {' '}
-                      <button type="button" id="reset-anticoag-btn" style={{ fontSize: "10px", padding: "2px 8px", cursor: "pointer", background: "var(--clin-danger-tint)", border: "1px solid var(--clin-danger-edge)", borderRadius: "4px", color: "var(--clin-danger-deep)", fontWeight: "bold" }} onClick={resetAnticoag}>ล้างตัวเลือก</button>
+                      <button type="button" id="reset-anticoag-btn" style={{ fontSize: "var(--ns-fs-10, 10px)", padding: "2px 8px", cursor: "pointer", background: "var(--clin-danger-tint)", border: "1px solid var(--clin-danger-edge)", borderRadius: "4px", color: "var(--clin-danger-deep)", fontWeight: "bold" }} onClick={resetAnticoag}>ล้างตัวเลือก</button>
                     </div>
-                    <div style={{ fontSize: "12px", display: "flex", flexDirection: "column", gap: "6px" }}>
+                    <div style={{ fontSize: "var(--ns-fs-12, 12px)", display: "flex", flexDirection: "column", gap: "6px" }}>
                       <label id="ac-label-fonda" className={ac.fonda.labelClass}>
                         {' '}
                         <input type="radio" id="ac-radio-fonda" name="anticoag-choice" value='fonda' checked={f.anticoag === 'fonda'} onChange={chooseAc('fonda')} onClick={acClick('fonda')} />
@@ -622,7 +622,7 @@ export default function NstemiV2() {
                           <strong style={{ color: "var(--cardiac-primary)" }}>Fondaparinux 2.5 mg SC OD</strong>
                           {' '}
                           <span id="ac-badge-fonda" className={ac.fonda.badgeClass} style={{ display: ac.fonda.badge ? 'inline-block' : 'none' }}>{ac.fonda.badge}</span>
-                          <div style={{ fontSize: "10.5px", color: "var(--color-muted)" }} id="ac-fonda-hint">{fondaHint}</div>
+                          <div style={{ fontSize: "var(--ns-fs-10-5, 10.5px)", color: "var(--color-muted)" }} id="ac-fonda-hint">{fondaHint}</div>
                           <div id="ac-fonda-ci-msg" style={{ ...CI_STYLE, display: ac.fonda.ciMsg ? 'block' : 'none' }}>{ac.fonda.ciMsg}</div>
                           <div id="ac-fonda-override-msg" style={{ ...OVR_STYLE, display: ac.fonda.ovrMsg ? 'block' : 'none' }}>{ac.fonda.ovrMsg}</div>
                         </div>
@@ -635,7 +635,7 @@ export default function NstemiV2() {
                           <strong id="ac-enox-text" style={{ color: "var(--cardiac-primary)" }}>{enoxText}</strong>
                           {' '}
                           <span id="ac-badge-enox" className={ac.enox.badgeClass} style={{ display: ac.enox.badge ? 'inline-block' : 'none' }}>{ac.enox.badge}</span>
-                          <div style={{ fontSize: "10.5px", color: "var(--color-muted)" }} id="ac-enox-hint">{enoxHint}</div>
+                          <div style={{ fontSize: "var(--ns-fs-10-5, 10.5px)", color: "var(--color-muted)" }} id="ac-enox-hint">{enoxHint}</div>
                           <div id="enox-frequency-container" style={{ display: f.anticoag === 'enox' ? 'flex' : 'none', marginTop: '6px', paddingLeft: '4px', gap: '12px' }}>
                             <label style={{ cursor: "pointer", display: "inline-flex", alignItems: "center", gap: "4px", margin: "0" }}>
                               <input type="radio" name="enox-freq" value="q12h" checked={f.enoxFreq === 'q12h'} onChange={set('enoxFreq')} />
@@ -659,12 +659,12 @@ export default function NstemiV2() {
                           <strong style={{ color: "var(--cardiac-primary)" }}>Heparin IV drip</strong>
                           {' '}
                           <span id="ac-badge-hep" className={ac.hep.badgeClass} style={{ display: ac.hep.badge ? 'inline-block' : 'none' }}>{ac.hep.badge}</span>
-                          <div style={{ fontSize: "10.5px", color: "var(--color-muted)" }} id="ac-hep-hint">{`(eGFR <${ENOX_MIN_EGFR} mL/min)`}</div>
+                          <div style={{ fontSize: "var(--ns-fs-10-5, 10.5px)", color: "var(--color-muted)" }} id="ac-hep-hint">{`(eGFR <${ENOX_MIN_EGFR} mL/min)`}</div>
                         </div>
                       </label>
                     </div>
                   </div>
-                  <div style={{ padding: "10px 14px", background: "var(--color-surface)", border: "1px solid var(--rule)", borderRadius: "6px", fontSize: "12px" }}>
+                  <div style={{ padding: "10px 14px", background: "var(--color-surface)", border: "1px solid var(--rule)", borderRadius: "6px", fontSize: "var(--ns-fs-12, 12px)" }}>
                     <strong>Calculated Recommendation:</strong>
                     {' '}
                     <span id="screen-anticoag" style={{ color: "var(--cardiac-primary)", fontWeight: "bold" }}>{NSTEMI_ANTICOAG.screenLabel(acOrder)}</span>

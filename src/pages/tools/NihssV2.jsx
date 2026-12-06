@@ -705,12 +705,12 @@ export default function NihssV2() {
               แบบประเมิน NIHSS V2 สำหรับใช้งานทางคลินิก — ศูนย์โรคหลอดเลือดสมอง โรงพยาบาลมหาราชนครราชสีมา (AHA/ASA 2026 Stroke Guidelines)
             </div>
             {/* Clinical Evidence & Guidelines Drawer */}
-            <div className="reference-card no-print" style={{ marginTop: "16px", padding: "12px 16px", background: "var(--color-paper)", border: "1px solid var(--color-rule)", borderRadius: "8px", fontSize: "12px", color: "var(--color-muted)" }}>
+            <div className="reference-card no-print" style={{ marginTop: "16px", padding: "12px 16px", background: "var(--color-paper)", border: "1px solid var(--color-rule)", borderRadius: "8px", fontSize: "var(--nv-fs-12, 12px)", color: "var(--color-muted)" }}>
               <details>
                 <summary style={{ fontWeight: "700", cursor: "pointer", color: "var(--color-ink)", display: "flex", alignItems: "center", justifyContent: "space-between" }}>
                   <span>ข้อมูลอ้างอิงและเกณฑ์ประเมิน (AHA/ASA 2026 NIHSS Stroke Severity)</span>
                   {' '}
-                  <span style={{ fontSize: "11px", color: "var(--color-muted)" }}>Stroke 2026 / 15-domain scale</span>
+                  <span style={{ fontSize: "var(--nv-fs-11, 11px)", color: "var(--color-muted)" }}>Stroke 2026 / 15-domain scale</span>
                 </summary>
                 <div style={{ marginTop: "8px", paddingTop: "8px", borderTop: "1px dashed var(--color-rule)", lineHeight: "1.5" }}>
                   <ul style={{ margin: "0", paddingLeft: "18px" }}>

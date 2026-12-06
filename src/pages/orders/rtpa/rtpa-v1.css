@@ -1,4 +1,7 @@
-/* Hallmark · checked: 2026-12-04 · genre: modern-minimal · redesign: restyle · system: src/styles/ui/tokens.css + base.css (DESIGN.md, Flat System) · copy: verbatim · v2.0.0 */
+/* Hallmark · checked: 2026-12-06 · genre: modern-minimal · shape: app screen · redesign: full · copy: verbatim · system: DESIGN.md Clinical Density · v2.0.0
+ * screen: HN and weight, the dose choice (picked = pale navy, not solid), then the live dose as a result panel on an accent edge with 23px Total, Push and Drip; tips, evidence and the A4 preview below */
+/* Hallmark · pre-emit critique: P4 H4 E4 S4 R4 V3 · weakest: V, the order flow is fixed by the stroke protocol; the dose line became the panel the eye lands on */
+/* Hallmark · dismissed F2 · "Yes..........." and similar are blank fill lines on the printed A4 sheet, not an ellipsis */
 :root {
             /* rt-PA worksheet tones: slate canvas, card edge and the dose-line accents */
             --rtpa-canvas: var(--color-paper);
@@ -514,3 +517,22 @@
         .btn-rescue-close { min-height: 32px; padding: var(--space-2xs) var(--space-sm); border: 1px solid var(--color-rule); border-radius: var(--radius-sm); background: var(--color-surface); cursor: pointer; font-weight: 600; }
         .btn-rescue-close:hover { border-color: var(--color-muted); }
         @media print { .rescue-tips { display: none !important; } }
+
+/* ══ Clinical Density (2026-12-06), screen only; the print rules above are unchanged. ══ */
+@media screen {
+  :root { --rp-fs-11: 0.8125rem; --rp-fs-12-5: var(--text-sm); }
+  /* The live dose is the result panel: Total, Push and Drip read at arm's length. */
+  .live-dose-line {
+    gap: var(--space-sm) var(--space-lg); padding: var(--space-md) var(--space-lg); margin-bottom: var(--space-md);
+    border: var(--rule-hair) solid var(--color-accent-edge); border-radius: var(--radius-card); font-size: var(--text-md);
+  }
+  .live-dose-val { font-size: var(--text-2xl); }
+  .live-dose-val.total { padding: var(--space-3xs) var(--space-xs); }
+  .live-dose-unit { font-size: var(--text-md); }
+  .micro-badge { font-size: 0.8125rem; }
+  .rescue-tips-src { font-size: var(--text-sm); }
+  /* The picked dose is pale navy on a navy edge; solid navy is kept for Print order. */
+  .dose-button.active { background-color: var(--color-accent-soft); color: var(--color-ink); border-color: var(--color-accent); }
+  .dose-button.active:hover { background-color: var(--color-accent-soft); }
+  #preview-toggle-btn { white-space: nowrap; }
+}

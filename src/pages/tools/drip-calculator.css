@@ -1,4 +1,6 @@
-/* Hallmark · checked: 2026-12-04 · genre: modern-minimal · redesign: restyle · system: src/styles/ui/tokens.css + base.css (DESIGN.md, Flat System) · copy: verbatim · v2.0.0 */
+/* Hallmark · checked: 2026-12-06 · genre: modern-minimal · shape: app screen · redesign: full · copy: verbatim · system: DESIGN.md Clinical Density · v2.0.0
+ * screen: the pump-rate panel stays the lead figure; drop-factor and preset buttons 32px (44px on touch), unit and badge text 13px and up, inline helper text 14px */
+
 /* Neutral Green theme variables local override */
         .theme-neutral h1 {
             color: var(--clin-ok);
@@ -199,3 +201,14 @@
         /* phones: drop factors wrap as whole chips, never mid-label */
         .drop-factor-btn-group { flex-wrap: wrap; }
         .drop-factor-btn { white-space: nowrap; }
+/* Hallmark · pre-emit critique: P3 H4 E4 S4 R4 V3 · weakest: P, the calculator kept its proven order (drug, dose, rate); the change is reach and reading size */
+
+/* ══ Clinical Density (2026-12-06), screen only; print uses the rules above unchanged. ══ */
+@media screen {
+  :root { --dr-fs-11: 0.8125rem; --dr-fs-12: var(--text-sm); --dr-fs-13: var(--text-sm); --dr-fs-13-5: var(--text-md); --dr-fs-14: var(--text-md); --dr-fs-15: var(--text-md); }
+  .drop-factor-btn { min-height: 32px; font-size: var(--text-sm); }
+  @media (pointer: coarse) { .drop-factor-btn { min-height: 44px; } }
+  .unit-label-small { font-size: var(--text-sm); }
+  .near-max-badge { font-size: 0.8125rem; }
+  h1, h2 { text-wrap: balance; }
+}
