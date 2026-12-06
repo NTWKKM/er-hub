@@ -665,7 +665,7 @@ export default function TbCalculator() {
                 <ul style={{ margin: "0", paddingLeft: "18px" }}>
                   <li>
                     <strong>Thailand CPG for Tuberculosis 2565 (2022) & 2561 (2018):</strong>
-                    {' '}{"สำนักวัณโรค กรมควบคุมโรค กระทรวงสาธารณสุข — First-line 4-FDC weight bands (30-39 kg: 2 tabs, 40-54 kg: 3 tabs, 55-70 kg: 4 tabs, >70 kg: 5 tabs). Pediatric dispersible FDC (RHZ 75/50/40 mg & RH 75/50 mg)."}
+                    {' '}{"สำนักวัณโรค กรมควบคุมโรค กระทรวงสาธารณสุข — First-line 4-FDC weight bands (35-49 kg: 3 tabs, 50-69 kg: 4 tabs, ≥70 kg: single drugs). Pediatric dispersible FDC (RHZ 75/50/150 mg & RH 75/50 mg)."}
                   </li>
                   <li>
                     <strong>MDR/RR-TB Regimens:</strong>

@@ -32,13 +32,20 @@ export default function Sedation() {
     const weight = parseFloat(f.weight);
     const fenDose = parseFloat(f.fenDose);
     const midDose = parseFloat(f.midDose);
+    const rawFenMcgHr = fenDose * weight;
+    const fenCapped = rawFenMcgHr > 500;
+    const fenRate = fenCapped ? 100 : calcDripRate({ doseValue: fenDose, doseUnit: 'mcg/kg/hr', weightKg: weight, concentration: 5.0 });
+    // The dose actually given: the 500 mcg/hr ceiling expressed per kg (the requested dose is kept apart).
+    const fenEffective = fenCapped ? 500 / weight : fenDose;
     const now = new Date();
     setOrder({
       hn,
       weight,
       fenDose,
+      fenEffective,
+      fenCapped,
       midDose,
-      fenRate: calcDripRate({ doseValue: fenDose, doseUnit: 'mcg/kg/hr', weightKg: weight, concentration: 5.0 }),
+      fenRate,
       midRate: calcDripRate({ doseValue: midDose, doseUnit: 'mg/kg/hr', weightKg: weight, concentration: 1.0 }),
       dt: orderDateTime(f.useTime, now),
       generated: generatedStamp(now),
@@ -152,7 +159,7 @@ export default function Sedation() {
             <div className="dose-badge" style={{ background: 'var(--clin-ok-bg)', border: '1px solid var(--clin-ok-fill)' }}>
               <div>
                 <div className="dose-label" style={{ color: 'var(--clin-ok)' }}>Fentanyl Infusion Rate</div>
-                <div className="dose-num" id="screen-fen-rate" style={{ color: 'var(--clin-ok)' }}>{o ? `${o.fenRate.toFixed(1)} mL/hr` : '--'}</div>
+                <div className="dose-num" id="screen-fen-rate" style={{ color: 'var(--clin-ok)' }}>{o ? `${o.fenRate.toFixed(1)} mL/hr${o.fenCapped ? ' (Capped 500 mcg/hr)' : ''}` : '--'}</div>
               </div>
             </div>
             <div className="dose-badge" style={{ background: 'var(--clin-ok-bg)', border: '1px solid var(--clin-ok-fill)' }}>
@@ -178,7 +185,7 @@ export default function Sedation() {
                 BW:{' '}<strong id="p-weight" className="highlight">{o ? o.weight.toFixed(1) : '--'}</strong>{' '}kg
                 <br /><br />
                 <strong>Sedation Plan:</strong><br />
-                - Fentanyl maintenance:{' '}<span id="p-fen-dose">{o ? o.fenDose.toFixed(1) : '--'}</span>{' '}mcg/kg/hr<br />
+                - Fentanyl maintenance:{' '}<span id="p-fen-dose">{o ? (o.fenCapped ? o.fenEffective.toFixed(2) : o.fenDose.toFixed(1)) : '--'}</span>{' '}mcg/kg/hr{o && o.fenCapped ? ` (capped at 500 mcg/hr; requested ${o.fenDose.toFixed(1)} mcg/kg/hr)` : ''}<br />
                 - Midazolam maintenance:{' '}<span id="p-mid-dose">{o ? o.midDose.toFixed(2) : '--'}</span>{' '}mg/kg/hr
                 <br /><br />
                 ลงชื่อแพทย์ผู้สั่งใช้:{' '}<span className="dotted-line"></span><br />
@@ -197,7 +204,8 @@ export default function Sedation() {
                 <div className="fib-order-box chosen" id="p-fen-drip-box" style={{ borderColor: 'var(--clin-ok-fill)', background: 'var(--color-surface)' }}>
                   ☑{' '}<strong>Fentanyl 500 mcg + NSS/5%DW 100 mL</strong>{' '}(5 mcg/mL)<br />
                   IV drip{' '}<strong><span id="p-fen-rate" className="highlight">{o ? o.fenRate.toFixed(1) : '--'}</span>{' '}mL/hr</strong>
-                  {' '}(<span id="p-fen-target">{o ? o.fenDose.toFixed(1) : '--'}</span>{' '}mcg/kg/hr)
+                  {' '}(<span id="p-fen-target">{o ? (o.fenCapped ? o.fenEffective.toFixed(2) : o.fenDose.toFixed(1)) : '--'}</span>{' '}mcg/kg/hr)
+                  {o && o.fenCapped && <strong id="p-fen-cap" style={{ color: 'var(--clin-danger)' }}>{' '}— capped at 500 mcg/hr</strong>}
                 </div>
                 <div className="fib-order-box chosen" id="p-mid-drip-box" style={{ borderColor: 'var(--clin-ok-fill)', background: 'var(--color-surface)', marginTop: '8px' }}>
                   ☑{' '}<strong>Midazolam 100 mg + NSS/5%DW 100 mL</strong>{' '}(1 mg/mL)<br />

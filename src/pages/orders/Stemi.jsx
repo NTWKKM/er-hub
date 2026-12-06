@@ -34,6 +34,9 @@ export default function Stemi() {
   usePrintBlankDirectPdf(BLANK_PDF);
 
   const generate = useCallback(() => {
+    const hn = f.hn.trim();
+    if (!hn) return v.fail('hn', 'กรุณากรอก HN');
+    v.clear('hn');
     if (!v.range('weight', f.weight, 30, 200, 'กรุณากรอกน้ำหนัก (30–200 kg)')) return false;
     if (!v.range('age', f.age, 18, 100, 'กรุณากรอกอายุ (18–100 ปี)')) return false;
     v.clearWarn(); // a corrected order must not keep an earlier hard-stop banner
@@ -87,8 +90,9 @@ export default function Stemi() {
                 <h3>1. ข้อมูลผู้ป่วย</h3>
                 <div className="inline-input-group">
                   <label htmlFor="hn">HN:</label>{' '}
-                  <input type="text" id="hn" placeholder="กรอก HN" value={f.hn} onChange={set('hn')} />
+                  <input type="text" id="hn" className={fieldClass(v.errors, 'hn')} required placeholder="กรอก HN" value={f.hn} onChange={set('hn')} />
                 </div>
+                <FieldError message={v.errors.hn} />
                 <div className="inline-input-group">
                   <label htmlFor="weight">น้ำหนัก (BW kg):</label>{' '}
                   <input type="number" id="weight" className={fieldClass(v.errors, 'weight')} step="0.1" min="30" max="200" required placeholder="เช่น 72.0" value={f.weight} onChange={set('weight')} />
@@ -163,7 +167,7 @@ export default function Stemi() {
                   <ul style={{ margin: '0', paddingLeft: '18px' }}>
                     <li><strong>STREAM &amp; STREAM-2 Trials:</strong>{' '}In STEMI patients age ≥75 years, a mandatory 50% dose reduction of Tenecteplase prevents intracranial hemorrhage while preserving reperfusion efficacy (N Engl J Med. 2013;368:1379-1387; Circulation. 2023;147:564-573).</li>
                     <li><strong>2023 ESC STEMI Guidelines:</strong>{' '}Tenecteplase is weight-adjusted IV single bolus over 5-10 seconds. Streptokinase 1.5 million units in NSS/D5W 100 mL IV drip in 60 min. Do NOT repeat SK if given within past 6 months due to neutralizing antibodies.</li>
-                    <li><strong>Adjunctive Antithrombotic:</strong>{' '}{'Aspirin 300 mg loading + Clopidogrel 300 mg loading (<75y) or 75 mg (≥75y). Enoxaparin IV bolus 30 mg then 1 mg/kg SC q12h (if ≥75y: no IV bolus, 0.75 mg/kg SC q12h).'}</li>
+                    <li><strong>Adjunctive Antithrombotic:</strong>{' '}{'Aspirin 300 mg loading + Clopidogrel 300 mg loading (≤75y) or 75 mg (>75y). Enoxaparin IV bolus 30 mg then 1 mg/kg SC q12h (if ≥75y: no IV bolus, 0.75 mg/kg SC q12h).'}</li>
                   </ul>
                 </div>
               </details>

@@ -70,6 +70,7 @@ export const FIELD_KEY_BY_ID = {
   'fs-u-na': 'uNa', 'gap-u-na': 'uNa',
   'fs-u-k': 'uK', 'gap-u-k': 'uK',
   'fs-u-cl': 'uCl', 'gap-u-cl': 'uCl',
+  'fs-u-ph': 'uPh', 'gap-u-ph': 'uPh',
   'fs-u-cr': 'uCr', 'fe-u-cr': 'uCr',
   'fs-u-urea': 'uUrea', 'fe-u-urea': 'uUrea',
   'fs-u-urate': 'uUrate', 'fe-u-urate': 'uUrate',
@@ -87,7 +88,7 @@ export const INITIAL_ELECTROLYTE_FIELDS = {
   na: '', k: '', cl: '', hco3: '', bun: '', cr: '', glu: '',
   'fs-egfr': '',
   ica: '', totalCa: '', alb: '', mg: '', po4: '', ph: '', pco2: '',
-  osm: '', ethanol: '', uNa: '', uK: '', uCl: '', uCr: '', uUrea: '', uUrate: '',
+  osm: '', ethanol: '', uNa: '', uK: '', uCl: '', uPh: '', uCr: '', uUrea: '', uUrate: '',
   'fe-s-urea': '', 'fe-s-urate': '', 'fe-u-ca': '',
   // Controls & clinical options
   'na-fluid-choice': 'nacl_3',
@@ -116,7 +117,7 @@ export const NORMAL_LAB_TEMPLATE = {
   'pt-weight': '60', 'pt-age': '60',
   na: '140', k: '4.0', cl: '106', hco3: '24', bun: '15', cr: '1.0', glu: '100', 'fs-egfr': '90',
   ica: '1.22', totalCa: '9.5', alb: '4.0', mg: '2.0', po4: '3.5', ph: '7.40', pco2: '40',
-  osm: '290', ethanol: '0', uNa: '30', uK: '40', uCl: '30', uCr: '100', uUrea: '800', uUrate: '35',
+  osm: '290', ethanol: '0', uNa: '30', uK: '40', uCl: '30', uPh: '6.0', uCr: '100', uUrea: '800', uUrate: '35',
   'fe-s-urea': '32', 'fe-s-urate': '5.0', 'fe-u-ca': '10',
 };
 
@@ -124,7 +125,7 @@ export const PATIENT_LAB_CLEAR_PATCH = {
   'pt-hn': '', 'pt-weight': '', 'pt-age': '',
   na: '', k: '', cl: '', hco3: '', bun: '', cr: '', glu: '', 'fs-egfr': '',
   ica: '', totalCa: '', alb: '', mg: '', po4: '', ph: '', pco2: '',
-  osm: '', ethanol: '', uNa: '', uK: '', uCl: '', uCr: '', uUrea: '', uUrate: '',
+  osm: '', ethanol: '', uNa: '', uK: '', uCl: '', uPh: '', uCr: '', uUrea: '', uUrate: '',
   'acid-aki-stage': '', 'fe-s-urea': '', 'fe-s-urate': '', 'fe-u-ca': '',
 };
 
@@ -181,8 +182,7 @@ export function computeElectrolyteView(f) {
     tbw = ELECTROLYTE_ENGINE.calcTBW(weight, sex, age);
     tbwText = `${tbw} L`;
   } else if (weight !== null) {
-    tbw = ELECTROLYTE_ENGINE.calcTBW(weight, sex, 60);
-    tbwText = `${tbw} L`;
+    tbwText = '-- (enter age)';
   }
 
   let renalTierText = '--';
@@ -214,7 +214,7 @@ export function computeElectrolyteView(f) {
 
   // 2. Sodium
   const measNa = numOrNull(f.na);
-  const naGlu = gluStr !== '' ? parseFloat(gluStr) : 100;
+  const naGlu = numOrNull(f.glu);
   let corrNaHillier = '--';
   let corrNaKatz = '--';
   let naContraShow = false;
@@ -225,17 +225,25 @@ export function computeElectrolyteView(f) {
   let adrogueRateText = '-- mL/hr';
   let adrogueRateColor = 'var(--signal-orange)';
   let naFluidAlertShow = false;
+  let naOdsWarning = '';
+  let isPseudoHyponatremia = false;
 
   if (measNa !== null) {
-    corrNaHillier = String(ELECTROLYTE_ENGINE.calcCorrectedSodium(measNa, naGlu, 'hillier'));
-    corrNaKatz = String(ELECTROLYTE_ENGINE.calcCorrectedSodium(measNa, naGlu, 'katz'));
-    if (measNa >= 135) {
+    const naGluVal = naGlu !== null ? naGlu : 100;
+    const hillierVal = ELECTROLYTE_ENGINE.calcCorrectedSodium(measNa, naGluVal, 'hillier');
+    const katzVal = ELECTROLYTE_ENGINE.calcCorrectedSodium(measNa, naGluVal, 'katz');
+    corrNaHillier = String(hillierVal);
+    corrNaKatz = String(katzVal);
+    isPseudoHyponatremia = measNa < 135 && naGlu !== null && hillierVal >= 135;
+    if (measNa >= 135 || isPseudoHyponatremia) {
       naContraShow = true;
       bolusText = 'CONTRAINDICATED';
       bolusColor = '#fca5a5';
-      bolusSubtitle = `Na⁺ ${measNa} ≥ 135 mEq/L — 3% NaCl is contraindicated`;
+      bolusSubtitle = isPseudoHyponatremia
+        ? `Hyperglycemic Pseudohyponatremia (Corrected Na⁺ ${hillierVal} ≥ 135 mEq/L) — Treat hyperglycemia; 3% NaCl contraindicated`
+        : `Na⁺ ${measNa} ≥ 135 mEq/L — 3% NaCl is contraindicated`;
       deltaNaLiterText = 'N/A';
-      adrogueRateText = 'Blocked (Na⁺ ≥ 135)';
+      adrogueRateText = isPseudoHyponatremia ? 'Blocked (Corrected Na⁺ ≥ 135)' : 'Blocked (Na⁺ ≥ 135)';
       adrogueRateColor = 'var(--signal-red)';
     } else {
       const isPediatric = age !== null && age < 15;
@@ -244,7 +252,12 @@ export function computeElectrolyteView(f) {
       bolusColor = '#fef08a';
       bolusSubtitle = isPediatric ? 'Pediatric 2 mL/kg over 10-20 min' : 'Adult fixed bolus over 10-20 min';
       const fluid = f['na-fluid-choice'] || 'nacl_3';
-      const deltaTarget = parseFloat(f.naTargetDelta) || 6;
+      const deltaTarget = numOrNull(f.naTargetDelta) ?? 6;
+      if (deltaTarget > 8 || (measNa < 105 && deltaTarget > 6)) {
+        naOdsWarning = measNa < 105
+          ? `ODS ALERT: Target ΔNa⁺ ${deltaTarget} mEq/L/24h exceeds 4–6 mEq/L safety limit for severe hyponatremia (Na⁺ < 105).`
+          : `ODS ALERT: Target ΔNa⁺ ${deltaTarget} mEq/L/24h exceeds maximum 8 mEq/L/24h ceiling.`;
+      }
       const deltaLiter = ELECTROLYTE_ENGINE.calcAdrogueMadias(measNa, fluid, tbw);
       deltaNaLiterText = deltaLiter === null ? '-- mEq/L' : `${deltaLiter > 0 ? '+' : ''}${deltaLiter} mEq/L`;
       naFluidAlertShow = deltaLiter !== null && deltaLiter <= 0;
@@ -259,13 +272,13 @@ export function computeElectrolyteView(f) {
 
   let fwdLitersText = '-- L';
   let fwdD5wRateText = '-- mL/hr';
-  if (measNa !== null && measNa > 140) {
+  if (measNa !== null && measNa > 145) {
     const fwd = ELECTROLYTE_ENGINE.calcFreeWaterDeficit(measNa, tbw, 140);
     fwdLitersText = fwd ? `${fwd.totalFwdLiters} L` : ENTER_WEIGHT;
     fwdD5wRateText = fwd ? `${fwd.d5wHourlyRateMlHr} mL/hr` : ENTER_WEIGHT;
   } else if (measNa !== null) {
     fwdLitersText = '0.0 L';
-    fwdD5wRateText = '0 mL/hr (Na ≤ 140 mEq/L — No Free Water Deficit)';
+    fwdD5wRateText = '0 mL/hr (Na ≤ 145 mEq/L — No Free Water Deficit)';
   }
 
   // 3. Potassium
@@ -295,8 +308,8 @@ export function computeElectrolyteView(f) {
   const isCentralK = kRoute === 'central';
   const kFluidSel = f['k-iv-fluid'] || '1000_nss';
   const kFluidVol = kFluidSel.startsWith('500') ? 500 : 1000;
-  const kclMeqAdded = parseFloat(f['k-iv-meq']) || 40;
-  const kPumpRate = parseFloat(f.kIvRate) || 100;
+  const kclMeqAdded = numOrNull(f['k-iv-meq']);
+  const kPumpRate = numOrNull(f.kIvRate);
 
   let kInfusion = null;
   let kDeliveryRateText = '4.0 mEq/hr';
@@ -336,6 +349,10 @@ export function computeElectrolyteView(f) {
         kAlertClass = 'alert-box alert-success';
         kAlertHtml = `<span>✓ Safe infusion for ${isCentralK ? 'Central Venous Line' : 'Peripheral line'} (${kInfusion.rateMeqHr} mEq/hr, ${kInfusion.concMeqL} mEq/L).</span>`;
       }
+    } else {
+      // No valid KCl amount or pump rate: never leave the initial example values on screen.
+      kDeliveryRateText = '-- (enter KCl mEq and pump rate)';
+      kDurationText = '-- (enter KCl mEq and pump rate)';
     }
   }
 
@@ -345,7 +362,9 @@ export function computeElectrolyteView(f) {
   const isSevereAcid = Boolean(f['acid-severe-switch']);
   const bicarbForm = f['acid-formulation'] || '75';
   const ph = numOrNull(f.ph);
-  const isAlkalemic = ph !== null && (ph >= 7.45 || (currHco3 !== null && currHco3 >= 28 && ph >= 7.40));
+  const etiology = f['acid-etiology'] || 'lactic_sepsis';
+  const isToxAlkalinization = etiology === 'toxicology_tca' || etiology === 'toxicology_salicylate';
+  const isAlkalemic = ph !== null && (isToxAlkalinization ? ph > 7.55 : (ph >= 7.45 || (currHco3 !== null && currHco3 >= 28 && ph >= 7.40)));
   let bicarbDeficit = null;
   let bicarbTotalText = '--';
   let bicarbHalfText = 'Enter serum HCO₃⁻';
@@ -361,7 +380,9 @@ export function computeElectrolyteView(f) {
 
   if (isAlkalemic) {
     bicarbTotalText = '0';
-    bicarbHalfText = 'Alkalemia present (pH ≥ 7.45) — Sodium Bicarbonate is contraindicated';
+    bicarbHalfText = isToxAlkalinization
+      ? 'Target pH exceeded (pH > 7.55) — Hold Sodium Bicarbonate'
+      : 'Alkalemia present (pH ≥ 7.45) — Sodium Bicarbonate is contraindicated';
   } else if (currHco3 !== null && weight === null) {
     bicarbTotalText = '--';
     bicarbHalfText = 'Enter weight';
@@ -379,7 +400,6 @@ export function computeElectrolyteView(f) {
     }
   }
 
-  const etiology = f['acid-etiology'] || 'lactic_sepsis';
   const pco2 = parseFloat(f.pco2) || 35;
   const akiStage = intOrNull(f['acid-aki-stage']);
   const bicarbDecision = ELECTROLYTE_ENGINE.evaluateBicarbonateIndication({ etiology, ph, akinStage: akiStage, pco2 });
@@ -425,7 +445,7 @@ export function computeElectrolyteView(f) {
       caStatus = caEval.status.includes('severe') ? 'SEVERE HYPO' : 'HYPOCALCEMIA';
       caStatusColor = '#f87171';
       caDesc = caEval.primaryType === 'ionized' ? `iCa ${ica} mmol/L (Normal 1.15 - 1.33)` : `Total Ca ${totCa} mg/dL (Payne Corrected: ${caEval.payneCorrectedCa || totCa} mg/dL)`;
-      caTreatHtml = '<strong>Acute Hypocalcemia Protocol:</strong><p style="margin:4px 0 0; color:var(--ink);">• <strong>10% Calcium Gluconate 10-20 mL (1-2g) in 100 mL D5W</strong> IV over 10-20 min.<br>• Follow with infusion: <strong>10-20g in 1,000 mL D5W at 0.5 - 1.5 mg elemental Ca/kg/hr</strong>.</p>';
+      caTreatHtml = '<strong>Acute Hypocalcemia Protocol:</strong><p style="margin:4px 0 0; color:var(--ink);">• <strong>10% Calcium Gluconate 10-20 mL (1-2g) in 100 mL D5W</strong> IV over 10-20 min.<br>• Follow with infusion: <strong>10-20g in 1,000 mL D5W at 0.5 - 1.5 mg elemental Ca/kg/hr</strong> (10% Ca Gluconate = 9.3 mg elemental Ca/mL of undiluted stock; calculate the pump rate from the final bag concentration).</p>';
     } else if (caEval.status.includes('hyper')) {
       caStatus = caEval.status.includes('crisis') ? 'HYPER CRISIS' : 'HYPERCALCEMIA';
       caStatusColor = '#fbbf24';
@@ -444,7 +464,8 @@ export function computeElectrolyteView(f) {
   let mgDesc = mgInvalid ? 'Mg²⁺ value is not valid (negative): not used for any order' : 'Enter lab values';
   let mgTreatHtml = '<strong>Clinical Action:</strong><p style="margin:4px 0 0; color:var(--graphite);">Enter Serum Magnesium to calculate infusion rate and dosing.</p>';
   if (mg !== null) {
-    const mgRep = ELECTROLYTE_ENGINE.calcMgRepletion(mg, isArrhythmia, egfr || 90);
+    const mgRep = ELECTROLYTE_ENGINE.calcMgRepletion(mg, isArrhythmia, egfr);
+    const egfrLabel = egfr === null ? '-- (assume normal; reduce 50% if eGFR < 30)' : `${egfr} mL/min`;
     if (mgRep.contraindicated) {
       mgStatus = 'HYPERMAGNESEMIA';
       mgStatusColor = '#f87171';
@@ -453,12 +474,12 @@ export function computeElectrolyteView(f) {
     } else if (isArrhythmia || mg < 1.0) {
       mgStatus = mg < 1.7 ? 'SEVERE HYPO / ARREST' : 'ARRHYTHMIA / ARREST';
       mgStatusColor = '#f87171';
-      mgDesc = `Mg²⁺ ${mg} mg/dL (eGFR ${egfr === null ? '--' : egfr} mL/min)`;
+      mgDesc = `Mg²⁺ ${mg} mg/dL (eGFR ${egfrLabel})`;
       mgTreatHtml = `<strong>Emergency MgSO₄ Dosing:</strong><p style="margin:4px 0 0; color:var(--ink);">• <strong>${mgRep.emergencyPush}</strong>.<br>• Maintenance: <strong>${mgRep.maintenanceInfusion}</strong>.<br>• ${mgRep.monitoring}</p>`;
     } else if (mg < 1.7) {
       mgStatus = 'HYPOMAGNESEMIA';
       mgStatusColor = '#fbbf24';
-      mgDesc = `Mg²⁺ ${mg} mg/dL (eGFR ${egfr === null ? '--' : egfr} mL/min)`;
+      mgDesc = `Mg²⁺ ${mg} mg/dL (eGFR ${egfrLabel})`;
       mgTreatHtml = `<strong>MgSO₄ Repletion Regimen:</strong><p style="margin:4px 0 0; color:var(--ink);">• IV Option: <strong>${mgRep.ivOption}</strong>.<br>• Oral Option: <strong>${mgRep.oralRegimen}</strong>.</p>`;
     } else {
       mgStatus = 'NORMAL';
@@ -475,8 +496,13 @@ export function computeElectrolyteView(f) {
   let caPo4ProductColor = 'var(--signal-emerald)';
   let po4GuidanceHtml = 'Enter PO₄ to evaluate precipitation gate and weight-adjusted dose.';
   if (po4 !== null) {
-    const po4Rep = ELECTROLYTE_ENGINE.calcPhosphateRepletion(po4, totCa || 9.0, weight || 60);
-    if (po4 < 1.0) {
+    const po4Rep = ELECTROLYTE_ENGINE.calcPhosphateRepletion(po4, totCa, weight);
+    // The engine returns null for an impossible value (negative); 0 mg/dL is a valid, critical result.
+    if (!po4Rep) {
+      po4Status = 'INVALID';
+      po4StatusColor = '#f87171';
+      po4Desc = `PO₄³⁻ ${po4} mg/dL (invalid value)`;
+    } else if (po4 < 1.0) {
       po4Status = 'SEVERE HYPO';
       po4StatusColor = '#f87171';
       po4Desc = `PO₄³⁻ ${po4} mg/dL (Critical < 1.0)`;
@@ -496,15 +522,23 @@ export function computeElectrolyteView(f) {
     if (po4Rep && po4Rep.caPo4Product !== null) {
       caPo4ProductText = `Ca × PO₄ = ${po4Rep.caPo4Product} mg²/dL²`;
       caPo4ProductColor = po4Rep.isPrecipitationRisk ? 'var(--signal-red)' : 'var(--signal-emerald)';
-      if (po4 < 2.5 && weight === null) {
-        po4GuidanceHtml = `<strong>Dose:</strong> ${ENTER_WEIGHT}`;
-      } else if (po4 < 2.5) {
-        po4GuidanceHtml = `<strong>Dose:</strong> ${po4Rep.recommendedDoseMmol} mmol IV (${po4Rep.infusionDuration}).<br><strong>Safety:</strong> ${po4Rep.safetyGate}`;
-      } else if (po4 > 4.5) {
-        po4GuidanceHtml = `<strong>Hyperphosphatemia Alert (IV Phosphate Contraindicated):</strong><br><strong>Management:</strong> ${po4Rep.management}<br><strong>Safety:</strong> ${po4Rep.safetyGate}`;
-      } else {
-        po4GuidanceHtml = '✓ Serum Phosphate is within normal range (2.5 - 4.5 mg/dL).';
-      }
+    } else {
+      caPo4ProductText = 'Ca × PO₄ = -- (enter Total Ca mg/dL)';
+      caPo4ProductColor = ica !== null && ica > 1.33 ? 'var(--signal-red)' : 'var(--graphite)';
+    }
+    const icaHyperWarn = totCa === null && ica !== null && ica > 1.33
+      ? `<br><strong style="color:var(--clin-danger);">⚠️ Hypercalcemia (iCa²⁺ ${ica} mmol/L > 1.33) — enter Total Ca to verify Ca × PO₄ &lt; 55 before IV phosphate!</strong>`
+      : '';
+    if (!po4Rep) {
+      po4GuidanceHtml = `<strong>Invalid phosphate value:</strong> PO₄ ${po4} mg/dL cannot be evaluated — re-enter serum phosphate (≥ 0 mg/dL).`;
+    } else if (po4 < 2.5 && !(weight > 0)) {
+      po4GuidanceHtml = `<strong>Dose:</strong> ${ENTER_WEIGHT}${icaHyperWarn}`;
+    } else if (po4 < 2.5 && po4Rep) {
+      po4GuidanceHtml = `<strong>Dose:</strong> ${po4Rep.recommendedDoseMmol} mmol IV (${po4Rep.infusionDuration}).<br><strong>Safety:</strong> ${po4Rep.safetyGate}${icaHyperWarn}`;
+    } else if (po4 > 4.5 && po4Rep) {
+      po4GuidanceHtml = `<strong>Hyperphosphatemia Alert (IV Phosphate Contraindicated):</strong><br><strong>Management:</strong> ${po4Rep.management}<br><strong>Safety:</strong> ${po4Rep.safetyGate}${icaHyperWarn}`;
+    } else if (po4 >= 2.5 && po4 <= 4.5) {
+      po4GuidanceHtml = `✓ Serum Phosphate is within normal range (2.5 - 4.5 mg/dL).${icaHyperWarn}`;
     }
   }
 
@@ -516,9 +550,11 @@ export function computeElectrolyteView(f) {
   let gapInterpText = '--';
   let deltaRatioText = '--';
   let deltaInterpText = 'Enter Na⁺, Cl⁻, and HCO₃⁻ to calculate Delta-Delta ratio.';
+  let correctedAgValue = null;
   if (naGap !== null && clGap !== null && hco3Gap !== null) {
     const agResult = ELECTROLYTE_ENGINE.calcAnionGap(naGap, clGap, hco3Gap, alb || 4.0);
     if (agResult) {
+      correctedAgValue = agResult.correctedAg;
       gapCorrText = String(agResult.correctedAg);
       gapInterpText = agResult.interpretation;
       const dd = ELECTROLYTE_ENGINE.calcDeltaDelta(agResult.correctedAg, hco3Gap);
@@ -536,8 +572,9 @@ export function computeElectrolyteView(f) {
   const bun = numOrNull(f.bun);
   const ethanol = numOrNull(f.ethanol);
   let osmGapText = '--';
-  if (measOsm !== null && naGap !== null) {
-    const osmGap = ELECTROLYTE_ENGINE.calcOsmolarGap(measOsm, naGap, glu, bun !== null ? bun : 15, ethanol !== null ? ethanol : 0);
+  const gluEntered = numOrNull(f.glu); // the gap needs the measured glucose, not the sodium-correction default
+  if (measOsm !== null && naGap !== null && gluEntered !== null && bun !== null) {
+    const osmGap = ELECTROLYTE_ENGINE.calcOsmolarGap(measOsm, naGap, gluEntered, bun, ethanol !== null ? ethanol : 0);
     if (osmGap) osmGapText = `${osmGap.osmolarGap > 0 ? '+' : ''}${osmGap.osmolarGap}`;
   }
 
@@ -545,8 +582,13 @@ export function computeElectrolyteView(f) {
   const uK = numOrNull(f.uK);
   const uCl = numOrNull(f.uCl);
   let uagInterpText = 'Enter Urine Na⁺, K⁺, and Cl⁻ to calculate Urine Anion Gap';
+  let measuredUag = null; // null unless all three urine electrolytes are entered
+  // Measured urine pH: null when blank or outside the physiological 4.0–9.0 range, never a wizard default.
+  const uPhEntered = numOrNull(f.uPh);
+  const measuredUrinePh = uPhEntered !== null && uPhEntered >= 4.0 && uPhEntered <= 9.0 ? uPhEntered : null;
   if (uNa !== null && uK !== null && uCl !== null) {
     const uGaps = ELECTROLYTE_ENGINE.calcUrineGaps(uNa, uK, uCl);
+    if (uGaps) measuredUag = uGaps.urineAnionGap;
     if (uGaps) uagInterpText = `${uGaps.uagInterpretation} (UAG = ${uGaps.urineAnionGap} mEq/L)`;
   }
 
@@ -612,7 +654,7 @@ export function computeElectrolyteView(f) {
     anionGap: f['w-acido-ag'] === 'high' ? 18 : 8,
     uag: f['w-acido-uag'] === 'neg' ? -15 : 15,
     urinePh: f['w-acido-uph'] === 'alk' ? 6.2 : 5.0,
-    serumK: hypok || 4.0,
+    serumK: hypok,
   });
   const alkaloWorkup = ELECTROLYTE_ENGINE.evaluateMetabolicAlkalosisWorkup({
     uCl: f['w-alkalo-ucl'] === 'low' ? 10 : 35,
@@ -627,9 +669,11 @@ export function computeElectrolyteView(f) {
   // 8. A4 Print Orders HTML (always live and in sync with screen decisions)
   const ordersList = [];
   if (measNa !== null) {
-    if (measNa < 135) {
+    if (isPseudoHyponatremia) {
+      ordersList.push(`<tr><td><strong style="color:var(--clin-urgent);">Pseudohyponatremia</strong> (Measured Na⁺ ${measNa}, Corrected Na⁺ ${corrNaHillier} mEq/L)</td><td>Hyperglycemia-induced osmotic shift — <strong>3% NaCl is CONTRAINDICATED</strong>. Treat hyperglycemia (insulin + isotonic saline per DKA/HHS protocol).</td><td>--</td><td>Recheck Na⁺ and Glucose q2-4h</td></tr>`);
+    } else if (measNa < 135) {
       const fluidText = NA_FLUID_LABELS[f['na-fluid-choice']] || f['na-fluid-choice'];
-      ordersList.push(`<tr><td><strong style="color:var(--clin-danger);">Hyponatremia</strong> (Na⁺ ${measNa} mEq/L)</td><td>• <strong>Acute Emergency:</strong> 3% NaCl ${bolusText} IV over 10-20 min (for seizures/herniation)<br>• <strong>Maintenance:</strong> ${fluidText} at ${adrogueRateText}</td><td>Bolus ${bolusText} / Drip ${adrogueRateText}</td><td>Recheck Na⁺ in 20m post-bolus, then q4h (Max +8 mEq/L/24h)</td></tr>`);
+      ordersList.push(`<tr><td><strong style="color:var(--clin-danger);">Hyponatremia</strong> (Na⁺ ${measNa} mEq/L)</td><td>• <strong>Acute Emergency:</strong> 3% NaCl ${bolusText} IV over 10-20 min (for seizures/herniation)<br>• <strong>Maintenance:</strong> ${fluidText} at ${adrogueRateText}${naOdsWarning ? `<br><strong style="color:var(--clin-danger);">${naOdsWarning}</strong>` : ''}</td><td>Bolus ${bolusText} / Drip ${adrogueRateText}</td><td>Recheck Na⁺ in 20m post-bolus, then q4h (Max +8 mEq/L/24h)</td></tr>`);
     } else if (measNa > 145) {
       ordersList.push(`<tr><td><strong style="color:var(--clin-danger);">Hypernatremia</strong> (Na⁺ ${measNa} mEq/L)</td><td>5% Dextrose in Water (D5W) IV infusion + Enteral free water via NG tube (FWD: ${fwdLitersText})</td><td><strong>${fwdD5wRateText}</strong></td><td>Serum Na⁺ q4h (Max drop ≤ 10 mEq/L in 24h)</td></tr>`);
     } else {
@@ -637,16 +681,25 @@ export function computeElectrolyteView(f) {
     }
   }
 
+  // RCUK 2025 insulin-glucose safeguard: low pre-treatment glucose needs a follow-on 10% glucose infusion.
+  const kGlu = numOrNull(f.glu);
+  // The infusion is conditional on insulin actually being given (and, without a known value, on the threshold).
+  const INSULIN_GLUCOSE_SAFEGUARD = `<br>• ${kGlu !== null && kGlu < 126 ? '<strong style="color:var(--clin-danger);">Pre-treatment glucose ' + kGlu + ' mg/dL (&lt; 126 mg/dL / 7 mmol/L): once insulin is given, follow with 10% glucose 50 mL/hr for 5 hr</strong>' : 'Once insulin is given, if pre-treatment glucose was &lt; 126 mg/dL (7 mmol/L): follow with 10% glucose 50 mL/hr for 5 hr'}; capillary glucose at 15, 30, 60, 90 and 120 min, then hourly for 6 hr`;
   if (hypok !== null) {
     if (hypok < 3.5 && (!kInfusion || kInfusion.safety.isBlocked)) {
       ordersList.push(`<tr><td><strong style="color:var(--clin-urgent);">Hypokalemia</strong> (K⁺ ${hypok} mEq/L)</td><td><strong style="color:var(--clin-danger);">KCl NOT ORDERED (infusion settings blocked)</strong><br>${kInfusion ? kInfusion.safety.warnings.join('<br>') : 'Invalid infusion settings'}</td><td>--</td><td>Continuous ECG / Telemetry; K⁺ &amp; Mg²⁺ q4h</td></tr>`);
     } else if (hypok < 3.5) {
       const kFluidName = K_FLUID_LABELS[kFluidSel] || kFluidSel;
       ordersList.push(`<tr><td><strong style="color:var(--clin-urgent);">Hypokalemia</strong> (K⁺ ${hypok} mEq/L)</td><td>${kFluidName} + KCl ${kInfusion.kclMeqAdded} mEq via <strong>${kRoute.toUpperCase()}</strong> line (Deficit: ${hypokDeficitText})</td><td><strong>${kInfusion.pumpRateMlHr} mL/hr</strong> (${kDeliveryRateText})</td><td>Continuous ECG / Telemetry; K⁺ &amp; Mg²⁺ q4h</td></tr>`);
+    } else if (hypok >= 6.5) {
+      ordersList.push(`<tr><td><strong style="color:var(--clin-danger);">Severe Hyperkalemia</strong> (K⁺ ${hypok} mEq/L)</td><td>• <strong>10% Calcium Gluconate 10-20 mL IV</strong> over 2-5 min<br>• <strong>Regular Insulin 10 units IV + D50W 50 mL</strong> over 5 min${INSULIN_GLUCOSE_SAFEGUARD}<br>• <strong>Lokelma 10g PO TID</strong></td><td>Emergency STAT Protocol</td><td>Continuous ECG monitor; Repeat K⁺ in 1-2h</td></tr>`);
+    } else if (hypok >= 6.0) {
+      // RCUK 2025: moderate hyperkalemia (6.0-6.4) gets an insulin-glucose shift whether or not the ECG has changed.
+      ordersList.push(`<tr><td><strong style="color:var(--clin-danger);">Moderate Hyperkalemia</strong> (K⁺ ${hypok} mEq/L)</td><td>• <strong>Obtain 12-lead ECG STAT</strong> (if ECG changes: add 10% Calcium Gluconate 10-20 mL IV)<br>• <strong>Regular Insulin 10 units IV + D50W 50 mL</strong> over 5 min (K⁺ 6.0-6.4, RCUK 2025)${INSULIN_GLUCOSE_SAFEGUARD}<br>• <strong>Lokelma 10g PO TID</strong> / potassium excretion measures; IV KCl contraindicated</td><td>Insulin-glucose shift + ECG</td><td>Continuous ECG monitor; Capillary glucose q1h for 6h; Repeat K⁺ in 1-2h</td></tr>`);
     } else if (hypok >= 5.5) {
-      ordersList.push(`<tr><td><strong style="color:var(--clin-danger);">Hyperkalemia</strong> (K⁺ ${hypok} mEq/L)</td><td>• <strong>10% Calcium Gluconate 10-20 mL IV</strong> over 2-5 min<br>• <strong>Regular Insulin 10 units IV + D50W 50 mL</strong> over 5 min<br>• <strong>Lokelma 10g PO TID</strong></td><td>Emergency STAT Protocol</td><td>Continuous ECG monitor; Repeat K⁺ in 1-2h</td></tr>`);
-    } else if (hypok > 5.0) {
-      ordersList.push(`<tr><td><strong style="color:var(--clin-urgent);">Mild hyperkalemia</strong> (K⁺ ${hypok} mEq/L, > 5.0)</td><td>IV potassium contraindicated</td><td>--</td><td>Repeat K⁺; review ECG, medications and renal function</td></tr>`);
+      ordersList.push(`<tr><td><strong style="color:var(--clin-danger);">Moderate Hyperkalemia</strong> (K⁺ ${hypok} mEq/L)</td><td>• <strong>Obtain 12-lead ECG STAT</strong> (if ECG changes: give 10% Calcium Gluconate 10-20 mL IV + Regular Insulin 10U + D50W 50 mL)${INSULIN_GLUCOSE_SAFEGUARD}<br>• <strong>Lokelma 10g PO TID</strong> / potassium excretion measures; IV KCl contraindicated</td><td>ECG-guided STAT Protocol</td><td>Continuous ECG monitor; Repeat K⁺ in 1-2h</td></tr>`);
+    } else if (hypok >= 5.0) {
+      ordersList.push(`<tr><td><strong style="color:var(--clin-urgent);">Mild hyperkalemia</strong> (K⁺ ${hypok} mEq/L, ≥ 5.0)</td><td>IV potassium contraindicated</td><td>--</td><td>Repeat K⁺; review ECG, medications and renal function</td></tr>`);
     } else {
       ordersList.push(`<tr><td><strong>Serum Potassium</strong></td><td>Target range (3.5 - 5.0 mEq/L) — No acute potassium intervention required</td><td>--</td><td>Routine monitoring</td></tr>`);
     }
@@ -655,14 +708,20 @@ export function computeElectrolyteView(f) {
   if (currHco3 !== null || ph !== null) {
     const acidLabs = `pH ${ph === null ? '--' : ph}, HCO₃⁻ ${currHco3 === null ? '--' : currHco3} mEq/L`;
     const needsDeficit = ['nagma_diarrhea_rta', 'toxicology_toxic_alcohol'].includes(etiology);
+    const isDka = etiology === 'dka';
     const indicated = bicarbDecision.recommended && !isAlkalemic && (!needsDeficit || bicarbDeficit !== null);
     const isSalicylate = etiology === 'toxicology_salicylate';
-    const zeroReplacement = !isSalicylate && etiology !== 'dka' && bicarbDeficit !== null && bicarbDeficit.halfDeficitMeq === 0;
-    if (indicated && isSalicylate) {
+    const isTca = etiology === 'toxicology_tca';
+    // TCA alkalinization is a weight-based bolus, not a deficit replacement: it skips the deficit gate.
+    const noDeficitOrReached = !isSalicylate && !isDka && !isTca && (currHco3 === null || bicarbDeficit === null || bicarbDeficit.halfDeficitMeq === 0);
+    if (indicated && isTca) {
+      const tcaBolus = weight > 0 ? `<strong>${Math.round(weight)}-${Math.round(weight * 2)} mEq</strong> NaHCO₃ IV bolus (1-2 mEq/kg)` : ENTER_WEIGHT;
+      ordersList.push(`<tr><td><strong style="color:var(--clin-neuro);">TCA / Sodium Channel Blocker Toxicity</strong> (${acidLabs})</td><td>${[bicarbDecision.summary, ...bicarbDecision.cautions].join('<br>')}<br>Repeat bolus for QRS &gt; 100 ms; hold if blood pH &gt; 7.55.</td><td>${tcaBolus}</td><td>12-lead ECG (QRS) and ABG / VBG after each bolus; Serum K⁺ and Na⁺ q2-4h</td></tr>`);
+    } else if (indicated && isSalicylate) {
       const pSal = ELECTROLYTE_ENGINE.calcSalicylateAlkalinization({ weightKg: weight, formulation: bicarbForm });
       ordersList.push(`<tr><td><strong style="color:var(--clin-neuro);">Metabolic Acidosis</strong> (${acidLabs})</td><td>${[bicarbDecision.summary, ...bicarbDecision.cautions].join('<br>')}<br>${pSal.recipe}</td><td>${pSal.recommendedRateMlHr === null ? ENTER_WEIGHT : `<strong>${pSal.recommendedRateMlHr}</strong>`}</td><td>Urine pH q1-2h, ABG / VBG q2h, Serum K⁺ q2-4h</td></tr>`);
-    } else if (indicated && zeroReplacement) {
-      ordersList.push(`<tr><td><strong style="color:var(--clin-urgent);">Metabolic Acidosis — REVIEW</strong> (${acidLabs})</td><td>${bicarbDecision.summary}<br><em>Calculated replacement rounds to 0 mEq: no infusion ordered. Review HCO₃⁻ target and weight.</em></td><td>--</td><td>ABG / VBG and Serum HCO₃⁻ recheck</td></tr>`);
+    } else if (indicated && noDeficitOrReached) {
+      ordersList.push(`<tr><td><strong style="color:var(--clin-urgent);">Metabolic Acidosis — REVIEW</strong> (${acidLabs})</td><td>${bicarbDecision.summary}<br><em>${currHco3 === null ? 'Enter serum HCO₃⁻ to calculate deficit: no infusion ordered.' : !(weight > 0) ? 'Enter weight to calculate deficit: no infusion ordered.' : 'Target reached / calculated replacement is 0 mEq: no infusion ordered.'}</em></td><td>--</td><td>ABG / VBG and Serum HCO₃⁻ recheck</td></tr>`);
     } else if (indicated) {
       const isDka = etiology === 'dka';
       ordersList.push(`<tr><td><strong style="color:var(--clin-neuro);">Metabolic Acidosis</strong> (${acidLabs})</td><td>${[bicarbDecision.summary, ...bicarbDecision.cautions].join('<br>')}${isDka ? '' : `<br>${bicarbFormBadge}: Isotonic NaHCO₃ in D5W (~150 mEq/L)<br><em>${bicarbHalfText}</em>`}</td><td>${isDka ? 'Over 2 hours' : '<strong>100 - 250 mL/hr</strong> (titrated)'}</td><td>ABG / VBG, Serum K⁺, and Ionized Ca²⁺ q2-4h</td></tr>`);
@@ -706,21 +765,63 @@ export function computeElectrolyteView(f) {
     <tr><td><strong>Fractional Excretions</strong></td><td>U_Cr ${f.uCr || '--'} | S_Cr ${f.cr || '--'}</td><td>FE_Na: ${feNaVal} | FE_Urea: ${feUreaVal}</td><td>${feNaInterp}</td></tr>
   `;
 
-  const printWorkupHtml = `
-    <p><strong>• Hyponatremia:</strong> ${formatWorkupPlain(naWorkup)}</p>
-    <p><strong>• Hypokalemia:</strong> ${formatWorkupPlain(kWorkup)}</p>
-    <p><strong>• Acid-Base Disorder:</strong> ${formatWorkupPlain(acidoWorkup)}</p>
-    <p><strong>• Calcium Disorder:</strong> ${formatWorkupPlain(caWorkup)}</p>
-  `;
+  const workupLines = [];
+  // Each row prints the workup that matches the direction of the disorder.
+  if (measNa !== null && measNa < 135 && isPseudoHyponatremia) {
+    // Hyperglycemic (translocational) shift: no hypotonic / SIADH workup and no fluid restriction.
+    workupLines.push(`<p><strong>• Hyperglycemia-related hyponatremia:</strong> Measured Na⁺ ${measNa}, glucose-corrected Na⁺ ${corrNaHillier} mEq/L — osmotic shift, not hypotonic hyponatremia. Treat the hyperglycemia; no hypotonic workup or fluid restriction.</p>`);
+  } else if (measNa !== null && measNa < 135) {
+    workupLines.push(`<p><strong>• Hyponatremia:</strong> ${formatWorkupPlain(naWorkup)}</p>`);
+  } else if (measNa !== null && measNa > 145) {
+    workupLines.push(`<p><strong>• Hypernatremia:</strong> ${formatWorkupPlain(hyperNaWorkup)}</p>`);
+  }
+  if (hypok !== null && hypok < 3.5) {
+    workupLines.push(`<p><strong>• Hypokalemia:</strong> ${formatWorkupPlain(kWorkup)}</p>`);
+  } else if (hypok !== null && hypok >= 5.0) {
+    workupLines.push(`<p><strong>• Hyperkalemia:</strong> ${formatWorkupPlain(hyperKWorkup)}</p>`);
+  }
+  // A metabolic disorder needs an abnormal HCO₃⁻ that is not opposed by the pH; pH alone cannot tell
+  // metabolic from respiratory, so an abnormal pH without that gets an undifferentiated line instead.
+  // A low HCO₃⁻ with a raised corrected anion gap establishes a metabolic acidosis on its own: an
+  // alkalemic pH (a mixed disorder) does not erase it. A low HCO₃⁻ with a normal gap in alkalemia may be
+  // compensation for a respiratory alkalosis, so it stays undifferentiated.
+  const pco2Entered = numOrNull(f.pco2);
+  const highAgLowHco3 = correctedAgValue !== null && correctedAgValue > 10 && currHco3 !== null && currHco3 < 22;
+  const metabolicAcidosis = highAgLowHco3 || (currHco3 !== null && currHco3 < 22 && !(ph !== null && ph > 7.45));
+  const metabolicAlkalosis = currHco3 !== null && currHco3 > 28 && !(ph !== null && ph < 7.35);
+  if (metabolicAcidosis) {
+    // The differential follows the calculated corrected gap when there is one, so it cannot contradict the
+    // gap that admitted the line; without labs it falls back to the wizard's Step 1 selection. The UAG and
+    // urine pH are the measured ones too (null when not entered), never the wizard defaults.
+    const printAcidoWorkup = correctedAgValue !== null
+      ? ELECTROLYTE_ENGINE.evaluateMetabolicAcidosisWorkup({
+        anionGap: correctedAgValue,
+        uag: measuredUag,
+        urinePh: measuredUrinePh,
+        serumK: hypok,
+      })
+      : acidoWorkup;
+    workupLines.push(`<p><strong>• Metabolic Acidosis:</strong> ${formatWorkupPlain(printAcidoWorkup)}</p>`);
+  } else if (metabolicAlkalosis) {
+    workupLines.push(`<p><strong>• Metabolic Alkalosis:</strong> ${formatWorkupPlain(alkaloWorkup)}</p>`);
+  } else if (ph !== null && (ph < 7.35 || ph > 7.45)) {
+    workupLines.push(`<p><strong>• Acid-Base Disorder (undifferentiated):</strong> pH ${ph}, pCO₂ ${pco2Entered === null ? '--' : pco2Entered} mmHg, HCO₃⁻ ${currHco3 === null ? '--' : currHco3} mEq/L — no metabolic component established from HCO₃⁻; assess a respiratory cause (pCO₂) before a metabolic workup.</p>`);
+  }
+  if (ica !== null || totCa !== null) {
+    workupLines.push(`<p><strong>• Calcium Disorder:</strong> ${formatWorkupPlain(caWorkup)}</p>`);
+  }
+  const printWorkupHtml = workupLines.length > 0
+    ? workupLines.join('')
+    : '<p style="color:var(--color-muted);">No abnormal electrolyte/acid-base labs entered for differential workup.</p>';
 
   return {
     tbwText, renalTierText, renalTierColor, albStatusText, albStatusColor,
-    measNa, corrNaHillier, corrNaKatz, naContraShow, bolusText, bolusColor, bolusSubtitle,
+    measNa, corrNaHillier, corrNaKatz, naContraShow, isPseudoHyponatremia, naOdsWarning, bolusText, bolusColor, bolusSubtitle,
     deltaNaLiterText, adrogueRateText, adrogueRateColor, naFluidAlertShow,
     fwdLitersText, fwdD5wRateText,
     hypok, kInvalid, kHypoContraShow, hypokSeverityText, hypokSeverityHtml, hypokDeficitText,
     kInfusion, kDeliveryRateText, kDurationText, kAlertClass, kAlertHtml,
-    currHco3, ph, isAlkalemic, bicarbDeficit, bicarbDecision,
+    currHco3, ph, isAlkalemic, isToxAlkalinization, bicarbDeficit, bicarbDecision,
     bicarbTotalText, bicarbHalfText, bicarbFormBadge, bicarbPushHtml, bicarbRecipeHtml,
     salicylateShow, salicylateRecipe, salicylateRate, acidGuidanceClass, acidGuidanceHtml,
     caStatus, caStatusColor, caDesc, caTreatHtml,

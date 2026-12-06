@@ -99,7 +99,7 @@ describe('Home Medication behavior', () => {
     assert.match(note, /Diagnosis: Dog bite/);
     assert.match(note, /BW: 60 kg/);
     assert.match(note, /Amoxicillin \(500 mg\)/);
-    assert.match(note, /ERIG \(Max 40 IU\/kg\): sig SC รอบแผล ไม่เกิน 2400 Unit, เบิก 3 Vial \(แผลใหญ่\/เบิกตามน้ำหนัก\)/);
+    assert.match(note, /ERIG \(Max 40 IU\/kg\): sig ฉีดรอบแผล \+ IM ส่วนที่เหลือ ไม่เกิน 2400 Unit, เบิก 3 Vial \(แผลใหญ่\/เบิกตามน้ำหนัก\)/);
     assert.match(note, /ให้สังเกตอาการหลังฉีด 30 นาที/);
     assert.match(note, /แพทย์ผู้สั่งการรักษา: Dr\. A/);
   });

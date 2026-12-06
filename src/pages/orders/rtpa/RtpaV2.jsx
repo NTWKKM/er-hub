@@ -998,7 +998,7 @@ export default function RtpaV2() {
                     <strong>โรงพยาบาลมหาราชนครราชสีมา</strong>
                   </p>
                   <p style={{ fontSize: "11pt" }}>
-                    <strong>หนังสือแสดงความยินยอมฉีดยาละลายลิ่มเลือด (rt-PA) ทางหลอดเลือดดำ</strong>
+                    <strong>หนังสือแสดงความยินยอมฉีดยาละลายลิ่มเลือด ({isTnk ? 'TNK' : 'rt-PA'}) ทางหลอดเลือดดำ</strong>
                   </p>
                   <p style={{ fontSize: "10pt" }}>
                     <strong>ผู้ป่วยโรคหลอดเลือดสมองตีบหรืออุดตันระยะเฉียบพลัน</strong>
@@ -1403,7 +1403,7 @@ export default function RtpaV2() {
                       <td></td>
                     </tr>
                     <tr>
-                      <td colSpan="2">Rt-PA</td>
+                      <td colSpan="2">{isTnk ? 'Tenecteplase (TNK)' : 'Rt-PA'}</td>
                       <td></td>
                       <td></td>
                     </tr>

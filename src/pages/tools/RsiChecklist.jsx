@@ -5,12 +5,16 @@ import pageCss from './rsi-checklist.css?inline';
 
 // RSI checklist: SOAP-ME, equipment sizes, ventilator start and weight-based drug doses.
 
-const INITIAL = { weight: '70', age: '35', height: '170', sex: 'M', indication: 'Respiratory Failure', induction: 'Ketamine', paralytic: 'Succinylcholine', fentanyl: false, lidocaine: false, atropine: false };
+const INITIAL = { weight: '70', age: '35', height: '170', sex: 'M', indication: 'Respiratory Failure', induction: 'Ketamine', paralytic: 'Succinylcholine', fentanyl: false, lidocaine: false, atropinePremed: false, atropineBrady: false };
 
-function DrugCard({ title, formula, dose, unit, conc, concUnit, maxDose, warning = '' }) {
+function DrugCard({ title, formula, dose, unit, conc, concUnit, maxDose, minDose, warning = '' }) {
   let actual = dose;
   let cls = 'drug-card';
   let warn = warning;
+  if (minDose && actual < minDose) {
+    actual = minDose;
+    warn = `Minimum dose ${minDose} ${unit} applied. ` + warn;
+  }
   if (maxDose && actual > maxDose) {
     actual = maxDose;
     cls += ' warning';
@@ -35,14 +39,15 @@ function drugs(f, w) {
     Midazolam: <DrugCard title="Midazolam" formula="0.2 mg/kg (0.1-0.3)" dose={w * 0.2} unit="mg" conc={5} concUnit="mg/mL" />,
   }[f.induction] || null;
   const paralytic = {
-    Succinylcholine: <DrugCard title="Succinylcholine" formula="1.5 mg/kg" dose={w * 1.5} unit="mg" conc={20} concUnit="mg/mL" warning="CI: HyperK, crush/burn >48h, neuromuscular dz" />,
+    Succinylcholine: <DrugCard title="Succinylcholine" formula="1.5 mg/kg" dose={w * 1.5} unit="mg" conc={20} concUnit="mg/mL" warning="CI: HyperK, crush/burn >24h, neuromuscular dz" />,
     Rocuronium: <DrugCard title="Rocuronium" formula="1.2 mg/kg" dose={w * 1.2} unit="mg" conc={10} concUnit="mg/mL" warning="Reversal: Sugammadex 16 mg/kg" />,
   }[f.paralytic] || null;
   const pre = (
     <>
       {f.fentanyl && <div className="flex-col"><DrugCard title="Fentanyl" formula="1 mcg/kg" dose={w * 1} unit="mcg" conc={50} concUnit="mcg/mL" /></div>}
       {f.lidocaine && <div className="flex-col"><DrugCard title="Lidocaine" formula="1.5 mg/kg" dose={w * 1.5} unit="mg" conc={20} concUnit="mg/mL" maxDose={100} /></div>}
-      {f.atropine && <div className="flex-col"><DrugCard title="Atropine" formula="0.02 mg/kg" dose={w * 0.02} unit="mg" conc={0.6} concUnit="mg/mL" maxDose={0.5} warning="Min dose 0.1mg" /></div>}
+      {f.atropinePremed && <div className="flex-col"><DrugCard title="Atropine (intubation premedication)" formula="0.02 mg/kg" dose={w * 0.02} unit="mg" conc={0.6} concUnit="mg/mL" maxDose={0.5} warning="Premedication: no 0.1 mg minimum (PALS 2015+)" /></div>}
+      {f.atropineBrady && <div className="flex-col"><DrugCard title="Atropine (bradycardia treatment)" formula="0.02 mg/kg, min 0.1 mg" dose={w * 0.02} unit="mg" conc={0.6} concUnit="mg/mL" minDose={0.1} maxDose={0.5} warning="Bradycardia with cardiopulmonary compromise from increased vagal tone or primary AV block: 0.1 mg minimum, may repeat once" /></div>}
     </>
   );
   return { induction, paralytic, pre };
@@ -64,7 +69,7 @@ export function rsiView(f) {
   let ettDepth;
   let blade;
   if (isPediatric) {
-    ettSize = age < 1 ? 3 : age < 2 ? 3.5 : (age / 4) + 3.5; // cuffed, PALS
+    ettSize = age < 1 ? 3 : age < 2 ? 3.5 : Math.round(((age / 4) + 3.5) * 2) / 2; // cuffed, PALS rounded to 0.5 mm
     ettDepth = ettSize * 3;
     blade = age < 1 ? 'Miller 1' : age < 4 ? 'Mac 2 / Miller 2' : 'Mac 2-3';
   } else {
@@ -85,17 +90,25 @@ export function rsiView(f) {
     </div>
   );
   const inches = height / 2.54;
-  let ibw = f.sex === 'M' ? 50 + 2.3 * (inches - 60) : 45.5 + 2.3 * (inches - 60);
-  if (isPediatric) ibw = weight; // Devine is an adult formula
-  // Devine reaches <= 0 kg at ~97 cm (M) / ~102 cm (F): an adult IBW under 1 kg is a height error.
-  if (!isPediatric && !(ibw >= 1)) {
+  const devine = f.sex === 'M' ? 50 + 2.3 * (inches - 60) : 45.5 + 2.3 * (inches - 60);
+  // Tidal volume goes by predicted body weight, never actual weight (except an infant, ventilated by its weight).
+  // Every child ≥ 1 yr keeps one pediatric method, Traub-Kichen (2.396 × e^(0.01863 × height)), at any height:
+  // switching to the adult Devine formula at 152 cm would make the weight jump (~41 → ~50 kg at the boundary).
+  let ibw;
+  let weightLabel = 'Ideal Body Weight (IBW)';
+  if (!isPediatric) ibw = devine;
+  else if (age < 1) { ibw = weight; weightLabel = 'Weight used (infant: actual weight)'; }
+  else { ibw = 2.396 * Math.exp(0.01863 * height); weightLabel = 'Predicted body weight (Traub-Kichen, by height)'; }
+  // Devine reaches <= 0 kg at ~97 cm (M) / ~102 cm (F): an IBW under 1 kg is a height error.
+  if (!(ibw >= 1) && !(isPediatric && age < 1)) {
     return { eq, vent: <em>IBW คำนวณไม่ได้จากส่วนสูง {height} cm กรุณาตรวจสอบส่วนสูง</em>, ...drugs(f, weight) };
   }
+  const rrRange = !isPediatric ? '14-16' : age < 1 ? '25-35' : age < 6 ? '20-25' : age < 12 ? '16-20' : '14-16';
   const vent = (
     <div style={{ display: 'grid', gridTemplateColumns: '1fr', gap: '8px' }}>
-      <div><strong>{isPediatric ? 'Weight used' : 'Ideal Body Weight (IBW)'}:</strong> {ibw.toFixed(1)} kg</div>
-      <div><strong>Tidal Volume (6-8 mL/kg{isPediatric ? '' : ' IBW'}):</strong> {Math.round(ibw * 6)} - {Math.round(ibw * 8)} mL</div>
-      <div><strong>Suggested Settings:</strong> Mode AC/VC, RR 14-16, FiO2 100%, PEEP 5</div>
+      <div><strong>{weightLabel}:</strong> {ibw.toFixed(1)} kg</div>
+      <div><strong>Tidal Volume (6-8 mL/kg{isPediatric && age < 1 ? '' : ' IBW'}):</strong> {Math.round(ibw * 6)} - {Math.round(ibw * 8)} mL</div>
+      <div><strong>Suggested Settings:</strong> Mode AC/VC, RR {rrRange}, FiO2 100%, PEEP 5</div>
     </div>
   );
   return { eq, vent, ...drugs(f, weight) };
@@ -256,8 +269,13 @@ export default function RsiChecklist() {
                     </label>
                     {' '}
                     <label>
-                      <input type="checkbox" id="pre-atropine" defaultValue="Atropine" checked={f.atropine} onChange={set('atropine')} />
-                      {' '}Atropine 0.02 mg/kg (Pediatric bradycardia)
+                      <input type="checkbox" id="pre-atropine" defaultValue="Atropine" checked={f.atropinePremed} onChange={set('atropinePremed')} />
+                      {' '}Atropine 0.02 mg/kg — intubation premedication (no minimum)
+                    </label>
+                    {' '}
+                    <label>
+                      <input type="checkbox" id="atropine-brady" defaultValue="Atropine" checked={f.atropineBrady} onChange={set('atropineBrady')} />
+                      {' '}Atropine 0.02 mg/kg — pediatric bradycardia treatment (min 0.1 mg)
                     </label>
                   </div>
                   <div id="pretreatment-cards" className="flex-row" style={{ marginTop: "10px" }}>{r.pre}</div>

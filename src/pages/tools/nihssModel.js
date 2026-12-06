@@ -8,6 +8,8 @@ export const NIHSS_MAX = { '1a': 3, '1b': 2, '1c': 2, 2: 2, 3: 3, 4: 3, '5a': 4,
  * V1 (strict false) adds any number typed; V2 (strict true) adds whole numbers within the item maximum,
  * and an untestable 'UN' counts as answered.
  */
+export const NIHSS_X_ALLOWED = new Set(['5a', '5b', '6a', '6b', '7', '10']);
+
 export function nihssTotals(cells, { strict }) {
   const out = {};
   for (let col = 1; col <= 3; col += 1) {
@@ -16,7 +18,12 @@ export function nihssTotals(cells, { strict }) {
     NIHSS_ITEMS.forEach((k) => {
       const v = String(cells[`${k}-${col}`] || '').trim();
       if (!strict) {
-        if (v !== '' && !Number.isNaN(Number(v))) { sum += parseInt(v, 10); any = true; }
+        const num = Number(v);
+        if (v !== '' && Number.isFinite(num)) { // one parser: '.5' is 0.5, never NaN from parseInt
+          const n = Math.max(0, Math.min(NIHSS_MAX[k] ?? 4, Math.trunc(num)));
+          sum += n;
+          any = true;
+        }
       } else if (/^\d+$/.test(v)) {
         const n = parseInt(v, 10);
         if (n >= 0 && n <= NIHSS_MAX[k]) { sum += n; any = true; }
@@ -29,14 +36,17 @@ export function nihssTotals(cells, { strict }) {
   return out;
 }
 
-/** V1 cell on blur: 'X' for untestable, a number clamped to 0..item max, anything else cleared. */
+/** V1 cell on blur: 'X' for untestable (items 5a,5b,6a,6b,7,10 only), a number clamped to 0..item max, anything else cleared. */
 export function clampNihss(key, raw) {
   const v = raw.trim();
   if (v === '') return raw;
-  if (/^x$/i.test(v)) return 'X';
-  const n = parseInt(v, 10);
-  const max = NIHSS_MAX[key.split('-')[0]];
-  if (Number.isNaN(n)) return '';
+  const item = key.split('-')[0];
+  if (/^x$/i.test(v)) return NIHSS_X_ALLOWED.has(item) ? 'X' : '';
+  // Same Number parser as the V1 total: trailing text ("1x") is cleared rather than kept as a cell the
+  // total silently skips; decimals ("1.5") stay as typed and are clamped to 0..item max.
+  const n = Number(v);
+  const max = NIHSS_MAX[item];
+  if (!Number.isFinite(n)) return '';
   if (max !== undefined && n > max) return String(max);
   if (n < 0) return '0';
   return raw;

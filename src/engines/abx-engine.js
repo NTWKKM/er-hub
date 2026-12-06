@@ -415,7 +415,7 @@ const ABX_ENGINE = {
                 crcl_30_50: { dose: '2g', freq: 'q12h', infusion: 'IV over 3-4h (extended)', notes: 'Renal adjustment required' },
                 crcl_10_29: { dose: '2g', freq: 'q24h', infusion: 'IV over 3-4h (extended)', notes: 'Or 1g q24h for mild infections' },
                 crcl_lt_10: { dose: '1g', freq: 'q24h', infusion: 'IV over 30 min', notes: 'CIN neurotoxicity risk' },
-                hd: { dose: '1g', freq: 'q24h', infusion: 'IV over 30 min', postHD: 'Give post-HD on dialysis days' },
+                hd: { dose: '1g load, then 500mg (febrile neutropenia: 1g)', freq: 'q24h', infusion: 'IV over 30 min', notes: 'Maintenance 500mg q24h (non-neutropenic); 1g q24h for febrile neutropenia — CIN neurotoxicity risk', postHD: 'Give post-HD on dialysis days (1g load, then 500mg q24h non-neutropenic or 1g q24h febrile neutropenia)' },
                 crrt: { dose: '2g', freq: 'q12h', infusion: 'IV over 3-4h', notes: '2g load then 1g q8h or 2g q12h' }
             },
             indications: {
@@ -924,6 +924,72 @@ const ABX_ENGINE = {
             safetyNotes: 'Inhibits renal tubular secretion of creatinine (artificial rise in SCr by 0.2-0.4 mg/dL without true GFR decrease). High hyperkalemia risk, especially with ACEi/ARBs/spironolactone.'
         },
 
+        // --- 26b. Nitrofurantoin ---
+        nitrofurantoin: {
+            id: 'nitrofurantoin',
+            name: 'Nitrofurantoin (Macrobid)',
+            class: 'Urinary Antiseptic',
+            route: 'PO',
+            stdDose: '100mg PO q12h x 5 days',
+            renalTiers: {
+                crcl_gt_50: { dose: '100mg', freq: 'q12h', infusion: 'PO', notes: 'Take with food; uncomplicated cystitis only (not pyelonephritis)' },
+                crcl_30_50: { dose: '100mg', freq: 'q12h', infusion: 'PO', notes: 'Use with caution if CrCl 30-44; short course only' },
+                crcl_10_29: { dose: 'CONTRAINDICATED', freq: 'Avoid (CrCl < 30)', infusion: 'PO', notes: 'Ineffective urine concentration & peripheral neuropathy / pulmonary toxicity risk' },
+                crcl_lt_10: { dose: 'CONTRAINDICATED', freq: 'Avoid (CrCl < 30)', infusion: 'PO', notes: 'Contraindicated' },
+                hd: { dose: 'CONTRAINDICATED', freq: 'Avoid', infusion: 'PO', postHD: 'Contraindicated in ESRD/HD' },
+                crrt: { dose: 'CONTRAINDICATED', freq: 'Avoid', infusion: 'PO', notes: 'Contraindicated' }
+            },
+            safetyNotes: 'CONTRAINDICATED if CrCl < 30 mL/min. Do NOT use for pyelonephritis or bacteremia (poor tissue penetration).'
+        },
+
+        // --- 26c. Cephalexin ---
+        cephalexin: {
+            id: 'cephalexin',
+            name: 'Cephalexin',
+            class: '1st Gen Cephalosporin',
+            route: 'PO',
+            stdDose: '500mg PO q6-12h',
+            renalTiers: {
+                // Product label: CrCl 30-59 → max 1 g/day (cephalexin only; the shared tier boundaries are unchanged).
+                crcl_gt_50: { dose: '500mg', freq: 'q6-12h', infusion: 'PO', notes: 'UTI: 500mg q12h; SSTI: 500mg q6h; CrCl 50-59: max 1 g/day (500mg q12h)',
+                    subBands: [{ min: 50, max: 60, dose: '500mg', freq: 'q12h', notes: 'CrCl 50-59 mL/min: max 1 g/day' }] },
+                crcl_30_50: { dose: '500mg', freq: 'q12h', infusion: 'PO', notes: 'CrCl 30-59: max 1 g/day' },
+                // Cephalexin splits this tier at 15 mL/min (cephalexin only: the shared getRenalTier boundary is unchanged).
+                crcl_10_29: { dose: '250mg', freq: 'q8-12h (CrCl 15-29, max 750 mg/day) / q24h (CrCl 10-14)', infusion: 'PO', notes: 'CrCl 15-29: 250mg q8-12h, max 750 mg/day; CrCl 10-14: 250mg q24h',
+                    subBands: [
+                        { min: 10, max: 15, dose: '250mg', freq: 'q24h', notes: 'CrCl 10-14 mL/min: 250mg q24h' },
+                        { min: 15, max: 30, dose: '250mg', freq: 'q8-12h', notes: 'CrCl 15-29 mL/min: 250mg q8-12h, max 750 mg/day' }
+                    ] },
+                // Product label: CrCl 5-14 → 250mg q24h; CrCl 1-4 → 250mg q48-60h.
+                crcl_lt_10: { dose: '250mg', freq: 'q24h (CrCl 5-9) / q48-60h (CrCl < 5)', infusion: 'PO', notes: 'CrCl 5-9: 250mg q24h; CrCl < 5: 250mg q48-60h',
+                    subBands: [
+                        { min: 0, max: 5, dose: '250mg', freq: 'q48-60h', notes: 'CrCl < 5 mL/min: 250mg q48-60h' },
+                        { min: 5, max: 10, dose: '250mg', freq: 'q24h', notes: 'CrCl 5-9 mL/min: 250mg q24h' }
+                    ] },
+                hd: { dose: '250-500mg', freq: 'q24h', infusion: 'PO', postHD: 'Give post-HD on dialysis days' },
+                crrt: { dose: '500mg', freq: 'q8-12h', infusion: 'PO', notes: '' }
+            },
+            safetyNotes: 'Oral alternative for uncomplicated cystitis and mild MSSA skin/soft-tissue infections.'
+        },
+
+        // --- 26d. Cefpodoxime ---
+        cefpodoxime: {
+            id: 'cefpodoxime',
+            name: 'Cefpodoxime Proxetil',
+            class: '3rd Gen Cephalosporin',
+            route: 'PO',
+            stdDose: '100-200mg PO q12h',
+            renalTiers: {
+                crcl_gt_50: { dose: '100-200mg', freq: 'q12h', infusion: 'PO', notes: 'Uncomplicated UTI: 100mg q12h; CAP: 200mg q12h' },
+                crcl_30_50: { dose: '100-200mg', freq: 'q12h', infusion: 'PO', notes: 'No adjustment needed if CrCl ≥ 30' },
+                crcl_10_29: { dose: '100-200mg', freq: 'q24h', infusion: 'PO', notes: 'Extend interval to q24h if CrCl < 30' },
+                crcl_lt_10: { dose: '100-200mg', freq: 'q24h', infusion: 'PO', notes: 'q24h dosing' },
+                hd: { dose: '100-200mg', freq: '3x/week', infusion: 'PO', postHD: 'Give 3x/week post-HD' },
+                crrt: { dose: '100-200mg', freq: 'q12-24h', infusion: 'PO', notes: '' }
+            },
+            safetyNotes: 'Take with food to enhance absorption.'
+        },
+
         // --- 27. Oseltamivir ---
         oseltamivir: {
             id: 'oseltamivir',
@@ -992,6 +1058,7 @@ const ABX_ENGINE = {
 
         // Determine tier
         let tier;
+        let clearance = null; // numeric CrCl when known, for drug-specific sub-bands within a tier
         if (typeof patientOrRenalStatus === 'string') {
             if (validTiers.includes(patientOrRenalStatus)) {
                 tier = patientOrRenalStatus;
@@ -1002,6 +1069,7 @@ const ABX_ENGINE = {
             const calculatedTier = ABX_ENGINE.getRenalTier(patientOrRenalStatus);
             if (calculatedTier === 'unknown') return null;
             tier = calculatedTier;
+            clearance = patientOrRenalStatus;
         } else if (typeof patientOrRenalStatus === 'object') {
             if (patientOrRenalStatus.rrt === 'hd' || patientOrRenalStatus.isHD) {
                 tier = 'hd';
@@ -1011,12 +1079,14 @@ const ABX_ENGINE = {
                 const calculatedTier = ABX_ENGINE.getRenalTier(patientOrRenalStatus.crcl);
                 if (calculatedTier === 'unknown') return null;
                 tier = calculatedTier;
+                clearance = Number(patientOrRenalStatus.crcl);
             } else if (patientOrRenalStatus.weightKg && patientOrRenalStatus.scr && patientOrRenalStatus.age && patientOrRenalStatus.sex) {
                 const res = ABX_ENGINE.calcCrCl(patientOrRenalStatus);
                 if (!res || res.crcl == null) return null;
                 const calculatedTier = ABX_ENGINE.getRenalTier(res.crcl);
                 if (calculatedTier === 'unknown') return null;
                 tier = calculatedTier;
+                clearance = res.crcl;
             } else if (patientOrRenalStatus.tier && validTiers.includes(patientOrRenalStatus.tier)) {
                 tier = patientOrRenalStatus.tier;
             } else {
@@ -1028,8 +1098,13 @@ const ABX_ENGINE = {
 
         if (!tier || !validTiers.includes(tier)) return null;
 
-        const tierDosing = (drug.renalTiers && drug.renalTiers[tier]) || (drug.renalDosing && drug.renalDosing[tier]);
+        let tierDosing = (drug.renalTiers && drug.renalTiers[tier]) || (drug.renalDosing && drug.renalDosing[tier]);
         if (!tierDosing) return null;
+        // A drug may split a tier by clearance (e.g. cephalexin 10-14 vs 15-29 mL/min); without a number the tier row stands.
+        if (Array.isArray(tierDosing.subBands) && Number.isFinite(clearance)) {
+            const band = tierDosing.subBands.find((b) => clearance >= b.min && clearance < b.max);
+            if (band) tierDosing = { ...tierDosing, ...band };
+        }
 
         const indInfo = (drug.indications && indicationId) ? drug.indications[indicationId] : null;
 
@@ -1147,13 +1222,20 @@ const ABX_ENGINE = {
         const tierCrCl = ABX_ENGINE.getRenalTier(crclVal, isHD, isCRRT);
         const tierEGFR = isHD ? 'hd' : (isCRRT ? 'crrt' : ABX_ENGINE.getRenalTier(effectiveEGFR));
 
-        const doseCrCl = tierCrCl !== 'unknown' ? ABX_ENGINE.calculateDose(drugId, tierCrCl, indicationId) : null;
-        const doseEGFR = tierEGFR !== 'unknown' ? ABX_ENGINE.calculateDose(drugId, tierEGFR, indicationId) : null;
+        // Pass the number (not only the tier) when there is no RRT, so drug-specific sub-bands apply.
+        const doseFor = (tier, value) => {
+            if (tier === 'unknown') return null;
+            if (tier === 'hd' || tier === 'crrt' || !Number.isFinite(value)) return ABX_ENGINE.calculateDose(drugId, tier, indicationId);
+            return ABX_ENGINE.calculateDose(drugId, { crcl: value }, indicationId);
+        };
+        const doseCrCl = doseFor(tierCrCl, crclVal);
+        const doseEGFR = doseFor(tierEGFR, effectiveEGFR);
 
         // Determine discordance
         const isTierDiscordant = (!isHD && !isCRRT && tierCrCl !== 'unknown' && tierEGFR !== 'unknown' && tierCrCl !== tierEGFR);
+        // Doses can differ inside one shared tier (drug sub-bands, e.g. cephalexin 10-14 vs 15-29 mL/min).
         const isDoseDiscordant = Boolean(
-            isTierDiscordant &&
+            !isHD && !isCRRT &&
             doseCrCl && doseEGFR &&
             (doseCrCl.recommendedDose !== doseEGFR.recommendedDose || doseCrCl.interval !== doseEGFR.interval)
         );

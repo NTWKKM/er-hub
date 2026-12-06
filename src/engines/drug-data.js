@@ -127,6 +127,7 @@ const EMERGENCY_DRUG_DATA = [
       }
     ],
     safetyWarnings: [
+      'ควรให้ทาง Central line หากเป็นไปได้; เฝ้าระวัง Extravasation (Antidote: Phentolamine 5-10 mg in NSS 10-15 mL ฉีดรอบแผล)',
       'ระวังสับสนชื่อยากับ Heparin หรือ Dobutamine (ISMP Tall-Man Lettering)',
       'ติดตาม HR และ EKG สม่ำเสมอ ระวังภาวะ Tachyarrhythmias ในขนาดสูง'
     ],

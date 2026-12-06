@@ -189,6 +189,15 @@ const BurnEngine = (function () {
     // scheduled rate (24 h total / 16). Without it the remaining volume is squeezed into minutes near hour 8 or 24.
     const CATCH_UP_MAX_MULTIPLE = 2;
 
+    // A rate scaled by a % step (shock +25%, titration ±10–30%). Whole mL/hr when that lands within 2 points
+    // of the intended %, otherwise 0.1 mL/hr: small rates keep the % shown (1.2 × 1.25 → 1.5, not 2) and a
+    // change is never rounded away (1 × 1.25 → 1.3, not 1).
+    function scaleRate(rate, factor) {
+        const exact = rate * factor;
+        const whole = Math.round(exact);
+        return Math.abs(whole - exact) <= 0.02 * rate ? whole : Math.round(exact * 10) / 10;
+    }
+
     function catchUpRate(remainingMl, hoursLeft, total24hMl) {
         const formulaRate = Math.round(remainingMl / hoursLeft);
         const ceiling = Math.floor(CATCH_UP_MAX_MULTIPLE * total24hMl / 16); // down, never above 2x
@@ -208,8 +217,8 @@ const BurnEngine = (function () {
         const { rate, formulaRate, isCapped } = catchUpRate(remaining, hoursLeft, total);
         // Shock +25% obeys the same ceiling as catch-up; below it the full 25% stands
         const ceiling = Math.floor(CATCH_UP_MAX_MULTIPLE * total / 16);
-        const shockRate = Math.min(Math.round(rate * 1.25), ceiling);
-        const isShockCapped = Math.round(rate * 1.25) > ceiling;
+        const shockRate = Math.min(scaleRate(rate, 1.25), ceiling);
+        const isShockCapped = scaleRate(rate, 1.25) > ceiling;
 
         const out = {
             baselineTotal: Math.round(total),
@@ -218,6 +227,7 @@ const BurnEngine = (function () {
             formulaRate,
             isCapped,
             shockRate,
+            ceiling,
             next16hRate: Math.round(half / 16)
         };
         if (!isHypo) {
@@ -362,6 +372,7 @@ const BurnEngine = (function () {
             first8hFormulaRate: brooke.formulaRate,
             isFirst8hRateCapped: brooke.isCapped,
             shockAdjustedFirst8hRate: brooke.shockRate,
+            catchUpCeilingMlHr: brooke.ceiling,
             first8hHourlyRate: brooke.rate,
             next16hHourlyRate: brooke.next16hRate,
             secondarySurveyRateMlHr: Math.round(coeff * wt * tbsa / 16),
@@ -475,12 +486,14 @@ const BurnEngine = (function () {
         const maxTarget = target && target.targetMlHrMax ? target.targetMlHrMax : 50;
         const wt = Number(weightKg) || 70;
         const chosenBolusMlKg = typeof bolusMlKg === 'number' && !isNaN(bolusMlKg) ? Math.max(10, Math.min(20, bolusMlKg)) : 20;
+        // Same rounding as the formula cards (scaleRate): the % added or removed stays the % stated.
+        const adj = (factor) => scaleRate(rate, factor);
 
         if (isHypotensive) {
             const bolusMin = Math.round(wt * 10);
             const bolusMax = Math.round(wt * 20);
             const exactBolus = Math.round(wt * chosenBolusMlKg);
-            const newRate = Math.round(rate * 1.25);
+            const newRate = adj(1.25);
             return {
                 status: 'SHOCK_HYPOTENSION',
                 action: 'FLUID_BOLUS_AND_INCREASE',
@@ -490,15 +503,15 @@ const BurnEngine = (function () {
                 bolusTotalMl: exactBolus,
                 bolusRangeMinMl: bolusMin,
                 bolusRangeMaxMl: bolusMax,
-                adjustedRateMin: Math.round(rate * 1.20),
-                adjustedRateMax: Math.round(rate * 1.30),
+                adjustedRateMin: adj(1.20),
+                adjustedRateMax: adj(1.30),
                 suggestedRate: newRate
             };
         }
 
         if (uo < minTarget) {
-            const ratePlus10 = Math.round(rate * 1.10);
-            const ratePlus30 = Math.round(rate * 1.30);
+            const ratePlus10 = adj(1.10);
+            const ratePlus30 = adj(1.30);
             return {
                 status: 'UNDER_RESUSCITATION',
                 action: 'INCREASE_RATE',
@@ -506,11 +519,11 @@ const BurnEngine = (function () {
                 bolusAdvice: 'ไม่แนะนำให้ Bolus หากไม่มีภาวะช็อก/ความดันตก ให้ปรับเพิ่มอัตราต่อเนื่อง (Gradual Titration)',
                 adjustedRateMin: ratePlus10,
                 adjustedRateMax: ratePlus30,
-                suggestedRate: Math.round(rate * 1.20)
+                suggestedRate: adj(1.20)
             };
-        } else if (uo > (maxTarget * 1.3)) {
-            const rateMinus10 = Math.round(rate * 0.90);
-            const rateMinus30 = Math.round(rate * 0.70);
+        } else if (uo > maxTarget) {
+            const rateMinus10 = adj(0.90);
+            const rateMinus30 = adj(0.70);
             return {
                 status: 'OVER_RESUSCITATION',
                 action: 'DECREASE_RATE',
@@ -518,7 +531,7 @@ const BurnEngine = (function () {
                 bolusAdvice: 'ลดอัตราสารน้ำลงอย่างต่อเนื่อง',
                 adjustedRateMin: rateMinus30,
                 adjustedRateMax: rateMinus10,
-                suggestedRate: Math.round(rate * 0.80)
+                suggestedRate: adj(0.80)
             };
         } else {
             return {
@@ -917,6 +930,7 @@ const BurnEngine = (function () {
         calculateFluidRequirements,
         getTargetUrineOutput,
         getUrineOutputTitration,
+        scaleRate,
         getCyanideAntidoteDosing,
         getCOAssessment,
         estimateCOClearanceTime,

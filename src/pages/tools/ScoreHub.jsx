@@ -41,6 +41,22 @@ export default function ScoreHub() {
     setChoices((p) => ({ ...p, [id]: val }));
     setBands((p) => ({ ...p, [id]: band }));
   };
+  // NEWS2 SpO2 has two scales (RCP 2017). Scale 2 (hypercapnic, target 88–92%) has its own bands; a
+  // reading ≥ 93% is scored by the oxygen it is measured on, so those bands also set Air or Oxygen.
+  const [spo2Scale, setSpo2Scale] = useState('1');
+  const SPO2_S2_O2 = { 's2-0-air': '0', 's2-1-o2': '2', 's2-2-o2': '2', 's2-3-o2': '2' };
+  // Re-pressing the current scale changes nothing. A real scale change clears SpO2 so a new band must be
+  // chosen for that scale: the score never assumes a normal saturation the clinician did not select.
+  const selectSpo2Scale = (scale) => {
+    if (scale === spo2Scale) return;
+    setSpo2Scale(scale);
+    setChoice('news-spo2', '', 'unset');
+  };
+  const setSpo2S2 = (val, band) => {
+    setChoice('news-spo2', val, band);
+    if (SPO2_S2_O2[band] !== undefined) setChoice('news-o2', SPO2_S2_O2[band]);
+  };
+  const spo2S2O2Lock = spo2Scale === '2' ? SPO2_S2_O2[bands['news-spo2']] : undefined;
   const toggleCheck = (id) => (e) => setChecks((p) => ({ ...p, [id]: e.target.checked }));
   const setGraceField = (id) => (e) => setGrace((p) => ({ ...p, [id]: e.target.value }));
 
@@ -401,7 +417,7 @@ export default function ScoreHub() {
                 <div className="clinical-guidance-box" id="sepsis-guidance">
                   <h5>Sepsis Resuscitation Bundle Checklist (1-Hour Bundle):</h5>
                   <ul style={{ margin: "4px 0 0 18px", padding: "0" }}>
-                    <li>เจาะ Serum Lactate และเก็บ Hemoculture 2 Mins ก่อนเริ่ม Antibiotic</li>
+                    <li>เจาะ Serum Lactate และเก็บ Hemoculture อย่างน้อย 2 sets จาก 2 ตำแหน่ง (ผู้ใหญ่ 20–30 mL ต่อ set; จำนวนขวดต่อ set ตาม SOP ของ รพ.) ก่อนเริ่ม Antibiotic</li>
                     <li>ให้ Empiric IV Antibiotics ภายใน 1 ชั่วโมงแรก</li>
                     <li>
                       {"หากมี Hypotension (MAP < 65) หรือ Lactate ≥ 4 mmol/L: ให้ 0.9% NSS 30 mL/kg IV drip in 3 hr (ระวัง fluid overload ในผู้ป่วยสูงอายุ/CHF)"}
@@ -536,27 +552,54 @@ export default function ScoreHub() {
                     </div>
                   </div>
                   <div className="input-group">
-                    <label>SpO2 Scale 1 (%)</label>
+                    <label>SpO2 (%)</label>
+                    <div className="choice-group" role="group" aria-label="NEWS2 SpO2 scale" style={{ marginBottom: "6px" }}>
+                      <button type="button" id="news-spo2-scale-1" className={'choice-btn' + (spo2Scale === '1' ? ' selected' : '')} aria-pressed={spo2Scale === '1'} onClick={() => selectSpo2Scale('1')}><span className="choice-text">Scale 1 (standard)</span></button>
+                      {' '}
+                      <button type="button" id="news-spo2-scale-2" className={'choice-btn' + (spo2Scale === '2' ? ' selected' : '')} aria-pressed={spo2Scale === '2'} onClick={() => selectSpo2Scale('2')}><span className="choice-text">Scale 2 (hypercapnic, target 88–92%)</span></button>
+                    </div>
+                    {spo2Scale === '2' ? (
+                      <div id="news-spo2-scale2-note" style={{ fontSize: "11px", color: "var(--color-muted)", margin: "2px 0 6px" }}>
+                        Scale 2 สำหรับ hypercapnic respiratory failure ที่แพทย์กำหนดเป้าหมาย SpO2 88–92% — ค่า ≥ 93% คิดคะแนนตามการได้ O2 (ปุ่มจะตั้งค่า Air or Oxygen ให้ตรงกัน). (RCP NEWS2 chart, 2017)
+                      </div>
+                    ) : null}
                     {' '}
                     <input type="hidden" id="news-spo2" value={choices['news-spo2']} readOnly />
-                    <div className="choice-group">
-                      <button type="button" {...choiceProps('news-spo2', '3')}><span className="choice-text">≤ 91 (+3)</span></button>
-                      {' '}
-                      <button type="button" {...choiceProps('news-spo2', '2')}><span className="choice-text">92-93 (+2)</span></button>
-                      {' '}
-                      <button type="button" {...choiceProps('news-spo2', '1')}><span className="choice-text">94-95 (+1)</span></button>
-                      {' '}
-                      <button type="button" {...choiceProps('news-spo2', '0')}><span className="choice-text">≥ 96 (0)</span></button>
-                    </div>
+                    {spo2Scale === '1' ? (
+                      <div className="choice-group">
+                        <button type="button" {...choiceProps('news-spo2', '3')}><span className="choice-text">≤ 91 (+3)</span></button>
+                        {' '}
+                        <button type="button" {...choiceProps('news-spo2', '2')}><span className="choice-text">92-93 (+2)</span></button>
+                        {' '}
+                        <button type="button" {...choiceProps('news-spo2', '1')}><span className="choice-text">94-95 (+1)</span></button>
+                        {' '}
+                        <button type="button" {...choiceProps('news-spo2', '0')}><span className="choice-text">≥ 96 (0)</span></button>
+                      </div>
+                    ) : (
+                      <div className="choice-group" id="news-spo2-scale2">
+                        {[
+                          ['3', 's2-3-lo', '≤ 83 (+3)'],
+                          ['2', 's2-2-lo', '84-85 (+2)'],
+                          ['1', 's2-1-lo', '86-87 (+1)'],
+                          ['0', 's2-0-target', '88-92 (0)'],
+                          ['0', 's2-0-air', '≥ 93 on air (0)'],
+                          ['1', 's2-1-o2', '93-94 on O2 (+1)'],
+                          ['2', 's2-2-o2', '95-96 on O2 (+2)'],
+                          ['3', 's2-3-o2', '≥ 97 on O2 (+3)'],
+                        ].map(([val, band, label]) => (
+                          <button key={band} type="button" {...choiceProps('news-spo2', val, band)} data-band={band} onClick={() => setSpo2S2(val, band)}><span className="choice-text">{label}</span></button>
+                        ))}
+                      </div>
+                    )}
                   </div>
                   <div className="input-group">
                     <label>Air or Oxygen</label>
                     {' '}
                     <input type="hidden" id="news-o2" value={choices['news-o2']} readOnly />
                     <div className="choice-group">
-                      <button type="button" {...choiceProps('news-o2', '0')}><span className="choice-text">Room Air (0)</span></button>
+                      <button type="button" {...choiceProps('news-o2', '0')} disabled={spo2S2O2Lock === '2'} title={spo2S2O2Lock === '2' ? 'SpO2 Scale 2 band was measured on O2' : undefined}><span className="choice-text">Room Air (0)</span></button>
                       {' '}
-                      <button type="button" {...choiceProps('news-o2', '2')}><span className="choice-text">Supplemental O2 (+2)</span></button>
+                      <button type="button" {...choiceProps('news-o2', '2')} disabled={spo2S2O2Lock === '0'} title={spo2S2O2Lock === '0' ? 'SpO2 Scale 2 band was measured on air' : undefined}><span className="choice-text">Supplemental O2 (+2)</span></button>
                     </div>
                   </div>
                   <div className="input-group">
@@ -983,9 +1026,9 @@ export default function ScoreHub() {
                     {' '}
                     <input type="hidden" id="geneva-age" value={choices['geneva-age']} readOnly />
                     <div className="choice-group">
-                      <button type="button" {...choiceProps('geneva-age', '0')}><span className="choice-text">{"< 65 ปี (0 คะแนน)"}</span></button>
+                      <button type="button" {...choiceProps('geneva-age', '0')}><span className="choice-text">{"≤ 65 ปี (0 คะแนน)"}</span></button>
                       {' '}
-                      <button type="button" {...choiceProps('geneva-age', '1')}><span className="choice-text">≥ 65 ปี (+1 คะแนน)</span></button>
+                      <button type="button" {...choiceProps('geneva-age', '1')}><span className="choice-text">&gt; 65 ปี (+1 คะแนน)</span></button>
                     </div>
                   </div>
                   <div className="input-group">

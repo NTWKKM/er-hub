@@ -306,7 +306,7 @@ export default function Mgso4Calculator() {
               <div className="disclosure-body">
                 <div>
                   <h3 style={{ marginBottom: "var(--space-xs)" }}>IM Pritchard (กรณีไม่มี infusion pump หรือ refer)</h3>
-                  <p className="small" id="im-regimen-body">{`Loading 50% MgSO4 ${im.volPerSide} mL (${im.dosePerSideG} g) deep IM ข้างละ buttock รวม ${im.loadDoseG} g, ${im.lidocaineNote}. Maintenance ${im.maintVol} mL (${im.maintDoseG} g) deep IM ${im.maintInterval} สลับข้าง; Cr > 1.0 mg/dL ลด maintenance 50%`}</p>
+                  <p className="small" id="im-regimen-body">{`Loading: 4 g IV (over 5-15 min) + 50% MgSO4 ${im.volPerSide} mL (${im.dosePerSideG} g) deep IM ข้างละ buttock รวม ${im.loadDoseG} g IM, ${im.lidocaineNote}. Maintenance ${im.maintVol} mL (${im.maintDoseG} g) deep IM ${im.maintInterval} สลับข้าง; Cr > 1.0 mg/dL ลด maintenance 50%`}</p>
                 </div>
                 <div>
                   <h3 style={{ marginBottom: "var(--space-xs)" }}>Loading 4 g: วิธีเตรียมอื่น</h3>

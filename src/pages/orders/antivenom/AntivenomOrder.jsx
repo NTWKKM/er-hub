@@ -50,6 +50,7 @@ const html = (s) => ({ __html: s });
 export function AntivenomOrder({ v2 }) {
   const [f, setF] = useState(INITIAL);
   const [kraitHint, setKraitHint] = useState(false);
+  const [horseConfirmed, setHorseConfirmed] = useState(false);
   const v = useFieldErrors();
   const bp = useBlankPrint(false);
   const formRef = useRef(null);
@@ -79,7 +80,7 @@ export function AntivenomOrder({ v2 }) {
     else range('age', f.age, 1, 120, 'Age ต้องอยู่ในช่วง 1–120 ปี', { focus: false });
   }, [v2, f.weight, f.age, range, clearField]);
 
-  const edit = (patch) => { setF((p) => ({ ...p, ...(typeof patch === 'function' ? patch(p) : patch) })); bp.setBlank(false); };
+  const edit = (patch) => { setF((p) => ({ ...p, ...(typeof patch === 'function' ? patch(p) : patch) })); setHorseConfirmed(false); bp.setBlank(false); };
   const set = (k) => (e) => edit({ [k]: e.target.type === 'checkbox' ? e.target.checked : e.target.value });
   const setInd = (k, i) => (e) => { const on = e.target.checked; edit((p) => ({ [k]: p[k].map((x, j) => (j === i ? on : x)) })); };
   const setNeuroSnake = (e) => {
@@ -95,6 +96,8 @@ export function AntivenomOrder({ v2 }) {
   };
 
   const createOrder = () => {
+    if (!f.hn.trim()) { v.fail('hn', 'กรุณากรอก HN'); return; }
+    v.clear('hn');
     if (v2) {
       if (formRef.current && formRef.current.reportValidity && !formRef.current.reportValidity()) return;
       if (indCount === 0) { warn('กรุณาเลือกเกณฑ์ข้อบ่งใช้อย่างน้อย 1 ข้อก่อนสร้างใบสั่งยา'); return; }
@@ -102,6 +105,11 @@ export function AntivenomOrder({ v2 }) {
       if (!range('weight', f.weight, 10, 200, 'Weight ต้องอยู่ในช่วง 10–200 kg')) return;
       if (!range('age', f.age, 1, 120, 'Age ต้องอยู่ในช่วง 1–120 ปี')) return;
       if (indCount === 0) { warn('กรุณาเลือกข้อบ่งใช้ (Indication) อย่างน้อย 1 ข้อ ก่อนคำนวณและสั่งใช้เซรุ่มต้านพิษงู'); return; }
+    }
+    if (horseAllergy && !horseConfirmed) {
+      setHorseConfirmed(true);
+      warn('⚠️ ผู้ป่วยมีประวัติแพ้เซรุ่มม้า (Horse Serum Allergy) — กด Print อีกครั้งเพื่อยืนยันการสั่งใช้');
+      return;
     }
     clearWarn();
     bp.printFilled(); // a blank print may have left the sheet empty
@@ -111,13 +119,14 @@ export function AntivenomOrder({ v2 }) {
     clearAll();
     setF(INITIAL);
     setKraitHint(false);
+    setHorseConfirmed(false);
     bp.setBlank(!v2); // V1 shows the blank template after Clear
     document.getElementById('hn')?.focus();
   };
 
-  // ?print-blank-direct=true (V1): print the blank form at once.
+  // ?print-blank-direct=true (V1 & V2): print the blank form at once.
   const printBlankDirect = useCallback(() => bp.printBlank(), [bp]);
-  usePrintBlankDirect(v2 ? () => {} : printBlankDirect);
+  usePrintBlankDirect(printBlankDirect);
 
   const chosen = ANTIVENOM.chosenProduct(snakeKey, indCount);
   const isNeuro = snake?.venom === 'neurotoxin';
@@ -251,7 +260,8 @@ export function AntivenomOrder({ v2 }) {
               <div className="patient-fields">
                 <div className="patient-field">
                   <label htmlFor="hn">HN:</label>{' '}
-                  <input type="text" id="hn" placeholder="HN" value={f.hn} onChange={set('hn')} />
+                  <input type="text" id="hn" className={fieldClass(v.errors, 'hn')} placeholder="HN" aria-required="true" value={f.hn} onChange={set('hn')} />
+                  <FieldError message={v.errors.hn} />
                 </div>
                 <div className="patient-field">
                   <label htmlFor="weight">น้ำหนัก (kg):</label>{' '}
@@ -440,7 +450,14 @@ export function AntivenomOrder({ v2 }) {
                 <strong>Safety &amp; Observation:</strong>
                 <ul className="order-list">
                   <li>☐ Observe signs of anaphylaxis during and post antivenom infusion</li>
-                  <li>☐{' '}<strong>Prepare Adrenaline (1:1000) 0.5 mg at bedside</strong></li>
+                  <li>☐{' '}<strong>{!blank && weight > 0
+                    ? (() => {
+                        const isPeds = age < 13 || weight < 40; // WAO / RCUK: age 6-12 is in the 0.3 mg group
+                        const epiMax = isPeds ? 0.3 : 0.5;
+                        const epiDose = Math.round(Math.min(weight * 0.01, epiMax) * 100) / 100;
+                        return `Prepare Adrenaline (1:1000) ${epiDose.toFixed(2)} mg IM at bedside (0.01 mg/kg, max ${epiMax} mg)`;
+                      })()
+                    : 'Prepare Adrenaline (1:1000) ........ mg IM at bedside (0.01 mg/kg, max 0.3-0.5 mg)'}</strong></li>
                   <li id="p-obs-neuro" style={{ display: !blank && isNeuro ? 'list-item' : 'none' }}>{'☐ Observe neuro signs q 1 hr. If GCS drop > 1, RR < 12, ptosis, dysphagia, or weakness notify doctor'}</li>
                   <li>☐ Observe for compartment syndrome (6Ps) of bitten extremity</li>
                 </ul>
