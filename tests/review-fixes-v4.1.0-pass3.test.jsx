@@ -259,7 +259,7 @@ describe('v4.1.0 review pass 3', () => {
     set(w, 'input-direct-tbsa', '80');
     click($(w, 'check-hypotensive'));
     assert.equal(text(w, 'val-first8h-rate'), '6000 mL/hr');
-    assert.match(text(w, 'val-time-remaining-desc'), /ค่าประมาณตามสูตร ไม่ใช่อัตราที่สั่ง: เกินอัตราสูงสุดที่ให้ได้ 5,000 mL\/hr/);
+    assert.match(text(w, 'val-time-remaining-desc'), /ค่าประมาณตามสูตร ไม่ใช่อัตราที่สั่ง: เกินอัตราสูงสุดที่กรอกได้ 5,000 mL\/hr/);
     assert.equal(text(w, 'badge-modified-shock'), 'Shock: ถึงเพดาน ไม่ +25% · ค่าประมาณ');
     assert.match(text(w, 'val-time-remaining-desc'), /ไม่ปรับเพิ่ม \+25% เพราะอัตราตามสูตรถึงเพดานแล้ว/);
     assert.doesNotMatch(text(w, 'val-time-remaining-desc'), /ปรับเพิ่ม \+25% สำหรับภาวะช็อก/);
@@ -273,6 +273,32 @@ describe('v4.1.0 review pass 3', () => {
     assert.equal(text(w, 'badge-modified-shock'), 'Shock +25%');
     assert.match(text(w, 'val-time-remaining-desc'), /ปรับเพิ่ม \+25% สำหรับภาวะช็อก/);
     assert.doesNotMatch(text(w, 'val-time-remaining-desc'), /ค่าประมาณตามสูตร/);
+  });
+
+  test('burn page: in shock a card above the catch-up ceiling is an estimate; a ceiling-cut raise shows its real %', async () => {
+    const w = await load('tools/burn-manager.html');
+    // 35 y, 70 kg, 20% TBSA, thermal, no prehospital fluid, shock, blank rate.
+    // Brooke 2,800 mL/24 h → ADR-48 ceiling floor(2 × 2800 / 16) = 350 mL/hr, the active titration limit.
+    set(w, 'input-age', '35');
+    set(w, 'input-weight', '70');
+    set(w, 'select-mechanism', 'thermal');
+    set(w, 'input-direct-tbsa', '20');
+    click($(w, 'check-hypotensive'));
+    // 1 h: Parkland 400 → 500 mL/hr (+25%, under its own ceiling) but above the 350 mL/hr titration limit.
+    set(w, 'input-elapsed', '1');
+    assert.equal(text(w, 'val-parkland-first8h-rate'), '500 mL/hr');
+    assert.match(text(w, 'val-parkland-time-desc'), /ค่าประมาณตามสูตร ไม่ใช่อัตราที่สั่ง: เกินเพดาน catch-up 350 mL\/hr/);
+    assert.equal(text(w, 'badge-parkland-shock'), 'Shock +25% · ค่าประมาณ');
+    assert.equal(text(w, 'val-first8h-rate'), '250 mL/hr');
+    assert.doesNotMatch(text(w, 'val-time-remaining-desc'), /ค่าประมาณตามสูตร/);
+    // 3.5 h: Brooke baseline 1,400 / 4.5 = 311 → +25% would be 389, the ceiling stops it at 350 (+12.5%).
+    set(w, 'input-elapsed', '3.5');
+    assert.equal(text(w, 'val-first8h-rate'), '350 mL/hr');
+    assert.equal(text(w, 'badge-modified-shock'), 'Shock +12.5% (ถึงเพดาน)');
+    assert.match(text(w, 'val-time-remaining-desc'), /ได้เพียง \+12\.5% เพราะถึงเพดานแล้ว ไม่ครบ \+25% \(Baseline: 311 mL\/hr\)/);
+    assert.doesNotMatch(text(w, 'val-time-remaining-desc'), /ปรับเพิ่ม \+25% สำหรับภาวะช็อก/);
+    assert.match(text(w, 'titration-status-title'), /เป็น 350 mL\/hr \(\+12\.5% — ถึงเพดาน ไม่ครบ \+25%\)/);
+    assert.doesNotMatch(text(w, 'titration-status-title'), /\(\+25%\)/);
   });
 
   test('burn page: badInput is read on every input event, even when the value stays empty', async () => {
