@@ -892,6 +892,8 @@
   .chip-btn { font-family: var(--font-body); font-size: var(--text-sm); font-weight: 400; min-height: 32px; padding: 0 var(--space-sm); font-variant-numeric: tabular-nums; }
   @media (pointer: coarse) { .chip-btn { min-height: 44px; } }
   .u-line.u-line { font-size: var(--text-md); }
+  /* Helper text (Presets:, model and target notes) reads at the 14px helper size, like field labels. */
+  .u-hint.u-hint, .u-small.u-small { font-size: var(--text-sm); }
   .u-list { margin: var(--space-xs) 0 0; padding-left: var(--space-lg); }
   .u-list li + li { margin-top: var(--space-xs); }
 }

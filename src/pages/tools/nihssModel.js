@@ -10,6 +10,10 @@ export const NIHSS_MAX = { '1a': 3, '1b': 2, '1c': 2, 2: 2, 3: 3, 4: 3, '5a': 4,
  */
 export const NIHSS_X_ALLOWED = new Set(['5a', '5b', '6a', '6b', '7', '10']);
 
+/** V1 item 7 X-reason length cap. Printed at 7pt in all three columns, 70 characters still fit
+ *  one A4 page and 80 push the examiner row to page 2 (headless Chrome PDF, 2026-12-06); 60 keeps a line spare. */
+export const NIHSS_X_REASON_MAX = 60;
+
 export function nihssTotals(cells, { strict }) {
   const out = {};
   for (let col = 1; col <= 3; col += 1) {

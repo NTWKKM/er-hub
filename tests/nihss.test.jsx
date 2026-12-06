@@ -64,4 +64,10 @@ describe('NIHSS V1', () => {
     act(() => { sig.dispatchEvent(new w.FocusEvent('focusout', { bubbles: true })); });
     assert.equal(sig.value, 'Dr A 10:30', 'the examiner signature is never cleared');
   });
+  test('each item 7 X reason caps its length so the printed sheet stays on one A4 page', async () => {
+    const w = await load('tools/nihss.html');
+    const reasons = w.document.querySelectorAll('input.x-reason');
+    assert.equal(reasons.length, 3);
+    reasons.forEach((r) => assert.equal(r.maxLength, 60));
+  });
 });
