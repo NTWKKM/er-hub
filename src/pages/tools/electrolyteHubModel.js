@@ -581,8 +581,10 @@ export function computeElectrolyteView(f) {
   const uK = numOrNull(f.uK);
   const uCl = numOrNull(f.uCl);
   let uagInterpText = 'Enter Urine Na⁺, K⁺, and Cl⁻ to calculate Urine Anion Gap';
+  let measuredUag = null; // null unless all three urine electrolytes are entered
   if (uNa !== null && uK !== null && uCl !== null) {
     const uGaps = ELECTROLYTE_ENGINE.calcUrineGaps(uNa, uK, uCl);
+    if (uGaps) measuredUag = uGaps.urineAnionGap;
     if (uGaps) uagInterpText = `${uGaps.uagInterpretation} (UAG = ${uGaps.urineAnionGap} mEq/L)`;
   }
 
@@ -785,11 +787,12 @@ export function computeElectrolyteView(f) {
   const metabolicAlkalosis = currHco3 !== null && currHco3 > 28 && !(ph !== null && ph < 7.35);
   if (metabolicAcidosis) {
     // The differential follows the calculated corrected gap when there is one, so it cannot contradict the
-    // gap that admitted the line; without labs it falls back to the wizard's Step 1 selection.
+    // gap that admitted the line; without labs it falls back to the wizard's Step 1 selection. The UAG is the
+    // measured one too (null without all three urine values), never the wizard default.
     const printAcidoWorkup = correctedAgValue !== null
       ? ELECTROLYTE_ENGINE.evaluateMetabolicAcidosisWorkup({
         anionGap: correctedAgValue,
-        uag: f['w-acido-uag'] === 'neg' ? -15 : 15,
+        uag: measuredUag,
         urinePh: f['w-acido-uph'] === 'alk' ? 6.2 : 5.0,
         serumK: hypok || 4.0,
       })

@@ -246,9 +246,9 @@ describe('Tools', () => {
     const base = { age: '35', weight: '70', elapsed: '0', prehospital: '0', mechanism: 'thermal', pigmenturia: false, directTbsa: '20', isDirectMode: true,
       measuredUo: '20', hypotensive: true, bolusMlKg: 20, cohb: '0', pregnant: false, coO2: 'nrb_100', lactate: '', paintedRegions: {},
       inhal: INITIAL_INHAL, hboManual: INITIAL_HBO, abaManual: {} };
-    const v = computeBurnView({ ...base, currentRate: '400' });
-    assert.match(v.titrationTitleHtml, /อัตราที่ให้อยู่ \(400 mL\/hr\) เป็น 500 mL\/hr/);
-    assert.match(v.titrationDescHtml, /480-520 mL\/hr/);
+    const v = computeBurnView({ ...base, currentRate: '200' });
+    assert.match(v.titrationTitleHtml, /อัตราที่ให้อยู่ \(200 mL\/hr\) เป็น 250 mL\/hr/);
+    assert.match(v.titrationDescHtml, /240-260 mL\/hr/);
     const noRate = computeBurnView({ ...base, currentRate: '' });
     assert.match(noRate.titrationTitleHtml, /เรทสูตรหลักด้านบน/);
     const notShocked = computeBurnView({ ...base, hypotensive: false, currentRate: '400' });

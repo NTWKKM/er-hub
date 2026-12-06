@@ -75,6 +75,59 @@ describe('v4.1.0 review pass 3', () => {
     assert.match(note, /1st 8h \/ Catch-up Infusion Rate \(formula estimate, not the active titration rate\):/);
   });
 
+  test('burn: an invalid current rate in shock keeps the bolus advice and suppresses only the rate advice', () => {
+    const base = { age: '35', weight: '70', elapsed: '1', prehospital: '0', mechanism: 'thermal', pigmenturia: false, directTbsa: '20', isDirectMode: true,
+      measuredUo: '20', hypotensive: true, bolusMlKg: 20, cohb: '0', pregnant: false, coO2: 'nrb_100', lactate: '', paintedRegions: {},
+      inhal: INITIAL_INHAL, hboManual: INITIAL_HBO, abaManual: {} };
+    const v = computeBurnView({ ...base, currentRate: '6000' });
+    assert.equal(v.titrationTitleHtml, 'อัตราที่ให้อยู่ไม่ถูกต้อง');
+    assert.match(v.titrationClass, /alert-shock/);
+    assert.match(v.titrationDescHtml, /IV Bolus Warmed Balanced Crystalloid \(LR\): 1400 mL/);
+    assert.match(v.titrationDescHtml, /ยังไม่แสดงคำแนะนำปรับอัตรา/);
+    assert.doesNotMatch(v.titrationDescHtml, /ช่วงปรับ/);
+    const calm = computeBurnView({ ...base, hypotensive: false, currentRate: '6000' });
+    assert.doesNotMatch(calm.titrationDescHtml, /Bolus Warmed/);
+  });
+
+  test('burn: no recommended rate exceeds the 5,000 mL/hr input bound or, in shock, the catch-up ceiling', () => {
+    const base = { age: '35', weight: '70', elapsed: '1', prehospital: '0', mechanism: 'thermal', pigmenturia: false, directTbsa: '20', isDirectMode: true,
+      measuredUo: '20', hypotensive: false, bolusMlKg: 20, cohb: '0', pregnant: false, coO2: 'nrb_100', lactate: '', paintedRegions: {},
+      inhal: INITIAL_INHAL, hboManual: INITIAL_HBO, abaManual: {} };
+    const rates = (h) => (h.match(/\d[\d,]*(?= mL\/hr)|\d+(?=-\d)/g) || []).map((x) => Number(x.replace(/,/g, '')));
+    // Under-resuscitation from 4,500 mL/hr would be 4,950–5,850: capped at 5,000 and the limit is shown.
+    const under = computeBurnView({ ...base, currentRate: '4500' });
+    assert.match(under.titrationDescHtml, /อัตราสูงสุดที่กรอกได้ 5,000 mL\/hr/);
+    assert.ok(rates(under.titrationDescHtml).every((r) => r <= 5000), under.titrationDescHtml);
+    // Shock: 70 kg, 20% TBSA → Brooke 2,800 mL/24 h, ceiling floor(2 × 2800 / 16) = 350 mL/hr.
+    const shock = { ...base, hypotensive: true };
+    const near = computeBurnView({ ...shock, currentRate: '300' }); // +25% = 375 → 350
+    assert.match(near.titrationTitleHtml, /เป็น 350 mL\/hr \(ถึงเพดาน\)/);
+    assert.match(near.titrationDescHtml, /350-350 mL\/hr — จำกัดไว้ไม่เกินเพดาน catch-up 350 mL\/hr/);
+    const above = computeBurnView({ ...shock, currentRate: '400' });
+    assert.match(above.titrationTitleHtml, /ห้ามเพิ่มอัตรา: อัตราที่ให้อยู่ \(400 mL\/hr\) สูงกว่าเพดาน catch-up 350 mL\/hr/);
+    assert.match(above.titrationDescHtml, /ปรับลดอัตราลงไม่เกิน 350 mL\/hr/);
+    assert.match(above.titrationDescHtml, /IV Bolus Warmed/);
+    assert.doesNotMatch(above.titrationTitleHtml + above.titrationDescHtml, /500 mL\/hr|ช่วงปรับที่แนะนำ/);
+    const at = computeBurnView({ ...shock, currentRate: '350' });
+    assert.match(at.titrationTitleHtml, /ห้ามเพิ่มอัตรา: อัตราที่ให้อยู่ \(350 mL\/hr\) อยู่ที่เพดาน/);
+    assert.doesNotMatch(at.titrationDescHtml, /ปรับลด/);
+  });
+
+  test('electrolyte: the printed acidosis workup uses the measured UAG, not the wizard default', () => {
+    const nag = { ...INITIAL_ELECTROLYTE_FIELDS, na: '140', cl: '114', hco3: '18', ph: '7.30' };
+    // No urine values: UAG is null, so the line asks for it instead of the wizard's default (negative → GI loss).
+    const none = computeElectrolyteView(nag);
+    assert.match(none.printWorkupHtml, /Calculate Urine Anion Gap|UAG = UNa \+ UK - UCl/);
+    assert.doesNotMatch(none.printWorkupHtml, /Gastrointestinal/);
+    // Measured negative UAG keeps the GI bicarbonate-loss differential.
+    const neg = computeElectrolyteView({ ...nag, uNa: '20', uK: '10', uCl: '60' });
+    assert.match(neg.printWorkupHtml, /Gastrointestinal HCO3- Loss/);
+    // Measured positive UAG overrides a wizard set to negative.
+    const pos = computeElectrolyteView({ ...nag, uNa: '60', uK: '30', uCl: '40', 'w-acido-uag': 'neg' });
+    assert.match(pos.printWorkupHtml, /RTA/);
+    assert.doesNotMatch(pos.printWorkupHtml, /Gastrointestinal/);
+  });
+
   test('electrolyte: the acidosis differential follows the calculated gap, not a conflicting wizard selection', () => {
     const normalGap = computeElectrolyteView({ ...INITIAL_ELECTROLYTE_FIELDS, na: '140', cl: '114', hco3: '18', ph: '7.30' });
     assert.match(normalGap.printWorkupHtml, /Metabolic Acidosis:.*NAGMA|Metabolic Acidosis:.*Normal Anion Gap/);

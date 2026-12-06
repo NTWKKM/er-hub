@@ -218,6 +218,7 @@ const BurnEngine = (function () {
             formulaRate,
             isCapped,
             shockRate,
+            ceiling,
             next16hRate: Math.round(half / 16)
         };
         if (!isHypo) {
@@ -362,6 +363,7 @@ const BurnEngine = (function () {
             first8hFormulaRate: brooke.formulaRate,
             isFirst8hRateCapped: brooke.isCapped,
             shockAdjustedFirst8hRate: brooke.shockRate,
+            catchUpCeilingMlHr: brooke.ceiling,
             first8hHourlyRate: brooke.rate,
             next16hHourlyRate: brooke.next16hRate,
             secondarySurveyRateMlHr: Math.round(coeff * wt * tbsa / 16),
