@@ -100,4 +100,37 @@ describe('v4.1.0 review pass 6', () => {
     const plain = computeBurnView({ ...BURN, currentRate: '200' });
     assert.match(plain.titrationTitleHtml, /ปรับเพิ่มอัตราสารน้ำขึ้น 10%–30%/);
   });
+
+  test('burn: a blank rate on a 0 mL/hr baseline asks for the rate given; shock keeps its bolus', () => {
+    // 1,400 mL prehospital meets the 8 h target: baseline 0, ceiling still 350 mL/hr.
+    const shock = computeBurnView({ ...BURN, prehospital: '1400', hypotensive: true });
+    assert.equal(shock.fluid.baselineFirst8hRate, 0);
+    const shockText = shock.titrationTitleHtml + shock.titrationDescHtml;
+    assert.match(shockText, /IV Bolus Warmed Balanced Crystalloid \(LR\): 1400 mL/);
+    assert.match(shock.titrationTitleHtml, /กรอกอัตราที่ให้อยู่จริง/);
+    assert.doesNotMatch(shockText, /ไม่เกิน 0 mL\/hr|ถึงขีดจำกัด|ถึงเพดาน/);
+    const calm = computeBurnView({ ...BURN, prehospital: '1400', measuredUo: '10' });
+    assert.match(calm.titrationTitleHtml, /กรอกอัตราที่ให้อยู่จริง/);
+    assert.doesNotMatch(calm.titrationDescHtml, /อัตราสารน้ำที่แนะนำ: 0/);
+  });
+
+  test('burn: no recommended rate falls below the 1 mL/hr the field accepts', () => {
+    const atFloor = computeBurnView({ ...BURN, currentRate: '1', measuredUo: '200' });
+    assert.match(atFloor.titrationTitleHtml, /อยู่ที่อัตราต่ำสุดที่กรอกได้ \(1 mL\/hr\) แล้ว ไม่ปรับลดต่อ/);
+    assert.doesNotMatch(atFloor.titrationTitleHtml + atFloor.titrationDescHtml, /0\.\d mL\/hr|10%–30%/);
+    const near = computeBurnView({ ...BURN, currentRate: '1.2', measuredUo: '200' });
+    assert.match(near.titrationDescHtml, /อัตราสารน้ำที่แนะนำ: 1 mL\/hr \(ช่วงปรับ 1-1 mL\/hr\)/);
+  });
+
+  test('burn: a capped over-resuscitation decrease names the capped rate, not 10–30%', () => {
+    // 150 kg, 100% TBSA, electrical, 4 h, blank rate: baseline 7,500 → 5,000 (−33%).
+    const v = computeBurnView({ ...BURN, weight: '150', mechanism: 'electrical', elapsed: '4', directTbsa: '100', measuredUo: '200' });
+    assert.match(v.titrationTitleHtml, /ปรับลดอัตราสารน้ำเป็นไม่เกิน 5,000 mL\/hr \(อัตราตามสูตร 7,500 mL\/hr เกินอัตราสูงสุดที่กรอกได้ 5,000 mL\/hr\)/);
+    assert.doesNotMatch(v.titrationTitleHtml, /10%–30%/);
+    assert.doesNotMatch(buildBurnEmrNote(BURN, v, 'Electrical'), /10%–30%/);
+    // Only the range maximum clipped (6,000 → 4,800 suggested): the engine title stays.
+    const partial = computeBurnView({ ...BURN, weight: '150', mechanism: 'electrical', elapsed: '4', directTbsa: '80', measuredUo: '200' });
+    assert.match(partial.titrationTitleHtml, /ปรับลดอัตราสารน้ำลง 10%–30%/);
+    assert.match(partial.titrationDescHtml, /4800 mL\/hr \(ช่วงปรับ 4200-5000 mL\/hr — จำกัดไว้ไม่เกิน/);
+  });
 });

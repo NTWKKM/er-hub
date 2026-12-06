@@ -25,6 +25,8 @@ const SPECIAL_AREAS = [
 
 // Upper bound of the current-rate field; no recommended rate is shown above it.
 const RATE_MAX_ML_HR = 5000;
+// Lower bound of the current-rate field; no recommended rate is shown below it.
+const RATE_MIN_ML_HR = 1;
 
 const TIER_COLORS = {
   NORMAL_OR_LOW: { bg: 'var(--color-paper-3)', color: 'var(--color-ink-2)', text: 'Normal (<10%)' },
@@ -187,7 +189,7 @@ export function computeBurnView(s) {
   const measuredUO = Number(s.measuredUo) || 0;
   // Titrate from the rate the patient is actually receiving; only a blank field falls back to the formula
   // baseline. A non-blank rate must be 1–5000 mL/hr (the range the UI states), otherwise no titration advice
-  // is given; at ≥ 1 mL/hr every rounded adjustment (×0.70–×1.30) stays ≥ 1 mL/hr, never 0.
+  // is given. Every recommended rate stays inside that same range (floored at 1, capped at the active limit).
   const rateRaw = String(s.currentRate ?? '').trim();
   // Unparseable text in the number field arrives as '' with badInput set: invalid, not blank.
   const rateBadInput = Boolean(s.currentRateBadInput) && rateRaw === '';
@@ -195,9 +197,15 @@ export function computeBurnView(s) {
   const currentRateInvalid = rateBadInput || (currentRateNum !== null && !(Number.isFinite(currentRateNum) && currentRateNum >= 1 && currentRateNum <= RATE_MAX_ML_HR));
   const titrationBaseRate = currentRateNum !== null && !currentRateInvalid ? currentRateNum : fluid.baselineFirst8hRate;
   const titration = BurnEngine.getUrineOutputTitration(titrationBaseRate, measuredUO, targetUO, isHypo, weight, s.bolusMlKg);
-  const recRate = Math.min(titration.suggestedRate, rateLimit);
-  const recMin = Math.min(titration.adjustedRateMin, rateLimit);
-  const recMax = Math.min(titration.adjustedRateMax, rateLimit);
+  // A recommendation is a rate the field would accept: never below 1 mL/hr, never above the active limit.
+  const clampRate = (r) => Math.max(RATE_MIN_ML_HR, Math.min(r, rateLimit));
+  const recRate = clampRate(titration.suggestedRate);
+  const recMin = clampRate(titration.adjustedRateMin);
+  const recMax = clampRate(titration.adjustedRateMax);
+  const isRecFloored = titration.adjustedRateMin < RATE_MIN_ML_HR || titration.suggestedRate < RATE_MIN_ML_HR;
+  // A blank rate with a 0 mL/hr formula baseline (e.g. prehospital fluid already met the 8 h target) leaves
+  // nothing to titrate from: ask for the rate being given instead of advising from 0.
+  const noBaseRate = currentRateNum === null && !(fluid.baselineFirst8hRate > 0);
   const isRecRateLimited = titration.suggestedRate > rateLimit;
   const isRecLimited = isRecRateLimited || titration.adjustedRateMax > rateLimit;
   // The shock formula estimate is labelled with what was actually added, as on the cards (ADR-48 can cut the +25%).
@@ -207,7 +215,8 @@ export function computeBurnView(s) {
     : formulaRaise.kind === 'partial' ? `+${formulaRaise.pct}% — ถึงเพดาน ไม่ครบ +25%`
       : formulaRaise.kind === 'none' ? 'ไม่ปรับเพิ่ม — ถึงเพดาน' : 'ไม่มีอัตราให้ปรับ';
   const formulaEstimateNote = `<span style="color:var(--color-ink-2);">(ค่าประมาณตามสูตรสำหรับภาวะช็อก ${formulaEstimateLabel}: ${fluid.first8hHourlyRate} mL/hr)</span>`;
-  const limitNote = isRecLimited ? ` — จำกัดไว้ไม่เกิน${limitLabel}` : '';
+  const limitNote = (isRecLimited ? ` — จำกัดไว้ไม่เกิน${limitLabel}` : '')
+    + (isRecFloored ? ` — ไม่ต่ำกว่าอัตราต่ำสุดที่กรอกได้ ${RATE_MIN_ML_HR} mL/hr` : '');
 
   let titrationClass = `titration-box ${titration.status === 'SHOCK_HYPOTENSION' ? 'alert-shock' : (titration.status === 'UNDER_RESUSCITATION' ? 'alert-under' : '')}`;
   let titrationTitleHtml; let titrationDescHtml;
@@ -223,6 +232,16 @@ export function computeBurnView(s) {
     titrationDescHtml = isHypo
       ? `<strong style="color: var(--color-error);">ภาวะช็อก/ความดันตก: ${titration.bolusAdvice}</strong><br>${rateFix}`
       : rateFix;
+  } else if (noBaseRate && (isHypo || hasUO)) {
+    // No formula rate to start from: shock keeps its bolus; neither a "≤ 0 mL/hr" limit nor a ceiling is claimed.
+    titrationClass = isHypo ? 'titration-box alert-shock' : 'titration-box alert-under';
+    const askRate = 'อัตราตามสูตรช่วงนี้เป็น 0 mL/hr (เช่น สารน้ำก่อนถึง รพ. ครบเป้าแล้ว) จึงไม่มีอัตราตั้งต้นให้ปรับ — กรอกอัตราสารน้ำที่ให้อยู่จริงเพื่อรับคำแนะนำปรับอัตรา';
+    titrationTitleHtml = isHypo
+      ? '<span style="color: var(--color-error);">ภาวะช็อก/ความดันตก: ให้ IV Fluid Bolus ทันที — กรอกอัตราที่ให้อยู่จริงเพื่อรับคำแนะนำปรับอัตรา</span>'
+      : 'กรอกอัตราที่ให้อยู่จริงเพื่อรับคำแนะนำปรับอัตรา';
+    titrationDescHtml = isHypo
+      ? `<strong>${titration.bolusAdvice}</strong><br><span style="color:var(--color-error); font-weight:600;">${askRate}</span>`
+      : askRate;
   } else if (!hasUO && !isHypo) {
     titrationClass = 'titration-box';
     titrationTitleHtml = 'ยังไม่ได้กรอกปริมาณปัสสาวะ';
@@ -261,6 +280,14 @@ export function computeBurnView(s) {
     // The formula baseline is above the limit: "keep the rate" would mean an over-limit rate.
     titrationTitleHtml = `Urine output อยู่ในเกณฑ์เป้าหมาย (${measuredUO} mL/hr) → ให้ไม่เกิน ${recRate.toLocaleString()} mL/hr (อัตราตามสูตร ${titrationBaseRate.toLocaleString()} mL/hr เกิน${limitLabel})`;
     titrationDescHtml = `${titration.bolusAdvice} | อัตราสารน้ำที่แนะนำ: ${recRate} mL/hr (ช่วงปรับ ${recMin}-${recMax} mL/hr${limitNote})`;
+  } else if (isRecRateLimited && titration.status === 'OVER_RESUSCITATION') {
+    // The cap cuts deeper than 10–30% (e.g. 7,500 → 5,000): the title names the capped rate, not the %.
+    titrationTitleHtml = `Urine output สูงเกินเป้าหมาย (${measuredUO} mL/hr > ${targetUO.targetMlHrMax} mL/hr) → ปรับลดอัตราสารน้ำเป็นไม่เกิน ${recRate.toLocaleString()} mL/hr (อัตราตามสูตร ${titrationBaseRate.toLocaleString()} mL/hr เกิน${limitLabel})`;
+    titrationDescHtml = `${titration.bolusAdvice} | อัตราสารน้ำที่แนะนำ: ${recRate} mL/hr (ช่วงปรับ ${recMin}-${recMax} mL/hr${limitNote})`;
+  } else if (titration.status === 'OVER_RESUSCITATION' && recRate >= titrationBaseRate) {
+    // Already at the 1 mL/hr floor: no further decrease is advised.
+    titrationTitleHtml = `Urine output สูงเกินเป้าหมาย (${measuredUO} mL/hr > ${targetUO.targetMlHrMax} mL/hr) — อัตราที่ให้อยู่ (${titrationBaseRate} mL/hr) อยู่ที่อัตราต่ำสุดที่กรอกได้ (${RATE_MIN_ML_HR} mL/hr) แล้ว ไม่ปรับลดต่อ`;
+    titrationDescHtml = `คงไว้ไม่ต่ำกว่า ${RATE_MIN_ML_HR} mL/hr และพิจารณาแผนสารน้ำต่อตามดุลยพินิจแพทย์ (เฝ้าระวัง UO และ Vital Signs ทุก 1 ชั่วโมง)`;
   } else {
     titrationTitleHtml = titration.message;
     titrationDescHtml = `${titration.bolusAdvice} | อัตราสารน้ำที่แนะนำ: ${recRate} mL/hr (ช่วงปรับ ${recMin}-${recMax} mL/hr${limitNote})`;
