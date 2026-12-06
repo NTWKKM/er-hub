@@ -364,11 +364,11 @@ export default function ElectrolyteHub() {
           </h2>
           {/* Hyperglycemia Sodium Correction */}
           <div className="card" style={{ marginBottom: "16px" }}>
-            <div className="card-header">
+            <h3 className="card-header">
               <span>1. Hyperglycemia-Corrected Sodium (Pseudohyponatremia from Glucose Shift)</span>
               {' '}
               <span className="u-small">Hillier & Katz Models</span>
-            </div>
+            </h3>
             <div className="grid-2">
               <div className="input-group">
                 <label htmlFor="na-measured">Measured Serum Na⁺ (mEq/L)</label>
@@ -534,11 +534,11 @@ export default function ElectrolyteHub() {
             <span>{"Part B: Hypernatremia management (Na⁺ > 145 mEq/L)"}</span>
           </h2>
           <div className="card">
-            <div className="card-header">
+            <h3 className="card-header">
               <span>Hypernatremia & Free Water Deficit (FWD)</span>
               {' '}
               <span className="u-small">Target Na⁺: 140 mEq/L</span>
-            </div>
+            </h3>
             <div className="grid-2">
               <div className="input-group">
                 <label htmlFor="hyperna-val">Current Serum Na⁺ (mEq/L)</label>
@@ -820,11 +820,11 @@ export default function ElectrolyteHub() {
           <div className="grid-2">
             {/* Bicarbonate Deficit Calculator */}
             <div className="card">
-              <div className="card-header">
+              <h3 className="card-header">
                 <span>Bicarbonate Deficit & Dosing Planner</span>
                 {' '}
                 <span className="u-small">f_VD: 0.5 (Std) / 0.8 (Severe)</span>
-              </div>
+              </h3>
               <div className="input-group" style={{ marginBottom: "12px" }}>
                 <label htmlFor="acid-formulation">Select NaHCO₃ Formulation</label>
                 <select id="acid-formulation" className="input-control-sm" style={{ height: "38px", width: "100%" }} value={fields["acid-formulation"]} onChange={(e) => setField("acid-formulation", e.target.value)}>
@@ -1261,11 +1261,11 @@ export default function ElectrolyteHub() {
           </div>
           {/* ══ Fractional Excretions & Renal Clearance Suite ══ */}
           <div className="card" style={{ marginTop: "16px", borderTop: "4px solid var(--signal-orange)" }}>
-            <div className="card-header" style={{ color: "var(--signal-orange)" }}>
+            <h3 className="card-header" style={{ color: "var(--signal-orange)" }}>
               <span>Fractional Excretions Suite (FE_Na, FE_Urea, FE_Urate, CCCR)</span>
               {' '}
               <span className="u-small">KDIGO & Endocrine Society Reference</span>
-            </div>
+            </h3>
             <div className="grid-4" style={{ marginTop: "8px" }}>
               <div className="input-group">
                 <label htmlFor="fe-u-cr">Urine Cr (mg/dL)</label>
@@ -1525,11 +1525,11 @@ export default function ElectrolyteHub() {
           </div>
           {/* 7. Interactive Calcium & Mineral Diagnostic Wizard */}
           <div className="card" style={{ marginTop: "20px", borderTop: "4px solid var(--color-muted)" }}>
-            <div className="card-header">
+            <h3 className="card-header">
               <span>7. Calcium, Magnesium & Phosphate Diagnostic Wizard</span>
               {' '}
               <span className="u-small">Interactive Decision Engine</span>
-            </div>
+            </h3>
             <div className="grid-3 u-mt10">
               <div className="decision-step u-edge-muted">
                 <h4>Step 1: Primary Calcium Disorder</h4>
