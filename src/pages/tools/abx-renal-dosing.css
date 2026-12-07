@@ -207,7 +207,7 @@
         /* Responsive Form Grids */
         .renal-form-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr));
             gap: 10px;
             align-items: end;
         }
@@ -348,7 +348,7 @@
         }
         @media (max-width: 900px) {
             .clearance-row-wrapper {
-                grid-template-columns: 1fr;
+                grid-template-columns: minmax(0, 1fr);
             }
         }
         .clearance-grid {
@@ -945,6 +945,8 @@
         }
         .rx-preview-header {
             display: flex;
+            flex-wrap: wrap; /* the nowrap copy button drops under the title on a 320 phone */
+            gap: var(--space-xs);
             justify-content: space-between;
             align-items: center;
             margin-bottom: var(--space-xs);

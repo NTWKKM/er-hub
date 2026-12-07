@@ -611,7 +611,7 @@ export default function ElectrolyteHub() {
                 {' '}and must NOT be withheld in hyperkalemic cardiac instability even if the patient is on Digoxin.
               </span>
             </div>
-            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))", gap: "12px", marginTop: "10px" }}>
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 280px), 1fr))", gap: "12px", marginTop: "10px" }}>
               {/* Step 1 */}
               <div className="card-sub u-edge-danger">
                 <strong style={{ color: "var(--clin-danger)", fontSize: "var(--el-fs-12, 12px)" }}>1. Membrane Stabilization (Immediate)</strong>
@@ -668,7 +668,7 @@ export default function ElectrolyteHub() {
             <h3 className="card-header">
               <span>2. General / Non-Emergent Hyperkalemia Management (K⁺ 5.5 - 6.4 mEq/L without ECG changes — from K⁺ 6.0 also give Regular Insulin 10 U IV + D50W 50 mL, RCUK 2025)</span>
             </h3>
-            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))", gap: "10px", fontSize: "var(--el-fs-12, 12px)" }}>
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 240px), 1fr))", gap: "10px", fontSize: "var(--el-fs-12, 12px)" }}>
               <div className="card-sub">
                 <strong>1. Stop Offending Agents:</strong>
                 <br />
@@ -971,7 +971,7 @@ export default function ElectrolyteHub() {
             <h3 className="card-header u-red">
               <span>Emergent Indications for Renal Replacement Therapy (RRT / Dialysis) — "AEIOU" Criteria</span>
             </h3>
-            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))", gap: "10px", fontSize: "var(--el-fs-12, 12px)" }}>
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 200px), 1fr))", gap: "10px", fontSize: "var(--el-fs-12, 12px)" }}>
               <div className="card-sub u-edge-danger">
                 <strong>A - Acidemia:</strong>
                 {' '}{"Severe metabolic acidosis (pH < 7.15 - 7.20) refractory to medical treatment."}
@@ -999,7 +999,7 @@ export default function ElectrolyteHub() {
             <h3 className="card-header" style={{ color: "var(--signal-amber)" }}>
               <span>5 Critical Hazards of IV Sodium Bicarbonate</span>
             </h3>
-            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))", gap: "10px", fontSize: "var(--el-fs-12, 12px)" }}>
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 200px), 1fr))", gap: "10px", fontSize: "var(--el-fs-12, 12px)" }}>
               <div className="card-sub u-edge-urgent">
                 <strong>1. Paradoxical CNS Acidosis</strong>
                 <p className="u-note">CO₂ crosses BBB rapidly while HCO₃⁻ crosses slowly, worsening intracellular acidosis if hypoventilating.</p>
@@ -1308,7 +1308,7 @@ export default function ElectrolyteHub() {
                 <input type="number" id="fe-s-ca" className={clsWithLab("input-control-sm", "fe-s-ca")} style={{ fontFamily: "var(--font-mono)", fontSize: "var(--el-fs-13, 13px)", height: "36px" }} value={fields[fieldKey("fe-s-ca")] ?? ""} step="0.1" onChange={(e) => setField("fe-s-ca", e.target.value)} />
               </div>
             </div>
-            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))", gap: "12px", marginTop: "12px" }}>
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 240px), 1fr))", gap: "12px", marginTop: "12px" }}>
               <div className="card-sub" style={{ borderLeft: "3px solid var(--signal-blue)" }}>
                 <div className="u-row">
                   <strong>FE_Na (Sodium):</strong>
