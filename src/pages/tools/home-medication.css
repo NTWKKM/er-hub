@@ -217,6 +217,10 @@
     padding: 0 !important;
     margin: 0 !important;
     width: 100% !important;
+    /* The sheet is ~1018px tall against a 1077px A4 box at the 6mm @page margins. Safari/iOS print
+       with their own ~12.7mm margins (~1026px), which left the doctor's signature alone on a second,
+       nearly blank page. 0.95 (~967px) keeps it one A4 page there; 10px text prints at ~9.5px. */
+    zoom: 0.95;
   }
   .card, .med-card {
     background: transparent !important;

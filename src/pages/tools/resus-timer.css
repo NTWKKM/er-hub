@@ -355,7 +355,7 @@
         /* Action Panels Grid */
         .action-columns {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+            grid-template-columns: repeat(auto-fit, minmax(min(100%, 310px), 1fr));
             gap: 18px;
             margin-top: 18px;
         }
@@ -636,7 +636,7 @@
         /* Drug Indications Guide Cards */
         .drug-guide-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
             gap: 14px;
         }
         .drug-guide-card {
@@ -711,7 +711,7 @@
         /* Post-ROSC Bundle (ACLS 2025/2026 Part 11) */
         .rosc-bundle-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
             gap: 14px;
         }
         .rosc-item {

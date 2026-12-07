@@ -177,6 +177,7 @@
 
         .pt-header-actions {
             display: flex;
+            flex-wrap: wrap; /* three nowrap buttons were wider than a 320 phone */
             align-items: center;
             gap: 6px;
             margin-left: auto;
@@ -215,7 +216,7 @@
 
         .flowsheet-grid-3 {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
             gap: var(--space-sm);
         }
 
@@ -442,21 +443,21 @@
         /* ══ Grid Layouts & Cards ══ */
         .grid-2 {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
             gap: var(--space-md);
             margin-bottom: var(--space-md);
         }
 
         .grid-3 {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
             gap: var(--space-md);
             margin-bottom: var(--space-md);
         }
 
         .grid-4 {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
             gap: var(--space-sm);
             margin-bottom: var(--space-md);
         }
@@ -735,7 +736,7 @@
         }
 
         @media (max-width: 768px) {
-            .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+            .grid-2, .grid-3, .grid-4 { grid-template-columns: minmax(0, 1fr); }
             .patient-demographics-row {
                 flex-direction: column;
                 align-items: stretch;

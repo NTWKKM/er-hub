@@ -442,7 +442,7 @@ export default function TbCalculator() {
               การเลือกยาต้องอิงผลทดสอบความไวต่อยา (DST) และดุลยพินิจผู้เชี่ยวชาญวัณโรคดื้อยา เครื่องมือนี้ช่วยคำนวณขนาดยาเท่านั้น ไม่ใช่ตัวช่วยตัดสินใจเลือกสูตรยา
             </div>
             <div id="mdr-rule-status" style={{ padding: "8px 12px", fontWeight: "600", marginBottom: "12px", borderRadius: "6px", background: "var(--color-paper-2)", color: "var(--color-ink-2)" }}>{tb.mdrRuleStatus}</div>
-            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", gap: "12px", marginBottom: "16px" }}>
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 220px), 1fr))", gap: "12px", marginBottom: "16px" }}>
               <div className="drug-group-section" style={{ background: "var(--color-paper)", padding: "10px", borderRadius: "6px", border: "1px solid var(--color-rule-soft)" }}>
                 <h3 style={{ fontSize: "0.95em", margin: "0 0 8px 0", color: "var(--color-ink)", borderBottom: "1px solid var(--color-rule-soft)", paddingBottom: "4px" }}>Group A (เลือกให้ครบ 3 ถ้าเป็นไปได้)</h3>
                 <label style={{ display: "block", marginBottom: "6px", cursor: "pointer" }}>
