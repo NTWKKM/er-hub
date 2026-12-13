@@ -40,7 +40,12 @@
 }
 #sw-refresh-btn:hover { background: var(--color-accent-soft); }
 #sw-refresh-btn:active { transform: scale(0.98); }
-@media (prefers-reduced-motion: reduce) { #sw-update-toast { animation: none; } .skip-link { transition: none; } }
+@media (prefers-reduced-motion: reduce) {
+  #sw-update-toast { animation: none; }
+  .skip-link { transition: none; }
+  #sw-refresh-btn { transition: background-color var(--dur-micro) var(--ease-out); }
+  #sw-refresh-btn:active { transform: none; }
+}
 #sw-refresh-btn:focus-visible { outline: 2px solid var(--color-accent-soft); outline-offset: 2px; }
 #sw-refresh-btn:disabled { cursor: wait; background: var(--color-paper-3); color: var(--color-muted); }
 @media (max-width: 600px) { #sw-update-toast { left: var(--space-md); right: var(--space-md); justify-content: space-between; } }

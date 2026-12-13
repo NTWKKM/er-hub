@@ -76,5 +76,15 @@
 }
 /* smallest phones: the switch takes the room of the word Online; Offline still shows */
 @media (max-width: 22rem) { .nav-switch + .nav-right .nav-status[data-state="online"] { display: none; } }
+@media screen and (pointer: coarse) {
+  .nav-switch-link { min-width: 44px; min-height: 44px; }
+}
 @media (prefers-reduced-motion: reduce) { .nav-home, .nav-switch-link { transition: none; } .nav-home:active { transform: none; } }
 /* Print: each page decides. Orders and worksheets hide the bar (print.css or their own block); pages without a printed heading keep it as theirs. */
+@media print {
+  .top-nav {
+    --bar-bg-top: var(--bar-bg);
+    background: var(--bar-bg);
+    box-shadow: none;
+  }
+}
