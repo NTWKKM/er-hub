@@ -188,7 +188,7 @@ select {
     border: var(--rule-hair) solid var(--color-muted);
     background-color: var(--color-surface);
     box-sizing: border-box;
-    font-size: 15px;
+    font-size: 14px;
     font-family: var(--font-ui);
     transition: border-color var(--dur-micro) var(--ease-out), box-shadow var(--dur-micro) var(--ease-out), background-color var(--dur-micro) var(--ease-out);
 }
@@ -317,7 +317,7 @@ input[type="checkbox"] {
     border: none;
     border-radius: var(--radius-input);
     color: var(--color-accent-ink);
-    font-size: 16px;
+    font-size: 14.5px;
     font-weight: 700;
     cursor: pointer;
     transition: background-color var(--dur-micro) var(--ease-out), box-shadow var(--dur-micro) var(--ease-out), transform var(--dur-micro) var(--ease-out);

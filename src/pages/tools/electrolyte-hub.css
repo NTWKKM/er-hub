@@ -267,7 +267,7 @@
         .flowsheet-fields-grid {
             display: grid;
             grid-template-columns: repeat(4, minmax(0, 1fr));
-            gap: 6px var(--space-xs);
+            gap: 6px 6px;
         }
 
         .fs-field {
@@ -903,7 +903,8 @@
   /* Each tab's h2 (its partition bars, or its title) sits over the card h3s, under the top bar's h1. */
   h2.partition-header, h2.tab-panel-title { font-size: var(--text-lg); max-width: none; line-height: 1.25; }
   h2.tab-panel-title { margin: 0 0 var(--space-md); color: var(--ink); }
-  .pt-field label, .fs-field label { font-size: var(--text-sm); }
+  .pt-field label { font-size: var(--text-sm); }
+  .fs-field label { font-size: var(--text-xs); }
   .pt-telemetry-badge, .segmented-option, .btn-xs, .flowsheet-panel-title { font-size: var(--text-sm); }
   .telemetry-val { font-size: var(--text-md); font-variant-numeric: tabular-nums; }
   .panel-tag { font-size: var(--text-xs); }
