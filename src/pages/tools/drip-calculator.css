@@ -15,7 +15,8 @@
         .result-box {
             background: var(--clin-ok-bg);
             border: 2px solid var(--clin-ok-fill);
-            border-radius: var(--radius-input);
+            border-radius: var(--radius-card);
+            box-shadow: var(--shadow-result);
             padding: 20px;
             margin-top: 20px;
             display: flex;
@@ -23,7 +24,7 @@
             justify-content: space-between;
             flex-wrap: wrap;
             gap: 15px;
-            transition: background-color 0.2s ease, border-color 0.2s ease;
+            transition: background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
         }
 
         .rate-large {
@@ -63,22 +64,28 @@
 
         /* Step Buttons Styling */
         .btn-step {
-            background: var(--color-paper-3);
+            background: var(--color-surface);
             border: 1px solid var(--color-rule);
-            border-radius: var(--radius-xs);
+            border-radius: var(--radius-sm);
+            box-shadow: 0 1px 2px oklch(20% 0.03 260 / 0.05);
             cursor: pointer;
             user-select: none;
-            height: 38px;
-            width: 38px;
+            height: 40px;
+            width: 40px;
             display: flex;
             align-items: center;
             justify-content: center;
             font-weight: bold;
             font-size: 18px;
+            transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out), transform var(--dur-micro) var(--ease-out);
         }
 
         .btn-step:hover:not(:disabled) {
-            background: var(--color-rule);
+            background: var(--color-paper-2);
+            border-color: var(--color-accent-edge);
+        }
+        .btn-step:active:not(:disabled) {
+            transform: scale(0.95);
         }
 
         .btn-step:disabled {
@@ -128,11 +135,11 @@
         /* Dual-Rate Visualizer */
         .dual-rate-card {
             background: var(--color-surface);
-            border: 1.5px solid var(--color-rule);
-            border-radius: var(--radius-input);
+            border: 1px solid var(--color-rule-soft);
+            border-radius: var(--radius-card);
             padding: 14px var(--space-md);
             margin-top: 14px;
-            box-shadow: none;
+            box-shadow: var(--shadow-card);
         }
 
         .drop-factor-btn-group {

@@ -3,25 +3,25 @@
   --text-xs: 0.75rem; --text-sm: 0.875rem; --text-md: 1rem; --text-lg: 1.2rem; --text-xl: 1.44rem; --text-2xl: 1.728rem; --text-3xl: 2.074rem;
   --text-display-s: 1.44rem; --text-display: 1.728rem; --text-section: 1.2rem; --text-title: 1rem; --text-lead: 1rem;
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1); --ease-in: cubic-bezier(0.7, 0, 0.84, 0); --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
-  --dur-micro: 120ms; --dur-short: 220ms; --dur-long: 420ms;
+  --dur-micro: 150ms; --dur-short: 220ms; --dur-long: 380ms;
   --color-error: oklch(52% 0.19 27); --color-success: oklch(50% 0.12 150);
   --container: 1120px; --gutter: 24px; --gap-columns: 32px; --section-gap-s: 120px; --section-gap: 144px; --section-gap-l: 176px;
   --z-base: 1; --z-raised: 10; --z-dropdown: 100; --z-sticky: 200; --z-sticky-nav: 300; --z-modal: 400; --z-toast: 500; --z-tooltip: 600;
-  /* Aligned with the portal's Dose/navy system (shared/ui/tokens.css), 2026-11-29 */
-  --color-paper: oklch(97.8% 0.004 255); --color-paper-2: oklch(100% 0 0); --color-paper-3: oklch(95.6% 0.012 255);
-  --color-ink: oklch(21% 0.03 260); --color-ink-2: oklch(31% 0.03 260); --color-muted: oklch(43% 0.03 258);
-  --color-rule: oklch(77% 0.022 252); --color-rule-2: oklch(68% 0.025 252);
-  --color-accent: oklch(36% 0.1 262); --color-accent-ink: oklch(99% 0.004 255); --color-focus: oklch(42% 0.13 262);
-  --color-accent-soft: oklch(90% 0.04 255); --color-warn: oklch(48% 0.12 70); --color-warn-soft: oklch(96% 0.04 85);
+  /* Aligned with UI/UX Pro Max Clinical Precision Navy system (src/styles/ui/tokens.css) */
+  --color-paper: oklch(97.2% 0.006 255); --color-paper-2: oklch(100% 0 0); --color-paper-3: oklch(95.0% 0.012 255);
+  --color-ink: oklch(20% 0.032 260); --color-ink-2: oklch(31% 0.030 260); --color-muted: oklch(43% 0.028 258);
+  --color-rule: oklch(79% 0.020 254); --color-rule-2: oklch(70% 0.024 254);
+  --color-accent: oklch(36% 0.105 262); --color-accent-ink: oklch(99% 0.004 255); --color-focus: oklch(42% 0.135 262);
+  --color-accent-soft: oklch(93% 0.035 256); --color-warn: oklch(48% 0.12 70); --color-warn-soft: oklch(96% 0.04 85);
   --color-error-soft: oklch(96% 0.025 27); --color-success-soft: oklch(96% 0.03 150);
   --color-error-line: oklch(74% 0.12 27); --color-success-line: oklch(74% 0.1 150); --color-warn-line: oklch(77% 0.12 82);
-  --color-deg1: oklch(93% 0.13 100); --color-deg2: oklch(76% 0.15 55); --color-deg3: oklch(55% 0.2 27); --color-accent-ob: oklch(36% 0.1 262); --color-accent-ob-soft: oklch(94% 0.025 255); --color-accent-burn: oklch(36% 0.1 262); --color-accent-burn-soft: oklch(94% 0.025 255);
-  --color-panel: oklch(29% 0.085 264); --color-panel-ink: oklch(95% 0.008 85); --color-panel-muted: oklch(78% 0.01 255);
-  --font-display: "Inter Tight", Sarabun, ui-sans-serif, sans-serif; --font-body: Sarabun, ui-sans-serif, sans-serif; --font-outlier: var(--font-body);
-  --radius-card: 10px; --radius-input: 8px; --radius-sm: 6px; --radius-xs: 4px; --radius-pill: 999px; --rule-hair: 1px;
-  --color-rule-soft: oklch(87% 0.016 254); --shadow-card: 0 0 0 var(--rule-hair) var(--color-rule-soft);
-  --shadow-pop: 0 1px 2px oklch(30% 0.03 262 / 0.10), 0 12px 32px -12px oklch(30% 0.06 262 / 0.30);
-  --tracking-display: -0.02em;
+  --color-deg1: oklch(93% 0.13 100); --color-deg2: oklch(76% 0.15 55); --color-deg3: oklch(55% 0.2 27); --color-accent-ob: oklch(36% 0.105 262); --color-accent-ob-soft: oklch(93% 0.035 256); --color-accent-burn: oklch(36% 0.105 262); --color-accent-burn-soft: oklch(93% 0.035 256);
+  --color-panel: oklch(27% 0.088 264); --color-panel-ink: oklch(96% 0.008 255); --color-panel-muted: oklch(80% 0.015 255);
+  --font-display: "Inter Tight", Sarabun, ui-sans-serif, sans-serif; --font-body: Sarabun, ui-sans-serif, sans-serif; --font-outlier: "JetBrains Mono", ui-monospace, monospace;
+  --radius-card: 12px; --radius-input: 8px; --radius-sm: 8px; --radius-xs: 6px; --radius-pill: 999px; --rule-hair: 1px;
+  --color-rule-soft: oklch(88.5% 0.014 254); --shadow-card: 0 0 0 var(--rule-hair) var(--color-rule-soft), 0 1px 2px oklch(20% 0.03 260 / 0.04);
+  --shadow-pop: 0 1px 3px oklch(25% 0.04 262 / 0.12), 0 14px 34px -12px oklch(25% 0.07 262 / 0.28);
+  --tracking-display: -0.025em;
 }
 /* Print keeps the lighter values: the A4 output does not follow the screen's contrast. */
 @media print {

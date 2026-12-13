@@ -13,38 +13,44 @@
 
 .order-action-bar {
   position: fixed; left: 0; right: 0; bottom: 0; z-index: var(--z-toast);
-  background: var(--color-surface);
-  border-top: var(--rule-hair) solid var(--color-rule);
-  box-shadow: 0 -8px 24px -18px color-mix(in oklab, var(--color-ink) 24%, transparent); /* floats over the form */
+  background: color-mix(in oklab, var(--color-surface) 92%, transparent);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-top: var(--rule-hair) solid var(--color-rule-soft);
+  box-shadow: 0 -8px 28px -12px oklch(20% 0.04 262 / 0.16);
   padding-bottom: env(safe-area-inset-bottom, 0px);
   font-family: var(--font-body); color: var(--color-ink);
 }
 .oab-inner {
   max-width: 1100px; margin-inline: auto; padding: var(--space-sm) var(--space-lg);
-  display: flex; align-items: center; gap: var(--space-xs);
+  display: flex; align-items: center; gap: var(--space-sm);
 }
 .oab-status { flex: 1; min-width: 0; margin: 0; font-size: var(--text-sm); color: var(--color-ink-2); }
-.is-ready .oab-status { color: var(--color-ink); font-weight: 700; }
+.is-ready .oab-status { color: var(--clin-warn-deep); font-weight: 700; }
 
 .oab-btn {
   display: inline-flex; align-items: center; justify-content: center; gap: var(--space-xs);
   min-height: 44px; padding: 0 var(--space-md); border-radius: var(--radius-input);
   font: 700 var(--text-sm) / 1 var(--font-body); white-space: nowrap; cursor: pointer;
-  transition: background-color var(--dur-micro) var(--ease-out), transform var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+  transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out), box-shadow var(--dur-micro) var(--ease-out), transform var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
 }
-.oab-btn:active { transform: translateY(1px); }
+.oab-btn:active { transform: scale(0.98); }
 .oab-btn:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
 
-.oab-clear { border: 0; background: transparent; color: var(--color-ink-2); text-decoration: underline; text-underline-offset: 0.2em; }
-.oab-clear:hover { color: var(--color-ink); background: var(--color-paper-3); }
+.oab-clear { border: var(--rule-hair) solid transparent; background: transparent; color: var(--clin-danger-deep); text-decoration: none; }
+.oab-clear:hover { color: var(--clin-danger-dark); background: var(--clin-danger-bg); border-color: var(--clin-danger-edge); }
 
-.oab-secondary { border: var(--rule-hair) solid var(--color-muted); background: var(--color-surface, var(--glint)); color: var(--color-ink); }
+.oab-secondary { border: var(--rule-hair) solid var(--color-rule); background: var(--color-surface); color: var(--color-ink); box-shadow: 0 1px 2px oklch(20% 0.03 260 / 0.04); }
 .oab-secondary:hover { background: var(--color-paper-2); border-color: var(--color-ink-2); }
 
-.oab-primary { min-width: 160px; border: 0; background: var(--color-accent); color: var(--color-accent-ink); font-size: var(--text-md); }
-.oab-primary:hover { background: var(--color-accent-deep); }
+.oab-primary {
+  min-width: 168px; border: 0; background: var(--color-accent); color: var(--color-accent-ink); font-size: var(--text-md);
+  box-shadow: 0 1px 2px oklch(20% 0.06 262 / 0.2), 0 4px 12px -4px oklch(36% 0.1 262 / 0.35);
+}
+.oab-primary:hover { background: var(--color-accent-deep); box-shadow: 0 2px 6px oklch(20% 0.06 262 / 0.25), 0 8px 18px -6px oklch(28% 0.09 264 / 0.4); }
 .oab-primary:disabled, .oab-primary[aria-disabled="true"] { cursor: not-allowed; background: var(--color-paper-3); color: var(--color-muted); box-shadow: none; transform: none; }
-.is-ready .oab-primary { outline: 2px solid var(--color-accent); outline-offset: 2px; }
+.is-ready .oab-primary { background: var(--clin-urgent); outline: 2px solid var(--clin-urgent); outline-offset: 2px; }
+.is-ready .oab-primary:hover { background: var(--clin-urgent-deep); }
 .is-ready .oab-primary:focus-visible { outline: 3px solid var(--color-focus); outline-offset: 3px; }
 
 @media (max-width: 40rem) {

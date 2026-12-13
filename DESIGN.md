@@ -2,6 +2,14 @@
 
 > **Paths (ADR-50, v4.0.0):** the app is now React. Shared CSS moved from `shared/` and `tools/screen/` to `src/styles/`, pages are under `src/pages/`, and the top bar, action bar and validation are React components and hooks. Historical notes below may still name the old static files.
 
+### Clinical Precision Pro Max (2026-12-13, `feat/ui-ux-pro-max`, all 33 screens)
+
+Unified visual and interaction upgrade across all 33 screens (Portal, 14 Active screens, 19 Prototype & ER NOTE screens) while preserving 100% of `@media print` A4 output, clinical copy, DOM IDs, and test contracts:
+
+- **Elevation & Surfaces (`src/styles/ui/tokens.css`, `src/styles/screen/tokens.css`, `src/styles/er-note.css`):** cool alabaster ground `--color-paper` (`oklch(97.2% 0.006 255)`) beneath pure white `--color-surface` cards with crisp layered elevation (`--shadow-card`, `--shadow-card-hover`), authoritative sticky/computed result panels (`--shadow-result`), and `--radius-card: 12px`.
+- **Top Bar & Action Bar (`src/styles/ui/top-bar.css`, `src/styles/ui/action-bar.css`, `src/styles/er-note.css`):** deep navy vertical sheen gradient with `--shadow-bar`, live `Online` / `Offline` pill badge (dot + text, never color-only), frosted translucent `ActionBar` (`backdrop-filter: blur(12px)`), tactile `scale(0.98)` press feedback, and danger-tinted hover on `Clear`.
+- **Portal Hub (`src/pages/Portal.jsx`, `src/styles/ui/portal.css`):** adds a quick-search command trigger pill (`/` shortcut hint) and category filter pills (`All`, `Standing Orders`, `Clinical Tools`) above the register, clean inline SVG clinical domain icons (`aria-hidden="true"`, zero emoji) on every row, pill code badges, hover left-accent indicator, and keeps the **Prototype** section cleanly separated at the foot.
+- **Motion & Accessibility:** 150ms–220ms compositor-friendly transitions, clear `:focus-visible` rings, 44px touch ergonomics, and reduced-motion discipline that disables movement/transforms while preserving non-motion color feedback.
 
 ## 0. Portal Hub (`index.html`), Dose System
 

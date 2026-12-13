@@ -79,9 +79,9 @@
             border: 1px solid var(--card-border);
             border-radius: var(--radius-card);
             padding: 14px var(--space-md);
-            box-shadow: none;
+            box-shadow: var(--shadow-card);
             box-sizing: border-box;
-            transition: box-shadow 160ms ease;
+            transition: box-shadow var(--dur-micro) var(--ease-out);
         }
 
         /* ==========================================================================

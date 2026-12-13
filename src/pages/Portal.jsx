@@ -34,6 +34,102 @@ function readRecent() {
 const haystack = (i) => `${i.title} ${i.cat} ${i.code} ${i.k || ''}`.toLowerCase();
 const HAY = Object.fromEntries(ALL_ITEMS.map((i) => [i.key, haystack(i)]));
 
+const isOrderItem = (item) => item.v1.startsWith('/orders/');
+
+// Crisp 18x18 inline SVG domain icons (zero emoji, aria-hidden="true")
+function DomainIcon({ cat, isOrder }) {
+  const c = (cat || '').toLowerCase();
+  if (c.includes('neuro')) {
+    return (
+      <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false">
+        <path d="M9.5 4a3.5 3.5 0 0 0-3.3 4.6A3.5 3.5 0 0 0 5 15a3.5 3.5 0 0 0 4.5 4.8V4Zm5 0a3.5 3.5 0 0 1 3.3 4.6A3.5 3.5 0 0 1 19 15a3.5 3.5 0 0 1-4.5 4.8V4Z" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" />
+      </svg>
+    );
+  }
+  if (c.includes('cardiac') || c.includes('anticoag')) {
+    return (
+      <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false">
+        <path d="M3 12h4l2.5-6 4 12 2.5-6H21" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+      </svg>
+    );
+  }
+  if (c.includes('pulmonary')) {
+    return (
+      <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false">
+        <path d="M12 4v8m0 0-3 2c-2.5 1.5-4.5 4.5-4.5 6h4.5c1.5 0 3-1 3-3v-5Zm0 0 3 2c2.5 1.5 4.5 4.5 4.5 6h-4.5c-1.5 0-3-1-3-3v-5Z" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+      </svg>
+    );
+  }
+  if (c.includes('resuscitation')) {
+    return (
+      <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false">
+        <path d="M13 2 4 14h7l-1 8 9-12h-7l1-8Z" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" />
+      </svg>
+    );
+  }
+  if (c.includes('burn') || c.includes('trauma')) {
+    return (
+      <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false">
+        <path d="M12 3c2 3 6 5.5 6 10a6 6 0 1 1-12 0c0-2.5 1.5-4.5 3-6 .2 1.8 1.2 3 2.5 3.5C11 8 11.2 5.2 12 3Z" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" />
+      </svg>
+    );
+  }
+  if (c.includes('nephro') || c.includes('renal') || c.includes('antimicrobial')) {
+    return (
+      <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false">
+        <path d="M12 3.5C8.5 8 6 11.2 6 14.5a6 6 0 1 0 12 0C18 11.2 15.5 8 12 3.5Z" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" />
+      </svg>
+    );
+  }
+  if (c.includes('obstetric')) {
+    return (
+      <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false">
+        <path d="M12 20s-7-4.4-7-10a4.2 4.2 0 0 1 7-3.1A4.2 4.2 0 0 1 19 10c0 5.6-7 10-7 10Z" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" />
+      </svg>
+    );
+  }
+  if (c.includes('allergy') || c.includes('toxicology')) {
+    return (
+      <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false">
+        <path d="M12 3 4 6.5v5.2c0 4.6 3.4 8.3 8 9.3 4.6-1 8-4.7 8-9.3V6.5L12 3Zm0 5v4.5m0 3.5h.01" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+      </svg>
+    );
+  }
+  if (c.includes('doc')) {
+    return (
+      <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false">
+        <path d="M7 3h7l5 5v13H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1Zm7 0v5h5M10 13h6M10 17h4" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+      </svg>
+    );
+  }
+  if (c.includes('procedural')) {
+    return (
+      <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false">
+        <path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2M9 5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v1H9V5Zm0 8 2 2 4-4" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+      </svg>
+    );
+  }
+  if (isOrder) {
+    return (
+      <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false">
+        <path d="M6 4h12v16H6zM9 9h6M9 13h6M9 17h4" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+      </svg>
+    );
+  }
+  return (
+    <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false">
+      <rect x="4" y="3" width="16" height="18" rx="2" fill="none" stroke="currentColor" strokeWidth="1.8" />
+      <path d="M8 7h8M8 12h2m4 0h2M8 16h2m4 0h2" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+    </svg>
+  );
+}
+
+const CHEVRON_RIGHT = (
+  <svg className="row-arrow" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false">
+    <path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+  </svg>
+);
+
 export function Portal() {
   useStyles(portalCss);
   usePageFrame({ title: 'MNRH-ED Standing Order Hub, Maharat Nakhon Ratchasima Hospital', lang: 'en' });
@@ -43,6 +139,7 @@ export function Portal() {
   const [recent, setRecent] = useState(readRecent);
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState('');
+  const [filter, setFilter] = useState('all'); // 'all' | 'orders' | 'tools'
   const inputRef = useRef(null);
   const searchBtnRef = useRef(null);
 
@@ -57,9 +154,15 @@ export function Portal() {
   const words = query.toLowerCase().trim().split(/\s+/).filter(Boolean);
   const visible = useMemo(() => {
     const w = query.toLowerCase().trim().split(/\s+/).filter(Boolean);
-    return Object.fromEntries(ALL_ITEMS.map((i) => [i.key, w.every((x) => HAY[i.key].includes(x))]));
-  }, [query]);
+    return Object.fromEntries(ALL_ITEMS.map((i) => {
+      const matchesFilter = filter === 'all' || (filter === 'orders' ? isOrderItem(i) : !isOrderItem(i));
+      const matchesQuery = w.every((x) => HAY[i.key].includes(x));
+      return [i.key, matchesFilter && matchesQuery];
+    }));
+  }, [query, filter]);
   const shownCount = ALL_ITEMS.filter((i) => visible[i.key]).length;
+  const orderCount = ALL_ITEMS.filter(isOrderItem).length;
+  const toolCount = ALL_ITEMS.length - orderCount;
 
   const openSearch = (seed = '') => {
     setOpen(true);
@@ -142,7 +245,51 @@ export function Portal() {
       <main className="hub">
         <h1 className="visually-hidden">Standing orders and ER tools</h1>
 
+        <div className="hub-controls">
+          <button
+            type="button"
+            className="hub-search-trigger"
+            onClick={() => openSearch()}
+            aria-label="Open quick search"
+          >
+            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false">
+              <circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" strokeWidth="2" />
+              <path d="M15.5 15.5 21 21" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+            </svg>
+            <span className="hub-search-placeholder">
+              {query ? `Filtering: "${query}"` : 'Quick search orders, drugs, or Thai keywords…'}
+            </span>
+            <kbd className="hub-kbd">/</kbd>
+          </button>
+
+          <div className="hub-filters" role="group" aria-label="Filter by category">
+            {[
+              { id: 'all', label: 'All', count: ALL_ITEMS.length },
+              { id: 'orders', label: 'Standing Orders', count: orderCount },
+              { id: 'tools', label: 'Clinical Tools', count: toolCount },
+            ].map((f) => (
+              <button
+                key={f.id}
+                type="button"
+                className="filter-pill"
+                aria-pressed={filter === f.id ? 'true' : 'false'}
+                onClick={() => setFilter(f.id)}
+              >
+                <span>{f.label}</span>
+                <span className="filter-count">{f.count}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+
         <nav className="recent" id="recent" aria-label="Recently used" hidden={recent.length === 0}>
+          <span className="recent-label" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="14" height="14" focusable="false">
+              <circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" strokeWidth="2" />
+              <path d="M12 7v5l3 2" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+            </svg>
+            Recent
+          </span>
           {recent.map((key) => {
             const item = BY_KEY[key];
             return (
@@ -166,13 +313,16 @@ export function Portal() {
                 {g.items.map((item) => (
                   <li key={item.key} className="item" hidden={!visible[item.key]}>
                     <div className="row" data-key={item.key}>
+                      <span className={'row-icon' + (isOrderItem(item) ? ' is-order' : '')} aria-hidden="true">
+                        <DomainIcon cat={item.cat} isOrder={isOrderItem(item)} />
+                      </span>
                       <span className="row-code">{item.code}</span>
                       <div className="row-main">
                         <Link className="row-link" to={hrefOf(item)} onClick={() => remember(item.key)}>{item.title}</Link>
                         <span className="row-cat">{item.cat}</span>
                       </div>
-                      {item.v2 && (
-                        <div className="row-side">
+                      <div className="row-side">
+                        {item.v2 ? (
                           <span className="ver" role="group" aria-label={`${item.verLabel} version`}>
                             {['v1', 'v2'].map((ver) => (
                               <button
@@ -189,8 +339,8 @@ export function Portal() {
                               >{ver.toUpperCase()}</button>
                             ))}
                           </span>
-                        </div>
-                      )}
+                        ) : CHEVRON_RIGHT}
+                      </div>
                     </div>
                   </li>
                 ))}
@@ -199,7 +349,7 @@ export function Portal() {
           );
         })}
 
-        <div className="empty" id="hub-empty" role="status" hidden={!(words.length && shownCount === 0)}>
+        <div className="empty" id="hub-empty" role="status" hidden={!(shownCount === 0 && (words.length > 0 || filter !== 'all'))}>
           <p>No matching order or tool</p>
           <p>Try a drug, a condition or a code such as T3</p>
         </div>

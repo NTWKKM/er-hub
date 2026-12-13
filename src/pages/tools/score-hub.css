@@ -54,8 +54,8 @@
             transition: color 180ms ease, background-color 180ms ease, border-color 180ms ease, box-shadow 180ms ease, transform 180ms ease, opacity 180ms ease;
         }
         #score-search:focus {
-            border-color: var(--signal-orange);
-            box-shadow: 0 0 0 3px color-mix(in oklch, var(--clin-danger) 15%, transparent);
+            border-color: var(--color-accent);
+            box-shadow: 0 0 0 3px color-mix(in oklab, var(--color-accent) 20%, transparent);
         }
         #score-search-clear {
             position: absolute;
@@ -173,11 +173,11 @@
         /* Calculator Card Layout */
         .calc-card {
             background: var(--color-surface);
-            border: 1px solid var(--rule);
-            border-radius: var(--radius-input);
+            border: 1px solid var(--color-rule-soft);
+            border-radius: var(--radius-card);
             padding: 20px;
             margin-bottom: 20px;
-            box-shadow: none;
+            box-shadow: var(--shadow-card);
         }
         .calc-card-title {
             font-size: 1.1em;

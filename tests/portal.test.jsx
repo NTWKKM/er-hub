@@ -85,4 +85,34 @@ describe('Portal', () => {
     assert.equal($(w, 'hub-find').hidden, false);
     assert.equal($(w, 'hub-search').value, 'h');
   });
+
+  test('category filter pills filter orders and tools while keeping prototype section separated', async () => {
+    const w = await load('/');
+    const pills = [...w.document.querySelectorAll('.filter-pill')];
+    assert.equal(pills.length, 3);
+    assert.equal(pills[0].getAttribute('aria-pressed'), 'true');
+    const shown = () => rows(w).filter((r) => !r.closest('.item').hidden).map((r) => r.dataset.key);
+
+    // Standing Orders only (8 orders: 2 active + 6 prototype)
+    click(pills[1]);
+    assert.equal(pills[1].getAttribute('aria-pressed'), 'true');
+    assert.equal(shown().length, 8);
+    assert.deepEqual(
+      [...w.document.querySelectorAll('.group')].map((g) => g.querySelector('.group-count').textContent),
+      ['2', '6']
+    );
+
+    // Clinical Tools only (12 tools: 8 active + 4 prototype)
+    click(pills[2]);
+    assert.equal(pills[2].getAttribute('aria-pressed'), 'true');
+    assert.equal(shown().length, 12);
+    assert.deepEqual(
+      [...w.document.querySelectorAll('.group')].map((g) => g.querySelector('.group-count').textContent),
+      ['8', '4']
+    );
+
+    // Back to All
+    click(pills[0]);
+    assert.equal(shown().length, 20);
+  });
 });
