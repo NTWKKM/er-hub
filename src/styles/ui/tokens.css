@@ -16,6 +16,11 @@
   /* top bar: deep clinical navy with subtle vertical sheen */
   --bar-bg: oklch(27% 0.088 264); --bar-bg-top: oklch(31% 0.090 264); --bar-hover: oklch(36% 0.088 263); --bar-active: oklch(42% 0.088 263); --bar-rule: oklch(44% 0.072 262);
   --bar-ink: oklch(99% 0.004 255); --bar-ink-2: oklch(93% 0.015 255); --bar-muted: oklch(84% 0.030 255); --bar-focus: oklch(88% 0.11 90);
+  --bar-search-bg: oklch(100% 0 0 / 0.06); --bar-pill-bg: oklch(100% 0 0 / 0.08); --bar-pill-border: oklch(100% 0 0 / 0.14);
+  --bar-dot-online: oklch(76% 0.15 152); --bar-offline-bg: oklch(54% 0.16 45 / 0.28); --bar-offline-border: oklch(76% 0.12 55 / 0.6); --bar-dot-offline: oklch(82% 0.16 65);
+  --surface-hover-tint: oklch(100% 0 0 / 0.55);
+  --shadow-pill: 0 1px 2px oklch(20% 0.03 260 / 0.08), 0 0 0 1px var(--color-rule-soft);
+  --shadow-ver-active: 0 1px 2px oklch(20% 0.03 260 / 0.1);
   --color-accent: oklch(36% 0.105 262); --color-accent-deep: oklch(28% 0.088 264); --color-accent-soft: oklch(93% 0.035 256); --color-accent-ink: oklch(99% 0.004 255);
   --color-focus: oklch(42% 0.135 262);
   --color-ver1: oklch(88% 0.060 245); --color-ver2: oklch(88% 0.060 322); /* selected V1 / V2, no clinical meaning */

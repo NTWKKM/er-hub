@@ -154,6 +154,8 @@
   .med-table td.side-header > div { writing-mode: horizontal-tb !important; transform: none !important; letter-spacing: 0 !important; }
   .med-table > tbody > tr > td[colspan] { grid-column: 1 / -1; }
   .med-table label { font-weight: 400; }
+  .med-table td > div[style*="display: flex"] { flex-wrap: wrap; gap: var(--space-2xs) var(--space-xs); align-items: center; }
+  .med-table td > div[style*="display: flex"] > label { min-width: 0; flex: 1 1 auto; }
   .med-table label input[type="checkbox"] { width: 20px; height: 20px; flex-shrink: 0; }
   .med-table input[type="text"], .med-table input[type="number"] { font-size: var(--text-md); }
   /* Dose and quantity boxes carry 30-60px inline widths sized for the printed sheet. A min-width

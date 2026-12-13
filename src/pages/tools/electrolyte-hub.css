@@ -70,12 +70,17 @@
             gap: 10px;
             flex-wrap: wrap;
             flex: 1;
+            min-width: 0;
+            max-width: 100%;
         }
 
         .pt-field {
             display: flex;
             align-items: center;
             gap: 6px;
+            min-width: 0;
+            max-width: 100%;
+            flex-wrap: wrap;
         }
 
         .pt-field label {
@@ -96,6 +101,8 @@
             color: var(--ink);
             font-weight: 600;
             height: 32px;
+            min-width: 0;
+            max-width: 100%;
             box-sizing: border-box;
             transition: color 120ms ease, background-color 120ms ease, border-color 120ms ease, box-shadow 120ms ease, transform 120ms ease, opacity 120ms ease;
         }
@@ -108,8 +115,11 @@
 
         .pt-telemetry-badge {
             display: flex;
+            flex-wrap: wrap;
             align-items: center;
-            gap: 10px;
+            gap: var(--space-xs) 10px;
+            min-width: 0;
+            max-width: 100%;
             background: var(--color-surface);
             padding: var(--space-2xs) 10px;
             border-radius: var(--radius-sm);
@@ -141,6 +151,8 @@
             border-radius: var(--radius-xs);
             padding: var(--space-3xs);
             height: 32px;
+            min-width: 0;
+            max-width: 100%;
             box-sizing: border-box;
             gap: var(--space-3xs);
         }
@@ -225,6 +237,7 @@
             border: 1px solid var(--rule);
             border-radius: var(--radius-sm);
             padding: 10px var(--space-sm);
+            min-width: 0;
         }
 
         /* flat: the three panels are told apart by their titles, not by coloured tops */
@@ -253,7 +266,7 @@
 
         .flowsheet-fields-grid {
             display: grid;
-            grid-template-columns: repeat(4, 1fr);
+            grid-template-columns: repeat(4, minmax(0, 1fr));
             gap: 6px var(--space-xs);
         }
 
@@ -261,6 +274,7 @@
             display: flex;
             flex-direction: column;
             gap: var(--space-3xs);
+            min-width: 0;
         }
 
         .fs-field label {
@@ -283,6 +297,7 @@
             font-weight: 600;
             height: 28px;
             box-sizing: border-box;
+            min-width: 0;
             width: 100%;
             transition: color 120ms ease, background-color 120ms ease, border-color 120ms ease, box-shadow 120ms ease, transform 120ms ease, opacity 120ms ease;
         }
@@ -532,6 +547,7 @@
         /* ══ Result Badges & Values ══ */
         .stat-banner {
             display: flex;
+            flex-wrap: wrap;
             align-items: center;
             justify-content: space-between;
             background: var(--color-ink-2);
@@ -546,6 +562,7 @@
             font-size: 12px;
             font-weight: 600;
             color:var(--color-on-dark);
+            min-width: 0;
         }
 
         .stat-value {
@@ -556,6 +573,7 @@
             font-variant-numeric: tabular-nums;
             text-align: right;
             white-space: nowrap;
+            min-width: 0;
         }
 
         .stat-unit {
@@ -731,7 +749,7 @@
 
         @media (max-width: 900px) {
             .flowsheet-fields-grid {
-                grid-template-columns: repeat(2, 1fr);
+                grid-template-columns: repeat(2, minmax(0, 1fr));
             }
         }
 

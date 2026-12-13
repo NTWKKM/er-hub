@@ -512,10 +512,15 @@
 
             .patient-fields-grid .input-item.inline-input-group {
                 flex: none;
+                flex-wrap: wrap;
+                min-width: 0;
             }
+            .patient-fields-grid .input-item label { white-space: normal; }
+            details li { overflow-wrap: anywhere; }
 
             .time-check-item {
                 height: auto;
+                flex-wrap: wrap;
                 padding-top: var(--space-2xs);
             }
 

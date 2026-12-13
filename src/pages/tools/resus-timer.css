@@ -423,11 +423,14 @@
 
         .shock-dock {
             display: flex;
+            flex-wrap: wrap;
             gap: var(--space-xs);
             margin-bottom: var(--space-xs);
         }
         .shock-energy-select {
-            flex: 1;
+            flex: 1 1 8rem;
+            min-width: 0;
+            max-width: 100%;
             background: var(--surface-card);
             color: var(--ink);
             border: 1px solid var(--rule-dark);

@@ -188,10 +188,12 @@
             /* Patient info row: 2-column grid */
             .patient-fields {
                 display: grid;
-                grid-template-columns: 1fr 1fr;
+                grid-template-columns: repeat(2, minmax(0, 1fr));
                 gap: var(--space-xs) var(--space-sm);
                 align-items: start;
             }
+            .patient-field, .troponin-box { min-width: 0; overflow-wrap: anywhere; }
+            .patient-field > div { min-width: 0; max-width: 100%; }
 
             /* Remove the fixed max-width on inputs so they fill their cell */
             .patient-field input {

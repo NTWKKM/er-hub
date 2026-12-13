@@ -535,4 +535,5 @@
   .dose-button.active { background-color: var(--color-accent-soft); color: var(--color-ink); border-color: var(--color-accent); }
   .dose-button.active:hover { background-color: var(--color-accent-soft); }
   #preview-toggle-btn { white-space: nowrap; }
+  details li { overflow-wrap: anywhere; }
 }

@@ -204,6 +204,7 @@
 /* ══ Clinical Density (2026-12-06), screen only; print uses the rules above unchanged. ══ */
 @media screen {
   :root { --dr-fs-11: 0.8125rem; --dr-fs-12: var(--text-sm); --dr-fs-13: var(--text-sm); --dr-fs-13-5: var(--text-md); --dr-fs-14: var(--text-md); --dr-fs-15: var(--text-md); }
+  #prep-radio-container label { width: auto; max-width: 100%; white-space: normal !important; text-align: left; padding-right: 0; }
   .drop-factor-btn { min-height: 32px; font-size: var(--text-sm); }
   @media (pointer: coarse) { .drop-factor-btn { min-height: 44px; } }
   .unit-label-small { font-size: var(--text-sm); }

@@ -79,6 +79,13 @@
             border: 1px solid var(--rule);
             border-radius: var(--radius-sm);
             padding: 10px var(--space-sm);
+            min-width: 0;
+        }
+        .sub-card select {
+            width: 100%;
+            max-width: 100%;
+            min-width: 0;
+            box-sizing: border-box;
         }
 
         .sub-card-title {
