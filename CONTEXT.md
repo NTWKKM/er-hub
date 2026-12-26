@@ -90,8 +90,8 @@ Domain model and ubiquitous language for the ER Standing Order Hub — MNRH Emer
 
 | Boundary | Rule | Source |
 | --- | --- | --- |
-| Fondaparinux CI | eGFR < 30 → contraindicated (override with confirmation; a choice made before eGFR was known is withdrawn, ADR-48) | Product label CrCl < 30; ADR-40 amendment |
-| Enoxaparin frequency | eGFR ≥ 30 → q12h; eGFR < 30 → q24h; eGFR < 15 → use Heparin | 2025 ACC/AHA NSTE-ACS |
+| Fondaparinux CI | eGFR < 30 using unrounded `calcEGFRExact` → contraindicated (override with confirmation; a choice made before eGFR was known is withdrawn, ADR-48); values that would round up onto 30 display with 1 decimal (e.g. `29.8`) | Product label CrCl < 30; ADR-40 amendment |
+| Enoxaparin frequency | eGFR ≥ 30 → q12h; eGFR < 30 → q24h; eGFR < 15 (unrounded `calcEGFRExact`) → use Heparin (values rounding up onto 15 display as e.g. `14.9`) | 2025 ACC/AHA NSTE-ACS |
 | TNK age cutoff | age ≥ 75 → 50% dose reduction | ASSENT-2 / ESC |
 | Clopidogrel age cutoff | age ≤ 75 → full 4 tabs (300/600 mg); age > 75 → 1 tab | PLATO-derived |
 | SK repeat CI | within 6 months → absolute contraindication | Neutralizing antibody risk |

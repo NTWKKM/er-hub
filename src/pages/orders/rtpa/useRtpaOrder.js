@@ -25,10 +25,12 @@ export function useRtpaOrder({ compute, defaultRegimen = '0.9' }) {
   const [blank, setBlank] = useState(false);
   const [previewOpen, setPreviewOpen] = useState(false);
   const [announcement, setAnnouncement] = useState('');
+  const [notice, setNotice] = useState('');
   const [, setTick] = useState(0);
   const touched = useRef({ hn: false, weight: false });
   const badInput = useRef(false);
   const announceTimer = useRef(null);
+  const announceOwner = useRef(null);
   const hnRef = useRef(null);
   const weightRef = useRef(null);
 
@@ -41,16 +43,20 @@ export function useRtpaOrder({ compute, defaultRegimen = '0.9' }) {
   const now = new Date();
   const { dateStr, timeStr } = STROKE_ENGINE.formatOrderDateTime(useTime, now);
 
-  const clearAnnouncement = useCallback(() => {
+  const clearAnnouncement = useCallback((owner = null) => {
+    if (owner && announceOwner.current !== owner) return;
     if (announceTimer.current) clearTimeout(announceTimer.current);
     announceTimer.current = null;
+    announceOwner.current = null;
     setAnnouncement('');
   }, []);
 
-  // A field error is read out once the user pauses (polite live region, 450 ms).
-  const announce = useCallback((text) => {
+  // A field error is read out once the user pauses (polite live region, 450 ms; pass 0 for immediate notices).
+  // Even delay 0 clears first and restores on a zero-delay timer so repeated identical notices re-announce.
+  const announce = useCallback((text, delay = 450, owner = null) => {
     clearAnnouncement();
-    announceTimer.current = setTimeout(() => { announceTimer.current = null; setAnnouncement(text); }, 450);
+    announceOwner.current = owner;
+    announceTimer.current = setTimeout(() => { announceTimer.current = null; setAnnouncement(text); }, Math.max(0, delay));
   }, [clearAnnouncement]);
 
   useEffect(() => () => clearAnnouncement(), [clearAnnouncement]);
@@ -72,7 +78,7 @@ export function useRtpaOrder({ compute, defaultRegimen = '0.9' }) {
   const setHn = (value) => {
     edited();
     setHnRaw(value);
-    if (value.trim()) setHnInvalid(false);
+    if (value.trim()) { setHnInvalid(false); clearAnnouncement('hn'); }
     else if (touched.current.hn) setHnInvalid(true);
   };
   const setWeight = (value, isBad = false) => {
@@ -80,7 +86,7 @@ export function useRtpaOrder({ compute, defaultRegimen = '0.9' }) {
     badInput.current = isBad;
     setWeightRaw(value);
     const valid = !isBad && Boolean(compute(value, regimen));
-    if (valid) setWeightInvalid(false);
+    if (valid) { setWeightInvalid(false); clearAnnouncement('weight'); }
     else if (touched.current.weight) setWeightInvalid(true);
   };
   const setRegimen = (value) => { edited(); setRegimenRaw(value); };
@@ -94,7 +100,7 @@ export function useRtpaOrder({ compute, defaultRegimen = '0.9' }) {
       touched.current.hn = true;
       const bad = !hn.trim();
       setHnInvalid(bad);
-      if (bad) announce(HN_ERROR);
+      if (bad) announce(HN_ERROR, 450, 'hn');
     }
   };
   const onWeightBlur = (e) => {
@@ -103,7 +109,7 @@ export function useRtpaOrder({ compute, defaultRegimen = '0.9' }) {
       touched.current.weight = true;
       const bad = isBad || !compute(weight, regimen);
       setWeightInvalid(bad);
-      if (bad) announce(WEIGHT_ERROR);
+      if (bad) announce(WEIGHT_ERROR, 450, 'weight');
     }
   };
 
@@ -112,14 +118,14 @@ export function useRtpaOrder({ compute, defaultRegimen = '0.9' }) {
     if (!hnTrim) {
       setHnInvalid(true);
       setWeightInvalid(!dose);
-      announce(HN_ERROR);
+      announce(HN_ERROR, 450, 'hn');
       hnRef.current?.focus();
       return false;
     }
     setHnInvalid(false);
     if (!dose) {
       setWeightInvalid(true);
-      announce(WEIGHT_ERROR);
+      announce(WEIGHT_ERROR, 450, 'weight');
       weightRef.current?.focus();
       return false;
     }
@@ -178,6 +184,7 @@ export function useRtpaOrder({ compute, defaultRegimen = '0.9' }) {
     setAuthKey(null);
     setBlank(false);
     clearAnnouncement();
+    setNotice('');
     setHnInvalid(false);
     setWeightInvalid(false);
     setPreviewOpen(false);
@@ -196,10 +203,10 @@ export function useRtpaOrder({ compute, defaultRegimen = '0.9' }) {
   ].filter(Boolean).join(' ');
 
   return {
-    hn, weight, regimen, useTime, dose, isComplete, isAuthorized, blank, previewOpen, announcement,
+    hn, hnTrim, weight, regimen, useTime, dose, isComplete, isAuthorized, blank, previewOpen, announcement, notice,
     hnInvalid, weightInvalid, hnRef, weightRef, dateStr, timeStr, showTime, resultsClass,
     setHn, setWeight, setRegimen, setUseTime, setPreviewOpen, onHnBlur, onWeightBlur, onHnKeyDown, onWeightKeyDown,
-    print, printBlank, clear,
+    print, printBlank, clear, announce, setNotice,
     // Pages 2–4 stickers and dates
     syncHn: blank ? '........' : (hnTrim || '........'),
     syncDate: blank || !showTime ? '' : dateStr,

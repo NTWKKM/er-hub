@@ -12,26 +12,26 @@ const html = (s) => ({ __html: s });
 
 // Burn resuscitation and management hub (ATLS 11th, ABA 2023, Tintinalli 9th) in React state.
 export default function BurnManager() {
-  const [age, setAge] = useState('35');
-  const [weight, setWeight] = useState('70');
-  const [elapsed, setElapsed] = useState('1');
-  const [prehospital, setPrehospital] = useState('0');
+  const [age, setAge] = useState('');
+  const [weight, setWeight] = useState('');
+  const [elapsed, setElapsed] = useState('');
+  const [prehospital, setPrehospital] = useState('');
   const [mechanism, setMechanism] = useState('thermal');
   const [pigmenturia, setPigmenturia] = useState(false);
   const [directTbsa, setDirectTbsa] = useState('0');
   const [isDirectMode, setIsDirectMode] = useState(false);
   const [isDirectFocused, setIsDirectFocused] = useState(false);
-  const [measuredUo, setMeasuredUo] = useState('40');
+  const [measuredUo, setMeasuredUo] = useState('');
   const [currentRate, setCurrentRate] = useState('');
   // A number input reports '' for both a cleared field and unparseable text ("1e", "-"): keep them apart.
   // badInput is read in onInput, which fires on every keystroke: React skips onChange while value stays ''.
   const [currentRateBadInput, setCurrentRateBadInput] = useState(false);
   const [hypotensive, setHypotensive] = useState(false);
   const [bolusMlKg, setBolusMlKg] = useState(20);
-  const [cohb, setCohb] = useState('15');
+  const [cohb, setCohb] = useState('');
   const [pregnant, setPregnant] = useState(false);
   const [coO2, setCoO2] = useState('nrb_100');
-  const [lactate, setLactate] = useState('2.0');
+  const [lactate, setLactate] = useState('');
   const [activeDegree, setActiveDegree] = useState(2);
   const [paintedRegions, setPaintedRegions] = useState({});
   const [inhal, setInhal] = useState(INITIAL_INHAL);
@@ -141,6 +141,30 @@ export default function BurnManager() {
     setIsDirectMode(false);
     setPaintedRegions({});
     setDirectTbsa('0');
+    setAbaManual({});
+  };
+
+  const resetAll = () => {
+    setAge('');
+    setWeight('');
+    setElapsed('');
+    setPrehospital('');
+    setMechanism('thermal');
+    setPigmenturia(false);
+    setDirectTbsa('0');
+    setIsDirectMode(false);
+    setMeasuredUo('');
+    setCurrentRate('');
+    setCurrentRateBadInput(false);
+    setHypotensive(false);
+    setBolusMlKg(20);
+    setCohb('');
+    setPregnant(false);
+    setCoO2('nrb_100');
+    setLactate('');
+    setPaintedRegions({});
+    setInhal(INITIAL_INHAL);
+    setHboManual(INITIAL_HBO);
     setAbaManual({});
   };
 
@@ -293,7 +317,9 @@ export default function BurnManager() {
             {/* ═══════════════════════════════════════════════ */}
             <div className="module-toolbar">
               <span className="module-toolbar-label">หัวข้อการดูแลผู้ป่วยแผลไหม้ (Clinical modules)</span>
-              <div style={{ display: "flex", gap: "8px" }}>
+              <div style={{ display: "flex", gap: "8px", flexWrap: "wrap" }}>
+                <button type="button" id="btn-reset-all" className="tbtn is-quiet" onClick={resetAll}>ล้างข้อมูลทั้งหมด (ผู้ป่วยใหม่)</button>
+                {' '}
                 <button type="button" id="btn-expand-all" className="tbtn is-quiet" onClick={expandAll}>ขยายทั้งหมด</button>
                 {' '}
                 <button type="button" id="btn-collapse-all" className="tbtn is-quiet" onClick={collapseAll}>ยุบทั้งหมด</button>
@@ -893,7 +919,7 @@ export default function BurnManager() {
                   <span>5. แผนผังระบายแผลคำนวณ % TBSA (Interactive Lund & Browder Painter)</span>
                 </div>
                 <div className="header-right-meta">
-                  <button type="button" id="quick-reset-btn" className="tbtn is-quiet" onClick={quickReset}>ล้างทั้งหมด (Reset)</button>
+                  <button type="button" id="quick-reset-btn" className="tbtn is-quiet" onClick={quickReset}>ล้างแผนผังแผล (Reset Map)</button>
                   {' '}
                   <span className="chevron-icon" aria-hidden="true"></span>
                 </div>
@@ -1196,7 +1222,7 @@ export default function BurnManager() {
                     </li>
                     <li>
                       <strong>Urine Output Targets:</strong>
-                      {' '}{"Adults: 0.5 mL/kg/hr (30-50 mL/hr); Children ≤30 kg: 1.0 mL/kg/hr; Electrical / Pigmenturia: 1.0-1.5 mL/kg/hr until urine clears."}
+                      {' '}{"Adults: 0.5 mL/kg/hr (30-50 mL/hr); Children < 14 yr: 1.0 mL/kg/hr; Electrical / Pigmenturia: Adult 100 mL/hr, Children (< 14 yr) 1.0–2.0 mL/kg/hr until pigment clears."}
                     </li>
                     <li>
                       <strong>Cyanide Toxicity Antidote:</strong>

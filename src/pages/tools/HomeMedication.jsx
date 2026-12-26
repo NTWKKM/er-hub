@@ -4,13 +4,13 @@ import { useBlankPrint } from '../../lib/useBlankPrint.js';
 import { ER_NOTE_SHEETS } from './sheets.js';
 import pageCss from './home-medication.css?inline';
 import {
-  readDraft, isDraftExpired, writeDraft, removeDraft, applyWeight, applyHrigUnit, compileHomeMedNote, effectiveErigVials,
+  readDraft, isDraftExpired, writeDraft, removeDraft, applyWeight, applyCheck, applyHrigUnit, compileHomeMedNote, effectiveErigVials,
 } from './homeMedicationModel.js';
 
 // Urgent clinic home medication sheet with a 24 h local draft (React state).
 export default function HomeMedication() {
   const [fields, setFields] = useState(readDraft);
-  const [copied, setCopied] = useState(false);
+  const [copyState, setCopyState] = useState('idle');
   const copyTimer = useRef(null);
   const bp = useBlankPrint(false);
   const blank = bp.blank;
@@ -45,7 +45,7 @@ export default function HomeMedication() {
 
   const chk = (id) => ({
     checked: blank ? false : Boolean(fields[id]),
-    onChange: (e) => update({ [id]: e.target.checked }),
+    onChange: (e) => update((prev) => applyCheck(prev, id, e.target.checked)),
   });
 
   const weightInput = {
@@ -53,18 +53,27 @@ export default function HomeMedication() {
     onChange: (e) => update((prev) => applyWeight(prev, e.target.value)),
   };
 
+  const erigWeightInput = {
+    value: blank ? '' : (fields['home-med-erig-weight'] ?? ''),
+    onChange: (e) => update((prev) => applyWeight(prev, e.target.value)),
+  };
+
+  const flashCopy = (state, ms) => {
+    setCopyState(state);
+    if (copyTimer.current) clearTimeout(copyTimer.current);
+    copyTimer.current = setTimeout(() => setCopyState('idle'), ms);
+  };
+
   const copyNote = () => {
     const text = compileHomeMedNote(fields);
     if (!navigator.clipboard || !navigator.clipboard.writeText) {
-      window.alert('คัดลอกไม่สำเร็จ กรุณาลองใหม่');
+      flashCopy('error', 2500);
       return;
     }
     navigator.clipboard.writeText(text).then(() => {
-      setCopied(true);
-      if (copyTimer.current) clearTimeout(copyTimer.current);
-      copyTimer.current = setTimeout(() => setCopied(false), 1200);
+      flashCopy('ok', 1200);
     }).catch(() => {
-      window.alert('คัดลอกไม่สำเร็จ กรุณาลองใหม่');
+      flashCopy('error', 2500);
     });
   };
 
@@ -639,7 +648,7 @@ export default function HomeMedication() {
                               {' '}
                               <span style={{ fontSize: "var(--hm-fs-11, 11px)" }}>
                                 BW ={' '}
-                                <input aria-label="ERIG body weight (kg)" type="text" id="home-med-erig-weight" style={{ width: "45px", textAlign: "center" }} {...txt('home-med-erig-weight')} />
+                                <input aria-label="ERIG body weight (kg)" type="text" id="home-med-erig-weight" style={{ width: "45px", textAlign: "center" }} {...erigWeightInput} />
                                 {' '}kg
                               </span>
                             </div>
@@ -773,7 +782,9 @@ export default function HomeMedication() {
         </form>
       </main>
       <div className="action-bar">
-        <button type="button" className="btn btn-secondary" id="copy-btn" onClick={copyNote}>{copied ? 'คัดลอกแล้ว ✓' : 'Copy Note'}</button>
+        <button type="button" className="btn btn-secondary" id="copy-btn" onClick={copyNote}>
+          {copyState === 'ok' ? 'คัดลอกแล้ว ✓' : copyState === 'error' ? 'คัดลอกไม่สำเร็จ' : 'Copy Note'}
+        </button>
         {' '}
         <button type="button" className="btn btn-danger" onClick={clearNote}>Clear</button>
         {' '}

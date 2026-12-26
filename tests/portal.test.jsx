@@ -86,6 +86,17 @@ describe('Portal', () => {
     assert.equal($(w, 'hub-search').value, 'h');
   });
 
+  test('uses one search trigger and opens search on Thai IME Process key', async () => {
+    const w = await load('/');
+    assert.equal(w.document.querySelectorAll('.hub-search-trigger').length, 0);
+    assert.ok($(w, 'hub-search-btn'));
+    assert.equal($(w, 'hub-find').hidden, true);
+    press(w, w.document.body, 'Process');
+    await act(async () => { await new Promise((r) => setTimeout(r, 5)); });
+    assert.equal($(w, 'hub-find').hidden, false);
+    assert.equal($(w, 'hub-search').value, '');
+  });
+
   test('category filter pills filter orders and tools while keeping prototype section separated', async () => {
     const w = await load('/');
     const pills = [...w.document.querySelectorAll('.filter-pill')];

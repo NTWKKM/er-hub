@@ -26,6 +26,7 @@ export function ActionBar({ onClear, secondary = [], onPrint, printDisabled = fa
 
   // Land in HN on desktop when the page opens empty, so typing starts at once.
   useEffect(() => {
+    if (window.location.hash.includes('print-blank-direct=true')) return;
     const hn = document.getElementById('hn');
     const fine = typeof window.matchMedia === 'function' && window.matchMedia('(pointer: fine)').matches;
     if (hn && !hn.value && fine && (document.activeElement === document.body || !document.activeElement)) {
@@ -83,7 +84,7 @@ export function useOrderPrint(generate) {
   }, [generate]);
 
   const onPrint = useCallback(() => {
-    if (ready) { setStatus(''); window.print(); return; }
+    if (ready) { setReady(false); setStatus(''); window.print(); return; }
     setStatus('');
     // The legacy bar printed through form.requestSubmit(), so a blank required field (the HN)
     // stopped the print. Keep that gate; range errors stay with the page's own inline messages.

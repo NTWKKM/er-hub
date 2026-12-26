@@ -50,11 +50,21 @@ function VersionSwitch({ versions }) {
   const navigate = useNavigate();
   useEffect(() => {
     const mark = () => { touched.current = true; };
+    const reset = () => { touched.current = false; };
+    const onClick = (e) => {
+      if (e.target && typeof e.target.closest === 'function' && e.target.closest('#oab-clear')) {
+        touched.current = false;
+      }
+    };
     document.addEventListener('input', mark, true);
     document.addEventListener('change', mark, true);
+    document.addEventListener('reset', reset, true);
+    document.addEventListener('click', onClick, true);
     return () => {
       document.removeEventListener('input', mark, true);
       document.removeEventListener('change', mark, true);
+      document.removeEventListener('reset', reset, true);
+      document.removeEventListener('click', onClick, true);
     };
   }, []);
   return (

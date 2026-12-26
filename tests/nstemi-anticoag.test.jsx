@@ -8,6 +8,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { CLINICAL_ENGINE } from '../src/engines/clinical-engine.js';
+import { NSTEMI_ANTICOAG } from '../src/engines/nstemi-anticoag.js';
 import { load, unload, $, set, pick, click } from './helpers/page.jsx';
 
 afterAll(unload);
@@ -113,6 +114,47 @@ for (const page of ['orders/nstemi.html', 'orders/nstemi-v2.html']) {
             assert.match(win.document.getElementById('ac-fonda-hint').textContent, /CI: eGFR <30/);
             assert.doesNotMatch(win.document.getElementById('ac-fonda-hint').textContent, /CI: eGFR <20/);
         });
+
+        test('unrounded eGFR 29.84 (Cr 2.42, M 60y) stays < 30: displays 29.8, CI fonda, enox q24h', async () => {
+            const win = await load(page);
+            fill(win, { weight: 70, age: 60, cr: 2.42 });
+            assert.equal(win.document.getElementById('screen-egfr').textContent, '29.8');
+            assert.equal(win.document.getElementById('p-egfr').textContent, '29.8');
+            assert.match(win.document.getElementById('ac-fonda-hint').textContent, /eGFR 29\.8/);
+            const radio = win.document.getElementById('ac-radio-fonda');
+            assert.equal(radio.closest('label').classList.contains('ac-disabled'), true);
+            assert.equal(freq(win), 'q24h');
+            click(radio);
+            assert.equal(radio.checked, false, 'first click only warns');
+            click(radio);
+            assert.equal(radio.checked, true, 'second click confirms override');
+        });
+
+        test('unrounded eGFR 14.97 (Cr 4.30, M 60y) stays < 15: displays 14.9, CI enox', async () => {
+            const win = await load(page);
+            fill(win, { weight: 70, age: 60, cr: 4.30 });
+            assert.equal(win.document.getElementById('screen-egfr').textContent, '14.9');
+            assert.equal(win.document.getElementById('p-egfr').textContent, '14.9');
+            const radio = win.document.getElementById('ac-radio-enox');
+            assert.equal(radio.closest('label').classList.contains('ac-disabled'), true);
+            assert.match(win.document.getElementById('ac-enox-ci-msg').textContent, /eGFR 14\.9 < 15/);
+        });
+
+        test('fondaHint shows eGFR even when weight is not entered', async () => {
+            const win = await load(page);
+            set(win, 'age', 60);
+            pick(win, 'sex', 'male');
+            set(win, 'creatinine', 1.0);
+            assert.match(win.document.getElementById('ac-fonda-hint').textContent, /eGFR 86/);
+        });
+
+        test('heparin with missing weight renders placeholders, never 0 u', async () => {
+            assert.deepEqual(NSTEMI_ANTICOAG.heparin(0), { bolus: null, infusion: null });
+            assert.equal(NSTEMI_ANTICOAG.screenLabel({ choice: 'hep', weight: 0, freq: 'q12h' }), 'Heparin IV — Bolus -- u → -- u/hr');
+            const html = NSTEMI_ANTICOAG.printHTML({ choice: 'hep', weight: 0, egfr: 12, freq: 'q24h' });
+            assert.match(html, /\.\.\.\.\.\.\.\.\.\.\.\.\.\.\.\.\.\.\.\. u/);
+            assert.doesNotMatch(html, /\b0 u\b|\b0\.0 ml\/hr\b/);
+        });
     });
 }
 
@@ -142,6 +184,14 @@ describe('rt-PA post-thrombolysis rescue tips', () => {
             assert.equal(doc.getElementById('print-area')?.contains(pop) ?? false, false);
         });
     }
+    test('formatEgfr keeps 29.99 and 14.99 strictly below their CI thresholds', async () => {
+        const { formatEgfr } = await import('../src/pages/orders/nstemi/nstemiModel.js');
+        assert.equal(formatEgfr(29.99), '29.9');
+        assert.equal(formatEgfr(14.99), '14.9');
+        assert.equal(formatEgfr(30), '30');
+        assert.equal(formatEgfr(15), '15');
+    });
+
     test('V1 (alteplase only) does not cite tenecteplase dosing', () => {
         const src = fs.readFileSync(path.join(__dirname, '../src/pages/orders/rtpa/RtpaV1.jsx'), 'utf8');
         assert.doesNotMatch(src, /Tenecteplase 0\.25 mg\/kg single bolus/);

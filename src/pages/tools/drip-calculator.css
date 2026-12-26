@@ -185,11 +185,20 @@
             100% { transform: scale(0.8); opacity: 0.4; }
         }
 
+        .esmolol-dual-display {
+            padding-left: 150px;
+            margin-top: -5px;
+            margin-bottom: 10px;
+        }
+
         /* Phones: the result follows the inputs (DESIGN.md Clinical Density). #result-container was
            sticky at bottom: 0, but it now also holds the guidance, warnings and Verify box (~1400px):
            a sticky box taller than the screen is pushed up over the form, so the drug, weight and dose
            fields could not be seen or reached. */
         @media (max-width: 640px) {
+            .esmolol-dual-display {
+                padding-left: 0;
+            }
             .result-box {
                 margin-top: 0;
                 padding: 10px 15px;

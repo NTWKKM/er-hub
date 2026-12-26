@@ -289,7 +289,8 @@ describe('TB Weight-Based Dosing Calculator Clinical Verification', () => {
         if (!docLonger.querySelector('.mdr-drug[value="am"]').checked) click(docLonger.querySelector('.mdr-drug[value="am"]'));
 
         longerWarnHTML = docLonger.getElementById('inline-warn-mdr-longer').innerHTML;
-        assert.ok(longerWarnHTML.includes('AM ในสูตรนี้ต้องปรับเป็น 3 วัน/สัปดาห์'), 'MDR-longer inline warning should dynamically include AM when checked');
+        assert.ok(longerWarnHTML.includes('AM ปรับเป็น 2-3 ครั้ง/สัปดาห์ (ถ้าฟอกไต ให้หลังฟอกไต)'), 'MDR-longer inline warning should state 2-3x/week for AM when checked');
+        assert.strictEqual(longerWarnHTML.includes('AM ในสูตรนี้ต้องปรับเป็น 3 วัน/สัปดาห์'), false, 'AM must not be grouped under 3 days/week');
     });
 
     test('Execution Test: MDR/RR-TB Shorter Bdq Regimen weight boundaries (CPG 2022 Table 6.3)', () => {
@@ -571,6 +572,36 @@ describe('TB Weight-Based Dosing Calculator Clinical Verification', () => {
         assert.strictEqual(special.value, 'h-mono');
         assert.ok(doc.getElementById('result-hmono').classList.contains('active'));
         assert.ok(doc.getElementById('clinical-warning').innerHTML.includes('ตับอักเสบ'));
+    });
+
+    test('Phase 2 audit fixes: initial patientType, CKD 4-FDC lead warning, zero/empty weight guard, AM note text', () => {
+        const dom = { window: loadSync(TbCalculator, 'tools/tb-calculator.html') };
+        const doc = dom.window.document;
+        assert.strictEqual(doc.getElementById('tb-patient-type').value, 'adult-standard', 'Initial patientType matches option value');
+
+        // CKD severe leads 4-FDC card with "ไม่แนะนำ 4-FDC"
+        setValue(doc.getElementById('tb-weight'), 55);
+        setValue(doc.getElementById('tb-renal'), 'ckd-severe');
+        assert.ok(doc.getElementById('fdc-4-val').textContent.startsWith('ไม่แนะนำ 4-FDC ในไตวายรุนแรง'), 'CKD 4-FDC must lead with not-recommended warning');
+
+        // MDR longer rxNote shows AM as 2-3 ครั้ง/สัปดาห์ (not 3 วัน/สัปดาห์)
+        setValue(doc.getElementById('tb-special'), 'mdr-longer');
+        const amCb = doc.querySelector('.mdr-drug[value="am"]');
+        if (amCb && !amCb.checked) click(amCb);
+        const note = doc.getElementById('clinical-note-text').textContent;
+        assert.ok(note.includes('Amikacin:') && note.includes('[2-3 ครั้ง/สัปดาห์ (ถ้าฟอกไต ให้หลังฟอกไต)]'), 'rxNote Amikacin line must state 2-3x/week');
+
+        // Blank/zero weight suppresses LFX 750mg recommendation
+        setValue(doc.getElementById('tb-special'), 'h-mono');
+        setValue(doc.getElementById('tb-weight'), '');
+        assert.strictEqual(doc.getElementById('hmono-lfx-val').textContent, '--');
+        assert.strictEqual(doc.getElementById('hmono-r-val').textContent, '--');
+
+        // Blank weight on hepatitis interim regimen renders '--' and never 'null mg'
+        setValue(doc.getElementById('tb-special'), 'hepatitis');
+        assert.ok(!doc.getElementById('hep-dose-output').textContent.includes('null'));
+        assert.ok(!doc.getElementById('clinical-note-text').textContent.includes('null'));
+        assert.strictEqual(doc.querySelector('#hep-dose-output tr[data-drug="lfx"] td.dose-value').textContent, '--');
     });
 
 });

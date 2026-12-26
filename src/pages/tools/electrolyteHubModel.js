@@ -111,6 +111,7 @@ export const INITIAL_ELECTROLYTE_FIELDS = {
   'w-acido-ag': 'high', 'w-acido-uag': 'neg', 'w-acido-uph': 'alk',
   'w-alkalo-ucl': 'low', 'w-alkalo-bp': 'normal',
   'w-ca-type': 'hyper', 'w-ca-pth': 'high', 'w-ca-cccr': 'high',
+  wizardTouched: {},
 };
 
 export const NORMAL_LAB_TEMPLATE = {
@@ -127,6 +128,10 @@ export const PATIENT_LAB_CLEAR_PATCH = {
   ica: '', totalCa: '', alb: '', mg: '', po4: '', ph: '', pco2: '',
   osm: '', ethanol: '', uNa: '', uK: '', uCl: '', uPh: '', uCr: '', uUrea: '', uUrate: '',
   'acid-aki-stage': '', 'fe-s-urea': '', 'fe-s-urate': '', 'fe-u-ca': '',
+  'acid-severe-switch': false, 'min-mg-arrhythmia': false,
+  'k-iv-route': 'peripheral', 'k-iv-meq': '40', kIvRate: '100',
+  'na-fluid-choice': 'nacl_3',
+  wizardTouched: {},
 };
 
 export function labColorClass(id, valStr) {
@@ -163,7 +168,9 @@ function formatWorkupHtml(w) {
 }
 
 function formatWorkupPlain(w) {
-  return `${w.category}${w.primaryCauses ? w.primaryCauses.join(', ') : ''}${w.treatment || w.nextAction || ''}`;
+  return [w.category, w.primaryCauses ? w.primaryCauses.join(', ') : '', w.treatment || w.nextAction || '']
+    .filter(Boolean)
+    .join(' — ');
 }
 
 export function computeElectrolyteView(f) {
@@ -673,7 +680,8 @@ export function computeElectrolyteView(f) {
       ordersList.push(`<tr><td><strong style="color:var(--clin-urgent);">Pseudohyponatremia</strong> (Measured Na⁺ ${measNa}, Corrected Na⁺ ${corrNaHillier} mEq/L)</td><td>Hyperglycemia-induced osmotic shift — <strong>3% NaCl is CONTRAINDICATED</strong>. Treat hyperglycemia (insulin + isotonic saline per DKA/HHS protocol).</td><td>--</td><td>Recheck Na⁺ and Glucose q2-4h</td></tr>`);
     } else if (measNa < 135) {
       const fluidText = NA_FLUID_LABELS[f['na-fluid-choice']] || f['na-fluid-choice'];
-      ordersList.push(`<tr><td><strong style="color:var(--clin-danger);">Hyponatremia</strong> (Na⁺ ${measNa} mEq/L)</td><td>• <strong>Acute Emergency:</strong> 3% NaCl ${bolusText} IV over 10-20 min (for seizures/herniation)<br>• <strong>Maintenance:</strong> ${fluidText} at ${adrogueRateText}${naOdsWarning ? `<br><strong style="color:var(--clin-danger);">${naOdsWarning}</strong>` : ''}</td><td>Bolus ${bolusText} / Drip ${adrogueRateText}</td><td>Recheck Na⁺ in 20m post-bolus, then q4h (Max +8 mEq/L/24h)</td></tr>`);
+      const odsCeilingText = measNa < 105 ? 'Max +4–6 mEq/L/24h (High ODS risk, Na⁺ < 105)' : 'Max +8 mEq/L/24h';
+      ordersList.push(`<tr><td><strong style="color:var(--clin-danger);">Hyponatremia</strong> (Na⁺ ${measNa} mEq/L)</td><td>• <strong>Acute Emergency:</strong> 3% NaCl ${bolusText} IV over 10-20 min (for seizures/herniation)<br>• <strong>Maintenance:</strong> ${fluidText} at ${adrogueRateText}${naOdsWarning ? `<br><strong style="color:var(--clin-danger);">${naOdsWarning}</strong>` : ''}</td><td>Bolus ${bolusText} / Drip ${adrogueRateText}</td><td>Recheck Na⁺ in 20m post-bolus, then q4h (${odsCeilingText})</td></tr>`);
     } else if (measNa > 145) {
       ordersList.push(`<tr><td><strong style="color:var(--clin-danger);">Hypernatremia</strong> (Na⁺ ${measNa} mEq/L)</td><td>5% Dextrose in Water (D5W) IV infusion + Enteral free water via NG tube (FWD: ${fwdLitersText})</td><td><strong>${fwdD5wRateText}</strong></td><td>Serum Na⁺ q4h (Max drop ≤ 10 mEq/L in 24h)</td></tr>`);
     } else {
@@ -766,28 +774,43 @@ export function computeElectrolyteView(f) {
           .replace(/>/g, '&gt;')
           .replace(/"/g, '&quot;')
           .replace(/'/g, '&#39;');
+  const naAssessLabel = measNa === null
+    ? '--'
+    : isPseudoHyponatremia
+      ? 'Hyperglycemic Na⁺ shift (Corrected ≥ 135)'
+      : measNa < 135
+        ? 'Hyponatremia'
+        : measNa > 145
+          ? 'Hypernatremia'
+          : 'Normonatremia';
   const printAssessHtml = `
-    <tr><td><strong>Serum Sodium</strong></td><td>${esc(f.na)} mEq/L</td><td>Corrected: ${corrNaHillier} mEq/L</td><td>${f.na !== '' && parseFloat(f.na) < 135 ? 'Hyponatremia' : f.na !== '' ? 'Normo/Hypernatremia' : '--'}</td></tr>
+    <tr><td><strong>Serum Sodium</strong></td><td>${esc(f.na)} mEq/L</td><td>Corrected: ${corrNaHillier} mEq/L</td><td>${naAssessLabel}</td></tr>
     <tr><td><strong>Serum Potassium</strong></td><td>${esc(f.k)} mEq/L</td><td>Deficit: ${hypokDeficitText}</td><td>${hypokSeverityText}</td></tr>
     <tr><td><strong>Anion Gap</strong></td><td>Na ${esc(f.na)} | Cl ${esc(f.cl)} | HCO₃ ${esc(f.hco3)}</td><td>Corrected AG: ${gapCorrText} mEq/L</td><td>${gapInterpText} (ΔΔ = ${deltaRatioText})</td></tr>
     <tr><td><strong>Osmolar Gap</strong></td><td>Meas: ${esc(f.osm)} mOsm/kg</td><td>Gap: ${osmGapText} mOsm/kg</td><td>${osmGapText !== '--' && parseFloat(osmGapText) > 10 ? 'High Osmolar Gap (>10)' : osmGapText !== '--' ? 'Normal' : '--'}</td></tr>
     <tr><td><strong>Fractional Excretions</strong></td><td>U_Cr ${esc(f.uCr)} | S_Cr ${esc(f.cr)}</td><td>FE_Na: ${feNaVal} | FE_Urea: ${feUreaVal}</td><td>${feNaInterp}</td></tr>
   `;
 
+  const wt = f.wizardTouched || {};
   const workupLines = [];
   // Each row prints the workup that matches the direction of the disorder.
+  // Default Tab 6 wizard selections are NOT asserted as diagnoses unless the clinician interacted with that wizard or entered defining urine/osmolality labs.
   if (measNa !== null && measNa < 135 && isPseudoHyponatremia) {
     // Hyperglycemic (translocational) shift: no hypotonic / SIADH workup and no fluid restriction.
     workupLines.push(`<p><strong>• Hyperglycemia-related hyponatremia:</strong> Measured Na⁺ ${measNa}, glucose-corrected Na⁺ ${corrNaHillier} mEq/L — osmotic shift, not hypotonic hyponatremia. Treat the hyperglycemia; no hypotonic workup or fluid restriction.</p>`);
   } else if (measNa !== null && measNa < 135) {
-    workupLines.push(`<p><strong>• Hyponatremia:</strong> ${formatWorkupPlain(naWorkup)}</p>`);
+    const naAssessed = Boolean(wt.na) || uNa !== null || measOsm !== null;
+    workupLines.push(`<p><strong>• Hyponatremia:</strong> ${naAssessed ? formatWorkupPlain(naWorkup) : 'Complete Diagnostic Work-up tab (assess tonicity, U_Osm, volume status, and U_Na before assigning etiology).'}</p>`);
   } else if (measNa !== null && measNa > 145) {
-    workupLines.push(`<p><strong>• Hypernatremia:</strong> ${formatWorkupPlain(hyperNaWorkup)}</p>`);
+    const hyperNaAssessed = Boolean(wt.hyperna) || measOsm !== null;
+    workupLines.push(`<p><strong>• Hypernatremia:</strong> ${hyperNaAssessed ? formatWorkupPlain(hyperNaWorkup) : 'Complete Diagnostic Work-up tab (assess U_Osm and DDAVP response before assigning etiology).'}</p>`);
   }
   if (hypok !== null && hypok < 3.5) {
-    workupLines.push(`<p><strong>• Hypokalemia:</strong> ${formatWorkupPlain(kWorkup)}</p>`);
+    const kAssessed = Boolean(wt.k) || uK !== null;
+    workupLines.push(`<p><strong>• Hypokalemia:</strong> ${kAssessed ? formatWorkupPlain(kWorkup) : 'Complete Diagnostic Work-up tab (enter spot U_K/Cr, BP, acid-base, and U_Cl before assigning etiology).'}</p>`);
   } else if (hypok !== null && hypok >= 5.0) {
-    workupLines.push(`<p><strong>• Hyperkalemia:</strong> ${formatWorkupPlain(hyperKWorkup)}</p>`);
+    const hyperKAssessed = Boolean(wt.hyperk) || uK !== null;
+    workupLines.push(`<p><strong>• Hyperkalemia:</strong> ${hyperKAssessed ? formatWorkupPlain(hyperKWorkup) : 'Complete Diagnostic Work-up tab (rule out pseudohyperkalemia/shift, assess eGFR and spot U_K/Cr).'}</p>`);
   }
   // A metabolic disorder needs an abnormal HCO₃⁻ that is not opposed by the pH; pH alone cannot tell
   // metabolic from respiratory, so an abnormal pH without that gets an undifferentiated line instead.
@@ -812,12 +835,14 @@ export function computeElectrolyteView(f) {
       : acidoWorkup;
     workupLines.push(`<p><strong>• Metabolic Acidosis:</strong> ${formatWorkupPlain(printAcidoWorkup)}</p>`);
   } else if (metabolicAlkalosis) {
-    workupLines.push(`<p><strong>• Metabolic Alkalosis:</strong> ${formatWorkupPlain(alkaloWorkup)}</p>`);
+    const alkaloAssessed = Boolean(wt.alkalo) || uCl !== null;
+    workupLines.push(`<p><strong>• Metabolic Alkalosis:</strong> ${alkaloAssessed ? formatWorkupPlain(alkaloWorkup) : 'Complete Diagnostic Work-up tab (enter U_Cl and BP status before assigning etiology).'}</p>`);
   } else if (ph !== null && (ph < 7.35 || ph > 7.45)) {
     workupLines.push(`<p><strong>• Acid-Base Disorder (undifferentiated):</strong> pH ${ph}, pCO₂ ${pco2Entered === null ? '--' : pco2Entered} mmHg, HCO₃⁻ ${currHco3 === null ? '--' : currHco3} mEq/L — no metabolic component established from HCO₃⁻; assess a respiratory cause (pCO₂) before a metabolic workup.</p>`);
   }
   if (ica !== null || totCa !== null) {
-    workupLines.push(`<p><strong>• Calcium Disorder:</strong> ${formatWorkupPlain(caWorkup)}</p>`);
+    const caAssessed = Boolean(wt.ca);
+    workupLines.push(`<p><strong>• Calcium Disorder:</strong> ${caAssessed ? formatWorkupPlain(caWorkup) : 'Complete Diagnostic Work-up tab (confirm PTH status and CCCR before assigning etiology).'}</p>`);
   }
   const printWorkupHtml = workupLines.length > 0
     ? workupLines.join('')
@@ -866,14 +891,20 @@ export function buildElectrolyteHisNote(f, v) {
   );
 
   const measNaStr = String(f.na ?? '').trim();
-  if (measNaStr !== '' && parseFloat(measNaStr) < 135) {
+  const measNaNum = measNaStr !== '' ? parseFloat(measNaStr) : null;
+  if (measNaNum !== null && measNaNum < 135 && v.isPseudoHyponatremia) {
+    sections.push(`1. SODIUM (Hyperglycemic Osmotic Shift):
+     - Measured Na⁺: ${measNaStr} mEq/L (Glucose: ${glu} mg/dL) | Corrected Na⁺ (Hillier): ${v.corrNaHillier} mEq/L
+     - Hyperglycemia-related osmotic shift (not hypotonic hyponatremia); 3% NaCl contraindicated — treat hyperglycemia.`);
+  } else if (measNaNum !== null && measNaNum < 135) {
     const fluidText = NA_FLUID_LABELS[f['na-fluid-choice']] || f['na-fluid-choice'];
+    const odsCeilingText = measNaNum < 105 ? 'Max +4–6 mEq/L/24h (High ODS risk, Na⁺ < 105)' : 'Max +8 mEq/L/24h';
     sections.push(`1. SODIUM (Hyponatremia):
      - Measured Na⁺: ${measNaStr} mEq/L (Glucose: ${glu} mg/dL)
      - Corrected Na⁺ (Hillier): ${v.corrNaHillier} mEq/L
      - Emergency 3% NaCl Bolus: ${v.bolusText} over 10-20 min if herniation/seizures
-     - Slow Infusion Plan: ${fluidText} at ${v.adrogueRateText} (Max 8 mEq/L/24h)`);
-  } else if (measNaStr !== '' && parseFloat(measNaStr) > 145) {
+     - Slow Infusion Plan: ${fluidText} at ${v.adrogueRateText} (${odsCeilingText})`);
+  } else if (measNaNum !== null && measNaNum > 145) {
     sections.push(`1. SODIUM (Hypernatremia):
      - Serum Na⁺: ${measNaStr} mEq/L
      - Free Water Deficit (FWD): ${v.fwdLitersText}

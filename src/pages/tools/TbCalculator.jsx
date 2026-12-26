@@ -9,13 +9,13 @@ const html = (s) => ({ __html: s });
 // TB weight-based dosing (Thai CPG 2018/2022, WHO 2025/2026 MDR-TB), renal and hepatitis regimens (React state).
 export default function TbCalculator() {
   const [weight, setWeightRaw] = useState('55');
-  const [patientType, setPatientType] = useState('adult');
+  const [patientType, setPatientType] = useState('adult-standard');
   const [renal, setRenal] = useState('normal');
   const [liver, setLiverRaw] = useState('normal');
   const [special, setSpecial] = useState('none');
   const [hepKey, setHepKey] = useState('interim');
   const [mdrDrugs, setMdrDrugs] = useState([]);
-  const [toastOpen, setToastOpen] = useState(false);
+  const [toastMsg, setToastMsg] = useState('');
   const toastTimer = useRef(null);
 
   useEffect(() => () => { if (toastTimer.current) clearTimeout(toastTimer.current); }, []);
@@ -40,13 +40,22 @@ export default function TbCalculator() {
 
   const tb = computeTB({ weightRaw: weight, patientType, renal, liver, special, hepKey, mdrDrugs });
 
+  const showToast = (msg) => {
+    setToastMsg(msg);
+    if (toastTimer.current) clearTimeout(toastTimer.current);
+    toastTimer.current = setTimeout(() => setToastMsg(''), 2500);
+  };
+
   const copyPrescriptionNote = () => {
-    if (!navigator.clipboard || !navigator.clipboard.writeText) return;
+    if (!navigator.clipboard || !navigator.clipboard.writeText) {
+      showToast('คัดลอกไม่สำเร็จ กรุณาลองใหม่');
+      return;
+    }
     navigator.clipboard.writeText(tb.rxNote).then(() => {
-      setToastOpen(true);
-      if (toastTimer.current) clearTimeout(toastTimer.current);
-      toastTimer.current = setTimeout(() => setToastOpen(false), 2500);
-    }).catch(() => {});
+      showToast('คัดลอก Clinical Note เรียบร้อยแล้ว');
+    }).catch(() => {
+      showToast('คัดลอกไม่สำเร็จ กรุณาลองใหม่');
+    });
   };
   return (
     <PageShell
@@ -685,7 +694,7 @@ export default function TbCalculator() {
           </div>
         </div>
       </div>
-      <div id="toast" className="toast-notify" style={{ display: toastOpen ? 'block' : 'none' }}>คัดลอก Clinical Note เรียบร้อยแล้ว</div>
+      <div id="toast" className="toast-notify" role="status" aria-live="polite" style={{ display: toastMsg ? 'block' : 'none' }}>{toastMsg}</div>
       {' '}
       {' '}
     </PageShell>

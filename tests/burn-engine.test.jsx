@@ -369,8 +369,15 @@ describe('Burn Management Clinical Engine (shared/burn-engine.js)', () => {
             const win = loadBurnManagerDom();
             const doc = win.document;
 
-            // Default adult 70kg, unburned
+            // Starts blank: no age/weight/elapsed pre-filled
+            assert.equal(doc.getElementById('input-weight').value, '');
             assert.equal(doc.getElementById('val-resuscitative-tbsa').textContent, '0.0');
+            assert.equal(doc.getElementById('val-first8h-rate').textContent, '--');
+
+            // Enter adult 35y, 70kg, 1h post-burn
+            setValue(doc.getElementById('input-age'), '35');
+            setValue(doc.getElementById('input-weight'), '70');
+            setValue(doc.getElementById('input-elapsed'), '1');
             assert.equal(doc.getElementById('val-first8h-rate').textContent, '0 mL/hr');
 
             // Click chest_ant with active degree 2 (6.5% in adult)
@@ -396,6 +403,10 @@ describe('Burn Management Clinical Engine (shared/burn-engine.js)', () => {
             const win = loadBurnManagerDom();
             const doc = win.document;
 
+            setValue(doc.getElementById('input-age'), '35');
+            setValue(doc.getElementById('input-weight'), '70');
+            setValue(doc.getElementById('input-elapsed'), '1');
+
             const inputDirect = doc.getElementById('input-direct-tbsa');
             setValue(inputDirect, '25');
 
@@ -411,6 +422,9 @@ describe('Burn Management Clinical Engine (shared/burn-engine.js)', () => {
         it('1st Degree burn painting is tracked visually but excluded from resuscitative TBSA', () => {
             const win = loadBurnManagerDom();
             const doc = win.document;
+
+            setValue(doc.getElementById('input-age'), '35');
+            setValue(doc.getElementById('input-weight'), '70');
 
             // Select 1st degree button
             const deg1Btn = doc.querySelector('.degree-btn[data-degree="1"]');
@@ -476,6 +490,8 @@ describe('Burn Management Clinical Engine (shared/burn-engine.js)', () => {
         it('Toxicology renders Sodium Thiosulfate alternative and HBO criteria evaluation', () => {
             const win = loadBurnManagerDom();
             const doc = win.document;
+
+            setValue(doc.getElementById('input-weight'), '70');
 
             // 70kg adult cyanide dose
             assert.ok(doc.getElementById('val-cyanide-dose').textContent.includes('4.9 g IV'));
@@ -700,6 +716,9 @@ describe('Burn Management Clinical Engine (shared/burn-engine.js)', () => {
             const win = loadBurnManagerDom();
             const doc = win.document;
 
+            setValue(doc.getElementById('input-age'), '35');
+            setValue(doc.getElementById('input-weight'), '70');
+
             // Set elapsed hours to 0 to test exact 8-hour window
             const inputElapsed = doc.getElementById('input-elapsed');
             setValue(inputElapsed, '0');
@@ -747,6 +766,8 @@ describe('Burn Management Clinical Engine (shared/burn-engine.js)', () => {
         it('Selecting shock checkbox and clicking 15 mL/kg bolus button updates UI and calculated volume', () => {
             const win = loadBurnManagerDom();
             const doc = win.document;
+
+            setValue(doc.getElementById('input-weight'), '70');
 
             const chkHypo = doc.getElementById('check-hypotensive');
             check(chkHypo, true);
@@ -1055,6 +1076,44 @@ describe('Burn Management Clinical Engine (shared/burn-engine.js)', () => {
             capturedNote = capturedNote || win.copied; // the harness has a clipboard; the prompt is the fallback
             assert.ok(capturedNote.includes('Pediatric Maintenance Fluid: D5LR'), 'EMR note must include pediatric maintenance fluid order');
             assert.ok(capturedNote.includes('60 mL/hr'), '20 kg child maintenance rate is 60 mL/hr');
+        });
+
+        it('Starts as a blank form and #btn-reset-all clears all patient fields and checklists', () => {
+            const win = loadBurnManagerDom();
+            const doc = win.document;
+
+            for (const id of ['input-age', 'input-weight', 'input-elapsed', 'input-prehospital', 'input-measured-uo', 'input-current-rate', 'input-cohb', 'input-lactate']) {
+                assert.equal(doc.getElementById(id).value, '', `${id} must start blank`);
+            }
+            assert.equal(doc.getElementById('val-co-clearance-time').textContent, '--');
+            assert.equal(doc.getElementById('co-severity-badge').textContent, 'ยังไม่ได้ระบุ COHb');
+
+            setValue(doc.getElementById('input-age'), '40');
+            setValue(doc.getElementById('input-weight'), '75');
+            setValue(doc.getElementById('input-elapsed'), '2');
+            setValue(doc.getElementById('input-prehospital'), '500');
+            setValue(doc.getElementById('input-current-rate'), '300');
+            setValue(doc.getElementById('input-cohb'), '28');
+            setValue(doc.getElementById('input-lactate'), '11');
+            setValue(doc.getElementById('input-measured-uo'), '25');
+            check(doc.getElementById('check-hypotensive'), true);
+            check(doc.getElementById('chk-enclosed'), true);
+            svgClick(win, doc.getElementById('part-chest_ant'));
+
+            click(doc.getElementById('btn-reset-all'));
+
+            for (const id of ['input-age', 'input-weight', 'input-elapsed', 'input-prehospital', 'input-measured-uo', 'input-current-rate', 'input-cohb', 'input-lactate']) {
+                assert.equal(doc.getElementById(id).value, '', `${id} must be cleared by #btn-reset-all`);
+            }
+            assert.equal(doc.getElementById('check-hypotensive').checked, false);
+            assert.equal(doc.getElementById('chk-enclosed').checked, false);
+            assert.equal(doc.getElementById('val-resuscitative-tbsa').textContent, '0.0');
+            assert.equal(doc.getElementById('val-co-clearance-time').textContent, '--');
+            assert.equal(doc.getElementById('co-severity-badge').textContent, 'ยังไม่ได้ระบุ COHb');
+
+            // Explicit 0% COHb stays distinguishable from blank unmeasured state
+            setValue(doc.getElementById('input-cohb'), '0');
+            assert.equal(doc.getElementById('co-severity-badge').textContent, 'Normal (<10%)');
         });
     });
 });

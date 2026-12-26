@@ -6,7 +6,7 @@
 import { describe, test, afterAll } from 'vitest';
 import assert from 'node:assert/strict';
 import { act } from 'react';
-import { load, unload, $, text, set, click, submit } from './helpers/page.jsx';
+import { load, unload, $, text, set, click, submit, flush } from './helpers/page.jsx';
 
 afterAll(unload);
 
@@ -260,6 +260,46 @@ describe('rt-PA packet wording (rendered)', () => {
       });
     }
     assert.deepEqual(sections[0], sections[1]);
-    assert.deepEqual(sections[0].lists.map((l) => l.length), [7, 10, 19]);
+    assert.equal(sections[0].lists.map((l) => l.length).join(','), '7,10,19');
+  });
+  test('Blank NIHSS popup blocker announces fallback without alert()', async () => {
+    for (const page of PAGES) {
+      const w = await load(page);
+      set(w, 'hn', '1234567');
+      set(w, 'weight', '70');
+      const origOpen = w.open;
+      w.open = () => null;
+      try {
+        click($(w, 'print-nihss-blank-btn'));
+        assert.match(text(w, 'oab-status'), /บล็อกหน้าต่างป๊อปอัป/);
+      } finally {
+        w.open = origOpen;
+      }
+    }
+  });
+  test('correcting an invalid weight clears stale announcement from ActionBar', async () => {
+    for (const page of PAGES) {
+      const w = await load(page);
+      const live = () => w.document.querySelector('[aria-live="polite"].visually-hidden')?.textContent || '';
+      set(w, 'hn', '1234567');
+      set(w, 'weight', '5');
+      act(() => { w.document.getElementById('weight').dispatchEvent(new w.FocusEvent('focusout', { bubbles: true })); });
+      // Editing HN while weight is invalid must NOT cancel the pending weight error announcement.
+      set(w, 'hn', '1234568');
+      await flush(500);
+      assert.match(live(), /กรุณากรอกน้ำหนักให้ถูกต้อง/);
+      assert.equal(text(w, 'oab-status'), 'Enter HN and weight to print');
+      set(w, 'weight', '75');
+      assert.equal(live(), '');
+      assert.equal(text(w, 'oab-status'), '');
+    }
+  });
+  test('V2 rescue tips adapt wording when TNK is selected', async () => {
+    const w = await load('orders/rtpa-v2.html');
+    const pop = $(w, 'rescue-tips-pop');
+    assert.match(pop.textContent, /หยุดยา alteplase ที่ยังหยดอยู่ทันที/);
+    pickRegimen(w, 'tnk');
+    assert.match(pop.textContent, /ไม่มีขวดยาหยดต่อเนื่องให้หยุด/);
+    assert.match(pop.textContent, /งด ACE inhibitor \(หลังได้รับ Tenecteplase\)/);
   });
 });

@@ -183,8 +183,8 @@ const EMERGENCY_DRUG_DATA = [
     doseRange: { min: 0.01, max: 0.04, step: 0.01, default: 0.03 },
     defaultPreparationIndex: 0,
     preparations: [
-      { label: '40 units in NSS 100 mL', concentration: 0.4 },
-      { label: '20 units in NSS 100 mL', concentration: 0.2 }
+      { label: '40 units in NSS 100 mL (0.4 units/mL)', concentration: 0.4 },
+      { label: '20 units in NSS 100 mL (0.2 units/mL)', concentration: 0.2 }
     ],
     titrationGuide: 'Fixed dose ที่ 0.03 units/min (ไม่แนะนำให้ปรับขึ้นลง หรือ Titrate ตาม BP เพื่อลด Catecholamine exposure)',
     indications: [
@@ -339,7 +339,7 @@ const EMERGENCY_DRUG_DATA = [
       { label: '50 mg in D5W 250 mL (200 mcg/mL)', concentration: 200 }
     ],
     defaultPreparationIndex: 0,
-    doseRange: { min: 0.25, max: 10, step: 0.1, default: 0.25 },
+    doseRange: { min: 0.25, max: 10, step: 0.05, default: 0.25 },
     titrationGuide: 'เริ่มต้น 0.25 - 0.5 mcg/kg/min ปรับขึ้นทีละขั้นทุกๆ 3-5 นาที ตามเป้าหมายระดับความดันโลหิต',
     indications: [
       {
@@ -369,8 +369,8 @@ const EMERGENCY_DRUG_DATA = [
     doseRange: { min: 0.5, max: 1, step: 0.5, default: 1 },
     defaultPreparationIndex: 0,
     preparations: [
-      { label: '900 mg in D5W 500 mL', concentration: 1.8 },
-      { label: '450 mg in D5W 250 mL', concentration: 1.8 }
+      { label: '900 mg in D5W 500 mL (1.8 mg/mL)', concentration: 1.8 },
+      { label: '450 mg in D5W 250 mL (1.8 mg/mL)', concentration: 1.8 }
     ],
     titrationGuide: 'ให้ 1 mg/min นาน 6 ชั่วโมง จากนั้นลดเหลือ 0.5 mg/min นาน 18 ชั่วโมง (Max 2.2 g / 24h)',
     indications: [
@@ -396,7 +396,7 @@ const EMERGENCY_DRUG_DATA = [
     doseUnit: 'mg/min',
     doseRange: { min: 1, max: 4, step: 0.5, default: 2 },
     defaultPreparationIndex: 0,
-    preparations: [ { label: '2 g in D5W/NSS 500 mL', concentration: 4 } ],
+    preparations: [ { label: '2 g in D5W/NSS 500 mL (4 mg/mL)', concentration: 4 } ],
     titrationGuide: 'ปรับ 1-4 mg/min ประเมินระดับความรู้สึกตัวและระวัง toxicity',
     indications: [
       {
@@ -535,7 +535,8 @@ const EMERGENCY_DRUG_DATA = [
     ],
     safetyWarnings: [
       'ห้ามใช้ในผู้ที่มีภาวะเกล็ดเลือดต่ำรุนแรง (Severe thrombocytopenia) หรือมีภาวะเลือดออกแอคทีฟ',
-      'ติดตามระดับเกล็ดเลือด (Platelet count) ทุก 2 วันเพื่อเฝ้าระวังภาวะ HIT (Heparin Induced Thrombocytopenia)'
+      'ติดตามระดับเกล็ดเลือด (Platelet count) ทุก 2 วันเพื่อเฝ้าระวังภาวะ HIT (Heparin Induced Thrombocytopenia)',
+      'เพดาน ACS (Max 1,000 units/hr) ไม่ได้จำกัดอัตโนมัติในเครื่องคิดเลขนี้ (เนื่องจาก PE/DVT ใช้ 18 units/kg/hr) — กรณี ACS ให้ตรวจสอบไม่เกิน 1,000 units/hr ด้วยตนเอง'
     ],
     guidelineSource: 'Chest Antithrombotic Guidelines 10th Ed / 2023 ESC ACS',
     citation: 'Chest. 2016;149(2):315-352; Eur Heart J. 2023;44:3720-3826',

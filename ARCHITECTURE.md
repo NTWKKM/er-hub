@@ -29,9 +29,9 @@ The standing orders, each a React page (V1 and V2 of antivenom, NSTEMI and rt-PA
 
 | File | Clinical role |
 | --- | --- |
-| `rtpa/RtpaV1.jsx`, `RtpaV2.jsx` (`/orders/rtpa`, `-v2`) | rt-PA Stroke FAST TRACK — thrombolytic dosing for acute ischemic stroke |
+| `rtpa/RtpaV1.jsx`, `RtpaV2.jsx`, `RtpaPages2to4.jsx` (`/orders/rtpa`, `-v2`) | rt-PA Stroke FAST TRACK — thrombolytic dosing for acute ischemic stroke (shared Pages 2–4 packet) |
 | `Stemi.jsx` (`/orders/stemi`) | STEMI Standing Order — TNK/ASA/clopidogrel, age-75 boundary |
-| `nstemi/NstemiV1.jsx`, `NstemiV2.jsx` (`/orders/nstemi`, `-v2`) | NSTEMI + GRACE Score + anticoagulant dosing (CKD-EPI 2021 eGFR) |
+| `nstemi/NstemiV1.jsx`, `NstemiV2.jsx`, `NstemiOrder.jsx` (`/orders/nstemi`, `-v2`) | NSTEMI + GRACE Score + anticoagulant dosing (unrounded CKD-EPI 2021 eGFR boundaries) |
 | `Pe.jsx` (`/orders/pe`) | Massive PE Fibrinolysis — SK contraindication hard-stop |
 | `Heparin.jsx` (`/orders/heparin`) | Heparin Protocol + aPTT Titration |
 | `antivenom/AntivenomOrder.jsx` (`/orders/antivenom`, `-v2`) | Antivenom Standing Order — hematotoxin/neurotoxin snake categories |
@@ -100,10 +100,10 @@ interactive dose slider and number input coupling, real-time calculation,
 safety color categories, generalized dual units display,
 dynamic radio button choices for medication formulas (vertical 1-per-line layout),
 clinical-indication-based guide rendering with per-drug max dose display,
-inline plain text concentration display, sessionStorage weight persistence.
+inline plain text concentration display, blank initial weight (no cross-patient sessionStorage persistence).
 All input fields in English.
 ISMP Tall-man lettering displayed for all drug names (e.g. DOBUTamine, NORePINEPHrine).
-"Verify Before Print" confirmation card shows drug/weight/dose/rate/concentration/safety status.
+"Double-Check Summary" screen card shows drug/weight/dose/rate/concentration/safety status.
 
 ### RSI Checklist (`src/pages/tools/RsiChecklist.jsx`)
 

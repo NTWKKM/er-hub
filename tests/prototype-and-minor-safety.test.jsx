@@ -156,6 +156,7 @@ describe('Tools', () => {
     });
     test('Burn: cyanide needs lactate 10, and unmeasured urine gives no advice', async () => {
         const w = await load('tools/burn-manager.html');
+        set(w, 'input-weight', 70);
         click($(w, 'chk-enclosed'));
         set(w, 'input-cohb', 0);
         set(w, 'input-lactate', 9.5);

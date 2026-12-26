@@ -154,8 +154,8 @@ const STROKE_ENGINE = {
             : band.mg * 100;
         const totalDose = doseHundredths / 100;
         const volumeMl = doseHundredths / 500; // 5 mg/mL; exact, so dose and volume name one amount
-        // The cap badge compares plain 0.25 mg/kg (0.1 mg precision) with the ceiling.
-        const uncappedTenths = Math.round(weightCents * 25 / 1000);
+        // Exact hundredths comparison (0.25 mg/kg > 25 mg -> weightCents * 25 > 250000), matching Alteplase cap semantics.
+        const isCapped = weightCents * 25 > 250000;
         const fmt = (n) => (Number.isInteger(n * 10) ? n.toFixed(1) : n.toFixed(2));
         return {
             weight,
@@ -164,7 +164,7 @@ const STROKE_ENGINE = {
             bandLabel: weight < TNK_PER_KG_BELOW ? '1-kg band' : band.label,
             maxCap: 25,
             concentration: 5,
-            isCapped: uncappedTenths > 250,
+            isCapped,
             ...this.weightFlags(weight),
             formatted: {
                 weight: weight.toFixed(2),

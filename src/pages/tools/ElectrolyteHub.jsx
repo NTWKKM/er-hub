@@ -39,7 +39,12 @@ export default function ElectrolyteHub() {
 
   const setField = (id, val) => {
     const key = fieldKey(id);
-    setFields((prev) => ({ ...prev, [key]: val }));
+    const wizardMatch = key.match(/^w-(na|hyperna|k|hyperk|acido|alkalo|ca)-/);
+    setFields((prev) => ({
+      ...prev,
+      [key]: val,
+      ...(wizardMatch ? { wizardTouched: { ...(prev.wizardTouched || {}), [wizardMatch[1]]: true } } : {}),
+    }));
   };
 
   const switchTab = (target) => {
@@ -279,12 +284,12 @@ export default function ElectrolyteHub() {
                 </div>
               </div>
               {/* 3. Osmolality & Urinalysis Profile */}
-              <div className="flowsheet-panel flowsheet-panel-emerald">
-                <div className="flowsheet-panel-title">
+              <details className="flowsheet-panel flowsheet-panel-emerald">
+                <summary className="flowsheet-panel-title" style={{ cursor: "pointer", listStyle: "none" }}>
                   <span style={{ color: "var(--signal-emerald)" }}>3. Osmolality & Urine</span>
                   {' '}
-                  <span className="panel-tag">Excretion</span>
-                </div>
+                  <span className="panel-tag">Excretion ▾</span>
+                </summary>
                 <div className="flowsheet-fields-grid">
                   <div className="fs-field">
                     <label htmlFor="fs-osm">Serum Osm</label>
@@ -332,7 +337,7 @@ export default function ElectrolyteHub() {
                     <input type="number" id="fs-u-urate" className={clsWithLab("fs-input", "fs-u-urate")} value={fields[fieldKey("fs-u-urate")] ?? ""} onChange={(e) => setField("fs-u-urate", e.target.value)} />
                   </div>
                 </div>
-              </div>
+              </details>
             </div>
           </div>
         </div>

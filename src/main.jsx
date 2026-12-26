@@ -10,6 +10,7 @@ import './styles/app.css';
 (function legacyPortalRedirect() {
   const slug = resolveLegacyOrderSlug(window.location.search, window.location.hash);
   if (slug) window.history.replaceState(null, '', window.location.pathname + '#/orders/' + slug);
+  else if (window.location.search) window.history.replaceState(null, '', window.location.pathname + window.location.hash);
 })();
 
 cleanupLegacyCaches().catch(() => {});

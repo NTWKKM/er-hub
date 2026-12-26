@@ -87,8 +87,7 @@
     flex-shrink: 0;
 }
 
-.btn-calculate:disabled,
-.sticky-print-bar .btn-print-order:disabled {
+.btn-calculate:disabled {
     background-color: var(--color-muted) !important;
     opacity: 0.55;
     cursor: not-allowed;
@@ -166,8 +165,7 @@
 }
 
 @media screen {
-    .results-container.is-preview-collapsed #print-area,
-    .results-container.is-preview-collapsed .sticky-print-bar {
+    .results-container.is-preview-collapsed #print-area {
         display: none;
     }
     .results-container.is-preview-collapsed .preview-toggle-row {
@@ -180,35 +178,6 @@
     .preview-toggle-btn {
         transition: none !important;
     }
-}
-
-/* ── Sticky bottom Print Order bar (visible while the preview is open) ── */
-.sticky-print-bar {
-    position: fixed;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    z-index: 1000;
-    background-color: color-mix(in oklch, var(--color-surface) 96%, transparent);
-    border-top: 1px solid var(--color-rule);
-    box-shadow: var(--shadow-pop);
-    padding: var(--space-xs) max(var(--space-md), env(safe-area-inset-right, 0px)) max(var(--space-xs), env(safe-area-inset-bottom, 0px)) max(var(--space-md), env(safe-area-inset-left, 0px));
-}
-
-.sticky-print-inner {
-    max-width: 900px;
-    margin: 0 auto;
-}
-
-.sticky-print-bar .btn-print-order {
-    margin: 0;
-    gap: var(--space-xs);
-    background-color: var(--stroke-primary);
-    border-radius: var(--radius-input);
-}
-
-.sticky-print-bar .btn-print-order:hover:not(:disabled) {
-    background-color: var(--color-accent-mid);
 }
 
 /* ── Print guard warnings (print only) ── */
@@ -391,7 +360,6 @@
 
 @media print {
     .preview-toggle-row,
-    .sticky-print-bar,
     .action-button-row {
         display: none !important;
     }

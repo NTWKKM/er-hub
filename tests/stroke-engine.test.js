@@ -174,19 +174,19 @@ describe('rt-PA Stroke Dosing Engine', () => {
         assert.equal(tnk100.totalDose, 25);
         assert.equal(tnk100.isCapped, false);
 
-        // 100.01 kg: 0.25 mg/kg rounds to 25.0 mg, not reduced by cap
+        // 100.01 kg: 100.01 * 0.25 = 25.0025 > 25 mg -> capped (consistent with Alteplase hundredths precision)
         const tnk100_01 = STROKE_ENGINE.calcTnkStrokeDose(100.01);
         assert.ok(tnk100_01);
         assert.equal(tnk100_01.totalDose, 25);
-        assert.equal(tnk100_01.isCapped, false);
+        assert.equal(tnk100_01.isCapped, true);
 
-        // 100.1 kg: 100.1 * 0.25 = 25.025 -> 25.0 mg (rounded to 1 decimal, not reduced by cap)
+        // 100.1 kg: 100.1 * 0.25 = 25.025 > 25 mg -> capped
         const tnk100_1 = STROKE_ENGINE.calcTnkStrokeDose(100.1);
         assert.ok(tnk100_1);
         assert.equal(tnk100_1.totalDose, 25);
-        assert.equal(tnk100_1.isCapped, false);
+        assert.equal(tnk100_1.isCapped, true);
 
-        // 100.2 kg: 100.2 * 0.25 = 25.05 -> 25.1 mg (> 25 mg, capped to 25.0 mg)
+        // 100.2 kg: 100.2 * 0.25 = 25.05 > 25 mg -> capped
         const tnk100_2 = STROKE_ENGINE.calcTnkStrokeDose(100.2);
         assert.ok(tnk100_2);
         assert.equal(tnk100_2.totalDose, 25);
@@ -316,6 +316,8 @@ describe('rt-PA Stroke Dosing Engine', () => {
         assert.equal(STROKE_ENGINE.calcRtpaDose(150, 0.9).isHighAdultWeight, false);
         assert.equal(STROKE_ENGINE.calcRtpaDose(150.01, 0.9).isHighAdultWeight, true);
         assert.equal(STROKE_ENGINE.calcTnkStrokeDose(9), null);
+        assert.equal(STROKE_ENGINE.calcTnkStrokeDose(100).isCapped, false, '100.00 kg x 0.25 = 25.00 mg exactly is not capped');
+        assert.equal(STROKE_ENGINE.calcTnkStrokeDose(100.01).isCapped, true, '100.01 kg exceeds 25 mg ceiling consistently with Alteplase');
         assert.equal(STROKE_ENGINE.calcTnkStrokeDose(160).isHighAdultWeight, true);
         assert.equal(STROKE_ENGINE.calcRtpaDose(55.548, 0.9).formatted.weight, '55.55');
     });

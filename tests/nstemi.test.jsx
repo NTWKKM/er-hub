@@ -133,6 +133,17 @@ describe('NSTEMI V1 and V2 together', () => {
     click($(w, 'oab-clear'));
     assert.equal(w.document.querySelectorAll('.inline-error-msg, .field-error').length, 0);
   });
+  test('V2 validates weight, hr, sbp live and #grace-creatinine allows up to 20', async () => {
+    const w = await load('orders/nstemi-v2.html');
+    assert.equal($(w, 'grace-creatinine').getAttribute('max'), '20');
+    set(w, 'weight', 5);
+    set(w, 'hr', 5);
+    set(w, 'sbp', 10);
+    assert.equal(w.document.querySelectorAll('.inline-error-msg').length, 3);
+    set(w, 'hr', '');
+    set(w, 'sbp', '');
+    assert.equal(w.document.querySelectorAll('.inline-error-msg').length, 1);
+  });
   test('Blank NSTEMI V2 leaves Killip unfilled', async () => {
     const w = await load('orders/nstemi-v2.html');
     click($(w, 'print-blank-btn'));

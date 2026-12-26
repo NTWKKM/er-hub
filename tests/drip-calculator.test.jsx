@@ -7,6 +7,16 @@ import { load, unload, $, text, set } from './helpers/page.jsx';
 afterAll(unload);
 
 describe('Drip calculator', () => {
+  test('starts with blank weight, no result, no error until touched, and never writes er-hub-weight', async () => {
+    const w = await load('tools/drip-calculator.html');
+    assert.equal($(w, 'weight-input').value, '');
+    assert.ok($(w, 'result-container').classList.contains('hidden'));
+    assert.equal($(w, 'weight-error').hidden, true);
+    assert.equal(w.sessionStorage.getItem('er-hub-weight'), null);
+    act(() => { $(w, 'weight-input').dispatchEvent(new w.FocusEvent('focusout', { bubbles: true })); });
+    assert.equal($(w, 'weight-error').hidden, false);
+  });
+
   test('a weight outside 30-250 kg gives no result instead of another weight', async () => {
     const w = await load('tools/drip-calculator.html');
     for (const bad of ['20', '300', '']) {
@@ -20,6 +30,7 @@ describe('Drip calculator', () => {
     assert.equal(text(w, 'res-weight'), '60');
     assert.ok(!$(w, 'result-container').classList.contains('hidden'));
     assert.equal($(w, 'weight-error').hidden, true);
+    assert.equal(w.sessionStorage.getItem('er-hub-weight'), null);
   });
 
   test('a drug not dosed by weight still calculates, without naming a weight', async () => {
@@ -40,14 +51,39 @@ describe('Drip calculator', () => {
     assert.ok($(w, 'dose-input').disabled);
   });
 
-  test('norepinephrine 0.1 mcg/kg/min at 50 kg, drop factor and the remembered weight', async () => {
+  test('norepinephrine 0.1 mcg/kg/min at 50 kg, drop factor, and no sessionStorage persistence', async () => {
     const w = await load('tools/drip-calculator.html');
+    set(w, 'weight-input', 50);
     assert.equal(text(w, 'res-target'), '0.1 mcg/kg/min');
     const rate = text(w, 'res-rate');
     assert.match(text(w, 'verify-rate'), new RegExp(`^${rate} mL/hr .* @ 60 gtt/mL`));
     act(() => { $(w, 'factor-btn-20').click(); });
     assert.match(text(w, 'verify-rate'), /@ 20 gtt\/mL/);
     set(w, 'weight-input', 72);
-    assert.equal(w.sessionStorage.getItem('er-hub-weight'), '72');
+    assert.equal(w.sessionStorage.getItem('er-hub-weight'), null);
+  });
+
+  test('fentanyl at 100 kg caps at 500 mcg/hr, updates badge/note, and clamps input on blur', async () => {
+    const w = await load('tools/drip-calculator.html');
+    set(w, 'drug-select', 'fentanyl');
+    set(w, 'weight-input', 100);
+    set(w, 'dose-input', 10);
+    assert.equal(text(w, 'res-target'), '5 mcg/kg/hr');
+    assert.equal(text(w, 'res-rate'), '100.0');
+    assert.match(text(w, 'near-max-badge'), /Capped at absolute max/);
+    assert.match(text(w, 'dose-ceiling-note'), /คำนวณจริงที่ 5 mcg\/kg\/hr ตามเพดาน 500 mcg\/hr/);
+    act(() => { $(w, 'dose-input').dispatchEvent(new w.FocusEvent('focusout', { bubbles: true })); });
+    assert.equal($(w, 'dose-input').value, '5');
+  });
+
+  test('nitroprusside step reaches max 10 cleanly and single-prep drugs render plain text (no radio)', async () => {
+    const w = await load('tools/drip-calculator.html');
+    set(w, 'drug-select', 'nitroprusside');
+    set(w, 'weight-input', 60);
+    assert.equal($(w, 'dose-input').step, '0.05');
+    set(w, 'dose-input', 10);
+    assert.equal($(w, 'dose-input').checkValidity(), true);
+    assert.equal($(w, 'prep-radio-container').querySelectorAll('input[type="radio"]').length, 0);
+    assert.match(text(w, 'prep-radio-container'), /50 mg in D5W 250 mL/);
   });
 });

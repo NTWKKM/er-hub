@@ -206,6 +206,33 @@ describe('Clinical Score Hub (tools/score-hub.html)', () => {
         assert.ok($(w, 'panel-pe').classList.contains('active'), 'PE panel should be active');
         assert.equal($(w, 'pe-sub-wells').style.display, 'block');
     });
+
+    test('13. Phase 2 audit fixes: CIWA-Ar drawer threshold, Reset buttons, aria-pressed, PERC cue, GRACE range guard', async () => {
+        const w = await load('tools/score-hub.html');
+        assert.ok(w.document.documentElement.innerHTML.includes('Mild ≤9, Moderate 10-19, Severe ≥20'));
+        assert.ok(w.document.documentElement.innerHTML.includes('ปลอดภัย / ไม่มีปัจจัยเสี่ยง'));
+
+        // aria-pressed synced on choice buttons
+        choose(w, 'aws-nausea', '7');
+        const btn7 = w.document.querySelector('button[data-field="aws-nausea"][data-val="7"]');
+        assert.equal(btn7.getAttribute('aria-pressed'), 'true');
+        assert.equal(text(w, 'aws-score-display'), '7 / 67');
+
+        // Reset AWS restores 0 / 67
+        click($(w, 'reset-aws'));
+        assert.equal(text(w, 'aws-score-display'), '0 / 67');
+        assert.equal(btn7.getAttribute('aria-pressed'), 'false');
+
+        // GRACE out-of-range guard
+        set(w, 'grace-age', '5');
+        set(w, 'grace-hr', '80');
+        set(w, 'grace-sbp', '120');
+        set(w, 'grace-cr', '1.0');
+        assert.equal(text(w, 'grace-score-val'), '--');
+        assert.ok(text(w, 'grace-risk-badge').includes('Out of Range'));
+        click($(w, 'reset-grace'));
+        assert.equal($(w, 'grace-age').value, '');
+    });
 });
 
 afterAll(unload);

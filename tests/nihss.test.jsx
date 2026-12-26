@@ -70,4 +70,14 @@ describe('NIHSS V1', () => {
     assert.equal(reasons.length, 3);
     reasons.forEach((r) => assert.equal(r.maxLength, 60));
   });
+  test('decimal entries truncate on blur so displayed score matches total', async () => {
+    const w = await load('tools/nihss.html');
+    for (const [key, raw, expected] of [['1a-1', '1.5', '1'], ['1b-1', '0.9', '0'], ['1c-1', '.5', '0']]) {
+      const c = cellOf(w, key);
+      setValue(c, raw);
+      act(() => { c.dispatchEvent(new w.FocusEvent('focusout', { bubbles: true })); });
+      assert.equal(c.value, expected, `${key} with ${raw}`);
+    }
+    assert.equal(text(w, 'total-1'), '1');
+  });
 });

@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { PageShell } from '../../components/PageShell.jsx';
 import { TOOL_SCREEN_SHEETS } from './sheets.js';
 import {
-  MNRH_SEVERE_PE_SO as so, ALTERNATIVE_ANTICONVULSANTS, checkMgSO4Toxicity, CALCIUM_ANTIDOTES, calcMgSO4RecurrentBolus,
+  MNRH_SEVERE_PE_SO as so, ALTERNATIVE_ANTICONVULSANTS, CALCIUM_ANTIDOTES, calcMgSO4RecurrentBolus,
   BP_SECOND_LINE, BP_PROTOCOLS, DIAGNOSTIC_CRITERIA as dx, SERUM_MG_LEVELS, calcMgSO4IM, calcMgSO4Loading,
   calcMgSO4MaintenanceIV, TEXTBOOK_VARIATIONS,
 } from '../../engines/ob-engine.js';
@@ -21,7 +21,7 @@ const L = so.loading;
 const M = so.maintenance;
 const cg = CALCIUM_ANTIDOTES.calciumGluconate;
 const cc = CALCIUM_ANTIDOTES.calciumChloride;
-const tox = checkMgSO4Toxicity({});
+const SERUM_MG_NOTE = 'Notify ถ้า serum Mg < 4.8 หรือ > 8.4 mg/dL (ตรวจ q 4 h); RTCOG therapeutic 5–9 mg/dL (4–7 mEq/L)';
 const rec = calcMgSO4RecurrentBolus();
 const im = calcMgSO4IM();
 const ld = calcMgSO4Loading();
@@ -151,7 +151,7 @@ export default function Mgso4Calculator() {
                   {' '}
                   <input type="number" id="ob-weight" min="30" max="200" step="0.5" inputMode="decimal" placeholder="เช่น 65" value={weight} onChange={(e) => setWeight(e.target.value)} />
                   {' '}
-                  <span className="field-hint" id="uo-threshold" aria-live="polite">{uo ? <>Notify ถ้า urine &lt; <span className="uo-out">{uo.perHour} mL/h</span> (&lt; <span className="uo-out">{uo.per4h} mL</span> ต่อ 4 ชม.)</> : 'ใส่น้ำหนักเพื่อคำนวณ 0.5 mL/kg/h'}</span>
+                  <span className="field-hint" id="uo-threshold" aria-live="polite">{uo ? <>Notify แพทย์ ถ้า urine &lt; <span className="uo-out">{uo.perHour} mL/h</span> (&lt; <span className="uo-out">{uo.per4h} mL</span> ต่อ 4 ชม.)</> : 'ใส่น้ำหนักเพื่อคำนวณเกณฑ์ Notify แพทย์ (0.5 mL/kg/h)'}</span>
                 </div>
                 <div className="table-wrap">
                   <table className="data">
@@ -162,10 +162,10 @@ export default function Mgso4Calculator() {
                         <th scope="col">Notify ถ้า</th>
                       </tr>
                     </thead>
-                    <tbody id="monitor-body">{so.monitoring.map((m) => <Row key={m.what} cells={[m.what, { text: m.every, num: true }, m.notify]} />)}</tbody>
+                    <tbody id="monitor-body">{so.monitoring.map((m) => <Row key={m.what} cells={[m.what, { text: m.every, num: true }, m.what === 'Urine output' ? `Notify แพทย์ (${m.notify})` : m.notify]} />)}</tbody>
                   </table>
                 </div>
-                <div className="callout is-warn" id="antidote-banner-body" style={{ marginTop: "var(--space-md)" }}><><p className="callout-title">Mg toxicity: หยุด MgSO4</p><p>DTR หาย, RR &lt; 14/min หรือ urine &lt; 25 mL/h: ให้ <strong>{cg.name} {cg.dose}</strong></p><p className="muted">{tox.serumMgNote}</p></></div>
+                <div className="callout is-warn" id="antidote-banner-body" style={{ marginTop: "var(--space-md)" }}><><p className="callout-title">สงสัยพิษ MgSO4 — หยุดยา / พิจารณา Antidote</p><p>DTR หาย, RR &lt; 14/min หรือ urine &lt; 25 mL/h (เกณฑ์หยุดยา/พิจารณา Antidote — แยกจากเกณฑ์ Notify แพทย์ &lt; 0.5 mL/kg/h): ให้ <strong>{cg.name} {cg.dose}</strong></p><p className="muted">{SERUM_MG_NOTE}</p></></div>
               </section>
             </div>
             {/* BP control */}
