@@ -226,13 +226,33 @@ export default function DripCalculator() {
                           {' '}
                           <span className="unit-label-small">kg</span>
                         </div>
-                        <input type="range" id="weight" min="30" max="250" step="0.1" aria-label="Weight adjustment slider" disabled={drug ? !drug.isWeightBased : false} style={{ width: '100%', cursor: 'pointer', marginTop: '8px', opacity: drug && !drug.isWeightBased ? 0.4 : 1 }} value={sliderWeight} onChange={(e) => setWeight(e.target.value)} aria-valuenow={r ? sliderWeight : undefined} aria-valuetext={r ? `${sliderWeight} kg` : undefined} />
+                        <input type="range" id="weight" min="30" max="250" step="0.1" aria-label="Weight adjustment slider" disabled={drug ? !drug.isWeightBased : false} style={{ width: '100%', cursor: 'pointer', marginTop: '8px', opacity: (drug && !drug.isWeightBased) || weight === '' ? 0.4 : 1 }} value={sliderWeight} onChange={(e) => setWeight(e.target.value)} aria-valuenow={r ? sliderWeight : undefined} aria-valuetext={r ? `${sliderWeight} kg` : undefined} />
+                        <div className="weight-preset-row no-print" role="group" aria-label="Quick weight presets">
+                          {[50, 60, 70, 80].map((w) => (
+                            <button
+                              key={w}
+                              type="button"
+                              id={`weight-preset-${w}`}
+                              className={'weight-preset-pill' + (parseFloat(weight) === w ? ' active' : '')}
+                              disabled={drug ? !drug.isWeightBased : false}
+                              onClick={() => setWeight(String(w))}
+                            >
+                              {w} kg
+                            </button>
+                          ))}
+                        </div>
                         <div id="weight-error" role="alert" style={{ color: "var(--clin-danger)", fontSize: "var(--dr-fs-13, 13px)", fontWeight: "bold", marginTop: "4px" }} hidden={!(weightBlocked && (weight !== '' || weightTouched))}>น้ำหนักต้องอยู่ระหว่าง 30–250 kg</div>
                       </div>
                     </div>
                   </div>
                 </div>
               </form>
+              {/* Calm empty-state prompt when weight-based drug awaits weight */}
+              {drug && drug.isWeightBased && weight === '' && !weightTouched && (
+                <div id="drip-empty-prompt" className="drip-empty-prompt no-print" role="status">
+                  ใส่น้ำหนักผู้ป่วย (30–250 kg) หรือแตะน้ำหนักด่วนด้านบน เพื่อแสดงอัตรา Infusion Pump (mL/hr)
+                </div>
+              )}
               {/* Calculation Result */}
               <div id="result-container" className={r ? undefined : 'hidden'}>
                 <div className={'result-box' + (r ? ' ' + r.safety.cls : '')}>
@@ -300,15 +320,18 @@ export default function DripCalculator() {
                   <ul id="warning-list" style={{ margin: "6px 0 0 0", paddingLeft: "20px" }}>{drug && r ? drug.safetyWarnings.map((w) => <li key={w}>{w}</li>) : null}</ul>
                 </div>
                 {/* Guideline Reference Box */}
-                <div id="reference-box" style={{ marginTop: '10px', padding: '10px 14px', background: 'var(--color-paper)', border: '1px solid var(--color-rule)', borderRadius: '6px', fontSize: '12px', color: 'var(--color-muted)', display: r && !drug.guidelineSource ? 'none' : 'block' }}>
-                  <strong>แหล่งอ้างอิงและแนวทางเวชปฏิบัติ (Guideline Reference):</strong>
-                  <br />
-                  <span id="ref-source" style={{ fontWeight: "600", color: "var(--color-ink)" }}>{r && drug.guidelineSource ? drug.guidelineSource : '--'}</span>
-                  <br />
-                  <span style={{ fontSize: "var(--dr-fs-11, 11px)", color: "var(--color-muted)" }}>
-                    Citation:{' '}
-                    <span id="ref-citation">{r && drug.guidelineSource ? (drug.citation || '--') : '--'}</span>
-                  </span>
+                <div id="reference-box" className="drip-ref-box" style={{ display: r && !drug.guidelineSource ? 'none' : 'block' }}>
+                  <details className="drip-ref-details">
+                    <summary className="drip-ref-summary">แหล่งอ้างอิงและแนวทางเวชปฏิบัติ (Guideline Reference)</summary>
+                    <div className="drip-ref-body">
+                      <span id="ref-source" className="drip-ref-source">{r && drug.guidelineSource ? drug.guidelineSource : '--'}</span>
+                      <br />
+                      <span className="drip-ref-citation">
+                        Citation:{' '}
+                        <span id="ref-citation">{r && drug.guidelineSource ? (drug.citation || '--') : '--'}</span>
+                      </span>
+                    </div>
+                  </details>
                 </div>
                 {/* Double-Check Summary Card */}
                 <div id="verify-card" className="no-print" style={{ background: "var(--color-paper-2)", border: "2px solid var(--color-accent-mid)", borderRadius: "8px", padding: "15px", marginTop: "15px" }}>

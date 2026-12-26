@@ -161,6 +161,18 @@ describe('Home Medication behavior', () => {
     assert.equal(alerted, false);
     assert.equal($(w, 'copy-btn').textContent, 'คัดลอกไม่สำเร็จ');
   });
+
+  test('Phase 3 UI/UX: category jump pills, live selected counter, and category IDs', async () => {
+    const w = await load('tools/Urgent-Clinic-Home-Medication.html');
+    assert.ok(w.document.querySelector('.hm-jump-bar.no-print'));
+    ['hm-cat-bite', 'hm-cat-wound', 'hm-cat-pain', 'hm-cat-other', 'hm-cat-imm'].forEach((id) => {
+      assert.ok($(w, id), `row #${id} should exist`);
+    });
+    assert.match($(w, 'hm-selected-count').textContent, /เลือกแล้ว 0 รายการ/);
+    click($(w, 'home-med-amox-500'));
+    click($(w, 'home-med-erig'));
+    assert.match($(w, 'hm-selected-count').textContent, /เลือกแล้ว 2 รายการ/);
+  });
 });
 
 test('print hides .no-print blocks, so the guideline drawer never spills onto a second page', async () => {

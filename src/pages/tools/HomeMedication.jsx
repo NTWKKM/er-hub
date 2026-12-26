@@ -83,6 +83,27 @@ export default function HomeMedication() {
     setFields({});
     removeDraft();
   };
+
+  const MED_CHECK_IDS = [
+    'home-med-amox-500', 'home-med-coamox-1g', 'home-med-doxy-100', 'home-med-cipro-500', 'home-med-clinda-300',
+    'home-med-amox-syr', 'home-med-coamox-syr', 'home-med-cotri-susp', 'home-med-metro-susp',
+    'home-med-diclox-500', 'home-med-cepha-250', 'home-med-clinda-300-wound',
+    'home-med-diclox-syr', 'home-med-cepha-syr', 'home-med-diclox-250-cap', 'home-med-eryth-syr',
+    'home-med-para-500-1tab', 'home-med-para-500-2tab', 'home-med-para-other',
+    'home-med-ibu-200', 'home-med-naprox-250', 'home-med-vine', 'home-med-tramadol-50',
+    'home-med-para-syr', 'home-med-para-325', 'home-med-ibu-syr', 'home-med-ibu-200-child',
+    'home-med-plygesal', 'home-med-aloe', 'home-med-other-drug',
+    'home-med-dt-1dose', 'home-med-dt-course', 'home-med-erig', 'home-med-hrig',
+    'home-med-rabies-booster-1dose', 'home-med-rabies-booster-2dose', 'home-med-rabies-course-id', 'home-med-rabies-course-im',
+  ];
+  const checkedMedCount = blank ? 0 : MED_CHECK_IDS.filter((id) => Boolean(fields[id])).length;
+
+  const jumpToCat = (id) => {
+    const el = document.getElementById(id);
+    if (el && typeof el.scrollIntoView === 'function') {
+      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  };
   return (
     <PageShell
       title="Urgent Clinic Home Medication — ED MNRH"
@@ -154,6 +175,13 @@ export default function HomeMedication() {
                 </div>
               </div>
             </div>
+            <div className="hm-jump-bar no-print" role="navigation" aria-label="ข้ามไปยังหมวดยา">
+              <button type="button" className="hm-jump-pill" onClick={() => jumpToCat('hm-cat-bite')}>สัตว์/คนกัด</button>
+              <button type="button" className="hm-jump-pill" onClick={() => jumpToCat('hm-cat-wound')}>บาดแผล/แผลสด</button>
+              <button type="button" className="hm-jump-pill" onClick={() => jumpToCat('hm-cat-pain')}>แก้ปวด/ลดไข้</button>
+              <button type="button" className="hm-jump-pill" onClick={() => jumpToCat('hm-cat-other')}>ยาอื่นๆ</button>
+              <button type="button" className="hm-jump-pill" onClick={() => jumpToCat('hm-cat-imm')}>วัคซีน/RIG</button>
+            </div>
             <table className="med-table">
               <thead>
                 <tr className="header-row">
@@ -164,7 +192,7 @@ export default function HomeMedication() {
               </thead>
               <tbody>
                 {/* สัตว์/คนกัด */}
-                <tr>
+                <tr id="hm-cat-bite">
                   <td className="side-header" style={{ fontSize: "var(--hm-fs-11, 11px)", width: "4%" }}>
                     <div style={{ writingMode: "vertical-rl", transform: "rotate(180deg)", fontWeight: "bold", letterSpacing: "2px" }}>สัตว์/คนกัด</div>
                   </td>
@@ -304,7 +332,7 @@ export default function HomeMedication() {
                   </td>
                 </tr>
                 {/* บาดแผล/แผลสด */}
-                <tr>
+                <tr id="hm-cat-wound">
                   <td className="side-header" style={{ fontSize: "var(--hm-fs-11, 11px)", width: "4%" }}>
                     <div style={{ writingMode: "vertical-rl", transform: "rotate(180deg)", fontWeight: "bold", letterSpacing: "2px" }}>บาดแผล/แผลสด</div>
                   </td>
@@ -420,7 +448,7 @@ export default function HomeMedication() {
                   </td>
                 </tr>
                 {/* Analgesics */}
-                <tr>
+                <tr id="hm-cat-pain">
                   <td className="side-header" style={{ fontSize: "var(--hm-fs-11, 11px)", width: "4%" }}>
                     <div style={{ writingMode: "vertical-rl", transform: "rotate(180deg)", fontWeight: "bold", letterSpacing: "2px" }}>Analgesics</div>
                   </td>
@@ -568,7 +596,7 @@ export default function HomeMedication() {
                   </td>
                 </tr>
                 {/* ยาอื่นๆ */}
-                <tr>
+                <tr id="hm-cat-other">
                   <td className="side-header" style={{ fontSize: "var(--hm-fs-11, 11px)", width: "4%" }}>
                     <div style={{ writingMode: "vertical-rl", transform: "rotate(180deg)", fontWeight: "bold", letterSpacing: "2px" }}>ยาอื่นๆ</div>
                   </td>
@@ -606,7 +634,7 @@ export default function HomeMedication() {
                   </td>
                 </tr>
                 {/* Emergency Immunization */}
-                <tr>
+                <tr id="hm-cat-imm">
                   <td className="side-header" style={{ fontSize: "var(--hm-fs-11, 11px)", width: "4%" }}>
                     <div style={{ writingMode: "vertical-rl", transform: "rotate(180deg)", fontWeight: "bold", letterSpacing: "1px" }}>Emergency Immunization</div>
                   </td>
@@ -782,6 +810,9 @@ export default function HomeMedication() {
         </form>
       </main>
       <div className="action-bar">
+        <span id="hm-selected-count" className="hm-selected-count no-print" aria-live="polite">
+          เลือกแล้ว {checkedMedCount} รายการ
+        </span>
         <button type="button" className="btn btn-secondary" id="copy-btn" onClick={copyNote}>
           {copyState === 'ok' ? 'คัดลอกแล้ว ✓' : copyState === 'error' ? 'คัดลอกไม่สำเร็จ' : 'Copy Note'}
         </button>

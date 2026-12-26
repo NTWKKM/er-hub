@@ -1115,6 +1115,22 @@ describe('Burn Management Clinical Engine (shared/burn-engine.js)', () => {
             setValue(doc.getElementById('input-cohb'), '0');
             assert.equal(doc.getElementById('co-severity-badge').textContent, 'Normal (<10%)');
         });
+
+        it('copyEmr updates button text and polite toast without calling window.alert', async () => {
+            const win = loadBurnManagerDom();
+            const doc = win.document;
+
+            let alertCalled = false;
+            win.alert = () => { alertCalled = true; };
+
+            click(doc.getElementById('btn-copy-emr'));
+            await act(async () => { await Promise.resolve(); });
+
+            assert.equal(alertCalled, false, 'copyEmr must not call window.alert');
+            assert.ok(doc.getElementById('btn-copy-emr').textContent.includes('คัดลอก EMR Note แล้ว'));
+            const toast = doc.querySelector('.burn-copy-toast[role="status"]');
+            assert.ok(toast && toast.textContent.includes('เรียบร้อยแล้ว'));
+        });
     });
 });
 

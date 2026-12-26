@@ -140,6 +140,7 @@ export function Portal() {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState('');
   const [filter, setFilter] = useState('all'); // 'all' | 'orders' | 'tools'
+  const [hideProto, setHideProto] = useState(false);
   const inputRef = useRef(null);
   const searchBtnRef = useRef(null);
 
@@ -160,9 +161,19 @@ export function Portal() {
       return [i.key, matchesFilter && matchesQuery];
     }));
   }, [query, filter]);
-  const shownCount = ALL_ITEMS.filter((i) => visible[i.key]).length;
+  const shownCount = ALL_ITEMS.filter((i) => {
+    if (!visible[i.key]) return false;
+    if (hideProto && PORTAL_GROUPS.some((g) => g.proto && g.items.includes(i))) return false;
+    return true;
+  }).length;
   const orderCount = ALL_ITEMS.filter(isOrderItem).length;
   const toolCount = ALL_ITEMS.length - orderCount;
+  const isFiltered = filter !== 'all' || query.trim() !== '';
+
+  const resetFilters = () => {
+    setFilter('all');
+    setQuery('');
+  };
 
   const openSearch = (seed = '') => {
     setOpen(true);
@@ -239,7 +250,15 @@ export function Portal() {
             aria-controls="hub-find"
             onClick={() => (open ? closeSearch() : openSearch())}
           >
-            <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" strokeWidth="2" /><path d="M15.5 15.5 21 21" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg>
+            {open ? (
+              <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg>
+            ) : (
+              <>
+                <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" strokeWidth="2" /><path d="M15.5 15.5 21 21" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg>
+                <span className="bar-search-label">Search</span>
+                <kbd className="bar-kbd" aria-hidden="true">/</kbd>
+              </>
+            )}
           </button>
           <div className="bar-meta" id="nav-ver-display">
             <span className="bar-ver" id="nav-ver-text">{VERSION_LABEL}</span>
@@ -270,6 +289,23 @@ export function Portal() {
               </button>
             ))}
           </div>
+
+          <div className="hub-control-actions">
+            <button
+              type="button"
+              id="hub-reset-filter"
+              className="hub-reset-btn"
+              hidden={!isFiltered}
+              onClick={resetFilters}
+            >Show all</button>
+            <button
+              type="button"
+              id="hub-hide-proto"
+              className="hub-toggle-pill"
+              aria-pressed={hideProto ? 'true' : 'false'}
+              onClick={() => setHideProto((v) => !v)}
+            >Hide prototypes</button>
+          </div>
         </div>
 
         <nav className="recent" id="recent" aria-label="Recently used" hidden={recent.length === 0}>
@@ -293,7 +329,7 @@ export function Portal() {
         {PORTAL_GROUPS.map((g) => {
           const n = g.items.filter((i) => visible[i.key]).length;
           return (
-            <section key={g.id} className={'group' + (g.proto ? ' group--proto' : '')} aria-labelledby={g.id} hidden={n === 0}>
+            <section key={g.id} className={'group' + (g.proto ? ' group--proto' : '')} aria-labelledby={g.id} hidden={n === 0 || (g.proto && hideProto)}>
               <div className="group-head">
                 <h2 id={g.id}>{g.title}</h2>
                 <span className="group-count">{n}</span>
@@ -339,9 +375,10 @@ export function Portal() {
           );
         })}
 
-        <div className="empty" id="hub-empty" role="status" hidden={!(shownCount === 0 && (words.length > 0 || filter !== 'all'))}>
+        <div className="empty" id="hub-empty" role="status" hidden={!(shownCount === 0 && (words.length > 0 || filter !== 'all' || hideProto))}>
           <p>No matching order or tool</p>
           <p>Try a drug, a condition or a code such as T3</p>
+          <button type="button" className="hub-reset-btn hub-empty-reset" onClick={resetFilters}>Show all</button>
         </div>
       </main>
 

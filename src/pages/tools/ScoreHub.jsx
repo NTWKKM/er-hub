@@ -30,8 +30,19 @@ export default function ScoreHub() {
         setDropdownOpen(false);
       }
     };
+    const onDocKeyDown = (e) => {
+      if (e.key !== '/' || e.metaKey || e.ctrlKey || e.altKey) return;
+      const t = e.target;
+      if (t && (t.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(t.tagName))) return;
+      e.preventDefault();
+      searchInputRef.current?.focus();
+    };
     document.addEventListener('click', onDocClick);
-    return () => document.removeEventListener('click', onDocClick);
+    document.addEventListener('keydown', onDocKeyDown);
+    return () => {
+      document.removeEventListener('click', onDocClick);
+      document.removeEventListener('keydown', onDocKeyDown);
+    };
   }, []);
 
   // Two bands can carry the same points (NEWS2 RR ≤ 8 and ≥ 25 both +3): the highlight follows
@@ -89,6 +100,25 @@ export default function ScoreHub() {
       || item.keywords.some((k) => k.toLowerCase().includes(trimmedQuery)),
     );
   }, [trimmedQuery]);
+
+  const resetAllScores = () => {
+    setChoices({ ...INITIAL_CHOICES });
+    setChecks({ ...INITIAL_CHECKS });
+    setGrace({ ...INITIAL_GRACE });
+    setBands({});
+    setSpo2Scale('1');
+  };
+
+  const QUICK_CHIPS = [
+    { label: 'NEWS2', tabKey: 'sepsis', subKey: 'news2' },
+    { label: 'SIRS', tabKey: 'sepsis', subKey: 'sirs' },
+    { label: 'HEART', tabKey: 'heart' },
+    { label: 'GRACE', tabKey: 'grace' },
+    { label: 'Wells PE', tabKey: 'pe', subKey: 'wells' },
+    { label: 'PERC', tabKey: 'pe', subKey: 'perc' },
+    { label: 'ABCD2', tabKey: 'abcd2' },
+    { label: 'CIWA-Ar', tabKey: 'aws' },
+  ];
 
   const selectScoreItem = (item) => {
     if (!item) return;
@@ -190,6 +220,31 @@ export default function ScoreHub() {
                     </div>
                   ))
               )}
+            </div>
+            <div className="score-quick-chips no-print" role="group" aria-label="ทางลัดคะแนนที่ใช้บ่อย">
+              {QUICK_CHIPS.map((c) => {
+                const target = SCORE_REGISTRY.find((r) => r.tabKey === c.tabKey && (c.subKey ? r.subKey === c.subKey : !r.subKey));
+                const active = tab === c.tabKey && (c.tabKey === 'sepsis' ? sepsisSub === c.subKey : c.tabKey === 'pe' ? peSub === c.subKey : true);
+                return (
+                  <button
+                    key={c.label}
+                    type="button"
+                    className={'score-chip-btn' + (active ? ' active' : '')}
+                    onClick={() => selectScoreItem(target || { tabKey: c.tabKey, subKey: c.subKey, title: c.label })}
+                  >
+                    {c.label}
+                  </button>
+                );
+              })}
+              <button
+                type="button"
+                id="score-reset-all"
+                className="score-chip-btn score-reset-all-btn"
+                aria-label="ล้างคะแนนทั้งหมด"
+                onClick={resetAllScores}
+              >
+                ล้างทั้งหมด
+              </button>
             </div>
           </div>
           {/* Navigation Tabs */}

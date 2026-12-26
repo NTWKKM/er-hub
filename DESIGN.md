@@ -2,6 +2,17 @@
 
 > **Paths (ADR-50, v4.0.0):** the app is now React. Shared CSS moved from `shared/` and `tools/screen/` to `src/styles/`, pages are under `src/pages/`, and the top bar, action bar and validation are React components and hooks. Historical notes below may still name the old static files.
 
+### UI/UX Pro Max Simplicity Pass (2026-12-26, `fix/active-deep-audit`, Active Scope)
+
+Progressive disclosure, 1-tap shortcuts, calm empty states, and accessibility polish across the Portal and 14 Active screens (Prototype untouched, 100% `@media print` preserved):
+
+- **Portal (`Portal.jsx`, `portal.css`, `base.css`):** labeled `#hub-search-btn` pill (`Search /`, collapses to icon `< 36rem`), `#hub-reset-filter` (`Show all`), `#hub-hide-proto` (`Hide prototypes`, default `false`), softened `.group--proto`, and `@media screen` `scroll-margin-top`/`scroll-margin-bottom` so sticky `TopBar` and fixed `ActionBar` never obscure focus.
+- **NSTEMI (`NstemiOrder.jsx`, `nstemi-v1/v2.css`):** collapsible A4 live preview (`#nstemi-preview-toggle`, hidden on screen when collapsed, forced visible in print) with live summary strip (`HN`, weight, eGFR, risk, anticoag), live missing-fields hint in `ActionBar`, GRACE helper copy, and synced Cr note.
+- **rt-PA & NIHSS (`RtpaV1/V2.jsx`, `rtpa-order.css`, `nihss-v1/v2.css`):** `.preview-readiness-bar` readiness summary with rotating SVG chevron outside `#results-container`, sticky `thead th` beneath `TopBar`, and crisp `:focus-visible` outlines on score cells (`@media screen` only).
+- **Drip & MgSO4 (`DripCalculator.jsx`, `drip-calculator.css`, `Mgso4Calculator.jsx`):** 1-tap weight quick-pick pills (`50/60/70/80 kg`, no Clear button), muted slider when blank, calm `#drip-empty-prompt`, collapsible citation `<details>`, and MgSO4 secondary schedule `<details>`.
+- **Electrolyte & Burn (`ElectrolyteHub.jsx`, `BurnManager.jsx`):** abnormal-tab dot indicators, collapsed `.flowsheet-collapsed-strip` lab chips, clean text/SVG header controls, non-blocking Burn copy toast (`0` `window.alert`), workflow cue, placeholders, and muted `.is-unset` sliders.
+- **TB, HomeMed & ScoreHub (`TbCalculator.jsx`, `HomeMedication.jsx`, `ScoreHub.jsx`):** collapsible adult Single Drug Breakdown (`<details>`, auto-open on `<35`/`≥70 kg` or CKD), active weight preset pills + `#tb-reset-btn`; HomeMed `:focus-visible` rings, 5-category `.hm-jump-bar`, and `#hm-selected-count`; ScoreHub `/` shortcut, `.score-quick-chips`, and `#score-reset-all`.
+
 ### Clinical Precision Pro Max (2026-12-13, `feat/ui-ux-pro-max`, all 33 screens)
 
 Unified visual and interaction upgrade across all 33 screens (Portal, 14 Active screens, 19 Prototype & ER NOTE screens) while preserving 100% of `@media print` A4 output, clinical copy, DOM IDs, and test contracts:

@@ -297,7 +297,7 @@ html, body { overflow-x: clip; }
       table { font-size: 15px; }
       th, td { border: 0; border-bottom: 1px solid var(--color-rule-soft); padding: var(--space-sm); }
       td + td, th + th { border-left: 1px solid var(--color-rule-soft); }
-      thead th { background: var(--color-paper-2); color: var(--color-ink-2); font-size: var(--text-sm); vertical-align: bottom; }
+      thead th { background: var(--color-paper-2); color: var(--color-ink-2); font-size: var(--text-sm); vertical-align: bottom; position: sticky; top: var(--bar-h, 58px); z-index: 5; }
       .cat-en { font-size: var(--text-xs); }
       .score-list div { margin: 2px 0; }
       input.cell {

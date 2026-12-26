@@ -696,6 +696,12 @@ textarea:not(.field-error, [aria-invalid="true"]):not(:disabled) {
  * and on a touch screen every control is a 44px target with 16px text,
  * so iOS does not zoom the page when a field takes focus. */
 button, input, select, textarea { font-family: inherit; }
+@media screen {
+    input, select, textarea, button, [id] {
+        scroll-margin-top: calc(var(--bar-h, 58px) + var(--space-md));
+        scroll-margin-bottom: 96px;
+    }
+}
 textarea { border-radius: var(--radius-sm); }
 input[type="range"] { accent-color: var(--color-accent); }
 input[type="checkbox"], input[type="radio"] { accent-color: var(--color-accent); }

@@ -59,6 +59,7 @@ export function NstemiOrder({ variant, pageCss }) {
   const cfg = VARIANT_CONFIG[isV2 ? 'v2' : 'v1'];
 
   const [f, setF] = useState(INITIAL);
+  const [previewOpen, setPreviewOpen] = useState(false);
   const v = useFieldErrors();
   const bp = useBlankPrint(false);
   const { range, clear: clearField } = v;
@@ -218,6 +219,16 @@ export function NstemiOrder({ variant, pageCss }) {
   const binFlags = [f.cardiacArrest && '☑ Cardiac arrest', f.stDeviation && '☑ ST deviation', f.elevatedMarkers && '☑ Elevated markers'].filter(Boolean);
   const bul = (r) => (risk === r ? '●' : '○');
   const tropLines = troponinLines(f);
+  const missingFields = [
+    !f.hn.trim() && 'HN',
+    !(Number.isFinite(weight) && weight >= 30 && weight <= 200) && 'น้ำหนัก',
+    !ageOK && 'อายุ',
+    !f.sex && 'เพศ',
+    !(Number.isFinite(cr) && cr >= 0.1 && cr <= 20) && 'Cr',
+  ].filter(Boolean);
+  const barStatus = v.warning || (missingFields.length ? `กรอกเพิ่มเพื่อพิมพ์: ${missingFields.join(', ')}` : '');
+  const summaryAnticoag = NSTEMI_ANTICOAG.screenLabel(acOrder);
+  const summaryRisk = { 'very-high': 'Very High', high: 'High', 'non-high': 'Non-High' }[risk] || '--';
 
   const createOrder = () => {
     if (!f.hn.trim()) { v.fail('hn', 'กรุณากรอก HN'); return; }
@@ -255,25 +266,14 @@ export function NstemiOrder({ variant, pageCss }) {
           <form id="nstemi-form" onSubmit={(e) => e.preventDefault()}>
             {/* ROW 1 : Patient Info */}
             <div className="patient-section">
-              {isV2 ? (
-                <div className="patient-header-row">
-                  <h3>{cfg.patientHeading}</h3>
-                  <label style={{ fontSize: 'var(--ns-fs-12, 12px)', fontWeight: 'normal', color: 'var(--graphite)', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '4px' }}>
-                    {' '}
-                    <input type="checkbox" id="use-current-time" checked={f.useTime} onChange={set('useTime')} />
-                    {' '}บันทึกเวลาปัจจุบัน (Use Current Time){' '}
-                  </label>
-                </div>
-              ) : (
-                <h3>
-                  {cfg.patientHeading}{' '}
-                  <label style={{ float: 'right', fontSize: 'var(--ns-fs-12, 12px)', fontWeight: 'normal', color: 'var(--color-muted)', cursor: 'pointer', verticalAlign: 'middle' }}>
-                    {' '}
-                    <input type="checkbox" id="use-current-time" checked={f.useTime} onChange={set('useTime')} />
-                    {' '}บันทึกเวลาปัจจุบัน (Use Current Time){' '}
-                  </label>
-                </h3>
-              )}
+              <div className="nstemi-patient-header">
+                <h3>{cfg.patientHeading}</h3>
+                <label className="nstemi-use-time">
+                  {' '}
+                  <input type="checkbox" id="use-current-time" checked={f.useTime} onChange={set('useTime')} />
+                  {' '}บันทึกเวลาปัจจุบัน (Use Current Time){' '}
+                </label>
+              </div>
               <div className="patient-fields">
                 <div className="patient-field">
                   <label htmlFor="hn">HN:</label>
@@ -374,6 +374,7 @@ export function NstemiOrder({ variant, pageCss }) {
               {/* COLUMN 1 : GRACE Variables */}
               <div className="input-column">
                 <h3>{cfg.graceHeading}</h3>
+                <p className="nstemi-step-hint">ไม่บังคับก่อนพิมพ์ — กรอก HR / SBP เพื่อคำนวณคะแนน หรือติ๊กเกณฑ์ความเสี่ยงสูงด้านซ้าย</p>
                 <div className="inline-input-group grace-inline-row">
                   <label htmlFor="hr">
                     <span className="grace-label-full">Heart Rate (bpm):</span>
@@ -399,6 +400,7 @@ export function NstemiOrder({ variant, pageCss }) {
                   </label>
                   {' '}
                   <input type="number" id="grace-creatinine" step="0.01" min="0.1" max="20" placeholder="Cr" style={isV2 ? undefined : { width: '70px' }} value={f.creatinine} onChange={set('creatinine')} className={fieldClass(v.errors, 'creatinine')} />
+                  <small className="nstemi-sync-note">(ซิงก์กับ Cr ด้านบน)</small>
                 </div>
                 <div style={{ margin: '12px 0 10px' }}>
                   <label className="flag-label">
@@ -725,7 +727,27 @@ export function NstemiOrder({ variant, pageCss }) {
             </div>
           </div>
           <h3>3. ตรวจสอบและพิมพ์ใบสั่งยา</h3>
+          <div className="nstemi-preview-bar no-print">
+            <div className="nstemi-preview-pills">
+              <span className="nstemi-preview-pill"><strong>HN:</strong> {f.hn.trim() || '--'}</span>
+              <span className="nstemi-preview-pill"><strong>น้ำหนัก:</strong> {Number.isFinite(weight) ? `${weight.toFixed(1)} kg` : '--'}</span>
+              <span className="nstemi-preview-pill"><strong>eGFR:</strong> {egfrText}</span>
+              <span className="nstemi-preview-pill"><strong>Risk:</strong> {summaryRisk}</span>
+              <span className="nstemi-preview-pill"><strong>Anticoagulant:</strong> {summaryAnticoag}</span>
+            </div>
+            <button
+              id="nstemi-preview-toggle"
+              type="button"
+              className="nstemi-preview-toggle"
+              aria-expanded={previewOpen}
+              aria-controls="print-area"
+              onClick={() => setPreviewOpen((open) => !open)}
+            >
+              {previewOpen ? 'ซ่อนตัวอย่างใบสั่งยา A4' : 'ดูตัวอย่างใบสั่งยา A4 (Live Preview)'}
+            </button>
+          </div>
           {/* ════════════ PRINT AREA ════════════ */}
+          <div className={previewOpen ? 'nstemi-preview-wrap' : 'nstemi-preview-wrap nstemi-preview-collapsed'}>
           <div id="print-area">
             <div id="print-header-container"><PrintHeader /></div>
             <div className="order-grid-5col">
@@ -897,12 +919,14 @@ export function NstemiOrder({ variant, pageCss }) {
             </div>
             <div id="print-sticker-container"><StickerBox hn={blank ? '....................' : hnText} /></div>
           </div>
+          </div>
         </div>
       </div>
       <ActionBar
         onClear={clear}
         secondary={[{ id: 'print-blank-btn', label: 'Blank order', onClick: bp.printBlank }]}
         onPrint={createOrder}
+        status={barStatus}
       />
     </PageShell>
   );

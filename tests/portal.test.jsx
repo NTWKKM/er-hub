@@ -126,4 +126,34 @@ describe('Portal', () => {
     click(pills[0]);
     assert.equal(shown().length, 20);
   });
+
+  test('hide prototypes toggle hides prototype group and reset clears active filter and query', async () => {
+    const w = await load('/');
+    const protoGroup = w.document.querySelector('.group--proto');
+    const hideBtn = $(w, 'hub-hide-proto');
+    const resetBtn = $(w, 'hub-reset-filter');
+
+    // Default: prototypes visible, reset hidden
+    assert.equal(hideBtn.getAttribute('aria-pressed'), 'false');
+    assert.equal(protoGroup.hidden, false);
+    assert.equal(resetBtn.hidden, true);
+
+    // Toggle Hide prototypes
+    click(hideBtn);
+    assert.equal(hideBtn.getAttribute('aria-pressed'), 'true');
+    assert.equal(protoGroup.hidden, true);
+    click(hideBtn);
+    assert.equal(protoGroup.hidden, false);
+
+    // Filter + query shows reset button, clicking resets both
+    const pills = [...w.document.querySelectorAll('.filter-pill')];
+    click(pills[1]); // Standing Orders
+    click($(w, 'hub-search-btn'));
+    setValue($(w, 'hub-search'), 'rtpa');
+    assert.equal(resetBtn.hidden, false);
+    click(resetBtn);
+    assert.equal(pills[0].getAttribute('aria-pressed'), 'true');
+    assert.equal($(w, 'hub-search').value, '');
+    assert.equal(resetBtn.hidden, true);
+  });
 });

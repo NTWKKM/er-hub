@@ -180,20 +180,25 @@ export default function Mgso4Calculator() {
                   <p className="callout small" id="labetalol-ci" style={{ marginTop: "var(--space-sm)" }}><><strong>Labetalol ห้ามใช้:</strong> {so.labetalolContraindications}</></p>
                 </div>
                 <div className="so-grid">
-                  <div>
-                    <h3 style={{ marginBottom: "var(--space-xs)" }}>{"BP < 160/110: วัดซ้ำ"}</h3>
-                    <div className="table-wrap">
-                      <table className="data">
-                        <thead>
-                          <tr>
-                            <th scope="col">ความถี่</th>
-                            <th scope="col">จำนวนครั้ง</th>
-                          </tr>
-                        </thead>
-                        <tbody id="bp-schedule">{so.bpControlledSchedule.map((s) => <Row key={s.every} cells={[s.every, { text: `${s.times}`, num: true }]} />)}</tbody>
-                      </table>
+                  <details className="disclosure">
+                    <summary>
+                      {"BP < 160/110: ตารางวัดซ้ำ"}
+                      <span className="summary-meta">รวม 16 ครั้ง</span>
+                    </summary>
+                    <div className="disclosure-body">
+                      <div className="table-wrap">
+                        <table className="data">
+                          <thead>
+                            <tr>
+                              <th scope="col">ความถี่</th>
+                              <th scope="col">จำนวนครั้ง</th>
+                            </tr>
+                          </thead>
+                          <tbody id="bp-schedule">{so.bpControlledSchedule.map((s) => <Row key={s.every} cells={[s.every, { text: `${s.times}`, num: true }]} />)}</tbody>
+                        </table>
+                      </div>
                     </div>
-                  </div>
+                  </details>
                   <div className="callout is-danger small">
                     <p className="callout-title">ห้ามใช้ในครรภ์</p>
                     <p>ACE inhibitors, ARBs, direct renin inhibitors, sodium nitroprusside (fetal renal failure, oligohydramnios)</p>

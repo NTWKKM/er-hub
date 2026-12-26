@@ -187,6 +187,43 @@
             background: var(--clin-ok-bg);
         }
 
+        .preset-pill.active {
+            background: var(--color-accent-soft, var(--color-paper-2));
+            border-color: var(--brand-navy);
+            color: var(--brand-navy);
+            font-weight: 700;
+        }
+
+        .preset-pill.tb-reset-btn {
+            margin-left: auto;
+            color: var(--clin-danger-deep, var(--color-muted));
+            border-color: var(--color-rule-soft);
+        }
+
+        .tb-breakdown-details {
+            margin-top: 18px;
+            border: 1px solid var(--color-rule-soft);
+            border-radius: var(--radius-input);
+            background: var(--color-surface);
+            padding: 10px 14px;
+        }
+
+        .tb-breakdown-summary {
+            cursor: pointer;
+            font-size: 0.95rem;
+            font-weight: 700;
+            color: var(--color-ink-2);
+            list-style: none;
+        }
+
+        .tb-breakdown-summary:focus-visible,
+        .preset-pill:focus-visible,
+        .stepper-btn:focus-visible,
+        .btn-copy:focus-visible {
+            outline: 2px solid var(--brand-navy);
+            outline-offset: 2px;
+        }
+
         .form-select {
             width: 100%;
             padding: 9px var(--space-sm);

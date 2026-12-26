@@ -604,4 +604,31 @@ describe('TB Weight-Based Dosing Calculator Clinical Verification', () => {
         assert.strictEqual(doc.querySelector('#hep-dose-output tr[data-drug="lfx"] td.dose-value').textContent, '--');
     });
 
+    test('Phase 3 UI/UX: progressive disclosure breakdown, active preset pill, reset button', () => {
+        const dom = { window: loadSync(TbCalculator, 'tools/tb-calculator.html') };
+        const doc = dom.window.document;
+        const details = doc.querySelector('.tb-breakdown-details');
+        assert.ok(details, 'Single drug breakdown details exists');
+        assert.strictEqual(details.open, false, 'Collapsed by default for standard 55 kg adult');
+
+        // Active preset pill matches 55 kg (50-69 kg band)
+        const pills = [...doc.querySelectorAll('.preset-pill:not(.tb-reset-btn)')];
+        assert.strictEqual(pills[2].classList.contains('active'), true, '50-69 kg pill highlighted at 55 kg');
+
+        // Individual band (< 35 kg) or CKD severe opens breakdown
+        setValue(doc.getElementById('tb-weight'), 30);
+        assert.strictEqual(details.open, true, 'Opens for < 35 kg individual band');
+
+        setValue(doc.getElementById('tb-weight'), 55);
+        assert.strictEqual(details.open, false);
+        setValue(doc.getElementById('tb-renal'), 'ckd-severe');
+        assert.strictEqual(details.open, true, 'Opens for severe renal impairment');
+
+        // Reset restores defaults
+        click(doc.getElementById('tb-reset-btn'));
+        assert.strictEqual(doc.getElementById('tb-weight').value, '55');
+        assert.strictEqual(doc.getElementById('tb-renal').value, 'normal');
+        assert.strictEqual(details.open, false);
+    });
+
 });

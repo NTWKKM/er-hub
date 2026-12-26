@@ -38,10 +38,12 @@ export default function BurnManager() {
   const [hboManual, setHboManual] = useState(INITIAL_HBO);
   const [abaManual, setAbaManual] = useState({});
   const [openAcc, setOpenAcc] = useState(INITIAL_ACCORDIONS);
+  const [copyStatus, setCopyStatus] = useState('idle');
 
   const isDraggingRef = useRef(false);
   const pointerHandledRef = useRef(null);
   const pointerTimerRef = useRef(null);
+  const copyTimerRef = useRef(null);
   const mechRef = useRef(null);
 
   useEffect(() => {
@@ -54,6 +56,7 @@ export default function BurnManager() {
     return () => {
       document.removeEventListener('pointerup', onPointerUp);
       if (pointerTimerRef.current) clearTimeout(pointerTimerRef.current);
+      if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
     };
   }, []);
 
@@ -198,9 +201,14 @@ export default function BurnManager() {
     const sel = mechRef.current;
     const mechLabel = sel && sel.options[sel.selectedIndex] ? sel.options[sel.selectedIndex].text : mechanism;
     const note = buildBurnEmrNote(stateObj, v, mechLabel);
+    const markCopied = () => {
+      setCopyStatus('ok');
+      if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
+      copyTimerRef.current = setTimeout(() => setCopyStatus('idle'), 2200);
+    };
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(note)
-        .then(() => window.alert('คัดลอกบันทึกเวชระเบียน (EMR Note) เรียบร้อยแล้ว!'))
+        .then(markCopied)
         .catch(() => window.prompt('คัดลอกข้อความด้านล่าง:', note));
     } else {
       window.prompt('คัดลอกข้อความด้านล่าง:', note);
@@ -229,33 +237,34 @@ export default function BurnManager() {
             {' '}
             {/* ═══════════════════════════════════════════════ */}
             <div className="patient-strip">
+              <p className="burn-workflow-cue">1) กรอกอายุ/น้ำหนัก/เวลาหลังไหม้ → 2) กรอกหรือวาด %TBSA → 3) ตรวจอัตราสารน้ำและ UO</p>
               <div className="input-group">
                 <label htmlFor="input-age">Age (Years)</label>
                 {' '}
-                <input type="number" id="input-age" className="input-control" value={age} onChange={(e) => setAge(e.target.value)} min="0" max="120" step="0.5" />
+                <input type="number" id="input-age" className="input-control" value={age} placeholder="เช่น 35" onChange={(e) => setAge(e.target.value)} min="0" max="120" step="0.5" />
                 {' '}
                 <span id="lund-column-badge" style={{ fontSize: "var(--bm-xs, var(--text-xs))", fontWeight: "700", color: "var(--burn-primary-dark)", marginTop: "2px" }}>{v.lundBadge}</span>
               </div>
               <div className="input-group">
                 <label htmlFor="input-weight">Weight (kg)</label>
                 {' '}
-                <input type="number" id="input-weight" className="input-control" value={weight} onChange={(e) => setWeight(e.target.value)} min="1" max="250" step="0.5" />
+                <input type="number" id="input-weight" className="input-control" value={weight} placeholder="เช่น 65" onChange={(e) => setWeight(e.target.value)} min="1" max="250" step="0.5" />
                 <div className="slider-row" style={{ marginTop: "4px" }}>
-                  <input aria-label="Body weight (kg) slider" type="range" id="slider-weight" className="slider-control" min="2" max="150" value={weight} onChange={(e) => setWeight(e.target.value)} step="1" />
+                  <input aria-label="Body weight (kg) slider" type="range" id="slider-weight" className={'slider-control' + (weight === '' ? ' is-unset' : '')} min="2" max="150" value={weight === '' ? '2' : weight} onChange={(e) => setWeight(e.target.value)} step="1" />
                 </div>
               </div>
               <div className="input-group">
                 <label htmlFor="input-elapsed">Time Post-Burn (Hours)</label>
                 {' '}
-                <input type="number" id="input-elapsed" className="input-control" value={elapsed} onChange={(e) => setElapsed(e.target.value)} min="0" max="24" step="0.5" />
+                <input type="number" id="input-elapsed" className="input-control" value={elapsed} placeholder="เช่น 1" onChange={(e) => setElapsed(e.target.value)} min="0" max="24" step="0.5" />
                 <div className="slider-row" style={{ marginTop: "4px" }}>
-                  <input aria-label="Hours elapsed since burn slider" type="range" id="slider-elapsed" className="slider-control" min="0" max="16" value={elapsed} onChange={(e) => setElapsed(e.target.value)} step="0.5" />
+                  <input aria-label="Hours elapsed since burn slider" type="range" id="slider-elapsed" className={'slider-control' + (elapsed === '' ? ' is-unset' : '')} min="0" max="16" value={elapsed === '' ? '0' : elapsed} onChange={(e) => setElapsed(e.target.value)} step="0.5" />
                 </div>
               </div>
               <div className="input-group">
                 <label htmlFor="input-prehospital">Prehospital Fluids (mL)</label>
                 {' '}
-                <input type="number" id="input-prehospital" className="input-control" value={prehospital} onChange={(e) => setPrehospital(e.target.value)} min="0" max="10000" step="50" />
+                <input type="number" id="input-prehospital" className="input-control" value={prehospital} placeholder="0" onChange={(e) => setPrehospital(e.target.value)} min="0" max="10000" step="50" />
               </div>
               <div className="input-group">
                 <label htmlFor="select-mechanism">Burn Mechanism</label>
@@ -1194,9 +1203,14 @@ export default function BurnManager() {
             </div>
             {/* Action Bar */}
             <div className="action-bar">
-              <button type="button" className="btn-action btn-outline" id="btn-copy-emr" onClick={copyEmr}>คัดลอก EMR note</button>
+              <button type="button" className="btn-action btn-outline" id="btn-copy-emr" onClick={copyEmr}>
+                {copyStatus === 'ok' ? 'คัดลอก EMR Note แล้ว ✓' : 'คัดลอก EMR note'}
+              </button>
               {' '}
               <button type="button" className="btn-action btn-primary" onClick={() => window.print()}>พิมพ์แผนกู้ชีพ</button>
+            </div>
+            <div className="burn-copy-toast no-print" role="status" aria-live="polite">
+              {copyStatus === 'ok' ? 'คัดลอกบันทึกเวชระเบียน (EMR Note) เรียบร้อยแล้ว' : ''}
             </div>
             {/* Clinical Evidence & Guidelines Drawer */}
             <div className="burn-reference no-print">

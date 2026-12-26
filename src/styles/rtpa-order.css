@@ -103,6 +103,53 @@
     }
 }
 
+/* ── Live Preview Readiness Bar (outside #results-container, screen only) ── */
+.preview-readiness-bar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    margin-top: var(--space-xs);
+    padding: var(--space-2xs) var(--space-md);
+    border: 1px solid var(--color-rule-soft);
+    border-radius: var(--radius-card);
+    background-color: var(--color-surface);
+    box-shadow: var(--shadow-card);
+}
+
+.preview-readiness-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-xs);
+    font-size: 13.5px;
+    font-weight: 700;
+    color: var(--color-muted);
+    font-variant-numeric: tabular-nums;
+    text-align: center;
+    line-height: 1.35;
+}
+
+.preview-readiness-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    background-color: var(--color-muted);
+}
+
+.preview-readiness-bar.is-ready {
+    border-color: color-mix(in oklch, var(--clin-ok, #16a34a) 35%, var(--color-rule-soft));
+    background-color: color-mix(in oklch, var(--clin-ok-bg, #f0fdf4) 65%, var(--color-surface));
+}
+
+.preview-readiness-bar.is-ready .preview-readiness-pill {
+    color: var(--color-ink);
+}
+
+.preview-readiness-bar.is-ready .preview-readiness-dot {
+    background-color: var(--clin-ok, #16a34a);
+}
+
 /* ── Collapsible Live Preview ── */
 .results-container {
     padding-top: var(--space-xs);

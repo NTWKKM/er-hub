@@ -919,3 +919,38 @@
 }
 /* The lists replace "•" typed in the text; print keeps the same bullets. */
 .u-list { list-style: disc; }
+
+/* Abnormal tab indicator, inline chevron, and collapsed lab summary strip */
+.tab-btn { display: inline-flex; align-items: center; gap: 6px; }
+.tab-abn-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--clin-danger, var(--signal-red));
+  flex: 0 0 auto;
+}
+.tab-btn.active .tab-abn-dot { background: #fca5a5; }
+.el-chevron { display: inline-block; vertical-align: middle; transition: transform 0.15s ease; }
+.el-chevron.is-open { transform: rotate(180deg); }
+.flowsheet-collapsed-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  padding: 8px var(--space-md);
+  background: var(--surface-sub);
+  border-top: 1px solid var(--rule);
+  font-size: var(--text-xs);
+}
+.flowsheet-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--rule);
+  background: var(--color-surface);
+  font-variant-numeric: tabular-nums;
+}
+.flowsheet-chip-label { color: var(--graphite); }
+.flowsheet-collapsed-empty { color: var(--graphite); }

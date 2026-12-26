@@ -302,4 +302,17 @@ describe('rt-PA packet wording (rendered)', () => {
     assert.match(pop.textContent, /ไม่มีขวดยาหยดต่อเนื่องให้หยุด/);
     assert.match(pop.textContent, /งด ACE inhibitor \(หลังได้รับ Tenecteplase\)/);
   });
+  test('readiness bar sits outside #results-container and reflects completion', async () => {
+    for (const page of PAGES) {
+      const w = await load(page);
+      const bar = w.document.querySelector('.preview-readiness-bar');
+      assert.ok(bar, `${page}: readiness bar exists`);
+      assert.equal(rc(w).contains(bar), false, `${page}: outside #results-container`);
+      assert.match(bar.textContent, /กรอก HN และน้ำหนัก \(10–250 kg\) เพื่อดูใบสั่งยา/);
+      set(w, 'hn', '1122334');
+      set(w, 'weight', '65');
+      assert.match(bar.textContent, /พร้อมพิมพ์ 4 หน้า · HN 1122334 · 65\.00 kg · Total 58\.50 mg/);
+      assert.ok(bar.classList.contains('is-ready'));
+    }
+  });
 });

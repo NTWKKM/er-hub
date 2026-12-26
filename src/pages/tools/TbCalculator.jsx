@@ -38,6 +38,19 @@ export default function TbCalculator() {
     setMdrDrugs((prev) => (on ? (prev.includes(val) ? prev : [...prev, val]) : prev.filter((x) => x !== val)));
   };
 
+  const resetTB = () => {
+    setWeightRaw('55');
+    setPatientType('adult-standard');
+    setRenal('normal');
+    setLiverRaw('normal');
+    setSpecial('none');
+    setHepKey('interim');
+    setMdrDrugs([]);
+  };
+
+  const wNum = parseFloat(weight);
+  const bandKg = Number.isFinite(wNum) && wNum > 0 ? Math.floor(wNum) : -1;
+  const isIndividualBand = bandKg > 0 && (bandKg < 35 || bandKg >= 70);
   const tb = computeTB({ weightRaw: weight, patientType, renal, liver, special, hepKey, mdrDrugs });
 
   const showToast = (msg) => {
@@ -88,13 +101,15 @@ export default function TbCalculator() {
                     </div>
                     <input aria-label="Body weight (kg) slider" type="range" id="tb-weight-slider" className="weight-slider" min="2" max="150" step="0.5" value={weight} onChange={(e) => setWeight(e.target.value)} />
                     <div className="preset-pills-row">
-                      <button type="button" className="preset-pill" onClick={() => setWeight(25)} title="< 35 kg: คำนวณยาเดี่ยวรายบุคคลตาม mg/kg">25 kg (individual)</button>
+                      <button type="button" className={'preset-pill' + (bandKg > 0 && bandKg < 35 ? ' active' : '')} aria-pressed={bandKg > 0 && bandKg < 35} onClick={() => setWeight(25)} title="< 35 kg: คำนวณยาเดี่ยวรายบุคคลตาม mg/kg">25 kg (individual)</button>
                       {' '}
-                      <button type="button" className="preset-pill" onClick={() => setWeight(35)} title="35-49 kg: H300 R450 Z1000 E800 (≈3 เม็ด)">35 kg (35–49 kg)</button>
+                      <button type="button" className={'preset-pill' + (bandKg >= 35 && bandKg <= 49 ? ' active' : '')} aria-pressed={bandKg >= 35 && bandKg <= 49} onClick={() => setWeight(35)} title="35-49 kg: H300 R450 Z1000 E800 (≈3 เม็ด)">35 kg (35–49 kg)</button>
                       {' '}
-                      <button type="button" className="preset-pill" onClick={() => setWeight(50)} title="50-69 kg: H300 R600 Z1500 E1000 (≈4 เม็ด)">50 kg (50–69 kg)</button>
+                      <button type="button" className={'preset-pill' + (bandKg >= 50 && bandKg <= 69 ? ' active' : '')} aria-pressed={bandKg >= 50 && bandKg <= 69} onClick={() => setWeight(50)} title="50-69 kg: H300 R600 Z1500 E1000 (≈4 เม็ด)">50 kg (50–69 kg)</button>
                       {' '}
-                      <button type="button" className="preset-pill" onClick={() => setWeight(70)} title=">= 70 kg: คำนวณยาเดี่ยวรายบุคคล (อ้างอิง H300 R600 Z2000 E1200)">{"70 kg (>= 70 kg)"}</button>
+                      <button type="button" className={'preset-pill' + (bandKg >= 70 ? ' active' : '')} aria-pressed={bandKg >= 70} onClick={() => setWeight(70)} title=">= 70 kg: คำนวณยาเดี่ยวรายบุคคล (อ้างอิง H300 R600 Z2000 E1200)">{"70 kg (>= 70 kg)"}</button>
+                      {' '}
+                      <button type="button" id="tb-reset-btn" className="preset-pill tb-reset-btn" aria-label="รีเซ็ตค่าทั้งหมด" onClick={resetTB}>รีเซ็ต</button>
                     </div>
                   </div>
                 </div>
@@ -169,8 +184,9 @@ export default function TbCalculator() {
                 <div className="fdc-dose-display" id="fdc-2-val">{tb.adult.fdc2}</div>
               </div>
             </div>
-            <h3 style={{ fontSize: "0.95rem", fontWeight: "700", color: "var(--color-ink-2)", margin: "20px 0 10px 0", textTransform: "uppercase", letterSpacing: "0.03em" }}>คำนวณขนาดยาเดี่ยว (Single Drug Breakdown)</h3>
-            <div className="clinical-table-wrapper">
+            <details className="tb-breakdown-details" open={renal === 'ckd-severe' || isIndividualBand}>
+              <summary className="tb-breakdown-summary">ดูตารางคำนวณขนาดยาเดี่ยว (Single Drug Breakdown — H / R / Z / E)</summary>
+              <div className="clinical-table-wrapper">
               <table className="clinical-table">
                 <thead>
                   <tr>
@@ -237,7 +253,8 @@ export default function TbCalculator() {
                   </tr>
                 </tbody>
               </table>
-            </div>
+              </div>
+            </details>
           </div>
           {/* Pediatric Result Box */}
           <div id="result-pediatric" className={'result-box' + (tb.activeBox === 'pediatric' ? ' active' : '')}>
@@ -313,7 +330,7 @@ export default function TbCalculator() {
                 </tbody>
               </table>
             </div>
-            <h3 style={{ fontSize: "0.95rem", fontWeight: "700", color: "var(--color-ink-2)", margin: "24px 0 10px 0", textTransform: "uppercase", letterSpacing: "0.03em" }}>ยารวมเม็ดละลายน้ำ (Child Dispersible FDCs)</h3>
+            <h3 style={{ fontSize: "0.95rem", fontWeight: "700", color: "var(--color-ink-2)", margin: "24px 0 10px 0" }}>ยารวมเม็ดละลายน้ำ (Child Dispersible FDCs)</h3>
             <div className="fdc-card-grid">
               <div className="fdc-card">
                 <div className="fdc-phase-tag">3-FDC Child (RHZ 75/50/150)</div>

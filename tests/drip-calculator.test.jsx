@@ -7,14 +7,28 @@ import { load, unload, $, text, set } from './helpers/page.jsx';
 afterAll(unload);
 
 describe('Drip calculator', () => {
-  test('starts with blank weight, no result, no error until touched, and never writes er-hub-weight', async () => {
+  test('starts with blank weight, calm empty prompt, no result, no error until touched, and never writes er-hub-weight', async () => {
     const w = await load('tools/drip-calculator.html');
     assert.equal($(w, 'weight-input').value, '');
     assert.ok($(w, 'result-container').classList.contains('hidden'));
+    assert.ok($(w, 'drip-empty-prompt'));
+    assert.match(text(w, 'drip-empty-prompt'), /30–250 kg/);
     assert.equal($(w, 'weight-error').hidden, true);
     assert.equal(w.sessionStorage.getItem('er-hub-weight'), null);
     act(() => { $(w, 'weight-input').dispatchEvent(new w.FocusEvent('focusout', { bubbles: true })); });
     assert.equal($(w, 'weight-error').hidden, false);
+    assert.equal($(w, 'drip-empty-prompt'), null);
+  });
+
+  test('1-tap weight preset pill sets weight, highlights active pill, hides empty prompt, and shows result', async () => {
+    const w = await load('tools/drip-calculator.html');
+    assert.ok($(w, 'drip-empty-prompt'));
+    act(() => { $(w, 'weight-preset-70').click(); });
+    assert.equal($(w, 'weight-input').value, '70');
+    assert.ok($(w, 'weight-preset-70').classList.contains('active'));
+    assert.equal($(w, 'drip-empty-prompt'), null);
+    assert.ok(!$(w, 'result-container').classList.contains('hidden'));
+    assert.equal(text(w, 'res-weight'), '70');
   });
 
   test('a weight outside 30-250 kg gives no result instead of another weight', async () => {
