@@ -14,10 +14,10 @@ export function RtpaPages2to4({ o, isTnk = false }) {
                 <div className="checklist-frame">
                   <div className="checklist-frame-top">
                     Resident / Attending staff{' '}
-                    <span className="dotted-line" style={{ minWidth: "400px" }}></span>
+                    <span className="dotted-line dot-w400"></span>
                   </div>
                   {/* Inclusion Criteria (AHA/ASA 2026 section 4.3, 4.6.1) */}
-                  <p style={{ fontSize: "9pt", margin: "2px 0" }}>
+                  <p className="p1-heading-sm">
                     <strong>Inclusion criteria (all of below)</strong>
                   </p>
                   <ul className="stroke-checklist">
@@ -396,26 +396,26 @@ export function RtpaPages2to4({ o, isTnk = false }) {
                     Extracranial cervical dissection; extra-axial intracranial neoplasm; stroke during or just after angiography; unruptured intracranial aneurysm; remote stable GI/GU bleeding; remote MI; recreational drug use; uncertain diagnosis or stroke mimic; Moya-Moya
                   </p>
                 </div>
-                <p style={{ fontSize: "9pt", margin: "4px 0 2px 0" }}>
+                <p className="p1-summary-line">
                   สรุปผลการประเมิน{' '}
                   <span className="chk-sq" aria-hidden="true"></span>
                   {' '}ให้ยา rt-PA{' '}
                   <span className="chk-sq" aria-hidden="true"></span>
                   {' '}ไม่ให้ยา rt-PA เนื่องจาก:{' '}
-                  <span className="dotted-line" style={{ minWidth: "250px" }}></span>
+                  <span className="dotted-line dot-w250"></span>
                 </p>
-                <p style={{ fontSize: "9pt", margin: "2px 0" }}>
+                <p className="p1-sign-line">
                   แพทย์ผู้ประเมิน{' '}
-                  <span className="dotted-line" style={{ minWidth: "150px" }}></span>
+                  <span className="dotted-line dot-w150"></span>
                   {' '}Staff NM{' '}
-                  <span className="dotted-line" style={{ minWidth: "100px" }}></span>
+                  <span className="dotted-line dot-w100"></span>
                   {' '}วันที่{' '}
-                  <span className="sync-order-date dotted-line" style={{ minWidth: "80px" }}>{o.syncDate}</span>
+                  <span className="sync-order-date dotted-line dot-w80">{o.syncDate}</span>
                   {' '}เวลา{' '}
-                  <span className="sync-order-time dotted-line" style={{ minWidth: "80px" }}>{o.syncTime}</span>
+                  <span className="sync-order-time dotted-line dot-w80">{o.syncTime}</span>
                 </p>
-                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-end", marginTop: "3px" }}>
-                  <p style={{ fontSize: "7pt", margin: "0" }}>Update วันที่ 30 พ.ย. 69 (AHA/ASA 2026)</p>
+                <div className="page-footer-row page-footer-mt3">
+                  <p className="page-update-note">Update วันที่ 30 พ.ย. 69 (AHA/ASA 2026)</p>
                   <div className="stroke-sticker">
                     <strong>ติดสติกเกอร์ ชื่อ-สกุล</strong>
                     <br />
@@ -429,28 +429,28 @@ export function RtpaPages2to4({ o, isTnk = false }) {
               <div className="stroke-page page-consent" id="stroke-page-2">
                 <div className="stroke-page-header">
                   <div className="stroke-page-logo-slot" aria-hidden="true"><img src={LOGO_MNRH} alt="" className="stroke-print-logo" loading="eager" decoding="sync" /></div>
-                  <p style={{ fontSize: "11pt" }}>
+                  <p className="p2-title-lg">
                     <strong>โรงพยาบาลมหาราชนครราชสีมา</strong>
                   </p>
-                  <p style={{ fontSize: "11pt" }}>
+                  <p className="p2-title-lg">
                     <strong>หนังสือแสดงความยินยอมฉีดยาละลายลิ่มเลือด ({isTnk ? 'TNK' : 'rt-PA'}) ทางหลอดเลือดดำ</strong>
                   </p>
-                  <p style={{ fontSize: "10pt" }}>
+                  <p className="p2-title-md">
                     <strong>ผู้ป่วยโรคหลอดเลือดสมองตีบหรืออุดตันระยะเฉียบพลัน</strong>
                   </p>
                 </div>
-                <p style={{ fontSize: "9pt", textAlign: "center", margin: "4px 0" }}>
+                <p className="p2-instruction-line">
                   ให้ผู้ป่วยหรือผู้มีอำนาจกระทำการแทนผู้ป่วยเป็นผู้กรอกข้อความและกาเครื่องหมายในช่อง{' '}
                   <span className="chk-sq" aria-hidden="true"></span>
                 </p>
-                <p style={{ fontSize: "9pt" }}>
+                <p className="p2-field-line">
                   โดยหนังสือฉบับนี้ ข้าพเจ้า นาย/นาง/นางสาว{' '}
-                  <span className="dotted-line" style={{ minWidth: "350px" }}></span>
+                  <span className="dotted-line dot-w350"></span>
                   {' '}อายุ{' '}
-                  <span className="dotted-line" style={{ minWidth: "40px" }}></span>
+                  <span className="dotted-line dot-w40"></span>
                   {' '}ปี
                 </p>
-                <p style={{ fontSize: "9pt" }}>
+                <p className="p2-field-line">
                   <span className="chk-sq" aria-hidden="true"></span>
                   {' '}บัตรประชาชน{' '}
                   <span className="chk-sq" aria-hidden="true"></span>
@@ -459,17 +459,17 @@ export function RtpaPages2to4({ o, isTnk = false }) {
                   {' '}บัตรประกันสังคม{' '}
                   <span className="chk-sq" aria-hidden="true"></span>
                   {' '}บัตรทอง เลขที่{' '}
-                  <span className="dotted-line" style={{ minWidth: "150px" }}></span>
+                  <span className="dotted-line dot-w150"></span>
                 </p>
-                <p style={{ fontSize: "9pt" }}>
+                <p className="p2-field-line">
                   สังกัด{' '}
-                  <span className="dotted-line" style={{ minWidth: "150px" }}></span>
+                  <span className="dotted-line dot-w150"></span>
                   {' '}ในฐานะเป็น{' '}
                   <span className="chk-sq" aria-hidden="true"></span>
                   {' '}ผู้ป่วย{' '}
                   <span className="chk-sq" aria-hidden="true"></span>
                   {' '}ผู้มีอำนาจกระทำการแทนในฐานะ{' '}
-                  <span className="dotted-line" style={{ minWidth: "150px" }}></span>
+                  <span className="dotted-line dot-w150"></span>
                   {' '}ของผู้ป่วย
                 </p>
                 <div className="consent-text">
@@ -477,38 +477,38 @@ export function RtpaPages2to4({ o, isTnk = false }) {
                     ข้าพเจ้าได้รับทราบ การรักษาโรคหลอดเลือดสมองตีบหรืออุดตันเฉียบพลัน ด้วยการให้ยาละลายลิ่มเลือดทางหลอดเลือดดำ เป็นการรักษามาตรฐานที่ใช้ในการรักษาผู้ป่วย โดยมีโอกาสที่จะใช้ได้ภายใน 4.5 ชั่วโมงนับตั้งแต่เริ่มมีอาการจนถึงเริ่มให้ยา ทางโรงพยาบาลมหาราชนครราชสีมา ขอชี้แจงประโยชน์และภาวะแทรกซ้อนที่อาจเกิดขึ้นจากการฉีดยาละลายลิ่มเลือดทางหลอดเลือดดำ ดังนี้
                   </p>
                 </div>
-                <p style={{ fontSize: "10pt", fontWeight: "bold", margin: "8px 0 4px 0", textDecoration: "underline" }}>ประโยชน์ที่ได้รับ</p>
+                <p className="p2-section-heading">ประโยชน์ที่ได้รับ</p>
                 <div className="consent-text">
                   <p>
                     จากการศึกษาพบว่าผู้ป่วยที่ได้รับยาละลายลิ่มเลือดทางหลอดเลือดดำ 31 - 50 % จะมีอาการดีขึ้นภายหลังได้รับยา 24 ชั่วโมง และมีอาการเกือบเป็นปกติที่เวลา 3 เดือน หลังได้รับยาเทียบกับกลุ่มที่ไม่ได้รับยาจะมีอาการดีขึ้นหลัง 24 ชั่วโมง หรือมีอาการเกือบปกติที่ 3 เดือน 20 - 30 %
                   </p>
                 </div>
-                <p style={{ fontSize: "10pt", fontWeight: "bold", margin: "8px 0 4px 0", textDecoration: "underline" }}>ภาวะแทรกซ้อนที่อาจเกิดขึ้น</p>
+                <p className="p2-section-heading">ภาวะแทรกซ้อนที่อาจเกิดขึ้น</p>
                 <div className="consent-text">
                   <p>
                     จากการศึกษาพบว่าผู้ป่วยมีโอกาสเกิดภาวะแทรกซ้อนได้แก่ ภาวะเลือดออกในสมองได้ 6.4% รวมถึงภาวะแทรกซ้อนอื่นๆ ได้แก่ ภาวะเลือดออกที่ร่างกายส่วนอื่นๆ การแพ้ยา แต่อย่างไรก็ตามการคัดเลือกสภาวะผู้ป่วยที่เหมาะสมก็จะสามารถช่วยลดโอกาสเกิดภาวะแทรกซ้อนได้
                   </p>
                 </div>
-                <p style={{ fontSize: "10pt", margin: "10px 0 4px 0" }}>
+                <p className="p2-choice-top">
                   <span className="chk-sq" aria-hidden="true"></span>
                   {' '}
                   <strong>ไม่ยินยอม</strong>
                   {' '}ให้ฉีดยาละลายลิ่มเลือดทางหลอดเลือดดำ
                 </p>
-                <p style={{ fontSize: "10pt", margin: "4px 0" }}>
+                <p className="p2-choice-row">
                   <span className="chk-sq" aria-hidden="true"></span>
                   {' '}
                   <strong>ยินยอม</strong>
                   {' '}ให้ฉีดยาละลายลิ่มเลือดทางหลอดเลือดดำ
                 </p>
-                <div className="consent-text" style={{ textIndent: "0", marginTop: "8px" }}>
-                  <p style={{ textIndent: "40px" }}>
+                <div className="consent-text consent-text-flush">
+                  <p className="consent-para-indent">
                     หากมีเหตุสุดวิสัยอันเกิดจากภาวะแทรกซ้อน ข้าพเจ้าจะไม่ถือเป็นความผิดของ โรงพยาบาลมหาราชนครราชสีมา และจะไม่เรียกร้องหรือฟ้องร้องเพื่อดำเนินคดีกับบุคลากรและส่วนราชการต้นสังกัดของโรงพยาบาลมหาราชนครราชสีมา แต่อย่างใด
                   </p>
-                  <p style={{ textIndent: "40px" }}>ข้าพเจ้าได้รับทราบข้อมูลที่เกี่ยวข้องทั้งหมดและเข้าใจแล้ว จึงลงลายมือชื่อ/ลายพิมพ์นิ้วมือไว้เป็นหลักฐาน</p>
+                  <p className="consent-para-indent">ข้าพเจ้าได้รับทราบข้อมูลที่เกี่ยวข้องทั้งหมดและเข้าใจแล้ว จึงลงลายมือชื่อ/ลายพิมพ์นิ้วมือไว้เป็นหลักฐาน</p>
                 </div>
                 {/* Signature Section */}
-                <table className="sig-grid" style={{ marginTop: "12px" }}>
+                <table className="sig-grid sig-grid-top">
                   <tbody>
                     <tr>
                       <td>
@@ -525,52 +525,52 @@ export function RtpaPages2to4({ o, isTnk = false }) {
                     <tr>
                       <td>
                         (
-                        <span className="dotted-line" style={{ minWidth: "180px" }}></span>
+                        <span className="dotted-line dot-w180"></span>
                         )
                       </td>
                       <td>
                         (
-                        <span className="dotted-line" style={{ minWidth: "180px" }}></span>
+                        <span className="dotted-line dot-w180"></span>
                         )
                       </td>
                     </tr>
                     <tr>
                       <td>
                         เกี่ยวข้องเป็น{' '}
-                        <span className="dotted-line" style={{ minWidth: "100px" }}></span>
+                        <span className="dotted-line dot-w100"></span>
                         {' '}กับผู้ป่วย
                       </td>
                       <td>
                         เกี่ยวข้องเป็น{' '}
-                        <span className="dotted-line" style={{ minWidth: "100px" }}></span>
+                        <span className="dotted-line dot-w100"></span>
                         {' '}กับผู้ป่วย
                       </td>
                     </tr>
                     <tr>
                       <td>
                         วันที่{' '}
-                        <span className="dotted-line" style={{ minWidth: "40px" }}></span>
+                        <span className="dotted-line dot-w40"></span>
                         /
-                        <span className="dotted-line" style={{ minWidth: "40px" }}></span>
+                        <span className="dotted-line dot-w40"></span>
                         /
-                        <span className="dotted-line" style={{ minWidth: "40px" }}></span>
+                        <span className="dotted-line dot-w40"></span>
                         {' '}เวลา{' '}
-                        <span className="dotted-line" style={{ minWidth: "60px" }}></span>
+                        <span className="dotted-line dot-w60"></span>
                       </td>
                       <td>
                         วันที่{' '}
-                        <span className="dotted-line" style={{ minWidth: "40px" }}></span>
+                        <span className="dotted-line dot-w40"></span>
                         /
-                        <span className="dotted-line" style={{ minWidth: "40px" }}></span>
+                        <span className="dotted-line dot-w40"></span>
                         /
-                        <span className="dotted-line" style={{ minWidth: "40px" }}></span>
+                        <span className="dotted-line dot-w40"></span>
                         {' '}เวลา{' '}
-                        <span className="dotted-line" style={{ minWidth: "60px" }}></span>
+                        <span className="dotted-line dot-w60"></span>
                       </td>
                     </tr>
                   </tbody>
                 </table>
-                <table className="sig-grid" style={{ marginTop: "10px" }}>
+                <table className="sig-grid sig-grid-second">
                   <tbody>
                     <tr>
                       <td>
@@ -587,45 +587,45 @@ export function RtpaPages2to4({ o, isTnk = false }) {
                     <tr>
                       <td>
                         (
-                        <span className="dotted-line" style={{ minWidth: "180px" }}></span>
+                        <span className="dotted-line dot-w180"></span>
                         )
                       </td>
                       <td>
                         (
-                        <span className="dotted-line" style={{ minWidth: "180px" }}></span>
+                        <span className="dotted-line dot-w180"></span>
                         )
                       </td>
                     </tr>
                     <tr>
                       <td>
                         ตำแหน่ง{' '}
-                        <span className="dotted-line" style={{ minWidth: "180px" }}></span>
+                        <span className="dotted-line dot-w180"></span>
                       </td>
                       <td>
                         ตำแหน่ง{' '}
-                        <span className="dotted-line" style={{ minWidth: "180px" }}></span>
+                        <span className="dotted-line dot-w180"></span>
                       </td>
                     </tr>
                     <tr>
                       <td>
                         วันที่{' '}
-                        <span className="dotted-line" style={{ minWidth: "40px" }}></span>
+                        <span className="dotted-line dot-w40"></span>
                         /
-                        <span className="dotted-line" style={{ minWidth: "40px" }}></span>
+                        <span className="dotted-line dot-w40"></span>
                         /
-                        <span className="dotted-line" style={{ minWidth: "40px" }}></span>
+                        <span className="dotted-line dot-w40"></span>
                         {' '}เวลา{' '}
-                        <span className="dotted-line" style={{ minWidth: "60px" }}></span>
+                        <span className="dotted-line dot-w60"></span>
                       </td>
                       <td>
                         วันที่{' '}
-                        <span className="dotted-line" style={{ minWidth: "40px" }}></span>
+                        <span className="dotted-line dot-w40"></span>
                         /
-                        <span className="dotted-line" style={{ minWidth: "40px" }}></span>
+                        <span className="dotted-line dot-w40"></span>
                         /
-                        <span className="dotted-line" style={{ minWidth: "40px" }}></span>
+                        <span className="dotted-line dot-w40"></span>
                         {' '}เวลา{' '}
-                        <span className="dotted-line" style={{ minWidth: "60px" }}></span>
+                        <span className="dotted-line dot-w60"></span>
                       </td>
                     </tr>
                   </tbody>
@@ -635,19 +635,19 @@ export function RtpaPages2to4({ o, isTnk = false }) {
                     <strong>หมายเหตุ</strong>
                     {' '}1. ให้ชี้แจงกับผู้ป่วย,ญาติทุกครั้งก่อนลงลายมือชื่อในหนังสือฉบับนี้
                   </p>
-                  <p style={{ paddingLeft: "28px" }}>
+                  <p className="footnote-sub">
                     2. ผู้ให้คำยินยอมได้แก่ 1) ผู้ป่วย กรณีบรรลุนิติภาวะและมีสติสัมปชัญญะสมบูรณ์ 2) สามี ภรรยา บุพการี ญาติ ผู้สืบสันดานตามกฎหมาย ผู้แทนโดยชอบธรรม 3) ผู้อนุบาลหรือผู้พิทักษ์ตามกฎหมาย กรณี ผู้ป่วยยังไม่บรรลุนิติภาวะหรือมีสติสัมปชัญญะไม่สมบูรณ์ ผู้ป่วยเป็นคนไร้ความสามารถ
                   </p>
-                  <p style={{ paddingLeft: "28px" }}>3. กรณีลายพิมพ์นิ้วมือ ต้องระบุว่าเป็นของใครและใช้นิ้วใด</p>
-                  <p style={{ paddingLeft: "28px" }}>4. กรณีผู้ป่วยมาคนเดียวให้ระบุ "ผู้ป่วยมาคนเดียว"</p>
+                  <p className="footnote-sub">3. กรณีลายพิมพ์นิ้วมือ ต้องระบุว่าเป็นของใครและใช้นิ้วใด</p>
+                  <p className="footnote-sub">4. กรณีผู้ป่วยมาคนเดียวให้ระบุ "ผู้ป่วยมาคนเดียว"</p>
                 </div>
-                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-end", marginTop: "6px" }}>
+                <div className="page-footer-row page-footer-mt6">
                   <div>
-                    <p style={{ fontSize: "7pt", margin: "0" }}>
+                    <p className="page-update-note">
                       <strong>หมายเหตุ</strong>
                       {' '}อ้างอิงจากเอกสารสถาบันประสาทวิทยาและ รพ.มหาราชนครราชสีมา
                     </p>
-                    <p style={{ fontSize: "7pt", margin: "0" }}>Update วันที่ 7 กุมภาพันธ์ 2563</p>
+                    <p className="page-update-note">Update วันที่ 7 กุมภาพันธ์ 2563</p>
                   </div>
                   <div className="stroke-sticker">
                     <strong>ติดสติกเกอร์ผู้ป่วย</strong>
@@ -668,24 +668,24 @@ export function RtpaPages2to4({ o, isTnk = false }) {
                   </p>
                   <p>ตารางเวลาและประเมินก่อนให้ยาละลายลิ่มเลือดทางเส้นเลือดดำ (IV rt-PA)</p>
                 </div>
-                <p style={{ fontSize: "10pt", textAlign: "center", margin: "4px 0" }}>
+                <p className="p3-date-line">
                   วันที่{' '}
-                  <span className="sync-order-date dotted-line" style={{ minWidth: "200px" }}>{o.syncDate}</span>
+                  <span className="sync-order-date dotted-line dot-w200">{o.syncDate}</span>
                 </p>
                 <table className="p3-table">
                   <colgroup>
                     <col />
-                    <col style={{ width: "58px" }} />
-                    <col style={{ width: "68px" }} />
-                    <col style={{ width: "86px" }} />
+                    <col className="p3-col-sub" />
+                    <col className="p3-col-time" />
+                    <col className="p3-col-sig" />
                   </colgroup>
                   <tbody>
                     <tr>
                       <td colSpan="2">
                         Resident MED/ER{' '}
-                        <span className="dotted-line" style={{ minWidth: "145px" }}></span>
+                        <span className="dotted-line dot-w145"></span>
                         {' '}Staff NM{' '}
-                        <span className="dotted-line" style={{ minWidth: "145px" }}></span>
+                        <span className="dotted-line dot-w145"></span>
                       </td>
                       <td className="time-col">
                         <strong>Time</strong>
@@ -699,7 +699,7 @@ export function RtpaPages2to4({ o, isTnk = false }) {
                         Symptoms at onset อ่อนแรง ชา ปากเบี้ยว พูดไม่ชัด เดินเซ
                         <br />
                         ตามัว อื่นๆ{' '}
-                        <span className="dotted-line" style={{ minWidth: "220px" }}></span>
+                        <span className="dotted-line dot-w220"></span>
                       </td>
                       <td className="sub-col">Onset</td>
                       <td></td>
@@ -708,9 +708,9 @@ export function RtpaPages2to4({ o, isTnk = false }) {
                     <tr>
                       <td colSpan="2">
                         แรกรับ NIHSS{' '}
-                        <span className="dotted-line" style={{ minWidth: "100px" }}></span>
+                        <span className="dotted-line dot-w100"></span>
                         {' '}BP{' '}
-                        <span className="dotted-line" style={{ minWidth: "100px" }}></span>
+                        <span className="dotted-line dot-w100"></span>
                       </td>
                       <td></td>
                       <td></td>
@@ -753,11 +753,11 @@ export function RtpaPages2to4({ o, isTnk = false }) {
                         <br />
                         <span className="chk-sq" aria-hidden="true"></span>
                         {' '}อื่นๆ (ระบุ){' '}
-                        <span className="dotted-line" style={{ minWidth: "260px" }}></span>
+                        <span className="dotted-line dot-w260"></span>
                         <br />
                         <span className="chk-sq" aria-hidden="true"></span>
                         {' '}Staff NM/ER ให้ rt-PA{' '}
-                        <span className="dotted-line" style={{ minWidth: "240px" }}></span>
+                        <span className="dotted-line dot-w240"></span>
                       </td>
                       <td></td>
                       <td></td>
@@ -765,9 +765,8 @@ export function RtpaPages2to4({ o, isTnk = false }) {
                     <tr>
                       <td colSpan="2">
                         CT scan result{' '}
-                        <span className="dotted-line" style={{ minWidth: "300px" }}></span>
+                        <span className="dotted-line dot-w300"></span>
                         <br />
-                  
                         <span className="chk-sq" aria-hidden="true"></span>
                         {' '}No evidence of ICH{' '}
                         <span className="chk-sq" aria-hidden="true"></span>
@@ -789,7 +788,7 @@ export function RtpaPages2to4({ o, isTnk = false }) {
                         ถ้าพบอาการผิดปกติดังนี้ให้
                         <span id="p4-lab-action">{isTnk ? ' notify แพทย์ทันที' : 'หยุด rt-PA ทันที'}</span>
                         )
-                        <div style={{ display: "grid", gridTemplateColumns: "195px auto", paddingLeft: "8px", marginTop: "2px", lineHeight: "1.4" }}>
+                        <div className="p3-blood-grid">
                           <div>
                             <span className="chk-sq" aria-hidden="true"></span>
                             {' '}{"BS < 50, > 400 mg/dl"}
@@ -827,14 +826,14 @@ export function RtpaPages2to4({ o, isTnk = false }) {
                         {' '}Consent form is signed
                         <br />
                         ก่อนให้ยา NIHSS{' '}
-                        <span className="dotted-line" style={{ minWidth: "45px" }}></span>
+                        <span className="dotted-line dot-w45"></span>
                         {' '}BP{' '}
-                        <span className="dotted-line" style={{ minWidth: "65px" }}></span>
+                        <span className="dotted-line dot-w65"></span>
                         {' '}DOOR TO NEEDLE TIME{' '}
-                        <span className="dotted-line" style={{ minWidth: "45px" }}></span>
+                        <span className="dotted-line dot-w45"></span>
                         {' '}นาที
                       </td>
-                      <td className="time-col" style={{ verticalAlign: "middle" }}>DTN time</td>
+                      <td className="time-col p3-dtn-cell">DTN time</td>
                       <td></td>
                     </tr>
                     <tr>
@@ -855,17 +854,17 @@ export function RtpaPages2to4({ o, isTnk = false }) {
                     <tr>
                       <td>Total time</td>
                       <td className="sub-col">Given</td>
-                      <td className="time-col">Y &nbsp;&nbsp;&nbsp;&nbsp; N</td>
+                      <td className="time-col">Y <span className="opt-gap-md"></span> N</td>
                       <td></td>
                     </tr>
                   </tbody>
                 </table>
-                <p style={{ fontSize: "9.5pt", margin: "6px 0 2px 0" }}>
+                <p className="p3-not-given-head">
                   <span className="chk-sq" aria-hidden="true"></span>
                   {' '}Thrombolytic is not given{' '}
                   <strong>ไม่ให้ยาเนื่องจาก</strong>
                 </p>
-                <p style={{ fontSize: "9pt", paddingLeft: "20px", margin: "2px 0" }}>
+                <p className="p3-not-given-row">
                   <span className="chk-circle" aria-hidden="true"></span>
                   {' '}Excluded by clinical{' '}
                   <span className="chk-circle" aria-hidden="true"></span>
@@ -873,7 +872,7 @@ export function RtpaPages2to4({ o, isTnk = false }) {
                   <span className="chk-circle" aria-hidden="true"></span>
                   {' '}Excluded by History
                 </p>
-                <p style={{ fontSize: "9pt", paddingLeft: "20px", margin: "2px 0" }}>
+                <p className="p3-not-given-row">
                   <span className="chk-circle" aria-hidden="true"></span>
                   {' '}Abnormal blood test{' '}
                   <span className="chk-circle" aria-hidden="true"></span>
@@ -881,13 +880,13 @@ export function RtpaPages2to4({ o, isTnk = false }) {
                   <span className="chk-circle" aria-hidden="true"></span>
                   {' '}Hemorrhagic stroke
                 </p>
-                <p style={{ fontSize: "9pt", paddingLeft: "20px", margin: "2px 0" }}>
+                <p className="p3-not-given-row">
                   <span className="chk-circle" aria-hidden="true"></span>
                   {' '}Others{' '}
-                  <span className="dotted-line" style={{ minWidth: "400px" }}></span>
+                  <span className="dotted-line dot-w400"></span>
                 </p>
-                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-end", marginTop: "8px" }}>
-                  <p style={{ fontSize: "7pt", margin: "0" }}>Update วันที่ 7 กุมภาพันธ์ 2563</p>
+                <div className="page-footer-row page-footer-mt8">
+                  <p className="page-update-note">Update วันที่ 7 กุมภาพันธ์ 2563</p>
                   <div className="stroke-sticker">
                     <strong>ติดสติกเกอร์ ชื่อ-สกุล</strong>
                     <br />

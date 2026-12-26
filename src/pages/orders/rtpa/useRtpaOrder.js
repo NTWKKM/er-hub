@@ -2,13 +2,16 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import { STROKE_ENGINE } from '../../../engines/stroke-engine.js';
 
+export const HN_ERROR_MESSAGE = 'กรุณากรอก HN ของผู้ป่วยให้ถูกต้อง (รหัสตัวเลขหรือ A-Z, -, / ไม่เกิน 20 ตัวอักษร ห้ามกรอกชื่อ-สกุล)';
+const WEIGHT_ERROR_MESSAGE = 'กรุณากรอกน้ำหนักให้ถูกต้อง (ระหว่าง 10 ถึง 250 kg)';
+
 /**
  * Live rt-PA order controller shared by V1 and V2 (was ED_RTPA_ORDER, ADR-41).
- * Page 1 and Pages 2–4 follow every keystroke; Print stays disabled until HN and a
- * 10–250 kg weight are valid; < 35 kg or > 150 kg needs a confirm for this HN + weight +
- * regimen; raw Ctrl+P on an incomplete or unconfirmed order prints only the guard warning
- * (.is-order-incomplete / .is-print-unauthorized); Blank order sets .is-blank-print until the
- * next edit or afterprint.
+ * Page 1 and Pages 2–4 follow every keystroke; Print stays disabled until a valid Zero-PHI HN
+ * and 10–250 kg weight are entered; < 35 kg or > 150 kg opens a native <dialog> confirmation
+ * for this HN + weight + regimen; raw Ctrl+P on an incomplete or unconfirmed order prints only
+ * the guard warning (.is-order-incomplete / .is-print-unauthorized); Blank order sets
+ * .is-blank-print until the next edit or afterprint.
  *
  * @param {object} o
  * @param {(weight:string, regimen:string) => object|null} o.compute
@@ -22,6 +25,7 @@ export function useRtpaOrder({ compute, defaultRegimen = '0.9' }) {
   const [hnInvalid, setHnInvalid] = useState(false);
   const [weightInvalid, setWeightInvalid] = useState(false);
   const [authKey, setAuthKey] = useState(null);
+  const [pendingConfirm, setPendingConfirm] = useState(null);
   const [blank, setBlank] = useState(false);
   const [previewOpen, setPreviewOpen] = useState(false);
   const [announcement, setAnnouncement] = useState('');
@@ -35,10 +39,13 @@ export function useRtpaOrder({ compute, defaultRegimen = '0.9' }) {
   const weightRef = useRef(null);
 
   const hnTrim = hn.trim();
+  const hnValid = STROKE_ENGINE.isValidHn(hnTrim);
+  // Zero-PHI quarantine: invalid strings (e.g. Thai names, spaces) never reach DOM previews or print.
+  const safeHn = hnValid ? hnTrim : '';
   const dose = badInput.current ? null : compute(weight, regimen);
-  const isComplete = Boolean(hnTrim && dose);
+  const isComplete = Boolean(safeHn && dose);
   const needsConfirm = Boolean(dose && (dose.isLowAdultWeight || dose.isHighAdultWeight));
-  const key = dose ? `${hnTrim}|${dose.formatted.weight}|${regimen}` : null;
+  const key = dose && safeHn ? `${safeHn}|${dose.formatted.weight}|${regimen}` : null;
   const isAuthorized = isComplete && (!needsConfirm || authKey === key);
   const now = new Date();
   const { dateStr, timeStr } = STROKE_ENGINE.formatOrderDateTime(useTime, now);
@@ -73,12 +80,12 @@ export function useRtpaOrder({ compute, defaultRegimen = '0.9' }) {
     };
   }, [blank]);
 
-  const edited = () => { setAuthKey(null); setBlank(false); };
+  const edited = () => { setAuthKey(null); setPendingConfirm(null); setBlank(false); };
 
   const setHn = (value) => {
     edited();
     setHnRaw(value);
-    if (value.trim()) { setHnInvalid(false); clearAnnouncement('hn'); }
+    if (STROKE_ENGINE.isValidHn(value)) { setHnInvalid(false); clearAnnouncement('hn'); }
     else if (touched.current.hn) setHnInvalid(true);
   };
   const setWeight = (value, isBad = false) => {
@@ -92,15 +99,12 @@ export function useRtpaOrder({ compute, defaultRegimen = '0.9' }) {
   const setRegimen = (value) => { edited(); setRegimenRaw(value); };
   const setUseTime = (on) => { setBlank(false); setUseTimeRaw(on); };
 
-  const HN_ERROR = 'กรุณากรอก HN ของผู้ป่วย';
-  const WEIGHT_ERROR = 'กรุณากรอกน้ำหนักให้ถูกต้อง (ระหว่าง 10 ถึง 250 kg)';
-
   const onHnBlur = () => {
     if (hn.length > 0) {
       touched.current.hn = true;
-      const bad = !hn.trim();
+      const bad = !STROKE_ENGINE.isValidHn(hn);
       setHnInvalid(bad);
-      if (bad) announce(HN_ERROR, 450, 'hn');
+      if (bad) announce(HN_ERROR_MESSAGE, 450, 'hn');
     }
   };
   const onWeightBlur = (e) => {
@@ -109,37 +113,57 @@ export function useRtpaOrder({ compute, defaultRegimen = '0.9' }) {
       touched.current.weight = true;
       const bad = isBad || !compute(weight, regimen);
       setWeightInvalid(bad);
-      if (bad) announce(WEIGHT_ERROR, 450, 'weight');
+      if (bad) announce(WEIGHT_ERROR_MESSAGE, 450, 'weight');
     }
+  };
+
+  const confirmWeight = () => {
+    if (!pendingConfirm) return false;
+    const confirmedKey = pendingConfirm.key;
+    flushSync(() => {
+      setAuthKey(confirmedKey);
+      setPendingConfirm(null);
+      setBlank(false);
+    });
+    window.print();
+    return true;
+  };
+
+  const cancelWeight = () => {
+    setPendingConfirm(null);
+    setAuthKey(null);
+    weightRef.current?.focus();
   };
 
   const print = () => {
     touched.current = { hn: true, weight: true };
-    if (!hnTrim) {
+    if (!safeHn) {
       setHnInvalid(true);
       setWeightInvalid(!dose);
-      announce(HN_ERROR, 450, 'hn');
+      announce(HN_ERROR_MESSAGE, 450, 'hn');
       hnRef.current?.focus();
       return false;
     }
     setHnInvalid(false);
     if (!dose) {
       setWeightInvalid(true);
-      announce(WEIGHT_ERROR, 450, 'weight');
+      announce(WEIGHT_ERROR_MESSAGE, 450, 'weight');
       weightRef.current?.focus();
       return false;
     }
     setWeightInvalid(false);
     if (needsConfirm && authKey !== key) {
-      const msg = dose.isLowAdultWeight
-        ? `น้ำหนัก ${dose.formatted.weight} kg ต่ำกว่าเกณฑ์ปกติสำหรับผู้ป่วยผู้ใหญ่ (< 35 kg)\nยืนยันว่าข้อมูลถูกต้องหรือไม่?`
-        : `น้ำหนัก ${dose.formatted.weight} kg สูงกว่า 150 kg (โปรดตรวจสอบว่าหน่วยเป็น kg ไม่ใช่ lbs)\nยืนยันว่าข้อมูลถูกต้องหรือไม่?`;
-      if (!window.confirm(msg)) {
-        setAuthKey(null);
-        weightRef.current?.focus();
-        return false;
-      }
-      flushSync(() => setAuthKey(key));
+      const isLow = dose.isLowAdultWeight;
+      setPendingConfirm({
+        key,
+        title: isLow
+          ? 'ยืนยันน้ำหนักต่ำกว่าเกณฑ์ผู้ใหญ่ (< 35 kg)'
+          : 'ยืนยันน้ำหนักสูงกว่า 150 kg (ตรวจสอบหน่วย kg / lbs)',
+        message: isLow
+          ? `น้ำหนัก ${dose.formatted.weight} kg ต่ำกว่าเกณฑ์ปกติสำหรับผู้ป่วยผู้ใหญ่ (< 35 kg)\nยืนยันว่าข้อมูลถูกต้องหรือไม่?`
+          : `น้ำหนัก ${dose.formatted.weight} kg สูงกว่า 150 kg (โปรดตรวจสอบว่าหน่วยเป็น kg ไม่ใช่ lbs)\nยืนยันว่าข้อมูลถูกต้องหรือไม่?`,
+      });
+      return false;
     }
     flushSync(() => setBlank(false));
     window.print();
@@ -154,7 +178,7 @@ export function useRtpaOrder({ compute, defaultRegimen = '0.9' }) {
     fn();
   };
   const onHnKeyDown = onEnter(() => {
-    if (hnTrim && !weight.trim()) weightRef.current?.focus();
+    if (safeHn && !weight.trim()) weightRef.current?.focus();
     else print();
   });
   const onWeightKeyDown = onEnter(print);
@@ -182,6 +206,7 @@ export function useRtpaOrder({ compute, defaultRegimen = '0.9' }) {
     setUseTimeRaw(true);
     touched.current = { hn: false, weight: false };
     setAuthKey(null);
+    setPendingConfirm(null);
     setBlank(false);
     clearAnnouncement();
     setNotice('');
@@ -203,15 +228,15 @@ export function useRtpaOrder({ compute, defaultRegimen = '0.9' }) {
   ].filter(Boolean).join(' ');
 
   return {
-    hn, hnTrim, weight, regimen, useTime, dose, isComplete, isAuthorized, blank, previewOpen, announcement, notice,
-    hnInvalid, weightInvalid, hnRef, weightRef, dateStr, timeStr, showTime, resultsClass,
+    hn, hnTrim, safeHn, hnValid, weight, regimen, useTime, dose, isComplete, isAuthorized, blank, previewOpen, announcement, notice,
+    hnInvalid, weightInvalid, hnRef, weightRef, dateStr, timeStr, showTime, resultsClass, pendingConfirm,
     setHn, setWeight, setRegimen, setUseTime, setPreviewOpen, onHnBlur, onWeightBlur, onHnKeyDown, onWeightKeyDown,
-    print, printBlank, clear, announce, setNotice,
+    print, confirmWeight, cancelWeight, printBlank, clear, announce, setNotice,
     // Pages 2–4 stickers and dates
-    syncHn: blank ? '........' : (hnTrim || '........'),
+    syncHn: blank ? '........' : (safeHn || '........'),
     syncDate: blank || !showTime ? '' : dateStr,
     syncTime: blank || !showTime ? '' : timeStr,
-    stickerHn: blank ? '....................' : (hnTrim || '--'),
+    stickerHn: blank ? '....................' : (safeHn || '--'),
   };
 }
 

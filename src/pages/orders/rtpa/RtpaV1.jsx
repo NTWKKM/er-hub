@@ -9,8 +9,9 @@ import { BLANK_DATE_TIME } from '../../../lib/useBlankPrint.js';
 import { ORDER_SHEETS } from '../sheets.js';
 import rtpaOrderCss from '../../../styles/rtpa-order.css?inline';
 import pageCss from './rtpa-v1.css?inline';
-import { useRtpaOrder, fieldAria } from './useRtpaOrder.js';
+import { useRtpaOrder, fieldAria, HN_ERROR_MESSAGE } from './useRtpaOrder.js';
 import { openBlankNihss } from './openBlankNihss.js';
+import { WeightConfirmDialog } from './WeightConfirmDialog.jsx';
 
 // rt-PA Stroke FAST TRACK V1: alteplase 0.9 or 0.6 mg/kg, live 4-page A4 order (ADR-41).
 
@@ -60,9 +61,9 @@ export default function RtpaV1() {
                     <div className="inline-input-group">
                       <label htmlFor="hn">HN:</label>
                       <div className="field-control-stack">
-                        <input type="text" id="hn" name="hn" required autoComplete="off" autoCapitalize="off" spellCheck="false" enterKeyHint="next" data-error="hn-error" placeholder="กรอก HN" ref={o.hnRef} value={o.hn} onChange={(e) => o.setHn(e.target.value)} onBlur={o.onHnBlur} onKeyDown={o.onHnKeyDown} {...fieldAria(o.hnInvalid, 'hn-error')} />
+                        <input type="text" id="hn" name="hn" maxLength={STROKE_ENGINE.HN_MAX_LENGTH} required autoComplete="off" autoCapitalize="off" autoCorrect="off" spellCheck="false" enterKeyHint="next" data-error="hn-error" placeholder="กรอก HN ผู้ป่วย (เช่น 6700999)" ref={o.hnRef} value={o.hn} onChange={(e) => o.setHn(e.target.value)} onBlur={o.onHnBlur} onKeyDown={o.onHnKeyDown} {...fieldAria(o.hnInvalid, 'hn-error')} />
                         {' '}
-                        <span id="hn-error" className="error-msg">กรุณากรอก HN ของผู้ป่วย</span>
+                        <span id="hn-error" className="error-msg">{HN_ERROR_MESSAGE}</span>
                       </div>
                     </div>
                     <div className="inline-input-group">
@@ -96,7 +97,7 @@ export default function RtpaV1() {
                       {' '}บันทึกเวลาปัจจุบัน (Use Current Time){' '}
                     </label>
                     {' '}
-                    <span id="max-dose-badge" aria-live="polite" className={'micro-badge' + (dose && dose.isCapped ? ' visible' : '')}>⚠ Max dose capped</span>
+                    <span id="max-dose-badge" aria-live="polite" className={'micro-badge' + (dose && dose.isCapped ? ' visible' : '')}>⚠ Max dose reached</span>
                   </div>
                 </div>
                 {/* Minimal Single-Line Live Dose with Clinical Color & Bold Typography */}
@@ -229,7 +230,7 @@ export default function RtpaV1() {
               <span className="preview-readiness-pill">
                 <span className="preview-readiness-dot" aria-hidden="true" />
                 {o.isComplete
-                  ? `พร้อมพิมพ์ 4 หน้า · HN ${o.hnTrim} · ${o.dose.formatted.weight} kg · Total ${o.dose.formatted.totalDose} mg`
+                  ? `พร้อมพิมพ์ 4 หน้า · HN ${o.safeHn} · ${o.dose.formatted.weight} kg · Total ${o.dose.formatted.totalDose} mg`
                   : 'กรอก HN และน้ำหนัก (10–250 kg) เพื่อดูใบสั่งยา'}
               </span>
             </div>
@@ -280,7 +281,7 @@ export default function RtpaV1() {
                   <div className="grid-cell">
                     <strong>
                       HN:{' '}
-                      <span id="result-hn" className="highlight">{o.blank ? '....................' : (o.hn.trim() || '...')}</span>
+                      <span id="result-hn" className="highlight">{o.blank ? '....................' : (o.safeHn || '...')}</span>
                     </strong>
                     <br />
                     น้ำหนัก{' '}
@@ -301,7 +302,7 @@ export default function RtpaV1() {
                           <span id="result-regimen" className="highlight">{o.blank ? '0.9 หรือ 0.6' : dose ? dose.formatted.regimen : '...'}</span>
                           {' '}mg/kg)
                         </strong>
-                        <ul style={{ paddingLeft: "15px" }}>
+                        <ul className="order-sublist-15">
                           <li>
                             Total dose ={' '}
                             <span id="total-dose" className="highlight">{o.blank ? '....................' : dose ? dose.formatted.totalDose : '...'}</span>
@@ -328,7 +329,7 @@ export default function RtpaV1() {
                       <li>ห้ามใส่ Foley’s catheter หรือ central line ภายใน 8 hr ถ้าไม่มีเหตุจำเป็นฉุกเฉิน</li>
                       <li>
                         notify แพทย์ if
-                        <ul style={{ paddingLeft: "15px" }}>
+                        <ul className="order-sublist-15">
                           <li>มีอาการแพ้ยา: มีผื่นขึ้น ปากบวม เพื่อพิจารณา stop rt-PA</li>
                           <li>มีเลือดออก, ปวดศีรษะรุนแรง, GCS drop, อาเจียนรุนแรง</li>
                         </ul>
@@ -349,7 +350,7 @@ export default function RtpaV1() {
                       <li>Bed rest 24 hr</li>
                       <li>
                         Record BP ระหว่างให้ rt-PA
-                        <ul style={{ listStyleType: "none", paddingLeft: "10px" }}>
+                        <ul className="order-bp-schedule">
                           <li>q 15 min x 2 hr then</li>
                           <li>q 30 min x 6 hr then</li>
                           <li>q 1 hr จนครบ 24 hr then</li>
@@ -365,66 +366,65 @@ export default function RtpaV1() {
                     </ul>
                   </div>
                   <div className="grid-cell">
-                    <div style={{ fontSize: "6.8pt", lineHeight: "1.3" }}>
-                      <div style={{ fontWeight: "bold", fontSize: "6.2pt", whiteSpace: "nowrap" }}>
+                    <div className="pharm-box">
+                      <div className="pharm-heading">
                         - Pharmacist note{' '}
-                        <span style={{ fontWeight: "normal", fontSize: "5.8pt" }}>(กรุณาโทรแจ้งเภสัชกรภายใน 24 ชม.)</span>
+                        <span className="pharm-subnote">(กรุณาโทรแจ้งเภสัชกรภายใน 24 ชม.)</span>
                       </div>
-                      <div style={{ fontWeight: "bold", marginTop: "1px", fontSize: "6.2pt", whiteSpace: "nowrap" }}>Monitoring of Fibrinolytic Agent (rt-PA)</div>
-                      <table style={{ width: "100%", borderCollapse: "collapse", fontSize: "6.5pt", marginTop: "2px", whiteSpace: "nowrap" }}>
+                      <div className="pharm-heading pharm-heading-sub">Monitoring of Fibrinolytic Agent (rt-PA)</div>
+                      <table className="pharm-table">
                         <tbody>
                           <tr>
-                            <td style={{ padding: "1px 0" }}>1.Anaphylactoid</td>
-                            <td style={{ textAlign: "center", padding: "1px 2px" }}>N/A</td>
-                            <td style={{ textAlign: "center", padding: "1px 2px" }}>No</td>
-                            <td style={{ padding: "1px 0" }}>Yes...........</td>
+                            <td>1.Anaphylactoid</td>
+                            <td className="pharm-opt">N/A</td>
+                            <td className="pharm-opt">No</td>
+                            <td>Yes...........</td>
                           </tr>
                           <tr>
-                            <td style={{ padding: "1px 0" }}>2.External bleed</td>
-                            <td style={{ textAlign: "center", padding: "1px 2px" }}>N/A</td>
-                            <td style={{ textAlign: "center", padding: "1px 2px" }}>No</td>
-                            <td style={{ padding: "1px 0" }}>Yes...........</td>
+                            <td>2.External bleed</td>
+                            <td className="pharm-opt">N/A</td>
+                            <td className="pharm-opt">No</td>
+                            <td>Yes...........</td>
                           </tr>
                           <tr>
-                            <td style={{ padding: "1px 0" }}>3.Headache</td>
-                            <td style={{ textAlign: "center", padding: "1px 2px" }}>N/A</td>
-                            <td style={{ textAlign: "center", padding: "1px 2px" }}>No</td>
-                            <td style={{ padding: "1px 0" }}>Yes...........</td>
+                            <td>3.Headache</td>
+                            <td className="pharm-opt">N/A</td>
+                            <td className="pharm-opt">No</td>
+                            <td>Yes...........</td>
                           </tr>
                           <tr>
-                            <td style={{ padding: "1px 0" }}>4.Nausea /Vomit</td>
-                            <td style={{ textAlign: "center", padding: "1px 2px" }}>N/A</td>
-                            <td style={{ textAlign: "center", padding: "1px 2px" }}>No</td>
-                            <td style={{ padding: "1px 0" }}>Yes...........</td>
+                            <td>4.Nausea /Vomit</td>
+                            <td className="pharm-opt">N/A</td>
+                            <td className="pharm-opt">No</td>
+                            <td>Yes...........</td>
                           </tr>
                           <tr>
-                            <td style={{ padding: "1px 0" }}>5.Seizure</td>
-                            <td style={{ textAlign: "center", padding: "1px 2px" }}>N/A</td>
-                            <td style={{ textAlign: "center", padding: "1px 2px" }}>No</td>
-                            <td style={{ padding: "1px 0" }}>Yes...........</td>
+                            <td>5.Seizure</td>
+                            <td className="pharm-opt">N/A</td>
+                            <td className="pharm-opt">No</td>
+                            <td>Yes...........</td>
                           </tr>
                           <tr>
-                            <td colSpan="4" style={{ padding: "1px 0" }}>6.Blood Pressure............................mmHg</td>
+                            <td colSpan="4">6.Blood Pressure............................mmHg</td>
                           </tr>
                           <tr>
-                            <td colSpan="2" style={{ padding: "1px 0" }}>History of drug allergy</td>
-                            <td style={{ textAlign: "center", padding: "1px 2px" }}>No</td>
-                            <td style={{ padding: "1px 0" }}>Yes...........</td>
+                            <td colSpan="2">History of drug allergy</td>
+                            <td className="pharm-opt">No</td>
+                            <td>Yes...........</td>
                           </tr>
                           <tr>
-                            <td colSpan="2" style={{ padding: "1px 0" }}>Herb & Supplement</td>
-                            <td style={{ textAlign: "center", padding: "1px 2px" }}>No</td>
-                            <td style={{ padding: "1px 0" }}>Yes...........</td>
+                            <td colSpan="2">Herb & Supplement</td>
+                            <td className="pharm-opt">No</td>
+                            <td>Yes...........</td>
                           </tr>
                           <tr>
-                            <td colSpan="2" style={{ padding: "1px 0" }}>Med.Reconciliation</td>
-                            <td style={{ textAlign: "center", padding: "1px 2px" }}>No</td>
-                            <td style={{ padding: "1px 0" }}>Yes...........</td>
+                            <td colSpan="2">Med.Reconciliation</td>
+                            <td className="pharm-opt">No</td>
+                            <td>Yes...........</td>
                           </tr>
                         </tbody>
                       </table>
-                      <div style={{ marginTop: "3px", fontSize: "6.8pt" }}>
-                  
+                      <div className="pharm-sign">
                         <br />
                         ลงชื่อเภสัช: .....................
                       </div>
@@ -438,7 +438,7 @@ export default function RtpaV1() {
                       <ul className="order-list">
                         <li>
                           record V/S และ NS ตาม order continuation
-                          <ul style={{ paddingLeft: "15px" }}>
+                          <ul className="order-sublist-15">
                             <li>
                               {"if SBP ≥ 180 mmHg or DBP ≥ 105 mmHg ให้ Notify แพทย์ให้ Nicardipine 20 mg + 5DW up to 100 ml iv drip 25 ml/hr titrate ทีละ 10 ml/hr ทุก 5-15 min (max 75 ml/hr หรือ 15 mg/hr) keep SBP < 180 mmHg and DBP < 105 mmHg"}
                             </li>
@@ -459,20 +459,20 @@ export default function RtpaV1() {
                   </div>
                   <div className="grid-cell"></div>
                   <div className="grid-cell">
-                    <ul className="order-list" style={{ fontSize: "8pt", lineHeight: "1.25" }}>
+                    <ul className="order-list med-order-list">
                       <li>
                         <strong>Medicine</strong>
-                        <ul style={{ paddingLeft: "14px", marginTop: "2px", listStyleType: "disc" }}>
+                        <ul className="med-order-sublist">
                           <li>ห้ามให้ antiplatelet, Anticoagulation หลังให้ rt-PA ภายใน 24 hr</li>
-                          <li style={{ marginTop: "2px" }}>
+                          <li className="med-item-ppi">
                             PPI
-                            <ul style={{ paddingLeft: "12px", listStyleType: "disc" }}>
+                            <ul className="med-sublist-disc">
                               <li>Omeprazole 40 mg IV OD</li>
                             </ul>
                           </li>
-                          <li style={{ marginTop: "3px" }}>
+                          <li className="med-item-others">
                             Others
-                            <div style={{ paddingLeft: "6px", marginTop: "1px" }}>
+                            <div className="med-supp-box">
                               <span className="chk-sq" aria-hidden="true"></span>
                               {' '}Paracetamol (250)
                               <br />
@@ -500,6 +500,7 @@ export default function RtpaV1() {
           {' '}
           {' '}
       <div aria-live="polite" className="visually-hidden">{o.announcement}</div>
+      <WeightConfirmDialog o={o} />
       <ActionBar
         onClear={() => o.clear()}
         secondary={[

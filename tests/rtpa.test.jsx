@@ -47,26 +47,31 @@ describe('rt-PA V1 and V2 order', () => {
     }
   });
 
-  test('unusual weight needs confirmation; Ctrl+P stays blocked until confirmed', async () => {
+  test('unusual weight opens native <dialog> (Cancel focused); Ctrl+P stays blocked until confirmed', async () => {
     for (const page of PAGES) {
       const w = await load(page);
-      let answer = false;
-      const prompts = [];
-      w.confirm = (msg) => { prompts.push(msg); return answer; };
+      const dlg = () => $(w, 'weight-confirm-dialog');
       set(w, 'hn', '5550001');
       set(w, 'weight', '160');
       assert.ok(rc(w).classList.contains('is-print-unauthorized'), `${page}: > 150 kg starts unauthorized`);
       click($(w, 'oab-print'));
+      assert.ok(dlg().hasAttribute('open'), `${page}: dialog opens for > 150 kg`);
+      assert.equal(w.document.activeElement, $(w, 'weight-confirm-cancel'), `${page}: safe Cancel receives focus`);
+      assert.match(text(w, 'weight-confirm-desc'), /lbs/);
+      click($(w, 'weight-confirm-cancel'));
+      assert.ok(!dlg().hasAttribute('open'), `${page}: cancel closes dialog`);
       assert.equal(w.prints.length, 0, `${page}: declined confirmation never prints`);
-      assert.match(prompts[0], /lbs/);
-      answer = true;
+      assert.ok(rc(w).classList.contains('is-print-unauthorized'));
       click($(w, 'oab-print'));
+      click($(w, 'weight-confirm-accept'));
+      assert.ok(!dlg().hasAttribute('open'), `${page}: accept closes dialog`);
       assert.equal(w.prints.length, 1, `${page}: confirmed unusual weight prints`);
       assert.ok(!rc(w).classList.contains('is-print-unauthorized'));
       set(w, 'weight', '30');
       assert.ok(rc(w).classList.contains('is-print-unauthorized'), `${page}: < 35 kg needs a fresh confirmation`);
       click($(w, 'oab-print'));
-      assert.match(prompts[2], /< 35 kg/);
+      assert.match(text(w, 'weight-confirm-desc'), /< 35 kg/);
+      click($(w, 'weight-confirm-accept'));
       assert.equal(w.prints.length, 2);
     }
   });
@@ -74,23 +79,45 @@ describe('rt-PA V1 and V2 order', () => {
   test('a confirmed unusual weight reprints without asking until HN, weight or regimen changes', async () => {
     for (const page of PAGES) {
       const w = await load(page);
-      const prompts = [];
-      w.confirm = (msg) => { prompts.push(msg); return true; };
+      const dlg = () => $(w, 'weight-confirm-dialog');
       set(w, 'hn', '5550002');
       set(w, 'weight', '15');
       click($(w, 'oab-print'));
-      assert.equal(prompts.length, 1);
+      assert.ok(dlg().hasAttribute('open'));
+      click($(w, 'weight-confirm-accept'));
       assert.equal(w.prints.length, 1);
       click($(w, 'oab-print'));
-      assert.equal(prompts.length, 1, `${page}: same HN + weight + regimen reprints without asking`);
+      assert.ok(!dlg().hasAttribute('open'), `${page}: same HN + weight + regimen reprints without asking`);
       assert.equal(w.prints.length, 2);
       set(w, 'hn', '5550003');
       click($(w, 'oab-print'));
-      assert.equal(prompts.length, 2, `${page}: a new HN asks again`);
+      assert.ok(dlg().hasAttribute('open'), `${page}: a new HN asks again`);
+      click($(w, 'weight-confirm-accept'));
       assert.equal(w.prints.length, 3);
       set(w, 'weight', '9.99');
       click($(w, 'oab-print'));
       assert.equal(w.prints.length, 3, `${page}: 9.99 kg never prints`);
+    }
+  });
+
+  test('Zero-PHI HN guard quarantines Thai names and spaces from preview/print and locks Print', async () => {
+    for (const page of PAGES) {
+      const w = await load(page);
+      assert.equal($(w, 'hn').maxLength, 20, `${page}: maxLength=20`);
+      set(w, 'weight', '70');
+      set(w, 'hn', 'สมชาย ใจดี');
+      act(() => { $(w, 'hn').dispatchEvent(new w.FocusEvent('focusout', { bubbles: true })); });
+      assert.equal($(w, 'hn').getAttribute('aria-invalid'), 'true');
+      assert.ok($(w, 'oab-print').disabled, `${page}: invalid HN locks Print`);
+      assert.ok(rc(w).classList.contains('is-order-incomplete'));
+      assert.equal(text(w, 'result-hn'), '...');
+      w.document.querySelectorAll('.sync-patient-hn').forEach((n) => assert.equal(n.textContent, '........'));
+      assert.doesNotMatch(text(w, 'sticker-hn-text'), /สมชาย/);
+      assert.doesNotMatch(w.document.querySelector('.preview-readiness-bar').textContent, /สมชาย/);
+      set(w, 'hn', '6700999');
+      assert.equal($(w, 'hn').getAttribute('aria-invalid'), 'false');
+      assert.ok(!$(w, 'oab-print').disabled);
+      assert.equal(text(w, 'result-hn'), '6700999');
     }
   });
 
@@ -120,12 +147,15 @@ describe('rt-PA V1 and V2 order', () => {
     }
   });
 
-  test('Clear purges the patient from every page', async () => {
+  test('Clear purges the patient from every page and closes any open confirmation dialog', async () => {
     for (const page of PAGES) {
       const w = await load(page);
       set(w, 'hn', '7777777');
-      set(w, 'weight', '80');
+      set(w, 'weight', '160');
+      click($(w, 'oab-print'));
+      assert.ok($(w, 'weight-confirm-dialog').hasAttribute('open'));
       click($(w, 'oab-clear'));
+      assert.ok(!$(w, 'weight-confirm-dialog').hasAttribute('open'), `${page}: Clear closes dialog`);
       assert.equal($(w, 'hn').value, '');
       assert.equal(text(w, 'result-hn'), '...');
       assert.equal(text(w, 'total-dose'), '...');
@@ -313,6 +343,24 @@ describe('rt-PA packet wording (rendered)', () => {
       set(w, 'weight', '65');
       assert.match(bar.textContent, /พร้อมพิมพ์ 4 หน้า · HN 1122334 · 65\.00 kg · Total 58\.50 mg/);
       assert.ok(bar.classList.contains('is-ready'));
+    }
+  });
+  test('printed sheets contain zero inline style attributes and use Max dose reached badge', async () => {
+    for (const page of PAGES) {
+      const w = await load(page);
+      for (const id of ['print-area', 'stroke-page-1', 'stroke-page-2', 'stroke-page-3']) {
+        // #sticker-hn-text lives inside shared PrintParts.jsx used by non-rt-PA orders as well.
+        const inlineStyled = $(w, id).querySelectorAll('[style]:not(#sticker-hn-text)');
+        assert.equal(inlineStyled.length, 0, `${page}: #${id} has no inline styles`);
+      }
+      assert.ok(w.document.querySelector('.p3-col-sub'));
+      assert.ok(w.document.querySelector('.p3-col-time'));
+      assert.ok(w.document.querySelector('.p3-col-sig'));
+      assert.ok(w.document.querySelector('.p3-dtn-cell'));
+      const badge = w.document.querySelector('#max-dose-badge, #hud-max-dose-badge');
+      assert.equal(badge.textContent, '⚠ Max dose reached');
+      set(w, 'weight', '100');
+      assert.ok(badge.classList.contains('visible'), `${page}: 100 kg reaches max dose`);
     }
   });
 });

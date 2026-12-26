@@ -150,7 +150,7 @@ describe('rt-PA Stroke Dosing Engine', () => {
             const d = STROKE_ENGINE.calcTnkStrokeDose(kg);
             assert.equal(d.totalDose, mg, `${kg} kg`);
             assert.equal(d.volumeMl, ml, `${kg} kg`);
-            assert.equal(d.isCapped, false, `${kg} kg`);
+            assert.equal(d.isCapped, mg >= 25, `${kg} kg`);
         }
 
         // Below 50 kg: 1-kg band (completed kg x 0.25 mg), never above 0.25 mg/kg
@@ -168,11 +168,11 @@ describe('rt-PA Stroke Dosing Engine', () => {
             if (cents < 5000) assert.ok(d.totalDose <= cents / 400 + 1e-9, `${cents / 100} kg stays at or under 0.25 mg/kg`);
         }
 
-        // 100 kg: 100 * 0.25 = 25.0 mg -> unclamped
+        // 100 kg: 100 * 0.25 = 25.0 mg -> reaches max 25 mg ceiling
         const tnk100 = STROKE_ENGINE.calcTnkStrokeDose(100);
         assert.ok(tnk100);
         assert.equal(tnk100.totalDose, 25);
-        assert.equal(tnk100.isCapped, false);
+        assert.equal(tnk100.isCapped, true);
 
         // 100.01 kg: 100.01 * 0.25 = 25.0025 > 25 mg -> capped (consistent with Alteplase hundredths precision)
         const tnk100_01 = STROKE_ENGINE.calcTnkStrokeDose(100.01);
@@ -298,10 +298,13 @@ describe('rt-PA Stroke Dosing Engine', () => {
         assert.equal(low.totalDose, 59.94);
         assert.equal(low.pushDose, 9.0);
         assert.equal(low.dripDose, 50.94);
-        assert.equal(STROKE_ENGINE.calcRtpaDose(99.999, 0.9).isCapped, false, '99.999 kg rounds to 100.00 kg = 90.00 mg exactly, not reduced');
+        assert.equal(STROKE_ENGINE.calcRtpaDose(99.999, 0.9).isCapped, true, '99.999 kg rounds to 100.00 kg = 90.00 mg (max dose reached)');
         assert.equal(STROKE_ENGINE.calcRtpaDose(99.999, 0.9).totalDose, 90);
         assert.equal(STROKE_ENGINE.calcRtpaDose(100.01, 0.9).isCapped, true, '100.01 kg (90.01 mg) is reduced to 90 mg');
         assert.equal(STROKE_ENGINE.calcRtpaDose(35.55, 0.9).totalDose, 32.0, '35.55 kg x 0.9 = 31.995 must round to 32.00 mg');
+        assert.equal(STROKE_ENGINE.calcRtpaDose('35.855', 0.9).formatted.weight, '35.86', 'exact decimal half-up avoids float * 100 drift');
+        assert.equal(STROKE_ENGINE.calcRtpaDose('35.855', 0.9).formatted.totalDose, '32.27');
+        assert.equal(STROKE_ENGINE.calcTnkStrokeDose('35.855').formatted.weight, '35.85', 'TNK still truncates to completed 0.01 kg');
     });
 
     test('Strict parsing, physiological bounds, and unusual adult weight flags', () => {
@@ -316,10 +319,20 @@ describe('rt-PA Stroke Dosing Engine', () => {
         assert.equal(STROKE_ENGINE.calcRtpaDose(150, 0.9).isHighAdultWeight, false);
         assert.equal(STROKE_ENGINE.calcRtpaDose(150.01, 0.9).isHighAdultWeight, true);
         assert.equal(STROKE_ENGINE.calcTnkStrokeDose(9), null);
-        assert.equal(STROKE_ENGINE.calcTnkStrokeDose(100).isCapped, false, '100.00 kg x 0.25 = 25.00 mg exactly is not capped');
+        assert.equal(STROKE_ENGINE.calcTnkStrokeDose(90).isCapped, true, '90 kg band delivers max 25 mg (max dose reached)');
+        assert.equal(STROKE_ENGINE.calcTnkStrokeDose(100).isCapped, true, '100.00 kg x 0.25 = 25.00 mg reaches 25 mg ceiling');
         assert.equal(STROKE_ENGINE.calcTnkStrokeDose(100.01).isCapped, true, '100.01 kg exceeds 25 mg ceiling consistently with Alteplase');
         assert.equal(STROKE_ENGINE.calcTnkStrokeDose(160).isHighAdultWeight, true);
         assert.equal(STROKE_ENGINE.calcRtpaDose(55.548, 0.9).formatted.weight, '55.55');
+    });
+
+    test('Zero-PHI HN guard allows valid ASCII identifiers and rejects names/spaces/overflow', () => {
+        for (const valid of ['6700999', 'A-123/45', 'HN_01', '12345678901234567890', ' 6700999 ']) {
+            assert.equal(STROKE_ENGINE.isValidHn(valid), true, `expected valid: ${valid}`);
+        }
+        for (const bad of ['', '   ', 'สมชาย ใจดี', '123 456', '-123', '/123', '123456789012345678901', null, undefined]) {
+            assert.equal(STROKE_ENGINE.isValidHn(bad), false, `expected rejected: ${bad}`);
+        }
     });
 
     test('formatOrderDateTime renders Buddhist Era date and 24h time in Asia/Bangkok', () => {
