@@ -281,12 +281,14 @@ describe('Clinical Score Hub (tools/score-hub.html)', () => {
         assert.equal(text(w, 'summary-val-news2'), '8');
         assert.ok(text(w, 'summary-mgmt-news2').includes('ICU'));
 
-        // SIRS positive requires suspected infection/sepsis assessment before 1-hr bundle
+        // SIRS positive distinguishes possible sepsis (3h) from probable/shock (1h) per SSC 2026
         click($(w, 'sirs-temp'));
         click($(w, 'sirs-hr'));
         assert.equal(text(w, 'summary-val-sirs'), '2 / 4');
         assert.ok(text(w, 'summary-mgmt-sirs').includes('ไม่ยืนยัน Sepsis'));
-        assert.ok(text(w, 'summary-mgmt-sirs').includes('หากสงสัย/ยืนยัน Sepsis'));
+        assert.ok(text(w, 'summary-mgmt-sirs').includes('Possible sepsis'));
+        assert.ok(text(w, 'summary-mgmt-sirs').includes('3 ชม.'));
+        assert.ok(text(w, 'summary-mgmt-sirs').includes('Probable/Definite sepsis'));
         assert.ok(text(w, 'summary-mgmt-sirs').includes('1-hr Sepsis bundle'));
 
         // Clicking a row name jumps to that score's tab and sub-tab
@@ -321,12 +323,28 @@ describe('Clinical Score Hub (tools/score-hub.html)', () => {
         const percIds = ['perc-age', 'perc-hr', 'perc-spo2', 'perc-prev', 'perc-surg', 'perc-hemo', 'perc-estrogen', 'perc-leg'];
         percIds.forEach((id) => click($(w, id)));
 
-        // PERC 8/8 with Low pretest probability (Wells 0.0 < 2) retains PE Ruled Out badge and Low-risk prerequisite
+        // PERC 8/8 with Low pretest probability (Wells 0.0 < 2) retains PE Ruled Out badge and aligns Wells/Geneva
         assert.equal(text(w, 'summary-val-wells'), '0.0');
+        assert.equal(text(w, 'summary-val-geneva'), '0');
         assert.equal(text(w, 'summary-val-perc'), '8 / 8');
         assert.ok(text(w, 'summary-badge-perc').includes('PE Ruled Out'));
         assert.ok(text(w, 'summary-mgmt-perc').includes('Low pretest probability (Wells < 2)'));
         assert.ok(text(w, 'summary-mgmt-perc').includes('Rule out PE สำเร็จ'));
+        assert.ok(text(w, 'summary-mgmt-wells').includes('ไม่ต้องส่ง D-dimer/CTA เพิ่ม'));
+        assert.ok(text(w, 'summary-mgmt-geneva').includes('ไม่ต้องส่ง D-dimer/CTA เพิ่ม'));
+
+        // Copied summary text agrees on no further D-dimer/CTA testing when Low risk + PERC 8/8
+        let copiedLow = '';
+        Object.defineProperty(w.navigator, 'clipboard', {
+            configurable: true,
+            value: { writeText: async (s) => { copiedLow = s; } },
+        });
+        await act(async () => {
+            click($(w, 'score-summary-copy'));
+            await Promise.resolve();
+        });
+        assert.ok(!copiedLow.includes('ส่ง hs-D-dimer'));
+        assert.ok(!copiedLow.includes('ส่ง D-dimer เพื่อ Rule out PE'));
 
         // PERC 8/8 with Wells >= 2 (e.g. DVT 3.0 + Alt 3.0 = 6.0) must NOT show PE Ruled Out badge or rule out PE
         click($(w, 'wells-dvt'));
@@ -338,6 +356,8 @@ describe('Clinical Score Hub (tools/score-hub.html)', () => {
         assert.ok(text(w, 'summary-mgmt-perc').includes('ใช้ PERC Rule out PE ไม่ได้'));
         assert.ok(text(w, 'summary-mgmt-perc').includes('Wells < 2'));
         assert.ok(!text(w, 'summary-mgmt-perc').includes('Rule out PE สำเร็จ'));
+        assert.ok(text(w, 'summary-mgmt-wells').includes('CTA Pulmonary Angiogram'));
+        assert.ok(text(w, 'summary-mgmt-geneva').includes('ส่ง D-dimer'));
 
         // Copied summary text reflects the Wells >= 2 badge and warning consistently
         let copied = '';

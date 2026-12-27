@@ -446,7 +446,7 @@ function mewsManagement(choices) {
 function sirsManagement(checks) {
   const score = ['sirs-temp', 'sirs-hr', 'sirs-rr', 'sirs-wbc'].reduce((s, id) => s + (checks[id] ? 1 : 0), 0);
   if (score >= 2) {
-    return 'SIRS ≥ 2 ไม่ยืนยัน Sepsis โดยลำพัง — ประเมินทันทีว่าสงสัยการติดเชื้อ/Sepsis หรือภาวะช็อกหรือไม่; หากสงสัย/ยืนยัน Sepsis หรือ Septic shock จึงเริ่ม 1-hr Sepsis bundle (Lactate + H/C ≥ 2 sets, IV Abx ใน 1 ชม., NSS 30 mL/kg ใน 3 ชม. หาก MAP < 65 หรือ Lactate ≥ 4, NE เป้า MAP ≥ 65 [60–65 ในอายุ ≥ 65 ปี]; SSC 2026: พิจารณา De-resuscitation หลังพ้นระยะช็อก)';
+    return 'SIRS ≥ 2 ไม่ยืนยัน Sepsis โดยลำพัง — ประเมินทันทีว่าสงสัยการติดเชื้อ/Sepsis หรือภาวะช็อกหรือไม่ (SSC 2026): กรณี Possible sepsis ไม่มีช็อก → ตรวจประเมินด่วน (Lactate, H/C) และให้ IV Abx ใน 3 ชม. หากยังสงสัยการติดเชื้อ; กรณี Probable/Definite sepsis หรือ Septic shock → เริ่ม 1-hr Sepsis bundle ทันที (IV Abx ใน 1 ชม., NSS 30 mL/kg ใน 3 ชม. หาก MAP < 65 หรือ Lactate ≥ 4, NE เป้า MAP ≥ 65 [60–65 ในอายุ ≥ 65 ปี], พิจารณา De-resuscitation หลังพ้นระยะช็อก)';
   }
   return 'เฝ้าระวังอาการติดเชื้อและติดตาม V/S ตามรอบ (SSC 2026: แนะนำใช้ NEWS2/SIRS ร่วมกับอาการทางคลินิก)';
 }
@@ -475,16 +475,22 @@ function graceManagement(graceRes) {
   return 'Selective Invasive / Ischemia-guided approach';
 }
 
-function wellsManagement(wells) {
+function wellsManagement(wells, percAllMet) {
   const score = parseFloat(wells.display);
   if (score > 4.0) return 'ส่ง CTA Pulmonary Angiogram ด่วน และพิจารณา Empiric Anticoagulation หากไม่มีข้อห้าม';
+  if (percAllMet && !Number.isNaN(score) && score < 2.0) {
+    return 'Low risk + PERC ครบ 8/8: Rule out PE สำเร็จ (< 1.5%) ไม่ต้องส่ง D-dimer/CTA เพิ่ม';
+  }
   return 'ส่ง hs-D-dimer (ถ้าปกติ < 500 ng/mL หรือ age-adjusted → Rule out PE)';
 }
 
-function genevaManagement(geneva) {
+function genevaManagement(geneva, percAllMet, wellsScore) {
   const score = parseInt(geneva.display, 10) || 0;
   if (score >= 11) return 'ส่ง CTA Pulmonary Angiogram ทันที';
   if (score >= 4) return 'ส่ง D-dimer หรือ CTA Pulmonary Angiogram ตามความเหมาะสม';
+  if (percAllMet && (Number.isNaN(wellsScore) || wellsScore < 2.0)) {
+    return 'Low risk + PERC ครบ 8/8: Rule out PE สำเร็จ (< 1.5%) ไม่ต้องส่ง D-dimer/CTA เพิ่ม';
+  }
   return 'ส่ง D-dimer เพื่อ Rule out PE';
 }
 
@@ -520,6 +526,8 @@ function percSummary(checks, wells, perc) {
 }
 
 export function buildSummaryRows({ choices, checks, aws, news2, mews, sirs, abcd2, heart, graceRes, wells, geneva, perc }) {
+  const percAllMet = PERC_IDS.every((id) => Boolean(checks[id]));
+  const wellsScore = wells && wells.display !== '—' ? parseFloat(wells.display) : NaN;
   const percRes = percSummary(checks, wells, perc);
   return [
     { key: 'aws', tabKey: 'aws', name: 'AWS (CIWA-Ar)', display: aws.display, badgeClass: aws.badgeClass, badgeText: aws.badgeText, management: awsManagement(choices) },
@@ -529,8 +537,8 @@ export function buildSummaryRows({ choices, checks, aws, news2, mews, sirs, abcd
     { key: 'abcd2', tabKey: 'abcd2', name: 'ABCD2 (TIA)', display: abcd2.display, badgeClass: abcd2.badgeClass, badgeText: abcd2.badgeText, management: abcd2Management(choices) },
     { key: 'heart', tabKey: 'heart', name: 'HEART Score', display: heart.display, badgeClass: heart.badgeClass, badgeText: heart.badgeText, management: heartManagement(choices) },
     { key: 'grace', tabKey: 'grace', name: 'GRACE Score', display: graceRes.display, badgeClass: graceRes.badgeClass, badgeText: graceRes.badgeText, management: graceManagement(graceRes) },
-    { key: 'wells', tabKey: 'pe', subKey: 'wells', name: 'Wells PE', display: wells.display, badgeClass: wells.badgeClass, badgeText: wells.badgeText, management: wellsManagement(wells) },
-    { key: 'geneva', tabKey: 'pe', subKey: 'geneva', name: 'Revised Geneva', display: geneva.display, badgeClass: geneva.badgeClass, badgeText: geneva.badgeText, management: genevaManagement(geneva) },
+    { key: 'wells', tabKey: 'pe', subKey: 'wells', name: 'Wells PE', display: wells.display, badgeClass: wells.badgeClass, badgeText: wells.badgeText, management: wellsManagement(wells, percAllMet) },
+    { key: 'geneva', tabKey: 'pe', subKey: 'geneva', name: 'Revised Geneva', display: geneva.display, badgeClass: geneva.badgeClass, badgeText: geneva.badgeText, management: genevaManagement(geneva, percAllMet, wellsScore) },
     { key: 'perc', tabKey: 'pe', subKey: 'perc', name: 'PERC Rule', display: perc.display, badgeClass: percRes.badgeClass, badgeText: percRes.badgeText, management: percRes.management },
   ];
 }
