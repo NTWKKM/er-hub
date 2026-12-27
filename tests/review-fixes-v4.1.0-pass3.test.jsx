@@ -203,9 +203,11 @@ describe('v4.1.0 review pass 3', () => {
     assert.equal(vials.readOnly, true);
   });
 
-  test('NIHSS: blur parsing matches the total — trailing text clears, decimals stay, clamp kept', () => {
+  test('NIHSS: blur parsing matches the total — trailing text clears, decimals truncate, clamp kept', () => {
     assert.equal(clampNihss('1a-1', '1x'), '');
-    assert.equal(clampNihss('1a-1', '1.5'), '1.5');
+    assert.equal(clampNihss('1a-1', '1.5'), '1');
+    assert.equal(clampNihss('1a-1', '0.9'), '0');
+    assert.equal(clampNihss('1a-1', '.5'), '0');
     assert.equal(clampNihss('1a-1', '9'), '3');
     assert.equal(clampNihss('1a-1', '-2'), '0');
     assert.equal(clampNihss('5a-1', 'x'), 'X');

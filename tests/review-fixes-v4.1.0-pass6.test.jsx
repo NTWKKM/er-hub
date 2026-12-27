@@ -174,4 +174,17 @@ describe('v4.1.0 review pass 6', () => {
     assert.doesNotMatch(v.printAssessHtml, /<img\b/i);
     assert.match(v.printAssessHtml, /&lt;img src=x onerror=&quot;alert\(1\)&quot;&gt;/);
   });
+
+  test('burn EMR note: shock with missing weight prints warning, blank elapsed/prehospital use --, explicit 0 kept', () => {
+    const missing = { ...BURN, weight: '', elapsed: '', prehospital: '', hypotensive: true };
+    const missingNote = buildBurnEmrNote(missing, computeBurnView(missing), 'Thermal');
+    assert.match(missingNote, /Resuscitation Shock Bolus: กรุณาใส่น้ำหนักผู้ป่วย/);
+    assert.doesNotMatch(missingNote, /Warmed LR 0 mL/);
+    assert.match(missingNote, /Time post-burn: -- hours \| Prehospital fluid: -- mL/);
+
+    const zeros = { ...BURN, elapsed: '0', prehospital: '0', hypotensive: true };
+    const zeroNote = buildBurnEmrNote(zeros, computeBurnView(zeros), 'Thermal');
+    assert.match(zeroNote, /Time post-burn: 0 hours \| Prehospital fluid: 0 mL/);
+    assert.match(zeroNote, /Resuscitation Shock Bolus: Warmed LR 1,400 mL/);
+  });
 });

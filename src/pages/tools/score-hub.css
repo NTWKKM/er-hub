@@ -425,4 +425,46 @@
   .risk-badge { font-size: var(--text-sm); letter-spacing: 0; }
   .clinical-guidance-box { font-size: var(--text-md); }
   .clinical-guidance-box h5 { font-size: var(--text-md); }
+
+  .score-quick-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 10px;
+    align-items: center;
+  }
+  .score-chip-btn {
+    min-height: 32px;
+    padding: 4px 12px;
+    border: 1px solid var(--color-rule);
+    border-radius: var(--radius-pill, 999px);
+    background: var(--color-surface);
+    color: var(--color-ink-2);
+    font-family: inherit;
+    font-size: var(--text-sm);
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .score-chip-btn:hover {
+    background: var(--color-paper-2);
+    border-color: var(--color-accent);
+  }
+  .score-chip-btn.active {
+    background: var(--color-accent-soft);
+    border-color: var(--color-accent);
+    color: var(--color-accent);
+    font-weight: 700;
+  }
+  .score-chip-btn.score-reset-all-btn {
+    margin-left: auto;
+    color: var(--clin-danger-deep, var(--color-muted));
+    border-color: var(--color-rule-soft);
+  }
+  .score-chip-btn:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+  @media (pointer: coarse) {
+    .score-chip-btn { min-height: 44px; }
+  }
 }

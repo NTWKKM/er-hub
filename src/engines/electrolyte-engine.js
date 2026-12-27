@@ -56,6 +56,8 @@ const ELECTROLYTE_ENGINE = {
         const deltaGlu = (glucoseMgDl - 100) / 100;
         let factor = 1.6;
         if (method === 'hillier') {
+            // Piecewise Hillier-adapted rule: 2.0 mEq/L per 100 mg/dL (glucose ≤ 400), 2.4 (> 400);
+            // Hillier et al. (1999) originally reported 2.4 overall (vs Katz 1.6).
             factor = glucoseMgDl > 400 ? 2.4 : 2.0;
         } else if (method === 'katz') {
             factor = 1.6;

@@ -203,3 +203,51 @@ describe('Electrolyte Hub invalid K⁺ / Mg²⁺', () => {
     assert.match(computeElectrolyteView({ ...base, k: '3.0' }).printOrdersHtml, /KCl \d/);
   });
 });
+
+describe('Electrolyte Hub collapsed flowsheet summary chips', () => {
+  test('includes ethanol, urine pH, urine creatinine, urine urea, and urine urate', async () => {
+    const w = await load('tools/electrolyte-hub.html');
+    set(w, 'fs-ethanol', '120');
+    set(w, 'fs-u-ph', '6.0');
+    set(w, 'fs-u-cr', '100');
+    set(w, 'fs-u-urea', '800');
+    set(w, 'fs-u-urate', '35');
+    if ($(w, 'btn-toggle-flowsheet').getAttribute('aria-expanded') === 'true') {
+      click($(w, 'btn-toggle-flowsheet'));
+    }
+    const strip = w.document.querySelector('.flowsheet-collapsed-strip')?.textContent || '';
+    for (const expected of ['Ethanol120', 'U_pH6.0', 'U_Cr100', 'U_Urea800', 'U_Urate35']) {
+      assert.ok(strip.includes(expected), `missing chip ${expected} in "${strip}"`);
+    }
+    assert.ok(!strip.includes('ยังไม่ได้กรอกผล Lab'));
+  });
+});
+
+describe('Electrolyte Hub wizard confirmation', () => {
+  test('confirming unchanged Calcium wizard defaults unlocks the print workup diagnosis', async () => {
+    const w = await load('tools/electrolyte-hub.html');
+    set(w, 'fs-total-ca', '11.2');
+    const workupText = () => w.document.querySelector('#p-workup-disp')?.textContent || w.document.querySelector('#print-worksheet-area')?.textContent || '';
+    assert.match(workupText(), /Complete Diagnostic Work-up tab/);
+    const confirmBtn = $(w, 'btn-confirm-w-ca');
+    assert.equal(confirmBtn.getAttribute('aria-pressed'), 'false');
+    click(confirmBtn);
+    assert.equal(confirmBtn.getAttribute('aria-pressed'), 'true');
+    assert.doesNotMatch(workupText(), /Complete Diagnostic Work-up tab \(confirm PTH/);
+  });
+});
+
+describe('NIHSS sticky header CSS guards', () => {
+  test('V1 and V2 keep pinned first header above siblings and match sticky inset to scroll container', async () => {
+    const fs = await import('node:fs');
+    const v1 = fs.readFileSync('src/pages/tools/nihss-v1.css', 'utf8');
+    const v2 = fs.readFileSync('src/pages/tools/nihss-v2.css', 'utf8');
+    for (const [name, css] of [['v1', v1], ['v2', v2]]) {
+      assert.match(css, /\.sheet\s*\{[\s\S]*?overflow:\s*auto;[\s\S]*?max-height:\s*calc\(100dvh/, `${name}: phone .sheet bounds vertical height so sticky thead stays visible`);
+      assert.match(css, /\.sheet thead th \{ top: 0; \}/, `${name}: phone header uses container-relative top: 0`);
+      assert.match(css, /\.sheet thead th:first-child:not\(\[colspan\]\) \{ z-index: 6;/, `${name}: pinned header z-index above siblings`);
+    }
+    assert.match(v2, /\.sheet,\s*\.table-container \{ overflow: clip; \}/, 'v2: desktop avoids scroll container above sticky thead');
+    assert.match(v2, /\.table-container \{ overflow-x: visible; \}/, 'v2: phone scrolls solely inside .sheet');
+  });
+});

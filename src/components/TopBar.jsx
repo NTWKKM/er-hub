@@ -50,11 +50,36 @@ function VersionSwitch({ versions }) {
   const navigate = useNavigate();
   useEffect(() => {
     const mark = () => { touched.current = true; };
+    const reset = () => { touched.current = false; };
+    const onClick = (e) => {
+      const target = e.target;
+      if (!target || typeof target.closest !== 'function') return;
+      if (target.closest('#oab-clear')) {
+        touched.current = false;
+        return;
+      }
+      if (target.closest('.dose-button, button[role="radio"], button[aria-pressed]')) {
+        touched.current = true;
+      }
+    };
+    const onKeyDown = (e) => {
+      const target = e.target;
+      if (!target || typeof target.closest !== 'function') return;
+      if (target.closest('[role="radiogroup"]') && ['ArrowRight', 'ArrowLeft', 'ArrowUp', 'ArrowDown'].includes(e.key)) {
+        touched.current = true;
+      }
+    };
     document.addEventListener('input', mark, true);
     document.addEventListener('change', mark, true);
+    document.addEventListener('reset', reset, true);
+    document.addEventListener('click', onClick, true);
+    document.addEventListener('keydown', onKeyDown, true);
     return () => {
       document.removeEventListener('input', mark, true);
       document.removeEventListener('change', mark, true);
+      document.removeEventListener('reset', reset, true);
+      document.removeEventListener('click', onClick, true);
+      document.removeEventListener('keydown', onKeyDown, true);
     };
   }, []);
   return (

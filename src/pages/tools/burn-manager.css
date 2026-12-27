@@ -156,3 +156,23 @@
   :root { --bm-xs: var(--text-sm); }
   .input-group label:not(:first-child), .tbsa-subtext, .clinical-img-caption { font-size: var(--text-sm); }
 }
+
+/* Phase 3 UI/UX polish: workflow cue, unset sliders, non-blocking copy status */
+.burn-workflow-cue {
+  grid-column: 1 / -1;
+  margin: 0 0 2px;
+  font-size: var(--text-xs);
+  color: var(--color-ink-2);
+}
+.slider-control.is-unset { opacity: 0.45; }
+.burn-copy-toast {
+  min-height: 1.25rem;
+  margin-top: 4px;
+  text-align: right;
+  font-size: var(--text-xs);
+  font-weight: 600;
+  color: var(--color-success);
+}
+@media print {
+  .burn-workflow-cue, .burn-copy-toast { display: none !important; }
+}

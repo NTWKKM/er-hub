@@ -53,6 +53,24 @@ export function removeDraft() {
   try { localStorage.removeItem(STORAGE_KEY); } catch { /* ignore */ }
 }
 
+export const MUTUALLY_EXCLUSIVE_PAIRS = [
+  ['home-med-allergy-none', 'home-med-allergy-yes'],
+  ['home-med-erig-small', 'home-med-erig-large'],
+  ['home-med-dt-1dose', 'home-med-dt-course'],
+  ['home-med-rabies-booster-1dose', 'home-med-rabies-booster-2dose'],
+];
+
+export function applyCheck(prev, id, on) {
+  const next = { ...prev, [id]: on };
+  if (on) {
+    for (const [a, b] of MUTUALLY_EXCLUSIVE_PAIRS) {
+      if (id === a) next[b] = false;
+      else if (id === b) next[a] = false;
+    }
+  }
+  return next;
+}
+
 // Auto-calculate ERIG (40 IU/kg, max 3000 IU) and HRIG (20 IU/kg, max 1500 IU) from body weight.
 // No weight clears them so the previous patient's dose never stays behind.
 export function applyWeight(prev, val) {
@@ -112,10 +130,10 @@ export function compileHomeMedNote(f) {
   }
 
   const allergyDetail = val('home-med-allergy-detail');
-  if (checked('home-med-allergy-none')) {
-    lines.push('ประวัติแพ้ยา: ไม่แพ้ยา');
-  } else if (checked('home-med-allergy-yes')) {
+  if (checked('home-med-allergy-yes')) {
     lines.push('ประวัติแพ้ยา: แพ้ยา ' + (allergyDetail || ''));
+  } else if (checked('home-med-allergy-none')) {
+    lines.push('ประวัติแพ้ยา: ไม่แพ้ยา');
   }
   lines.push('');
 

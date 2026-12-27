@@ -21,7 +21,21 @@ export function egfrOf(s, { intAge = false } = {}) {
   const age = intAge ? parseInt(s.age, 10) : parseFloat(s.age);
   if (Number.isNaN(cr) || Number.isNaN(age) || age < MIN_AGE || !s.sex) return null;
   if (intAge && !(cr > 0)) return null;
-  return CLINICAL_ENGINE.calcEGFR_CKD_EPI_2021(cr, age, s.sex);
+  return CLINICAL_ENGINE.calcEGFRExact(cr, age, s.sex);
+}
+
+/**
+ * Format eGFR for display without rounding across anticoagulant CI boundaries (< 30 / < 15).
+ * Returns one truncated decimal (e.g. "29.8" for 29.836, "14.9" for 14.968) whenever Math.round
+ * would mask a value below the threshold; otherwise returns the rounded integer string.
+ */
+export function formatEgfr(egfr) {
+  if (egfr === null || egfr === undefined || Number.isNaN(egfr)) return '--';
+  const belowThresholdRoundedUp =
+    (egfr < FONDA_MIN_EGFR && Math.round(egfr) >= FONDA_MIN_EGFR) ||
+    (egfr < ENOX_MIN_EGFR && Math.round(egfr) >= ENOX_MIN_EGFR);
+  if (belowThresholdRoundedUp) return (Math.floor(egfr * 10) / 10).toFixed(1);
+  return String(Math.round(egfr));
 }
 
 export function ciOf(egfr) {
@@ -42,7 +56,7 @@ export function ciOf(egfr) {
  *   choice survives later edits;
  * - a choice the eGFR contraindicates is withdrawn unless it was confirmed (override);
  * - an override lapses once the choice is no longer contraindicated or no longer chosen;
- * - ASA allergy unticks ASA (V1).
+ * - ASA allergy unticks ASA (both V1 and V2).
  */
 export function normalize(s, { intAge = false, keepPending = false, asaUnticks = true } = {}) {
   const egfr = egfrOf(s, { intAge });
@@ -57,7 +71,7 @@ export function normalize(s, { intAge = false, keepPending = false, asaUnticks =
     if (ci[drug] && next.anticoag === drug && !next.override[drug]) next.anticoag = null;
     if (!ci[drug] || next.anticoag !== drug) next.override[drug] = false;
   });
-  if (asaUnticks && next.asaAllergy === 'yes') next.daptAsa = false; // V1 only
+  if (asaUnticks && next.asaAllergy === 'yes') next.daptAsa = false;
   return next;
 }
 

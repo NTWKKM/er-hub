@@ -1,9 +1,8 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { PageShell } from '../../components/PageShell.jsx';
 import { BASE_SHEETS } from './sheets.js';
 import { EMERGENCY_DRUG_DATA } from '../../engines/drug-data.js';
 import { calcDripRate, calcDropRate, calcDropIntervalSeconds } from '../../engines/calc-engine.js';
-import { session } from '../../lib/storage.js';
 import pageCss from './drip-calculator.css?inline';
 
 // IV infusion drip calculator for 17 high-alert drugs. The number field is the weight that
@@ -15,12 +14,6 @@ const DEFAULT_DRUG = 'norepinephrine';
 
 function concUnit(doseUnit) {
   return `${doseUnit.replace('/kg', '').replace('/min', '').replace('/hr', '')}/mL`;
-}
-
-function initialWeight() {
-  const stored = parseFloat(session.get('er-hub-weight'));
-  const w = Number.isNaN(stored) ? 50 : stored;
-  return Math.max(WEIGHT_MIN, Math.min(WEIGHT_MAX, w)).toFixed(1);
 }
 
 /** Everything the result panel shows, or null when there is no result. */
@@ -95,7 +88,8 @@ export default function DripCalculator() {
   const [drugId, setDrugId] = useState(DEFAULT_DRUG);
   const [prepIdx, setPrepIdx] = useState(defaultDrug.defaultPreparationIndex);
   const [dose, setDose] = useState(String(defaultDrug.doseRange.default));
-  const [weight, setWeightRaw] = useState(initialWeight);
+  const [weight, setWeightRaw] = useState('');
+  const [weightTouched, setWeightTouched] = useState(false);
   const [dropFactor, setDropFactor] = useState(60);
 
   const drug = EMERGENCY_DRUG_DATA.find((d) => d.id === drugId) || null;
@@ -104,11 +98,10 @@ export default function DripCalculator() {
   const concText = drug && prep ? `${prep.concentration} ${concUnit(drug.doseUnit)}` : '--';
   const { r, weightBlocked, weightOk } = dripResult({ drug, prep, doseRaw: dose, weightRaw: weight, dropFactor });
   const wv = parseFloat(weight);
-  useEffect(() => {
-    if (r && weightOk && !Number.isNaN(wv)) session.set('er-hub-weight', String(wv));
-  }, [r, weightOk, wv]);
-  const sliderWeight = Number.isNaN(wv) ? 50 : wv;
+  const sliderWeight = Number.isNaN(wv) ? 50 : Math.max(WEIGHT_MIN, Math.min(WEIGHT_MAX, wv));
   const sliderDose = Number.isNaN(parseFloat(dose)) ? (range ? range.default : 0) : parseFloat(dose);
+  const doseVal = parseFloat(dose);
+  const isCeilingCapped = Boolean(r && r.ceiling && !Number.isNaN(doseVal) && doseVal > r.dose);
 
   const chooseDrug = (id) => {
     setDrugId(id);
@@ -117,7 +110,10 @@ export default function DripCalculator() {
     setPrepIdx(d.preparations.length === 1 ? 0 : d.defaultPreparationIndex);
     setDose(String(d.doseRange.default));
   };
-  const setWeight = (v) => setWeightRaw(v);
+  const setWeight = (v) => {
+    setWeightTouched(true);
+    setWeightRaw(v);
+  };
   const step = (dir) => {
     if (!drug) return;
     let val = parseFloat(dose);
@@ -129,7 +125,9 @@ export default function DripCalculator() {
     if (!drug) return;
     const val = parseFloat(dose);
     if (Number.isNaN(val)) return;
-    setDose(String(Math.min(range.max, Math.max(range.min, val))));
+    let clamped = Math.min(range.max, Math.max(range.min, val));
+    if (r && r.ceiling && clamped > r.dose) clamped = r.dose;
+    setDose(String(clamped));
   };
   // PageUp/PageDown = 10 steps, Home/End = min/max
   const onDoseKey = (e) => {
@@ -165,7 +163,20 @@ export default function DripCalculator() {
                     </div>
                     <div className="inline-input-group" style={{ display: "flex", flexDirection: "column", alignItems: "flex-start", gap: "6px" }}>
                       <label style={{ width: "auto", textAlign: "left", paddingRight: "0" }}>Medication Formula:</label>
-                      <div id="prep-radio-container" style={{ display: "flex", flexDirection: "column", gap: "4px", width: "100%" }}>{!drug ? <span style={{ color: 'var(--color-muted)', fontSize: '14px', padding: '4px 0', display: 'inline-block' }}>-- Please select a drug first --</span> : drug.preparations.map((p, idx) => (<label key={p.label} style={{ display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer', fontWeight: 'normal', fontSize: '14px', padding: '4px 0', whiteSpace: 'nowrap' }}><input type="radio" name="prep-choice" value={idx} checked={prepIdx === idx} readOnly={drug.preparations.length === 1} onChange={() => setPrepIdx(idx)} />{p.label}</label>))}</div>
+                      <div id="prep-radio-container" style={{ display: "flex", flexDirection: "column", gap: "4px", width: "100%" }}>
+                        {!drug ? (
+                          <span style={{ color: 'var(--color-muted)', fontSize: '14px', padding: '4px 0', display: 'inline-block' }}>-- Please select a drug first --</span>
+                        ) : drug.preparations.length === 1 ? (
+                          <span style={{ color: 'var(--color-ink-2)', fontSize: '14px', padding: '4px 0', display: 'inline-block' }}>{drug.preparations[0].label}</span>
+                        ) : (
+                          drug.preparations.map((p, idx) => (
+                            <label key={p.label} style={{ display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer', fontWeight: 'normal', fontSize: '14px', padding: '4px 0', whiteSpace: 'nowrap' }}>
+                              <input type="radio" name="prep-choice" value={idx} checked={prepIdx === idx} onChange={() => setPrepIdx(idx)} />
+                              {p.label}
+                            </label>
+                          ))
+                        )}
+                      </div>
                     </div>
                   </div>
                   {/* Column 2: Dose & Rate */}
@@ -176,12 +187,17 @@ export default function DripCalculator() {
                         <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
                           <button type="button" id="btn-step-down" className="btn-step" aria-label="Decrease dose" disabled={!drug} onClick={() => step(-1)}>–</button>
                           {' '}
-                          <input type="number" id="dose-input" required placeholder="Enter dose" style={{ flexGrow: "1" }} disabled={!drug} min={range ? range.min : undefined} max={range ? range.max : undefined} step={range ? range.step : '0.01'} value={dose} onChange={(e) => setDose(e.target.value)} onBlur={clampDose} onKeyDown={onDoseKey} />
+                          <input type="number" id="dose-input" required placeholder="Enter dose" style={{ flexGrow: "1" }} disabled={!drug} min={range ? range.min : undefined} max={range ? range.max : undefined} step={drug && drug.absoluteMaxPerHour && drug.isWeightBased ? '0.01' : (range ? range.step : '0.01')} value={dose} onChange={(e) => setDose(e.target.value)} onBlur={clampDose} onKeyDown={onDoseKey} />
                           {' '}
                           <button type="button" id="btn-step-up" className="btn-step" aria-label="Increase dose" disabled={!drug} onClick={() => step(1)}>+</button>
                           {' '}
                           <span id="unit-display" className="unit-label-small">{drug ? drug.doseUnit : ''}</span>
                         </div>
+                        {isCeilingCapped && (
+                          <div id="dose-ceiling-note" role="status" style={{ color: 'var(--clin-danger)', fontSize: 'var(--dr-fs-13, 13px)', fontWeight: 'bold', marginTop: '4px' }}>
+                            {`คำนวณจริงที่ ${r.dose} ${drug.doseUnit} ตามเพดาน ${drug.absoluteMaxPerHour} ${drug.doseUnit.split('/')[0]}/hr`}
+                          </div>
+                        )}
                         <div style={{ marginTop: "8px", display: "flex", flexDirection: "column", gap: "4px" }}>
                           <input type="range" id="dose-slider" style={{ width: "100%", cursor: "pointer" }} aria-label="Dose adjustment slider" disabled={!drug} min={range ? range.min : undefined} max={range ? range.max : undefined} step={range ? range.step : undefined} value={drug ? (r ? r.dose : sliderDose) : '0'} onChange={(e) => setDose(e.target.value)} onKeyDown={onDoseKey} aria-valuenow={r ? r.dose : undefined} aria-valuetext={r ? `${r.dose} ${drug.doseUnit}` : undefined} />
                           <div style={{ display: "flex", justifyContent: "space-between", fontSize: "var(--dr-fs-11, 11px)", color: "var(--color-muted)", padding: "0 2px" }}>
@@ -194,7 +210,7 @@ export default function DripCalculator() {
                         </div>
                       </div>
                     </div>
-                    <div id="esmolol-dual-display" style={{ display: r && r.alt ? 'block' : 'none', paddingLeft: '150px', marginTop: '-5px', marginBottom: '10px' }}>
+                    <div id="esmolol-dual-display" className="esmolol-dual-display" style={{ display: r && r.alt ? 'block' : 'none' }}>
                       <span id="esmolol-alt-value" style={{ fontWeight: "bold", color: "var(--clin-urgent)", fontSize: "var(--dr-fs-13-5, 13.5px)" }}>{r && r.alt ? `เทียบเท่ากับ: ${r.alt}` : ''}</span>
                     </div>
                     <div className="inline-input-group">
@@ -206,17 +222,37 @@ export default function DripCalculator() {
                       <label htmlFor="weight-input">Patient Weight (BW):</label>
                       <div style={{ display: "flex", flexDirection: "column", width: "100%" }}>
                         <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
-                          <input type="number" id="weight-input" min="30" max="250" step="0.1" disabled={drug ? !drug.isWeightBased : false} style={{ flexGrow: '1', ...(drug && !drug.isWeightBased ? { backgroundColor: 'var(--color-paper-3)', color: 'var(--color-ink-2)' } : {}) }} value={weight} onChange={(e) => setWeight(e.target.value)} />
+                          <input type="number" id="weight-input" min="30" max="250" step="0.1" disabled={drug ? !drug.isWeightBased : false} style={{ flexGrow: '1', ...(drug && !drug.isWeightBased ? { backgroundColor: 'var(--color-paper-3)', color: 'var(--color-ink-2)' } : {}) }} value={weight} onChange={(e) => setWeight(e.target.value)} onBlur={() => setWeightTouched(true)} />
                           {' '}
                           <span className="unit-label-small">kg</span>
                         </div>
-                        <input type="range" id="weight" min="30" max="250" step="0.1" aria-label="Weight adjustment slider" disabled={drug ? !drug.isWeightBased : false} style={{ width: '100%', cursor: 'pointer', marginTop: '8px', opacity: drug && !drug.isWeightBased ? 0.4 : 1 }} value={sliderWeight} onChange={(e) => setWeight(e.target.value)} aria-valuenow={r ? sliderWeight : undefined} aria-valuetext={r ? `${sliderWeight} kg` : undefined} />
-                        <div id="weight-error" role="alert" style={{ color: "var(--clin-danger)", fontSize: "var(--dr-fs-13, 13px)", fontWeight: "bold", marginTop: "4px" }} hidden={!weightBlocked}>น้ำหนักต้องอยู่ระหว่าง 30–250 kg</div>
+                        <input type="range" id="weight" min="30" max="250" step="0.1" aria-label="Weight adjustment slider" disabled={drug ? !drug.isWeightBased : false} style={{ width: '100%', cursor: 'pointer', marginTop: '8px', opacity: (drug && !drug.isWeightBased) || weight === '' ? 0.4 : 1 }} value={sliderWeight} onChange={(e) => setWeight(e.target.value)} aria-valuenow={r ? sliderWeight : undefined} aria-valuetext={r ? `${sliderWeight} kg` : undefined} />
+                        <div className="weight-preset-row no-print" role="group" aria-label="Quick weight presets">
+                          {[50, 60, 70, 80].map((w) => (
+                            <button
+                              key={w}
+                              type="button"
+                              id={`weight-preset-${w}`}
+                              className={'weight-preset-pill' + (parseFloat(weight) === w ? ' active' : '')}
+                              disabled={drug ? !drug.isWeightBased : false}
+                              onClick={() => setWeight(String(w))}
+                            >
+                              {w} kg
+                            </button>
+                          ))}
+                        </div>
+                        <div id="weight-error" role="alert" style={{ color: "var(--clin-danger)", fontSize: "var(--dr-fs-13, 13px)", fontWeight: "bold", marginTop: "4px" }} hidden={!(weightBlocked && (weight !== '' || weightTouched))}>น้ำหนักต้องอยู่ระหว่าง 30–250 kg</div>
                       </div>
                     </div>
                   </div>
                 </div>
               </form>
+              {/* Calm empty-state prompt when weight-based drug awaits weight */}
+              {drug && drug.isWeightBased && weight === '' && !weightTouched && (
+                <div id="drip-empty-prompt" className="drip-empty-prompt no-print" role="status">
+                  ใส่น้ำหนักผู้ป่วย (30–250 kg) หรือแตะน้ำหนักด่วนด้านบน เพื่อแสดงอัตรา Infusion Pump (mL/hr)
+                </div>
+              )}
               {/* Calculation Result */}
               <div id="result-container" className={r ? undefined : 'hidden'}>
                 <div className={'result-box' + (r ? ' ' + r.safety.cls : '')}>
@@ -231,7 +267,9 @@ export default function DripCalculator() {
                       {' '}kg | ขนาดที่ต้องการ{' '}
                       <span id="res-target">{r ? r.target : '--'}</span>
                     </div>
-                    <div id="near-max-badge" className="near-max-badge" style={{ display: r && r.safety.cls === 'red' ? 'inline-block' : 'none' }}>ใกล้ถึงขนาดสูงสุด (Near max dose)</div>
+                    <div id="near-max-badge" className="near-max-badge" style={{ display: r && r.safety.cls === 'red' ? 'inline-block' : 'none' }}>
+                      {r && r.ceiling ? 'จำกัดที่เพดานขนาดยาสูงสุด (Capped at absolute max)' : 'ใกล้ถึงขนาดสูงสุด (Near max dose)'}
+                    </div>
                   </div>
                   <div className="rate-large">
                     <span id="res-rate">{r ? r.rate.toFixed(1) : '--'}</span>
@@ -282,19 +320,22 @@ export default function DripCalculator() {
                   <ul id="warning-list" style={{ margin: "6px 0 0 0", paddingLeft: "20px" }}>{drug && r ? drug.safetyWarnings.map((w) => <li key={w}>{w}</li>) : null}</ul>
                 </div>
                 {/* Guideline Reference Box */}
-                <div id="reference-box" style={{ marginTop: '10px', padding: '10px 14px', background: 'var(--color-paper)', border: '1px solid var(--color-rule)', borderRadius: '6px', fontSize: '12px', color: 'var(--color-muted)', display: r && !drug.guidelineSource ? 'none' : 'block' }}>
-                  <strong>แหล่งอ้างอิงและแนวทางเวชปฏิบัติ (Guideline Reference):</strong>
-                  <br />
-                  <span id="ref-source" style={{ fontWeight: "600", color: "var(--color-ink)" }}>{r && drug.guidelineSource ? drug.guidelineSource : '--'}</span>
-                  <br />
-                  <span style={{ fontSize: "var(--dr-fs-11, 11px)", color: "var(--color-muted)" }}>
-                    Citation:{' '}
-                    <span id="ref-citation">{r && drug.guidelineSource ? (drug.citation || '--') : '--'}</span>
-                  </span>
+                <div id="reference-box" className="drip-ref-box" style={{ display: r && !drug.guidelineSource ? 'none' : 'block' }}>
+                  <details className="drip-ref-details">
+                    <summary className="drip-ref-summary">แหล่งอ้างอิงและแนวทางเวชปฏิบัติ (Guideline Reference)</summary>
+                    <div className="drip-ref-body">
+                      <span id="ref-source" className="drip-ref-source">{r && drug.guidelineSource ? drug.guidelineSource : '--'}</span>
+                      <br />
+                      <span className="drip-ref-citation">
+                        Citation:{' '}
+                        <span id="ref-citation">{r && drug.guidelineSource ? (drug.citation || '--') : '--'}</span>
+                      </span>
+                    </div>
+                  </details>
                 </div>
-                {/* Verify Before Print Card */}
+                {/* Double-Check Summary Card */}
                 <div id="verify-card" className="no-print" style={{ background: "var(--color-paper-2)", border: "2px solid var(--color-accent-mid)", borderRadius: "8px", padding: "15px", marginTop: "15px" }}>
-                  <h4 style={{ marginTop: "0", color: "var(--color-accent)" }}>Verify Before Print</h4>
+                  <h4 style={{ marginTop: "0", color: "var(--color-accent)" }}>Double-Check Summary (ตรวจสอบก่อนตั้งเครื่อง)</h4>
                   <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "10px", fontSize: "var(--dr-fs-14, 14px)" }}>
                     <div>
                       <strong>Drug:</strong>
@@ -337,10 +378,6 @@ export default function DripCalculator() {
               </div>
             </div>
           </div>
-          {' '}
-          {' '}
-          {' '}
-          {' '}
     </PageShell>
   );
 }

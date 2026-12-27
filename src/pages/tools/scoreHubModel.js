@@ -285,6 +285,19 @@ export function evalGRACE(grace, choices, checks) {
       html: 'กรอก Age, HR, SBP และ Creatinine ให้ครบเพื่อคำนวณ GRACE Score',
     };
   }
+  const outOfRange = [];
+  if (age < 18 || age > 120) outOfRange.push('Age (18–120 ปี)');
+  if (hr < 20 || hr > 300) outOfRange.push('HR (20–300 bpm)');
+  if (sbp < 40 || sbp > 300) outOfRange.push('SBP (40–300 mmHg)');
+  if (cr < 0.1 || cr > 20) outOfRange.push('Creatinine (0.1–20 mg/dL)');
+  if (outOfRange.length > 0) {
+    return {
+      display: '--',
+      badgeClass: 'risk-badge risk-mod',
+      badgeText: 'Out of Range',
+      html: `ค่าที่กรอกอยู่นอกช่วงที่คำนวณได้: <strong>${outOfRange.join(', ')}</strong> — กรุณาตรวจสอบค่าอีกครั้ง`,
+    };
+  }
   const score = CLINICAL_ENGINE.calcGRACE({
     age,
     hr,

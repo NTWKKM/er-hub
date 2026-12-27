@@ -347,9 +347,10 @@ export function computeBurnView(s) {
   }
 
   // 6. Smoke Toxicology: CO & Cyanide
-  const cohb = Number(s.cohb) || 0;
+  const hasCohb = String(s.cohb ?? '').trim() !== '';
+  const cohb = hasCohb ? (Number(s.cohb) || 0) : 0;
   const isPreg = Boolean(s.pregnant);
-  const meetsCohbThresh = cohb >= (isPreg ? 15 : 25);
+  const meetsCohbThresh = hasCohb && cohb >= (isPreg ? 15 : 25);
   const manualHboCriteria = s.hboManual.syncope || s.hboManual.neuro || s.hboManual.cardiac || s.hboManual.acidosis;
   const coAssessment = BurnEngine.getCOAssessment(cohb, isPreg, {
     syncopeOrComa: inhalChecklist.impairedReflexes || s.hboManual.syncope,
@@ -357,14 +358,18 @@ export function computeBurnView(s) {
     cardiacIschemia: s.hboManual.cardiac,
     severeAcidosis: s.hboManual.acidosis,
   });
-  const coClearance = BurnEngine.estimateCOClearanceTime
+  const coClearance = hasCohb && BurnEngine.estimateCOClearanceTime
     ? BurnEngine.estimateCOClearanceTime(cohb, 5, s.coO2 || 'nrb_100').timeFormatted
     : '--';
   const isHboIndicated = coAssessment.meetsHboCriteria || manualHboCriteria;
-  const coBadge = TIER_COLORS[coAssessment.severityTier] || TIER_COLORS.NORMAL_OR_LOW;
+  const coBadge = hasCohb
+    ? (TIER_COLORS[coAssessment.severityTier] || TIER_COLORS.NORMAL_OR_LOW)
+    : { bg: 'var(--color-paper-3)', color: 'var(--color-ink-2)', text: 'ยังไม่ได้ระบุ COHb' };
   const coResultHtml = isHboIndicated
     ? `<div style="background: var(--color-error-soft); border: 1.5px solid var(--color-error-line); border-radius: 6px; padding: 8px 10px; color: var(--color-error);"><strong style="display: block; font-size: var(--text-xs);">เข้าเกณฑ์ส่งพิจารณา Hyperbaric Oxygen (HBO)</strong><div style="margin-top: 2px; font-size: var(--text-xs); color: var(--color-error);">• อาการ: ${coAssessment.symptomsDescription}<br>• แผนรักษา: ให้ 100% High-Flow O2 ทันที และประสานส่งต่อศูนย์ HBO Therapy ที่ใกล้ที่สุด</div></div>`
-    : `<div style="background: var(--color-success-soft); border: 1.5px solid var(--color-success-line); border-radius: 6px; padding: 8px 10px; color: var(--color-success);"><strong style="display: block; font-size: var(--text-xs);">ยังไม่เข้าเกณฑ์ข้อบ่งชี้ส่ง HBO Therapy</strong><div style="margin-top: 2px; font-size: var(--text-xs); color: var(--color-success);">• อาการ: ${coAssessment.symptomsDescription}<br>• แผนรักษา: ให้ 100% High-Flow O2 ผ่าน Non-Rebreather Mask ต่อเนื่องจนระดับ COHb < 5-10%</div></div>`;
+    : !hasCohb
+      ? '<div style="background: var(--color-paper-2); border: 1.5px solid var(--color-rule-2); border-radius: 6px; padding: 8px 10px; color: var(--color-ink-2);"><strong style="display: block; font-size: var(--text-xs);">ยังไม่ได้ระบุระดับ COHb</strong><div style="margin-top: 2px; font-size: var(--text-xs); color: var(--color-ink-2);">• กรอกค่า COHb (%) หรือติ๊กอาการทางคลินิกเพื่อประเมินข้อบ่งชี้ HBO Therapy (หากสงสัยพิษ CO ให้ 100% High-Flow O2 ทาง NRB ทันที)</div></div>'
+      : `<div style="background: var(--color-success-soft); border: 1.5px solid var(--color-success-line); border-radius: 6px; padding: 8px 10px; color: var(--color-success);"><strong style="display: block; font-size: var(--text-xs);">ยังไม่เข้าเกณฑ์ข้อบ่งชี้ส่ง HBO Therapy</strong><div style="margin-top: 2px; font-size: var(--text-xs); color: var(--color-success);">• อาการ: ${coAssessment.symptomsDescription}<br>• แผนรักษา: ให้ 100% High-Flow O2 ผ่าน Non-Rebreather Mask ต่อเนื่องจนระดับ COHb < 5-10%</div></div>`;
 
   const cnDosing = BurnEngine.getCyanideAntidoteDosing(weight);
   const cyanideDoseText = cnDosing.isValid
@@ -380,7 +385,7 @@ export function computeBurnView(s) {
     alteredConsciousnessOrCPR: inhalChecklist.impairedReflexes || s.hboManual.syncope,
     persistentHypotension: isHypo,
     lactateGte10: lactateVal >= 10.0,
-    cohbGt10: cohb > 10,
+    cohbGt10: hasCohb && cohb > 10,
   });
   const cnPresumptiveStyle = cnPresumptive.isPresumptiveCyanide
     ? { background: 'var(--color-error-soft)', borderColor: 'var(--color-error-line)', color: 'var(--color-error)' }
@@ -441,16 +446,25 @@ export function computeBurnView(s) {
 }
 
 export function buildBurnEmrNote(s, v, mechLabel) {
-  const weight = Number(s.weight) || 0;
+  const ageStr = String(s.age ?? '').trim() || '--';
+  const weightStr = String(s.weight ?? '').trim() || '--';
+  const elapsedStr = String(s.elapsed ?? '').trim() || '--';
+  const prehospitalStr = String(s.prehospital ?? '').trim() || '--';
+  const cohbStr = String(s.cohb ?? '').trim() || '--';
+  const lactateStr = String(s.lactate ?? '').trim() || '--';
+  const weight = Number(s.weight);
+  const hasValidWeight = Number.isFinite(weight) && weight > 0;
   const shockBolusNote = v.isHypo
-    ? `\n- Resuscitation Shock Bolus: Warmed LR ${Math.round(weight * s.bolusMlKg).toLocaleString()} mL (${s.bolusMlKg} mL/kg) IV in 15-30 min`
+    ? (hasValidWeight
+      ? `\n- Resuscitation Shock Bolus: Warmed LR ${Math.round(weight * s.bolusMlKg).toLocaleString()} mL (${s.bolusMlKg} mL/kg) IV in 15-30 min`
+      : '\n- Resuscitation Shock Bolus: กรุณาใส่น้ำหนักผู้ป่วย')
     : '';
-  const pedsMaintenanceNote = (weight > 0 && weight <= 30)
+  const pedsMaintenanceNote = (hasValidWeight && weight <= 30)
     ? `\n  * Pediatric Maintenance Fluid: D5LR ${v.pedsRate} (Holliday-Segar for <= 30 kg)`
     : '';
   return `[MNRH ED BURN RESUSCITATION NOTE]
-  - Patient: Age ${s.age} yo, Weight ${s.weight} kg
-  - Burn Mechanism: ${mechLabel} | Time post-burn: ${s.elapsed} hours | Prehospital fluid: ${s.prehospital} mL
+  - Patient: Age ${ageStr} yo, Weight ${weightStr} kg
+  - Burn Mechanism: ${mechLabel} | Time post-burn: ${elapsedStr} hours | Prehospital fluid: ${prehospitalStr} mL
   - Total Resuscitative %TBSA: ${v.resuscitativeTbsa.toFixed(1)}% (2nd & 3rd Degree, Lund & Browder age-adjusted)${shockBolusNote}
   - Fluid Resuscitation Plan:
     * EMS Initial Rate: ${v.prehospitalRate} (ATLS Table 8-3)
@@ -467,7 +481,7 @@ export function buildBurnEmrNote(s, v, mechLabel) {
     * Active Titration Plan: ${v.titrationPlain}
   - Toxicology & Airway:
     * Inhalation Risk: ${v.inhalTitlePlain}
-    * Carbon Monoxide: COHb ${s.cohb}% (${v.coBadge.text}) | Est. 100% O2 Clearance Time: ${v.coClearance}
-    * Cyanide Antidotes: Cyanokit ${v.cyanideDoseText} | Alt: Na Thiosulfate 25% ${v.thiosulfateText} (Lactate ${s.lactate || '--'} mmol/L)
+    * Carbon Monoxide: COHb ${cohbStr === '--' ? '--' : `${cohbStr}%`} (${v.coBadge.text}) | Est. 100% O2 Clearance Time: ${v.coClearance}
+    * Cyanide Antidotes: Cyanokit ${v.cyanideDoseText} | Alt: Na Thiosulfate 25% ${v.thiosulfateText} (Lactate ${lactateStr} mmol/L)
   - ABA 2023 Referral Criteria: ${v.abaCount}/10 ข้อ met`;
 }

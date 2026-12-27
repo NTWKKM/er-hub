@@ -109,6 +109,70 @@ describe('Home Medication behavior', () => {
     assert.equal(w.printBlank, undefined);
     assert.equal(w.saveDraft, undefined);
   });
+
+  test('editing #home-med-erig-weight syncs top weight and recalculates ERIG/HRIG doses', async () => {
+    const w = await load('tools/Urgent-Clinic-Home-Medication.html');
+    set(w, 'home-med-erig-weight', '60');
+    assert.equal($(w, 'home-med-weight').value, '60');
+    assert.equal($(w, 'home-med-erig-unit').value, '2400');
+    assert.equal($(w, 'home-med-erig-vials').value, '3');
+    assert.equal($(w, 'home-med-hrig-unit').value, '1200');
+    assert.equal($(w, 'home-med-hrig-ml').value, '8.00');
+  });
+
+  test('mutually exclusive checkbox pairs uncheck their counterpart and allergy-yes wins in legacy drafts', async () => {
+    const w = await load('tools/Urgent-Clinic-Home-Medication.html');
+    click($(w, 'home-med-allergy-none'));
+    assert.equal($(w, 'home-med-allergy-none').checked, true);
+    click($(w, 'home-med-allergy-yes'));
+    assert.equal($(w, 'home-med-allergy-yes').checked, true);
+    assert.equal($(w, 'home-med-allergy-none').checked, false);
+
+    click($(w, 'home-med-erig-small'));
+    click($(w, 'home-med-erig-large'));
+    assert.equal($(w, 'home-med-erig-large').checked, true);
+    assert.equal($(w, 'home-med-erig-small').checked, false);
+
+    click($(w, 'home-med-dt-1dose'));
+    click($(w, 'home-med-dt-course'));
+    assert.equal($(w, 'home-med-dt-course').checked, true);
+    assert.equal($(w, 'home-med-dt-1dose').checked, false);
+
+    click($(w, 'home-med-rabies-booster-1dose'));
+    click($(w, 'home-med-rabies-booster-2dose'));
+    assert.equal($(w, 'home-med-rabies-booster-2dose').checked, true);
+    assert.equal($(w, 'home-med-rabies-booster-1dose').checked, false);
+
+    const note = compileHomeMedNote({
+      'home-med-allergy-none': true,
+      'home-med-allergy-yes': true,
+      'home-med-allergy-detail': 'Penicillin',
+    });
+    assert.match(note, /ประวัติแพ้ยา: แพ้ยา Penicillin/);
+    assert.doesNotMatch(note, /ไม่แพ้ยา/);
+  });
+
+  test('clipboard failure shows inline error state without calling window.alert', async () => {
+    const w = await load('tools/Urgent-Clinic-Home-Medication.html');
+    let alerted = false;
+    w.alert = () => { alerted = true; };
+    Object.defineProperty(w.navigator, 'clipboard', { value: undefined, configurable: true });
+    click($(w, 'copy-btn'));
+    assert.equal(alerted, false);
+    assert.equal($(w, 'copy-btn').textContent, 'คัดลอกไม่สำเร็จ');
+  });
+
+  test('Phase 3 UI/UX: category jump pills, live selected counter, and category IDs', async () => {
+    const w = await load('tools/Urgent-Clinic-Home-Medication.html');
+    assert.ok(w.document.querySelector('.hm-jump-bar.no-print'));
+    ['hm-cat-bite', 'hm-cat-wound', 'hm-cat-pain', 'hm-cat-other', 'hm-cat-imm'].forEach((id) => {
+      assert.ok($(w, id), `row #${id} should exist`);
+    });
+    assert.match($(w, 'hm-selected-count').textContent, /เลือกแล้ว 0 รายการ/);
+    click($(w, 'home-med-amox-500'));
+    click($(w, 'home-med-erig'));
+    assert.match($(w, 'hm-selected-count').textContent, /เลือกแล้ว 2 รายการ/);
+  });
 });
 
 test('print hides .no-print blocks, so the guideline drawer never spills onto a second page', async () => {

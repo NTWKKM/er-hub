@@ -3,8 +3,9 @@
  * Core clinical calculation engine for stroke thrombolytic (rt-PA / Alteplase, Tenecteplase) dosing.
  *
  * Dose math runs in integers (weight in 0.01 kg, total in 0.01 mg, push in 0.1 mg) and converts
- * to mg only at the end. Floats mis-round exact halves: 35.55 kg x 0.9 = 31.995 mg must give
- * 32.00 mg, not 31.99 mg. Ported from the rTPAMNRH standalone order (ADR-41).
+ * to mg only at the end. Weight parsing reads decimal digits directly (no float * 100 drift:
+ * 35.855 kg rounds half-up to 35.86 kg for Alteplase and truncates to 35.85 kg for TNK bands).
+ * Ported from the rTPAMNRH standalone order (ADR-41).
  */
 
 const RTPA_REGIMENS = Object.freeze({
@@ -19,6 +20,10 @@ const STROKE_WEIGHT_LIMITS = Object.freeze({
     highAdult: 150  // > 150 kg needs explicit confirmation (lbs-vs-kg entry guard)
 });
 
+// Zero-PHI HN identifier guard: blocks Thai names and spaces from entering preview/print DOM.
+const HN_MAX_LENGTH = 20;
+const HN_PATTERN = /^[A-Za-z0-9][A-Za-z0-9/_-]{0,19}$/;
+
 // AHA/ASA 2026 Table 7 (Stroke. 2026; doi:10.1161/STR.0000000000000513)
 const TNK_STROKE_BANDS = Object.freeze([
     { label: '<60 kg', max: 60, mg: 15 },
@@ -32,6 +37,20 @@ const TNK_PER_KG_BELOW = 50;
 const STROKE_ENGINE = {
     REGIMENS: RTPA_REGIMENS,
     WEIGHT_LIMITS: STROKE_WEIGHT_LIMITS,
+    HN_MAX_LENGTH,
+
+    /**
+     * Zero-PHI HN format check: 1–20 ASCII characters (alphanumeric start, allowing `/`, `_`, `-`).
+     * Rejects Thai script, whitespace, and free-text patient names.
+     * @param {*} rawHn
+     * @returns {boolean}
+     */
+    isValidHn(rawHn) {
+        if (typeof rawHn !== 'string' && typeof rawHn !== 'number') return false;
+        const trimmed = String(rawHn).trim();
+        if (trimmed.length === 0 || trimmed.length > HN_MAX_LENGTH) return false;
+        return HN_PATTERN.test(trimmed);
+    },
 
     /**
      * Strict numeric parse: rejects scientific notation, signs, unit suffixes and empty strings.
@@ -58,9 +77,15 @@ const STROKE_ENGINE = {
         if (!Number.isFinite(parsed) || parsed < STROKE_WEIGHT_LIMITS.min || parsed > STROKE_WEIGHT_LIMITS.max) {
             return null;
         }
-        const weightCents = Math.round(parsed * 100);
-        // Not Math.floor(parsed * 100): 35.55 * 100 = 3554.9999999999995 would lose 0.01 kg.
-        const floorCents = weightCents / 100 > parsed ? weightCents - 1 : weightCents;
+        // Pure decimal-digit parsing avoids IEEE-754 float * 100 drift
+        // (e.g. 35.855 * 100 === 3585.4999999999995, whereas exact half-up is 3586 cents).
+        const normalized = typeof rawWeight === 'number' ? String(rawWeight) : String(rawWeight).trim();
+        const match = normalized.match(/^(\d*)(?:\.(\d*))?$/);
+        if (!match || (match[1] === '' && !match[2])) return null;
+        const whole = Number(match[1] || '0');
+        const frac = (match[2] || '').padEnd(3, '0');
+        const floorCents = whole * 100 + Number(frac.slice(0, 2));
+        const weightCents = floorCents + (Number(frac[2]) >= 5 ? 1 : 0);
         return { weight: weightCents / 100, weightCents, floorCents };
     },
 
@@ -116,8 +141,8 @@ const STROKE_ENGINE = {
             dripDose,
             pushPercent,
             dripPercent,
-            // True only when the ceiling actually reduced the dose (100.00 kg = 90.00 mg exactly is not capped).
-            isCapped: uncappedCents > maxDoseCents,
+            // True once the calculated dose reaches the regimen ceiling (e.g. >= 90.00 mg / >= 60.00 mg).
+            isCapped: uncappedCents >= maxDoseCents,
             ...this.weightFlags(weight),
             formatted: {
                 weight: weight.toFixed(2),
@@ -154,8 +179,8 @@ const STROKE_ENGINE = {
             : band.mg * 100;
         const totalDose = doseHundredths / 100;
         const volumeMl = doseHundredths / 500; // 5 mg/mL; exact, so dose and volume name one amount
-        // The cap badge compares plain 0.25 mg/kg (0.1 mg precision) with the ceiling.
-        const uncappedTenths = Math.round(weightCents * 25 / 1000);
+        // True once the calculated/band dose reaches the 25 mg ceiling (matches Alteplase "Max dose reached").
+        const isCapped = doseHundredths >= 2500;
         const fmt = (n) => (Number.isInteger(n * 10) ? n.toFixed(1) : n.toFixed(2));
         return {
             weight,
@@ -164,7 +189,7 @@ const STROKE_ENGINE = {
             bandLabel: weight < TNK_PER_KG_BELOW ? '1-kg band' : band.label,
             maxCap: 25,
             concentration: 5,
-            isCapped: uncappedTenths > 250,
+            isCapped,
             ...this.weightFlags(weight),
             formatted: {
                 weight: weight.toFixed(2),

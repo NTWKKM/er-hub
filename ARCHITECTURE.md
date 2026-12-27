@@ -29,9 +29,9 @@ The standing orders, each a React page (V1 and V2 of antivenom, NSTEMI and rt-PA
 
 | File | Clinical role |
 | --- | --- |
-| `rtpa/RtpaV1.jsx`, `RtpaV2.jsx` (`/orders/rtpa`, `-v2`) | rt-PA Stroke FAST TRACK — thrombolytic dosing for acute ischemic stroke |
+| `rtpa/RtpaV1.jsx`, `RtpaV2.jsx`, `RtpaPages2to4.jsx` (`/orders/rtpa`, `-v2`) | rt-PA Stroke FAST TRACK — thrombolytic dosing for acute ischemic stroke (shared Pages 2–4 packet) |
 | `Stemi.jsx` (`/orders/stemi`) | STEMI Standing Order — TNK/ASA/clopidogrel, age-75 boundary |
-| `nstemi/NstemiV1.jsx`, `NstemiV2.jsx` (`/orders/nstemi`, `-v2`) | NSTEMI + GRACE Score + anticoagulant dosing (CKD-EPI 2021 eGFR) |
+| `nstemi/NstemiV1.jsx`, `NstemiV2.jsx`, `NstemiOrder.jsx` (`/orders/nstemi`, `-v2`) | NSTEMI + GRACE Score + anticoagulant dosing (unrounded CKD-EPI 2021 eGFR boundaries) |
 | `Pe.jsx` (`/orders/pe`) | Massive PE Fibrinolysis — SK contraindication hard-stop |
 | `Heparin.jsx` (`/orders/heparin`) | Heparin Protocol + aPTT Titration |
 | `antivenom/AntivenomOrder.jsx` (`/orders/antivenom`, `-v2`) | Antivenom Standing Order — hematotoxin/neurotoxin snake categories |
@@ -43,8 +43,8 @@ All orders include print-area version/guideline attribution footer (ISMP complia
 4 pages (stemi, pe, heparin, sedation) open source PDFs from `docs/` for blank printing.
 3 pages (rtpa, nstemi, antivenom) render blank HTML templates (`useBlankPrint`: the sheet shows the blank form until the next edit or until the print dialog closes).
 nstemi, rtpa and antivenom print from the live sheet: the action bar's Print order validates and prints, and Blank order prints the blank template.
-rtpa (V1) and rtpa-v2 (V2) run on `useRtpaOrder` (`src/pages/orders/rtpa/useRtpaOrder.js` + `src/styles/rtpa-order.css`, ADR-41): Page 1 and Pages 2–4 sync on every keystroke (no Generate step), a collapsible Live Preview starts collapsed, and `#form-print-btn` (Print Order, beside Clear Form) plus the sticky `#print-btn` are the only print triggers. Both stay disabled until HN and a 10–250 kg weight are valid; < 35 kg / > 150 kg needs a confirm per HN + weight + regimen. Raw Ctrl+P on an incomplete or unconfirmed order prints only `#print-incomplete-warning` / `#print-unconfirmed-warning` (`.is-order-incomplete`, `.is-print-unauthorized`). Blank Order sets `.is-blank-print` until the next edit or `afterprint`.
-rtpa Pages 2–4 follow the MNRH paper form (ported from rTPAMNRH): CSS `.chk-sq` / `.chk-circle` boxes instead of ☐/○ glyphs, the Page 1 logo cloned into each page header, HN and order date synced via `.sync-patient-hn` / `.sync-order-date` / `.sync-order-time`, and a 4-column Timeline table.
+rtpa (V1) and rtpa-v2 (V2) run on `useRtpaOrder` (`src/pages/orders/rtpa/useRtpaOrder.js` + `WeightConfirmDialog.jsx` + `src/styles/rtpa-order.css`, ADR-41): Page 1 and Pages 2–4 sync on every keystroke (no Generate step), a collapsible Live Preview starts collapsed, and `#form-print-btn` (Print Order, beside Clear Form) plus the sticky `#print-btn` are the only print triggers. Both stay disabled until a valid Zero-PHI HN (`isValidHn`: 1–20 ASCII chars, rejecting Thai names/spaces) and a 10–250 kg weight are entered; invalid HNs are quarantined from preview and print. Weights < 35 kg / > 150 kg open an accessible native `<dialog id="weight-confirm-dialog">` (safe default focus on Cancel) per HN + weight + regimen. Raw Ctrl+P on an incomplete or unconfirmed order prints only `#print-incomplete-warning` / `#print-unconfirmed-warning` (`.is-order-incomplete`, `.is-print-unauthorized`). Blank Order sets `.is-blank-print` until the next edit or `afterprint`.
+rtpa Pages 2–4 follow the MNRH paper form (ported from rTPAMNRH): CSS `.chk-sq` / `.chk-circle` boxes instead of ☐/○ glyphs, semantic print CSS classes (no inline styles on rt-PA printed markup), Page 4 column classes (`.p3-col-sub`, `.p3-col-time`, `.p3-col-sig`, `.p3-dtn-cell`), the Page 1 logo cloned into each page header, HN and order date synced via `.sync-patient-hn` / `.sync-order-date` / `.sync-order-time`, and a 4-column Timeline table.
 rt-PA's action bar includes "Blank NIHSS", which opens `#/tools/nihss?print-blank-direct=true` (V2: `nihss-v2`) in a popup window for instant blank NIHSS printing.
 
 ### ER NOTE Tool (`src/pages/er-note/`)
@@ -100,10 +100,10 @@ interactive dose slider and number input coupling, real-time calculation,
 safety color categories, generalized dual units display,
 dynamic radio button choices for medication formulas (vertical 1-per-line layout),
 clinical-indication-based guide rendering with per-drug max dose display,
-inline plain text concentration display, sessionStorage weight persistence.
+inline plain text concentration display, blank initial weight (no cross-patient sessionStorage persistence).
 All input fields in English.
 ISMP Tall-man lettering displayed for all drug names (e.g. DOBUTamine, NORePINEPHrine).
-"Verify Before Print" confirmation card shows drug/weight/dose/rate/concentration/safety status.
+"Double-Check Summary" screen card shows drug/weight/dose/rate/concentration/safety status.
 
 ### RSI Checklist (`src/pages/tools/RsiChecklist.jsx`)
 
@@ -248,7 +248,7 @@ Offline antimicrobial dose-adjustment tool powered by `src/engines/abx-engine.js
 | `nstemi-anticoag.js` | `NSTEMI_ANTICOAG`: anticoagulant block, screen label and blank form of the NSTEMI order, shared by V1 and V2. | `clinical-engine.js` |
 | `antivenom-data.js` | `ANTIVENOM`: snake, product and tetanus data and the antivenom tick rule, shared by V1 and V2. | None |
 | `anticoag-engine.js` | Heparin standalone dosing/titration engine. Exports `calcHeparinInitialDose`, `getHeparinTitration`, `HEPARIN_STANDALONE_PROTOCOLS`. | None |
-| `stroke-engine.js` | Stroke thrombolytic dosing engine (ADR-41). `calcRtpaDose` (0.9 / 0.6 mg/kg) and `calcTnkStrokeDose` (AHA/ASA 2026 Table 7 weight bands, 1-kg band below 50 kg, max 25 mg) compute in integers (weight 0.01 kg, total 0.01 mg, push 0.1 mg); TNK cuts finer entries to completed 0.01 kg (`floorCents`) so no weight rounds up into a heavier band, alteplase rounds to the nearest 0.01 kg; push steps up near the ceiling so drip never exceeds 81 / 51 mg, and Push + Drip = Total exactly. Strict parsing (`strictParseNumber`), 10–250 kg bounds, `isLowAdultWeight` (< 35 kg), `isHighAdultWeight` (> 150 kg), `isCapped` only when the ceiling reduced the dose. `formatOrderDateTime` renders Buddhist Era date / 24 h time in Asia/Bangkok. | None |
+| `stroke-engine.js` | Stroke thrombolytic dosing engine (ADR-41). `calcRtpaDose` (0.9 / 0.6 mg/kg) and `calcTnkStrokeDose` (AHA/ASA 2026 Table 7 weight bands, 1-kg band below 50 kg, max 25 mg) compute in integers (weight 0.01 kg, total 0.01 mg, push 0.1 mg) using decimal-digit parsing in `parseWeight` (no IEEE-754 float drift on `>2`-decimal inputs like `35.855`); TNK cuts finer entries to completed 0.01 kg (`floorCents`) so no weight rounds up into a heavier band, alteplase rounds half-up to 0.01 kg (`weightCents`); push steps up near the ceiling so drip never exceeds 81 / 51 mg, and Push + Drip = Total exactly. Strict parsing (`strictParseNumber`), Zero-PHI HN validation (`isValidHn`, `HN_MAX_LENGTH = 20`), 10–250 kg bounds, `isLowAdultWeight` (< 35 kg), `isHighAdultWeight` (> 150 kg), `isCapped` true once the calculated/band total reaches the regimen max dose (`>= 90 / 60 / 25 mg`, badge reads `⚠ Max dose reached`). `formatOrderDateTime` renders Buddhist Era date / 24 h time in Asia/Bangkok. | None |
 | `src/styles/rtpa-order.css` | Live Preview, action row, sticky print bar, print guard warnings, CSS checkboxes and MNRH Pages 2–4 print sizing for rtpa V1/V2. | None |
 | `stemi-engine.js` | STEMI TNK weight-bracket dosing engine. Exports `calcTNK`. | None |
 | `ob-engine.js` | MgSO4 dosing & pre-eclampsia severity classification engine. `MNRH_SEVERE_PE_SO` holds the hospital standing order (2569) aligned with RTCOG OB 69-046 (loading 4 g in 140 mL over 20 min, maintenance 40 g/1,080 mL at 50 or 25 mL/h, monitoring and BP ladder); `SERUM_MG_LEVELS`, `BP_SECOND_LINE`. Toxicity RR threshold < 14/min; renal impairment keeps the 4 g loading and drops maintenance to 1 g/h. Legacy formulas A/B/C, IM Pritchard and textbook variants remain as reference. | None |

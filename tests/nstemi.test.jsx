@@ -133,6 +133,30 @@ describe('NSTEMI V1 and V2 together', () => {
     click($(w, 'oab-clear'));
     assert.equal(w.document.querySelectorAll('.inline-error-msg, .field-error').length, 0);
   });
+  test('V2 validates weight, hr, sbp live and #grace-creatinine allows up to 20', async () => {
+    const w = await load('orders/nstemi-v2.html');
+    assert.equal($(w, 'grace-creatinine').getAttribute('max'), '20');
+    set(w, 'weight', 5);
+    set(w, 'hr', 5);
+    set(w, 'sbp', 10);
+    assert.equal(w.document.querySelectorAll('.inline-error-msg').length, 3);
+    set(w, 'hr', '');
+    set(w, 'sbp', '');
+    assert.equal(w.document.querySelectorAll('.inline-error-msg').length, 1);
+  });
+  test('preview toggle collapses/expands #print-area and #oab-status lists missing fields', async () => {
+    const w = await load('orders/nstemi.html');
+    const toggle = $(w, 'nstemi-preview-toggle');
+    assert.equal(toggle.getAttribute('aria-expanded'), 'false');
+    assert.equal($(w, 'print-area').parentElement.classList.contains('nstemi-preview-collapsed'), true);
+    assert.match(text(w, 'oab-status'), /กรอกเพิ่มเพื่อพิมพ์:.*HN.*น้ำหนัก.*อายุ.*เพศ.*Cr/);
+    click(toggle);
+    assert.equal(toggle.getAttribute('aria-expanded'), 'true');
+    assert.equal($(w, 'print-area').parentElement.classList.contains('nstemi-preview-collapsed'), false);
+    setAll(w, { hn: '12345', weight: 65, age: 60, creatinine: 1.0 });
+    pick(w, 'sex', 'male');
+    assert.equal(text(w, 'oab-status'), '');
+  });
   test('Blank NSTEMI V2 leaves Killip unfilled', async () => {
     const w = await load('orders/nstemi-v2.html');
     click($(w, 'print-blank-btn'));

@@ -30,8 +30,19 @@ export default function ScoreHub() {
         setDropdownOpen(false);
       }
     };
+    const onDocKeyDown = (e) => {
+      if (e.key !== '/' || e.metaKey || e.ctrlKey || e.altKey) return;
+      const t = e.target;
+      if (t && (t.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(t.tagName))) return;
+      e.preventDefault();
+      searchInputRef.current?.focus();
+    };
     document.addEventListener('click', onDocClick);
-    return () => document.removeEventListener('click', onDocClick);
+    document.addEventListener('keydown', onDocKeyDown);
+    return () => {
+      document.removeEventListener('click', onDocClick);
+      document.removeEventListener('keydown', onDocKeyDown);
+    };
   }, []);
 
   // Two bands can carry the same points (NEWS2 RR ≤ 8 and ≥ 25 both +3): the highlight follows
@@ -60,6 +71,26 @@ export default function ScoreHub() {
   const toggleCheck = (id) => (e) => setChecks((p) => ({ ...p, [id]: e.target.checked }));
   const setGraceField = (id) => (e) => setGrace((p) => ({ ...p, [id]: e.target.value }));
 
+  const resetKeys = (prefix, { clearGrace = false, clearSpo2Scale = false } = {}) => {
+    setChoices((prev) => {
+      const next = { ...prev };
+      Object.keys(INITIAL_CHOICES).forEach((k) => { if (k.startsWith(prefix)) next[k] = INITIAL_CHOICES[k]; });
+      return next;
+    });
+    setBands((prev) => {
+      const next = { ...prev };
+      Object.keys(next).forEach((k) => { if (k.startsWith(prefix)) delete next[k]; });
+      return next;
+    });
+    setChecks((prev) => {
+      const next = { ...prev };
+      Object.keys(INITIAL_CHECKS).forEach((k) => { if (k.startsWith(prefix)) next[k] = INITIAL_CHECKS[k]; });
+      return next;
+    });
+    if (clearGrace) setGrace({ ...INITIAL_GRACE });
+    if (clearSpo2Scale) setSpo2Scale('1');
+  };
+
   const trimmedQuery = query.trim().toLowerCase();
   const matches = useMemo(() => {
     if (!trimmedQuery) return [];
@@ -69,6 +100,25 @@ export default function ScoreHub() {
       || item.keywords.some((k) => k.toLowerCase().includes(trimmedQuery)),
     );
   }, [trimmedQuery]);
+
+  const resetAllScores = () => {
+    setChoices({ ...INITIAL_CHOICES });
+    setChecks({ ...INITIAL_CHECKS });
+    setGrace({ ...INITIAL_GRACE });
+    setBands({});
+    setSpo2Scale('1');
+  };
+
+  const QUICK_CHIPS = [
+    { label: 'NEWS2', tabKey: 'sepsis', subKey: 'news2' },
+    { label: 'SIRS', tabKey: 'sepsis', subKey: 'sirs' },
+    { label: 'HEART', tabKey: 'heart' },
+    { label: 'GRACE', tabKey: 'grace' },
+    { label: 'Wells PE', tabKey: 'pe', subKey: 'wells' },
+    { label: 'PERC', tabKey: 'pe', subKey: 'perc' },
+    { label: 'ABCD2', tabKey: 'abcd2' },
+    { label: 'CIWA-Ar', tabKey: 'aws' },
+  ];
 
   const selectScoreItem = (item) => {
     if (!item) return;
@@ -102,6 +152,7 @@ export default function ScoreHub() {
     const on = bands[id] !== undefined ? bands[id] === band : choices[id] === val;
     return {
       className: 'choice-btn' + (on ? ' selected' : ''),
+      'aria-pressed': on,
       'data-field': id,
       'data-val': val,
       onClick: () => setChoice(id, val, band),
@@ -169,6 +220,31 @@ export default function ScoreHub() {
                     </div>
                   ))
               )}
+            </div>
+            <div className="score-quick-chips no-print" role="group" aria-label="ทางลัดคะแนนที่ใช้บ่อย">
+              {QUICK_CHIPS.map((c) => {
+                const target = SCORE_REGISTRY.find((r) => r.tabKey === c.tabKey && (c.subKey ? r.subKey === c.subKey : !r.subKey));
+                const active = tab === c.tabKey && (c.tabKey === 'sepsis' ? sepsisSub === c.subKey : c.tabKey === 'pe' ? peSub === c.subKey : true);
+                return (
+                  <button
+                    key={c.label}
+                    type="button"
+                    className={'score-chip-btn' + (active ? ' active' : '')}
+                    onClick={() => selectScoreItem(target || { tabKey: c.tabKey, subKey: c.subKey, title: c.label })}
+                  >
+                    {c.label}
+                  </button>
+                );
+              })}
+              <button
+                type="button"
+                id="score-reset-all"
+                className="score-chip-btn score-reset-all-btn"
+                aria-label="ล้างคะแนนทั้งหมด"
+                onClick={resetAllScores}
+              >
+                ล้างทั้งหมด
+              </button>
             </div>
           </div>
           {/* Navigation Tabs */}
@@ -345,8 +421,9 @@ export default function ScoreHub() {
                   <span style={{ fontWeight: "700", color: "var(--graphite)" }}>CIWA-Ar Total Score:</span>
                   <div className="score-val-large" id="aws-score-display">{aws.display}</div>
                 </div>
-                <div>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                   <span className={aws.badgeClass} id="aws-risk-badge">{aws.badgeText}</span>
+                  <button type="button" className="sub-btn" id="reset-aws" aria-label="Reset AWS score" onClick={() => resetKeys('aws-')}>Reset</button>
                 </div>
               </div>
               <div className="clinical-guidance-box" id="aws-guidance">
@@ -412,7 +489,10 @@ export default function ScoreHub() {
                     {' '}
                     <span id="sirs-score" style={{ fontSize: "1.5em", fontWeight: "700" }}>{sirs.display}</span>
                   </div>
-                  <div id="sepsis-status-badge"><span className={sirs.badgeClass}>{sirs.badgeText}</span></div>
+                  <div id="sepsis-status-badge" style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                    <span className={sirs.badgeClass}>{sirs.badgeText}</span>
+                    <button type="button" className="sub-btn" id="reset-sirs" aria-label="Reset SIRS score" onClick={() => resetKeys('sirs-')}>Reset</button>
+                  </div>
                 </div>
                 <div className="clinical-guidance-box" id="sepsis-guidance">
                   <h5>Sepsis Resuscitation Bundle Checklist (1-Hour Bundle):</h5>
@@ -523,8 +603,9 @@ export default function ScoreHub() {
                     <span style={{ fontWeight: "700", color: "var(--graphite)" }}>MEWS Score Total:</span>
                     <div className="score-val-large" id="mews-score-val">{mews.display}</div>
                   </div>
-                  <div>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                     <span className={mews.badgeClass} id="mews-risk-badge">{mews.badgeText}</span>
+                    <button type="button" className="sub-btn" id="reset-mews" aria-label="Reset MEWS score" onClick={() => resetKeys('mews-')}>Reset</button>
                   </div>
                 </div>
                 <div className="clinical-guidance-box" id="mews-guidance" dangerouslySetInnerHTML={html(mews.html)} />
@@ -670,8 +751,9 @@ export default function ScoreHub() {
                     <span style={{ fontWeight: "700", color: "var(--graphite)" }}>NEWS2 Score Total:</span>
                     <div className="score-val-large" id="news2-score-val">{news2.display}</div>
                   </div>
-                  <div>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                     <span className={news2.badgeClass} id="news2-risk-badge">{news2.badgeText}</span>
+                    <button type="button" className="sub-btn" id="reset-news2" aria-label="Reset NEWS2 score" onClick={() => resetKeys('news-', { clearSpo2Scale: true })}>Reset</button>
                   </div>
                 </div>
                 <div className="clinical-guidance-box" id="news2-guidance" dangerouslySetInnerHTML={html(news2.html)} />
@@ -773,8 +855,9 @@ export default function ScoreHub() {
                   <span style={{ fontWeight: "700", color: "var(--graphite)" }}>ABCD2 Total Score:</span>
                   <div className="score-val-large" id="abcd2-score-val">{abcd2.display}</div>
                 </div>
-                <div>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                   <span className={abcd2.badgeClass} id="abcd2-risk-badge">{abcd2.badgeText}</span>
+                  <button type="button" className="sub-btn" id="reset-abcd2" aria-label="Reset ABCD2 score" onClick={() => resetKeys('abcd2-')}>Reset</button>
                 </div>
               </div>
               <div className="clinical-guidance-box" id="abcd2-guidance" dangerouslySetInnerHTML={html(abcd2.html)} />
@@ -853,8 +936,9 @@ export default function ScoreHub() {
                   <span style={{ fontWeight: "700", color: "var(--graphite)" }}>HEART Score Total:</span>
                   <div className="score-val-large" id="heart-score-val">{heart.display}</div>
                 </div>
-                <div>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                   <span className={heart.badgeClass} id="heart-risk-badge">{heart.badgeText}</span>
+                  <button type="button" className="sub-btn" id="reset-heart" aria-label="Reset HEART score" onClick={() => resetKeys('heart-')}>Reset</button>
                 </div>
               </div>
               <div className="clinical-guidance-box" id="heart-guidance" dangerouslySetInnerHTML={html(heart.html)} />
@@ -924,8 +1008,9 @@ export default function ScoreHub() {
                   <span style={{ fontWeight: "700", color: "var(--graphite)" }}>GRACE Score:</span>
                   <div className="score-val-large" id="grace-score-val">{graceRes.display}</div>
                 </div>
-                <div>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                   <span className={graceRes.badgeClass} id="grace-risk-badge">{graceRes.badgeText}</span>
+                  <button type="button" className="sub-btn" id="reset-grace" aria-label="Reset GRACE score" onClick={() => resetKeys('grace-', { clearGrace: true })}>Reset</button>
                 </div>
               </div>
               <div className="clinical-guidance-box" id="grace-guidance" dangerouslySetInnerHTML={html(graceRes.html)} />
@@ -1009,8 +1094,9 @@ export default function ScoreHub() {
                     <span style={{ fontWeight: "700", color: "var(--graphite)" }}>Wells' PE Score:</span>
                     <div className="score-val-large" id="wells-score-val">{wells.display}</div>
                   </div>
-                  <div>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                     <span className={wells.badgeClass} id="wells-risk-badge">{wells.badgeText}</span>
+                    <button type="button" className="sub-btn" id="reset-wells" aria-label="Reset Wells PE score" onClick={() => resetKeys('wells-')}>Reset</button>
                   </div>
                 </div>
                 <div className="clinical-guidance-box" id="wells-guidance" dangerouslySetInnerHTML={html(wells.html)} />
@@ -1083,8 +1169,9 @@ export default function ScoreHub() {
                     <span style={{ fontWeight: "700", color: "var(--graphite)" }}>Geneva Score Total:</span>
                     <div className="score-val-large" id="geneva-score-val">{geneva.display}</div>
                   </div>
-                  <div>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                     <span className={geneva.badgeClass} id="geneva-risk-badge">{geneva.badgeText}</span>
+                    <button type="button" className="sub-btn" id="reset-geneva" aria-label="Reset Geneva PE score" onClick={() => resetKeys('geneva-')}>Reset</button>
                   </div>
                 </div>
                 <div className="clinical-guidance-box" id="geneva-guidance" dangerouslySetInnerHTML={html(geneva.html)} />
@@ -1094,7 +1181,10 @@ export default function ScoreHub() {
             <div id="pe-sub-perc" style={{ display: peSub === 'perc' ? 'block' : 'none' }}>
               <div className="calc-card">
                 <div className="calc-card-title">Pulmonary Embolism Rule-out Criteria (PERC Rule)</div>
-                <p style={{ fontSize: "var(--sh-fs-13, 13px)", color: "var(--graphite)", marginTop: "-8px", marginBottom: "14px" }}>
+                <p style={{ fontSize: "var(--sh-fs-13, 13px)", color: "var(--ink)", marginTop: "-8px", marginBottom: "8px", fontWeight: 700 }}>
+                  เกณฑ์คัดออก (Rule-out): ติ๊กข้อที่ผู้ป่วย &apos;ปลอดภัย / ไม่มีปัจจัยเสี่ยง&apos; — ต้องครบทั้ง 8 ข้อจึงเป็น PERC Negative
+                </p>
+                <p style={{ fontSize: "var(--sh-fs-13, 13px)", color: "var(--graphite)", marginTop: "0", marginBottom: "14px" }}>
                   ใช้ในผู้ป่วยที่มีความเสี่ยงต่อ PE ต่ำ (Low risk / PE unlikely) หากเข้าเกณฑ์ครบทั้ง 8 ข้อ สามารถ Rule out PE ได้โดยไม่ต้องส่ง D-dimer หรือ CTA
                 </p>
                 <div style={{ display: "flex", flexDirection: "column", gap: "10px" }}>
@@ -1146,8 +1236,9 @@ export default function ScoreHub() {
                     <span style={{ fontWeight: "700", color: "var(--graphite)" }}>PERC Criteria Met:</span>
                     <div className="score-val-large" id="perc-score-val">{perc.display}</div>
                   </div>
-                  <div>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                     <span className={perc.badgeClass} id="perc-risk-badge">{perc.badgeText}</span>
+                    <button type="button" className="sub-btn" id="reset-perc" aria-label="Reset PERC rule" onClick={() => resetKeys('perc-')}>Reset</button>
                   </div>
                 </div>
                 <div className="clinical-guidance-box" id="perc-guidance" dangerouslySetInnerHTML={html(perc.html)} />
@@ -1170,7 +1261,7 @@ export default function ScoreHub() {
                   </li>
                   <li>
                     <strong>CIWA-Ar (Clinical Institute Withdrawal Assessment for Alcohol):</strong>
-                    {' '}Validated 10-item scale for symptom-triggered benzodiazepine therapy (Mild ≤9, Moderate 10-18, Severe ≥19).
+                    {' '}Validated 10-item scale for symptom-triggered benzodiazepine therapy (Mild ≤9, Moderate 10-19, Severe ≥20).
                   </li>
                   <li>
                     <strong>HEART Score for Chest Pain:</strong>

@@ -1,0 +1,901 @@
+import { LOGO_MNRH } from '../../../lib/assets.js';
+
+// Shared MNRH Stroke FAST TRACK print packet Pages 2–4 (Inclusion/Exclusion, Consent, Timeline).
+// Identical between V1 and V2 except optional TNK wording when `isTnk` is true (V2 only).
+export function RtpaPages2to4({ o, isTnk = false }) {
+  return (
+    <>
+              {/* ==================== STROKE DOCUMENT PAGE 2: Inclusion/Exclusion Criteria ==================== */}
+              <div className="stroke-page page-checklist" id="stroke-page-1">
+                <div className="stroke-page-header">
+                  <div className="stroke-page-logo-slot" aria-hidden="true"><img src={LOGO_MNRH} alt="" className="stroke-print-logo" loading="eager" decoding="sync" /></div>
+                  <h2>Maharat Nakhon Ratchasima Hospital</h2>
+                </div>
+                <div className="checklist-frame">
+                  <div className="checklist-frame-top">
+                    Resident / Attending staff{' '}
+                    <span className="dotted-line dot-w400"></span>
+                  </div>
+                  {/* Inclusion Criteria (AHA/ASA 2026 section 4.3, 4.6.1) */}
+                  <p className="p1-heading-sm">
+                    <strong>Inclusion criteria (all of below)</strong>
+                  </p>
+                  <ul className="stroke-checklist">
+                    <li>
+                      <span className="yn-pair" aria-hidden="true">
+                        <span className="chk-sq"></span>
+                        Y
+                        <span className="yn-gap"></span>
+                        <span className="chk-sq"></span>
+                        N
+                      </span>
+                      Clinical diagnosis of ischemic stroke with a disabling deficit, regardless of NIHSS (mild non-disabling deficit: IVT not recommended)
+                    </li>
+                    <li>
+                      <span className="yn-pair" aria-hidden="true">
+                        <span className="chk-sq"></span>
+                        Y
+                        <span className="yn-gap"></span>
+                        <span className="chk-sq"></span>
+                        N
+                      </span>
+                      {"Onset of symptoms or last known well <4.5 hours before beginning treatment"}
+                    </li>
+                    <li>
+                      <span className="yn-pair" aria-hidden="true">
+                        <span className="chk-sq"></span>
+                        Y
+                        <span className="yn-gap"></span>
+                        <span className="chk-sq"></span>
+                        N
+                      </span>
+                      Age ≥ 18 years
+                    </li>
+                    <li>
+                      <span className="yn-pair" aria-hidden="true">
+                        <span className="chk-sq"></span>
+                        Y
+                        <span className="yn-gap"></span>
+                        <span className="chk-sq"></span>
+                        N
+                      </span>
+                      Non-contrast CT brain shows no hemorrhage!
+                    </li>
+                    <li>
+                      <span className="yn-pair" aria-hidden="true">
+                        <span className="chk-sq"></span>
+                        Y
+                        <span className="yn-gap"></span>
+                        <span className="chk-sq"></span>
+                        N
+                      </span>
+                      {"SBP < 185 and DBP < 110 mmHg before IVT (lower first; IVT only once below target)"}
+                    </li>
+                    <li>
+                      <span className="yn-pair" aria-hidden="true">
+                        <span className="chk-sq"></span>
+                        Y
+                        <span className="yn-gap"></span>
+                        <span className="chk-sq"></span>
+                        N
+                      </span>
+                      {"Blood glucose checked; if < 50 or > 400 mg/dl, corrected and disabling deficit persists"}
+                    </li>
+                    <li>
+                      <span className="yn-pair" aria-hidden="true">
+                        <span className="chk-sq"></span>
+                        Y
+                        <span className="yn-gap"></span>
+                        <span className="chk-sq"></span>
+                        N
+                      </span>
+                      Risks and benefits discussed; informed consent
+                    </li>
+                  </ul>
+                  {/* Absolute (AHA/ASA 2026 Table 8) */}
+                  <div className="stroke-section-title">Absolute exclusion criteria (any one of below)</div>
+                  <ul className="stroke-checklist">
+                    <li>
+                      <span className="yn-pair" aria-hidden="true">
+                        <span className="chk-sq"></span>
+                        Y
+                        <span className="yn-gap"></span>
+                        <span className="chk-sq"></span>
+                        N
+                      </span>
+                      CT: extensive clear hypodensity responsible for the symptoms
+                    </li>
+                    <li>
+                      <span className="yn-pair" aria-hidden="true">
+                        <span className="chk-sq"></span>
+                        Y
+                        <span className="yn-gap"></span>
+                        <span className="chk-sq"></span>
+                        N
+                      </span>
+                      CT: acute intracranial hemorrhage
+                    </li>
+                    <li>
+                      <span className="yn-pair" aria-hidden="true">
+                        <span className="chk-sq"></span>
+                        Y
+                        <span className="yn-gap"></span>
+                        <span className="chk-sq"></span>
+                        N
+                      </span>
+                      {"Moderate to severe traumatic brain injury < 14 days (LOC > 30 min and GCS < 13, or hemorrhage, contusion or skull fracture on imaging)"}
+                    </li>
+                    <li>
+                      <span className="yn-pair" aria-hidden="true">
+                        <span className="chk-sq"></span>
+                        Y
+                        <span className="yn-gap"></span>
+                        <span className="chk-sq"></span>
+                        N
+                      </span>
+                      {"Intracranial or intraspinal surgery < 14 days"}
+                    </li>
+                    <li>
+                      <span className="yn-pair" aria-hidden="true">
+                        <span className="chk-sq"></span>
+                        Y
+                        <span className="yn-gap"></span>
+                        <span className="chk-sq"></span>
+                        N
+                      </span>
+                      Acute spinal cord injury within 3 months
+                    </li>
+                    <li>
+                      <span className="yn-pair" aria-hidden="true">
+                        <span className="chk-sq"></span>
+                        Y
+                        <span className="yn-gap"></span>
+                        <span className="chk-sq"></span>
+                        N
+                      </span>
+                      Intra-axial intracranial neoplasm
+                    </li>
+                    <li>
+                      <span className="yn-pair" aria-hidden="true">
+                        <span className="chk-sq"></span>
+                        Y
+                        <span className="yn-gap"></span>
+                        <span className="chk-sq"></span>
+                        N
+                      </span>
+                      Symptoms consistent with infective (bacterial) endocarditis
+                    </li>
+                    <li>
+                      <span className="yn-pair" aria-hidden="true">
+                        <span className="chk-sq"></span>
+                        Y
+                        <span className="yn-gap"></span>
+                        <span className="chk-sq"></span>
+                        N
+                      </span>
+                      {"Platelet < 100,000 /mm3, INR > 1.7, aPTT > 40 s or PT > 15 s"}
+                    </li>
+                    <li>
+                      <span className="yn-pair" aria-hidden="true">
+                        <span className="chk-sq"></span>
+                        Y
+                        <span className="yn-gap"></span>
+                        <span className="chk-sq"></span>
+                        N
+                      </span>
+                      Known or suspected aortic arch dissection
+                    </li>
+                    <li>
+                      <span className="yn-pair" aria-hidden="true">
+                        <span className="chk-sq"></span>
+                        Y
+                        <span className="yn-gap"></span>
+                        <span className="chk-sq"></span>
+                        N
+                      </span>
+                      Amyloid immunotherapy or amyloid-related imaging abnormalities (ARIA)
+                    </li>
+                  </ul>
+                  {/* Relative (AHA/ASA 2026 Table 8; microbleeds: 4.6.1 rec 13) */}
+                  <div className="stroke-section-title">Relative exclusion criteria (individual benefit vs risk)</div>
+                  <ul className="stroke-checklist">
+                    <li>
+                      <span className="yn-pair" aria-hidden="true">
+                        <span className="chk-sq"></span>
+                        Y
+                        <span className="yn-gap"></span>
+                        <span className="chk-sq"></span>
+                        N
+                      </span>
+                      Pre-existing disability or frailty
+                    </li>
+                    <li>
+                      <span className="yn-pair" aria-hidden="true">
+                        <span className="chk-sq"></span>
+                        Y
+                        <span className="yn-gap"></span>
+                        <span className="chk-sq"></span>
+                        N
+                      </span>
+                      DOAC (direct thrombin or direct factor Xa inhibitor) within 48 hours
+                    </li>
+                    <li>
+                      <span className="yn-pair" aria-hidden="true">
+                        <span className="chk-sq"></span>
+                        Y
+                        <span className="yn-gap"></span>
+                        <span className="chk-sq"></span>
+                        N
+                      </span>
+                      Ischemic stroke within 3 months
+                    </li>
+                    <li>
+                      <span className="yn-pair" aria-hidden="true">
+                        <span className="chk-sq"></span>
+                        Y
+                        <span className="yn-gap"></span>
+                        <span className="chk-sq"></span>
+                        N
+                      </span>
+                      History of previous intracranial hemorrhage (higher risk with amyloid angiopathy)
+                    </li>
+                    <li>
+                      <span className="yn-pair" aria-hidden="true">
+                        <span className="chk-sq"></span>
+                        Y
+                        <span className="yn-gap"></span>
+                        <span className="chk-sq"></span>
+                        N
+                      </span>
+                      Major non-CNS trauma within 14 days
+                    </li>
+                    <li>
+                      <span className="yn-pair" aria-hidden="true">
+                        <span className="chk-sq"></span>
+                        Y
+                        <span className="yn-gap"></span>
+                        <span className="chk-sq"></span>
+                        N
+                      </span>
+                      Major non-CNS surgery within 10 days
+                    </li>
+                    <li>
+                      <span className="yn-pair" aria-hidden="true">
+                        <span className="chk-sq"></span>
+                        Y
+                        <span className="yn-gap"></span>
+                        <span className="chk-sq"></span>
+                        N
+                      </span>
+                      GI/GU tract bleeding within 21 days
+                    </li>
+                    <li>
+                      <span className="yn-pair" aria-hidden="true">
+                        <span className="chk-sq"></span>
+                        Y
+                        <span className="yn-gap"></span>
+                        <span className="chk-sq"></span>
+                        N
+                      </span>
+                      Intracranial arterial dissection
+                    </li>
+                    <li>
+                      <span className="yn-pair" aria-hidden="true">
+                        <span className="chk-sq"></span>
+                        Y
+                        <span className="yn-gap"></span>
+                        <span className="chk-sq"></span>
+                        N
+                      </span>
+                      Unruptured, untreated intracranial vascular malformation
+                    </li>
+                    <li>
+                      <span className="yn-pair" aria-hidden="true">
+                        <span className="chk-sq"></span>
+                        Y
+                        <span className="yn-gap"></span>
+                        <span className="chk-sq"></span>
+                        N
+                      </span>
+                      STEMI within 3 months
+                    </li>
+                    <li>
+                      <span className="yn-pair" aria-hidden="true">
+                        <span className="chk-sq"></span>
+                        Y
+                        <span className="yn-gap"></span>
+                        <span className="chk-sq"></span>
+                        N
+                      </span>
+                      Acute pericarditis
+                    </li>
+                    <li>
+                      <span className="yn-pair" aria-hidden="true">
+                        <span className="chk-sq"></span>
+                        Y
+                        <span className="yn-gap"></span>
+                        <span className="chk-sq"></span>
+                        N
+                      </span>
+                      Left atrial or ventricular thrombus
+                    </li>
+                    <li>
+                      <span className="yn-pair" aria-hidden="true">
+                        <span className="chk-sq"></span>
+                        Y
+                        <span className="yn-gap"></span>
+                        <span className="chk-sq"></span>
+                        N
+                      </span>
+                      Systemic active malignancy
+                    </li>
+                    <li>
+                      <span className="yn-pair" aria-hidden="true">
+                        <span className="chk-sq"></span>
+                        Y
+                        <span className="yn-gap"></span>
+                        <span className="chk-sq"></span>
+                        N
+                      </span>
+                      Pregnancy or post-partum period
+                    </li>
+                    <li>
+                      <span className="yn-pair" aria-hidden="true">
+                        <span className="chk-sq"></span>
+                        Y
+                        <span className="yn-gap"></span>
+                        <span className="chk-sq"></span>
+                        N
+                      </span>
+                      Lumbar (dural) puncture within 7 days
+                    </li>
+                    <li>
+                      <span className="yn-pair" aria-hidden="true">
+                        <span className="chk-sq"></span>
+                        Y
+                        <span className="yn-gap"></span>
+                        <span className="chk-sq"></span>
+                        N
+                      </span>
+                      Arterial puncture at a non-compressible site within 7 days
+                    </li>
+                    <li>
+                      <span className="yn-pair" aria-hidden="true">
+                        <span className="chk-sq"></span>
+                        Y
+                        <span className="yn-gap"></span>
+                        <span className="chk-sq"></span>
+                        N
+                      </span>
+                      Moderate to severe traumatic brain injury, 14 days to 3 months
+                    </li>
+                    <li>
+                      <span className="yn-pair" aria-hidden="true">
+                        <span className="chk-sq"></span>
+                        Y
+                        <span className="yn-gap"></span>
+                        <span className="chk-sq"></span>
+                        N
+                      </span>
+                      Intracranial or intraspinal surgery, 14 days to 3 months
+                    </li>
+                    <li>
+                      <span className="yn-pair" aria-hidden="true">
+                        <span className="chk-sq"></span>
+                        Y
+                        <span className="yn-gap"></span>
+                        <span className="chk-sq"></span>
+                        N
+                      </span>
+                      {"Known > 10 cerebral microbleeds on MRI"}
+                    </li>
+                  </ul>
+                  {/* Benefit generally greater than bleeding risk (AHA/ASA 2026 Table 8) */}
+                  <div className="stroke-section-title">Not exclusions: benefit generally greater than bleeding risk</div>
+                  <p className="stroke-checklist">
+                    Extracranial cervical dissection; extra-axial intracranial neoplasm; stroke during or just after angiography; unruptured intracranial aneurysm; remote stable GI/GU bleeding; remote MI; recreational drug use; uncertain diagnosis or stroke mimic; Moya-Moya
+                  </p>
+                </div>
+                <p className="p1-summary-line">
+                  สรุปผลการประเมิน{' '}
+                  <span className="chk-sq" aria-hidden="true"></span>
+                  {' '}ให้ยา rt-PA{' '}
+                  <span className="chk-sq" aria-hidden="true"></span>
+                  {' '}ไม่ให้ยา rt-PA เนื่องจาก:{' '}
+                  <span className="dotted-line dot-w250"></span>
+                </p>
+                <p className="p1-sign-line">
+                  แพทย์ผู้ประเมิน{' '}
+                  <span className="dotted-line dot-w150"></span>
+                  {' '}Staff NM{' '}
+                  <span className="dotted-line dot-w100"></span>
+                  {' '}วันที่{' '}
+                  <span className="sync-order-date dotted-line dot-w80">{o.syncDate}</span>
+                  {' '}เวลา{' '}
+                  <span className="sync-order-time dotted-line dot-w80">{o.syncTime}</span>
+                </p>
+                <div className="page-footer-row page-footer-mt3">
+                  <p className="page-update-note">Update วันที่ 30 พ.ย. 69 (AHA/ASA 2026)</p>
+                  <div className="stroke-sticker">
+                    <strong>ติดสติกเกอร์ ชื่อ-สกุล</strong>
+                    <br />
+                    อายุ HN:{' '}
+                    <span className="sync-patient-hn">{o.syncHn}</span>
+                    , AN ผู้ป่วย
+                  </div>
+                </div>
+              </div>
+              {/* ==================== STROKE DOCUMENT PAGE 3: Informed Consent ==================== */}
+              <div className="stroke-page page-consent" id="stroke-page-2">
+                <div className="stroke-page-header">
+                  <div className="stroke-page-logo-slot" aria-hidden="true"><img src={LOGO_MNRH} alt="" className="stroke-print-logo" loading="eager" decoding="sync" /></div>
+                  <p className="p2-title-lg">
+                    <strong>โรงพยาบาลมหาราชนครราชสีมา</strong>
+                  </p>
+                  <p className="p2-title-lg">
+                    <strong>หนังสือแสดงความยินยอมฉีดยาละลายลิ่มเลือด ({isTnk ? 'TNK' : 'rt-PA'}) ทางหลอดเลือดดำ</strong>
+                  </p>
+                  <p className="p2-title-md">
+                    <strong>ผู้ป่วยโรคหลอดเลือดสมองตีบหรืออุดตันระยะเฉียบพลัน</strong>
+                  </p>
+                </div>
+                <p className="p2-instruction-line">
+                  ให้ผู้ป่วยหรือผู้มีอำนาจกระทำการแทนผู้ป่วยเป็นผู้กรอกข้อความและกาเครื่องหมายในช่อง{' '}
+                  <span className="chk-sq" aria-hidden="true"></span>
+                </p>
+                <p className="p2-field-line">
+                  โดยหนังสือฉบับนี้ ข้าพเจ้า นาย/นาง/นางสาว{' '}
+                  <span className="dotted-line dot-w350"></span>
+                  {' '}อายุ{' '}
+                  <span className="dotted-line dot-w40"></span>
+                  {' '}ปี
+                </p>
+                <p className="p2-field-line">
+                  <span className="chk-sq" aria-hidden="true"></span>
+                  {' '}บัตรประชาชน{' '}
+                  <span className="chk-sq" aria-hidden="true"></span>
+                  {' '}บัตรข้าราชการ{' '}
+                  <span className="chk-sq" aria-hidden="true"></span>
+                  {' '}บัตรประกันสังคม{' '}
+                  <span className="chk-sq" aria-hidden="true"></span>
+                  {' '}บัตรทอง เลขที่{' '}
+                  <span className="dotted-line dot-w150"></span>
+                </p>
+                <p className="p2-field-line">
+                  สังกัด{' '}
+                  <span className="dotted-line dot-w150"></span>
+                  {' '}ในฐานะเป็น{' '}
+                  <span className="chk-sq" aria-hidden="true"></span>
+                  {' '}ผู้ป่วย{' '}
+                  <span className="chk-sq" aria-hidden="true"></span>
+                  {' '}ผู้มีอำนาจกระทำการแทนในฐานะ{' '}
+                  <span className="dotted-line dot-w150"></span>
+                  {' '}ของผู้ป่วย
+                </p>
+                <div className="consent-text">
+                  <p>
+                    ข้าพเจ้าได้รับทราบ การรักษาโรคหลอดเลือดสมองตีบหรืออุดตันเฉียบพลัน ด้วยการให้ยาละลายลิ่มเลือดทางหลอดเลือดดำ เป็นการรักษามาตรฐานที่ใช้ในการรักษาผู้ป่วย โดยมีโอกาสที่จะใช้ได้ภายใน 4.5 ชั่วโมงนับตั้งแต่เริ่มมีอาการจนถึงเริ่มให้ยา ทางโรงพยาบาลมหาราชนครราชสีมา ขอชี้แจงประโยชน์และภาวะแทรกซ้อนที่อาจเกิดขึ้นจากการฉีดยาละลายลิ่มเลือดทางหลอดเลือดดำ ดังนี้
+                  </p>
+                </div>
+                <p className="p2-section-heading">ประโยชน์ที่ได้รับ</p>
+                <div className="consent-text">
+                  <p>
+                    จากการศึกษาพบว่าผู้ป่วยที่ได้รับยาละลายลิ่มเลือดทางหลอดเลือดดำ 31 - 50 % จะมีอาการดีขึ้นภายหลังได้รับยา 24 ชั่วโมง และมีอาการเกือบเป็นปกติที่เวลา 3 เดือน หลังได้รับยาเทียบกับกลุ่มที่ไม่ได้รับยาจะมีอาการดีขึ้นหลัง 24 ชั่วโมง หรือมีอาการเกือบปกติที่ 3 เดือน 20 - 30 %
+                  </p>
+                </div>
+                <p className="p2-section-heading">ภาวะแทรกซ้อนที่อาจเกิดขึ้น</p>
+                <div className="consent-text">
+                  <p>
+                    จากการศึกษาพบว่าผู้ป่วยมีโอกาสเกิดภาวะแทรกซ้อนได้แก่ ภาวะเลือดออกในสมองได้ 6.4% รวมถึงภาวะแทรกซ้อนอื่นๆ ได้แก่ ภาวะเลือดออกที่ร่างกายส่วนอื่นๆ การแพ้ยา แต่อย่างไรก็ตามการคัดเลือกสภาวะผู้ป่วยที่เหมาะสมก็จะสามารถช่วยลดโอกาสเกิดภาวะแทรกซ้อนได้
+                  </p>
+                </div>
+                <p className="p2-choice-top">
+                  <span className="chk-sq" aria-hidden="true"></span>
+                  {' '}
+                  <strong>ไม่ยินยอม</strong>
+                  {' '}ให้ฉีดยาละลายลิ่มเลือดทางหลอดเลือดดำ
+                </p>
+                <p className="p2-choice-row">
+                  <span className="chk-sq" aria-hidden="true"></span>
+                  {' '}
+                  <strong>ยินยอม</strong>
+                  {' '}ให้ฉีดยาละลายลิ่มเลือดทางหลอดเลือดดำ
+                </p>
+                <div className="consent-text consent-text-flush">
+                  <p className="consent-para-indent">
+                    หากมีเหตุสุดวิสัยอันเกิดจากภาวะแทรกซ้อน ข้าพเจ้าจะไม่ถือเป็นความผิดของ โรงพยาบาลมหาราชนครราชสีมา และจะไม่เรียกร้องหรือฟ้องร้องเพื่อดำเนินคดีกับบุคลากรและส่วนราชการต้นสังกัดของโรงพยาบาลมหาราชนครราชสีมา แต่อย่างใด
+                  </p>
+                  <p className="consent-para-indent">ข้าพเจ้าได้รับทราบข้อมูลที่เกี่ยวข้องทั้งหมดและเข้าใจแล้ว จึงลงลายมือชื่อ/ลายพิมพ์นิ้วมือไว้เป็นหลักฐาน</p>
+                </div>
+                {/* Signature Section */}
+                <table className="sig-grid sig-grid-top">
+                  <tbody>
+                    <tr>
+                      <td>
+                        ลงชื่อ{' '}
+                        <span className="dotted-line"></span>
+                        {' '}ผู้ให้ความยินยอม
+                      </td>
+                      <td>
+                        ลงชื่อ{' '}
+                        <span className="dotted-line"></span>
+                        {' '}พยาน (ญาติ)
+                      </td>
+                    </tr>
+                    <tr>
+                      <td>
+                        (
+                        <span className="dotted-line dot-w180"></span>
+                        )
+                      </td>
+                      <td>
+                        (
+                        <span className="dotted-line dot-w180"></span>
+                        )
+                      </td>
+                    </tr>
+                    <tr>
+                      <td>
+                        เกี่ยวข้องเป็น{' '}
+                        <span className="dotted-line dot-w100"></span>
+                        {' '}กับผู้ป่วย
+                      </td>
+                      <td>
+                        เกี่ยวข้องเป็น{' '}
+                        <span className="dotted-line dot-w100"></span>
+                        {' '}กับผู้ป่วย
+                      </td>
+                    </tr>
+                    <tr>
+                      <td>
+                        วันที่{' '}
+                        <span className="dotted-line dot-w40"></span>
+                        /
+                        <span className="dotted-line dot-w40"></span>
+                        /
+                        <span className="dotted-line dot-w40"></span>
+                        {' '}เวลา{' '}
+                        <span className="dotted-line dot-w60"></span>
+                      </td>
+                      <td>
+                        วันที่{' '}
+                        <span className="dotted-line dot-w40"></span>
+                        /
+                        <span className="dotted-line dot-w40"></span>
+                        /
+                        <span className="dotted-line dot-w40"></span>
+                        {' '}เวลา{' '}
+                        <span className="dotted-line dot-w60"></span>
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+                <table className="sig-grid sig-grid-second">
+                  <tbody>
+                    <tr>
+                      <td>
+                        ลงชื่อ{' '}
+                        <span className="dotted-line"></span>
+                        {' '}ผู้ให้ข้อมูลทางการแพทย์
+                      </td>
+                      <td>
+                        ลงชื่อ{' '}
+                        <span className="dotted-line"></span>
+                        {' '}พยาน(เจ้าหน้าที่)
+                      </td>
+                    </tr>
+                    <tr>
+                      <td>
+                        (
+                        <span className="dotted-line dot-w180"></span>
+                        )
+                      </td>
+                      <td>
+                        (
+                        <span className="dotted-line dot-w180"></span>
+                        )
+                      </td>
+                    </tr>
+                    <tr>
+                      <td>
+                        ตำแหน่ง{' '}
+                        <span className="dotted-line dot-w180"></span>
+                      </td>
+                      <td>
+                        ตำแหน่ง{' '}
+                        <span className="dotted-line dot-w180"></span>
+                      </td>
+                    </tr>
+                    <tr>
+                      <td>
+                        วันที่{' '}
+                        <span className="dotted-line dot-w40"></span>
+                        /
+                        <span className="dotted-line dot-w40"></span>
+                        /
+                        <span className="dotted-line dot-w40"></span>
+                        {' '}เวลา{' '}
+                        <span className="dotted-line dot-w60"></span>
+                      </td>
+                      <td>
+                        วันที่{' '}
+                        <span className="dotted-line dot-w40"></span>
+                        /
+                        <span className="dotted-line dot-w40"></span>
+                        /
+                        <span className="dotted-line dot-w40"></span>
+                        {' '}เวลา{' '}
+                        <span className="dotted-line dot-w60"></span>
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+                <div className="stroke-footnote">
+                  <p>
+                    <strong>หมายเหตุ</strong>
+                    {' '}1. ให้ชี้แจงกับผู้ป่วย,ญาติทุกครั้งก่อนลงลายมือชื่อในหนังสือฉบับนี้
+                  </p>
+                  <p className="footnote-sub">
+                    2. ผู้ให้คำยินยอมได้แก่ 1) ผู้ป่วย กรณีบรรลุนิติภาวะและมีสติสัมปชัญญะสมบูรณ์ 2) สามี ภรรยา บุพการี ญาติ ผู้สืบสันดานตามกฎหมาย ผู้แทนโดยชอบธรรม 3) ผู้อนุบาลหรือผู้พิทักษ์ตามกฎหมาย กรณี ผู้ป่วยยังไม่บรรลุนิติภาวะหรือมีสติสัมปชัญญะไม่สมบูรณ์ ผู้ป่วยเป็นคนไร้ความสามารถ
+                  </p>
+                  <p className="footnote-sub">3. กรณีลายพิมพ์นิ้วมือ ต้องระบุว่าเป็นของใครและใช้นิ้วใด</p>
+                  <p className="footnote-sub">4. กรณีผู้ป่วยมาคนเดียวให้ระบุ "ผู้ป่วยมาคนเดียว"</p>
+                </div>
+                <div className="page-footer-row page-footer-mt6">
+                  <div>
+                    <p className="page-update-note">
+                      <strong>หมายเหตุ</strong>
+                      {' '}อ้างอิงจากเอกสารสถาบันประสาทวิทยาและ รพ.มหาราชนครราชสีมา
+                    </p>
+                    <p className="page-update-note">Update วันที่ 7 กุมภาพันธ์ 2563</p>
+                  </div>
+                  <div className="stroke-sticker">
+                    <strong>ติดสติกเกอร์ผู้ป่วย</strong>
+                    <br />
+                    ชื่อ-สกุล อายุ HN:{' '}
+                    <span className="sync-patient-hn">{o.syncHn}</span>
+                    {' '}AN
+                  </div>
+                </div>
+              </div>
+              {/* ==================== STROKE DOCUMENT PAGE 4: IV rt-PA Timeline Checklist ==================== */}
+              <div className="stroke-page page-timeline" id="stroke-page-3">
+                <div className="stroke-page-header">
+                  <div className="stroke-page-logo-slot" aria-hidden="true"><img src={LOGO_MNRH} alt="" className="stroke-print-logo" loading="eager" decoding="sync" /></div>
+                  <h2>Maharat Nakhon Ratchasima Hospital</h2>
+                  <p>
+                    <strong>Timeline and Pre-evaluation Protocol for IV rt-PA</strong>
+                  </p>
+                  <p>ตารางเวลาและประเมินก่อนให้ยาละลายลิ่มเลือดทางเส้นเลือดดำ (IV rt-PA)</p>
+                </div>
+                <p className="p3-date-line">
+                  วันที่{' '}
+                  <span className="sync-order-date dotted-line dot-w200">{o.syncDate}</span>
+                </p>
+                <table className="p3-table">
+                  <colgroup>
+                    <col />
+                    <col className="p3-col-sub" />
+                    <col className="p3-col-time" />
+                    <col className="p3-col-sig" />
+                  </colgroup>
+                  <tbody>
+                    <tr>
+                      <td colSpan="2">
+                        Resident MED/ER{' '}
+                        <span className="dotted-line dot-w145"></span>
+                        {' '}Staff NM{' '}
+                        <span className="dotted-line dot-w145"></span>
+                      </td>
+                      <td className="time-col">
+                        <strong>Time</strong>
+                      </td>
+                      <td className="sig-col">
+                        <strong>Signature</strong>
+                      </td>
+                    </tr>
+                    <tr>
+                      <td>
+                        Symptoms at onset อ่อนแรง ชา ปากเบี้ยว พูดไม่ชัด เดินเซ
+                        <br />
+                        ตามัว อื่นๆ{' '}
+                        <span className="dotted-line dot-w220"></span>
+                      </td>
+                      <td className="sub-col">Onset</td>
+                      <td></td>
+                      <td></td>
+                    </tr>
+                    <tr>
+                      <td colSpan="2">
+                        แรกรับ NIHSS{' '}
+                        <span className="dotted-line dot-w100"></span>
+                        {' '}BP{' '}
+                        <span className="dotted-line dot-w100"></span>
+                      </td>
+                      <td></td>
+                      <td></td>
+                    </tr>
+                    <tr>
+                      <td colSpan="2">Time of arrival (Door)</td>
+                      <td></td>
+                      <td></td>
+                    </tr>
+                    <tr>
+                      <td colSpan="2">เวลา Primary doctor ประเมินผู้ป่วย</td>
+                      <td></td>
+                      <td></td>
+                    </tr>
+                    <tr>
+                      <td colSpan="2">เวลาส่งทำ CT Scan Brain</td>
+                      <td></td>
+                      <td></td>
+                    </tr>
+                    <tr>
+                      <td colSpan="2">เวลาผล Lab ออก</td>
+                      <td></td>
+                      <td></td>
+                    </tr>
+                    <tr>
+                      <td colSpan="2">เวลาปรึกษา Staff NM / Staff ER (ไม่ต้องรอ Lab)</td>
+                      <td></td>
+                      <td></td>
+                    </tr>
+                    <tr>
+                      <td colSpan="2">
+                        <strong>Inclusion and exclusion criteria checklist</strong>
+                        {' '}(ต้องประเมินตามใบ checklist ให้ครบก่อนเสมอ)
+                        <br />
+                        <span className="chk-sq" aria-hidden="true"></span>
+                        {' '}มี Inclusion criteria ครบทุกข้อ
+                        <br />
+                        <span className="chk-sq" aria-hidden="true"></span>
+                        {' '}ไม่มี Absolute exclusion criteria
+                        <br />
+                        <span className="chk-sq" aria-hidden="true"></span>
+                        {' '}อื่นๆ (ระบุ){' '}
+                        <span className="dotted-line dot-w260"></span>
+                        <br />
+                        <span className="chk-sq" aria-hidden="true"></span>
+                        {' '}Staff NM/ER ให้ rt-PA{' '}
+                        <span className="dotted-line dot-w240"></span>
+                      </td>
+                      <td></td>
+                      <td></td>
+                    </tr>
+                    <tr>
+                      <td colSpan="2">
+                        CT scan result{' '}
+                        <span className="dotted-line dot-w300"></span>
+                        <br />
+                        <span className="chk-sq" aria-hidden="true"></span>
+                        {' '}No evidence of ICH{' '}
+                        <span className="chk-sq" aria-hidden="true"></span>
+                        {' '}No edema or brain shifting
+                      </td>
+                      <td></td>
+                      <td></td>
+                    </tr>
+                    <tr>
+                      <td colSpan="2">
+                        <strong>Blood test results</strong>
+                        {' '}( ถ้าผู้ป่วยไม่มีโรคเลือด/โรคตับ/กินยา anticoagulation
+                        <br />
+                        <strong>
+                          <u>ไม่ต้องรอ lab ก่อนให้ rt-PA</u>
+                        </strong>
+                        {' '}ให้ติดตามผล lab ทุก 5-10 นาที
+                        <br />
+                        ถ้าพบอาการผิดปกติดังนี้ให้
+                        <span id="p4-lab-action">{isTnk ? ' notify แพทย์ทันที' : 'หยุด rt-PA ทันที'}</span>
+                        )
+                        <div className="p3-blood-grid">
+                          <div>
+                            <span className="chk-sq" aria-hidden="true"></span>
+                            {' '}{"BS < 50, > 400 mg/dl"}
+                          </div>
+                          <div>
+                            <span className="chk-sq" aria-hidden="true"></span>
+                            {' '}{"Plt < 100,000"}
+                          </div>
+                          <div>
+                            <span className="chk-sq" aria-hidden="true"></span>
+                            {' '}{"INR > 1.7"}
+                          </div>
+                          <div>
+                            <span className="chk-sq" aria-hidden="true"></span>
+                            {' '}PTT prolonged
+                          </div>
+                        </div>
+                      </td>
+                      <td></td>
+                      <td></td>
+                    </tr>
+                    <tr>
+                      <td colSpan="2">
+                        <strong>
+                          Immediate physical examination before{' '}
+                          <span id="p4-exam-drug">{isTnk ? 'TNK bolus' : 'rt-PA infusion'}</span>
+                        </strong>
+                        <br />
+                        <span className="chk-sq" aria-hidden="true"></span>
+                        {' '}No rapid spontaneous improvement{' '}
+                        <span className="chk-sq" aria-hidden="true"></span>
+                        {' '}{"SBP <185, DBP < 110 mmHg"}
+                        <br />
+                        <span className="chk-sq" aria-hidden="true"></span>
+                        {' '}Consent form is signed
+                        <br />
+                        ก่อนให้ยา NIHSS{' '}
+                        <span className="dotted-line dot-w45"></span>
+                        {' '}BP{' '}
+                        <span className="dotted-line dot-w65"></span>
+                        {' '}DOOR TO NEEDLE TIME{' '}
+                        <span className="dotted-line dot-w45"></span>
+                        {' '}นาที
+                      </td>
+                      <td className="time-col p3-dtn-cell">DTN time</td>
+                      <td></td>
+                    </tr>
+                    <tr>
+                      <td colSpan="2">{isTnk ? 'Tenecteplase (TNK)' : 'Rt-PA'}</td>
+                      <td></td>
+                      <td></td>
+                    </tr>
+                    <tr>
+                      <td colSpan="2">Departure time from ER</td>
+                      <td></td>
+                      <td></td>
+                    </tr>
+                    <tr>
+                      <td colSpan="2">Arrival time to stroke unit</td>
+                      <td></td>
+                      <td></td>
+                    </tr>
+                    <tr>
+                      <td>Total time</td>
+                      <td className="sub-col">Given</td>
+                      <td className="time-col">Y <span className="opt-gap-md"></span> N</td>
+                      <td></td>
+                    </tr>
+                  </tbody>
+                </table>
+                <p className="p3-not-given-head">
+                  <span className="chk-sq" aria-hidden="true"></span>
+                  {' '}Thrombolytic is not given{' '}
+                  <strong>ไม่ให้ยาเนื่องจาก</strong>
+                </p>
+                <p className="p3-not-given-row">
+                  <span className="chk-circle" aria-hidden="true"></span>
+                  {' '}Excluded by clinical{' '}
+                  <span className="chk-circle" aria-hidden="true"></span>
+                  {' '}Minimal neurological deficit{' '}
+                  <span className="chk-circle" aria-hidden="true"></span>
+                  {' '}Excluded by History
+                </p>
+                <p className="p3-not-given-row">
+                  <span className="chk-circle" aria-hidden="true"></span>
+                  {' '}Abnormal blood test{' '}
+                  <span className="chk-circle" aria-hidden="true"></span>
+                  {' '}Spontaneous improve{' '}
+                  <span className="chk-circle" aria-hidden="true"></span>
+                  {' '}Hemorrhagic stroke
+                </p>
+                <p className="p3-not-given-row">
+                  <span className="chk-circle" aria-hidden="true"></span>
+                  {' '}Others{' '}
+                  <span className="dotted-line dot-w400"></span>
+                </p>
+                <div className="page-footer-row page-footer-mt8">
+                  <p className="page-update-note">Update วันที่ 7 กุมภาพันธ์ 2563</p>
+                  <div className="stroke-sticker">
+                    <strong>ติดสติกเกอร์ ชื่อ-สกุล</strong>
+                    <br />
+                    อายุ HN:{' '}
+                    <span className="sync-patient-hn">{o.syncHn}</span>
+                    {' '}AN ผู้ป่วย
+                  </div>
+                </div>
+              </div>
+    </>
+  );
+}

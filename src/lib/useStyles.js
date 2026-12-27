@@ -8,6 +8,7 @@ const mounted = new Map(); // css text -> { el, users }
 export function useStyles(...sheets) {
   useLayoutEffect(() => {
     const list = sheets.filter(Boolean);
+    let prev = null;
     list.forEach((css) => {
       let rec = mounted.get(css);
       if (!rec) {
@@ -17,7 +18,10 @@ export function useStyles(...sheets) {
         document.head.appendChild(el);
         rec = { el, users: 0 };
         mounted.set(css, rec);
+      } else if (prev && !(prev.compareDocumentPosition(rec.el) & Node.DOCUMENT_POSITION_FOLLOWING)) {
+        document.head.appendChild(rec.el);
       }
+      prev = rec.el;
       rec.users += 1;
     });
     return () => list.forEach((css) => {

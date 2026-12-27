@@ -86,6 +86,17 @@ describe('Portal', () => {
     assert.equal($(w, 'hub-search').value, 'h');
   });
 
+  test('uses one search trigger and opens search on Thai IME Process key', async () => {
+    const w = await load('/');
+    assert.equal(w.document.querySelectorAll('.hub-search-trigger').length, 0);
+    assert.ok($(w, 'hub-search-btn'));
+    assert.equal($(w, 'hub-find').hidden, true);
+    press(w, w.document.body, 'Process');
+    await act(async () => { await new Promise((r) => setTimeout(r, 5)); });
+    assert.equal($(w, 'hub-find').hidden, false);
+    assert.equal($(w, 'hub-search').value, '');
+  });
+
   test('category filter pills filter orders and tools while keeping prototype section separated', async () => {
     const w = await load('/');
     const pills = [...w.document.querySelectorAll('.filter-pill')];
@@ -114,5 +125,50 @@ describe('Portal', () => {
     // Back to All
     click(pills[0]);
     assert.equal(shown().length, 20);
+  });
+
+  test('hide prototypes toggle hides prototype group and reset clears active filter and query', async () => {
+    const w = await load('/');
+    const protoGroup = w.document.querySelector('.group--proto');
+    const hideBtn = $(w, 'hub-hide-proto');
+    const resetBtn = $(w, 'hub-reset-filter');
+
+    // Default: prototypes visible, reset hidden
+    assert.equal(hideBtn.getAttribute('aria-pressed'), 'false');
+    assert.equal(protoGroup.hidden, false);
+    assert.equal(resetBtn.hidden, true);
+
+    // Toggle Hide prototypes
+    click(hideBtn);
+    assert.equal(hideBtn.getAttribute('aria-pressed'), 'true');
+    assert.equal(protoGroup.hidden, true);
+    click(hideBtn);
+    assert.equal(protoGroup.hidden, false);
+
+    // Filter + query shows reset button, clicking resets both
+    const pills = [...w.document.querySelectorAll('.filter-pill')];
+    click(pills[1]); // Standing Orders
+    click($(w, 'hub-search-btn'));
+    setValue($(w, 'hub-search'), 'rtpa');
+    assert.equal(resetBtn.hidden, false);
+    click(resetBtn);
+    assert.equal(pills[0].getAttribute('aria-pressed'), 'true');
+    assert.equal($(w, 'hub-search').value, '');
+    assert.equal(resetBtn.hidden, true);
+  });
+
+  test('Enter skips hidden prototype matches when hideProto is active and navigates when shown', async () => {
+    const w = await load('/');
+    click($(w, 'hub-hide-proto'));
+    click($(w, 'hub-search-btn'));
+    setValue($(w, 'hub-search'), 'anaphylaxis');
+    press(w, $(w, 'hub-search'), 'Enter');
+    assert.equal(w.localStorage.getItem('er-hub-recent'), null, 'hidden prototype must not be navigated via Enter');
+    assert.equal($(w, 'hub-empty').hidden, false, 'empty state shown when only hidden prototypes match');
+
+    click($(w, 'hub-hide-proto'));
+    assert.equal($(w, 'hub-empty').hidden, true);
+    press(w, $(w, 'hub-search'), 'Enter');
+    assert.deepEqual(JSON.parse(w.localStorage.getItem('er-hub-recent')), ['anaphylaxis']);
   });
 });

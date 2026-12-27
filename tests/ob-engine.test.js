@@ -9,7 +9,14 @@ import {
     MAINTENANCE_FORMULAS,
     DIAGNOSTIC_CRITERIA,
     MGSO4_CONC_50PCT,
-    MGSO4_CONC_10PCT
+    MGSO4_CONC_10PCT,
+    BP_PROTOCOLS,
+    ALTERNATIVE_ANTICONVULSANTS,
+    CALCIUM_ANTIDOTES,
+    TEXTBOOK_VARIATIONS,
+    MNRH_SEVERE_PE_SO,
+    SERUM_MG_LEVELS,
+    BP_SECOND_LINE
 } from '../src/engines/ob-engine.js';
 
 // ─── calcMgSO4Loading ────────────────────────────────────────────────────────
@@ -219,7 +226,6 @@ describe('checkMgSO4Toxicity', () => {
 
 describe('BP_PROTOCOLS & Engine Cross-Validation', () => {
     test('BP_PROTOCOLS has hydralazine, labetalol, nifedipine, and nicardipine with contraindications', () => {
-        const { BP_PROTOCOLS } = require('../src/engines/ob-engine.js');
         assert.ok(BP_PROTOCOLS.hydralazine);
         assert.ok(BP_PROTOCOLS.labetalol);
         assert.ok(BP_PROTOCOLS.nifedipine);
@@ -257,12 +263,6 @@ describe('BP_PROTOCOLS & Engine Cross-Validation', () => {
 // ─── Safety & Contraindications ─────────────────────────────────────────────
 
 describe('Clinical Constants', () => {
-    const {
-        ALTERNATIVE_ANTICONVULSANTS,
-        CALCIUM_ANTIDOTES,
-        TEXTBOOK_VARIATIONS
-    } = require('../src/engines/ob-engine.js');
-
     test('CALCIUM_ANTIDOTES has both gluconate and chloride', () => {
         assert.ok(CALCIUM_ANTIDOTES.calciumGluconate);
         assert.ok(CALCIUM_ANTIDOTES.calciumChloride);
@@ -287,7 +287,7 @@ describe('Clinical Constants', () => {
 
 // ─── MNRH Standing Order: Severe Preeclampsia (2569) ────────────────────────
 describe('MNRH_SEVERE_PE_SO', () => {
-    const { MNRH_SEVERE_PE_SO: so, SERUM_MG_LEVELS, BP_SECOND_LINE } = require('../src/engines/ob-engine.js');
+    const so = MNRH_SEVERE_PE_SO;
 
     test('loading: 10% MgSO4 4 g (40 mL) + D5W 100 mL over 20 min = 420 mL/hr', () => {
         assert.equal(so.loading.doseG * 1000 / MGSO4_CONC_10PCT, 40);
@@ -323,7 +323,7 @@ describe('MNRH_SEVERE_PE_SO', () => {
 });
 
 describe('BP escalation sequences and recurrent-seizure step-up (CodeRabbit PR 21)', () => {
-    const { BP_PROTOCOLS: P } = require('../src/engines/ob-engine.js');
+    const P = BP_PROTOCOLS;
     test('hydralazine total including the 1 mg test dose stays within 20 mg', () => {
         assert.match(P.hydralazine.maxTotal, /20 mg \(รวม test dose\)/);
         assert.match(P.hydralazine.steps[2], /5–10 mg/);

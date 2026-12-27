@@ -5,8 +5,8 @@ export const NIHSS_MAX = { '1a': 3, '1b': 2, '1c': 2, 2: 2, 3: 3, 4: 3, '5a': 4,
 
 /**
  * Column totals ('' while a column is empty).
- * V1 (strict false) adds any number typed; V2 (strict true) adds whole numbers within the item maximum,
- * and an untestable 'UN' counts as answered.
+ * V1 (strict false) clamps and truncates entered numbers to 0..item max; V2 (strict true) adds whole numbers
+ * within the item maximum, and an untestable 'UN' counts as answered.
  */
 export const NIHSS_X_ALLOWED = new Set(['5a', '5b', '6a', '6b', '7', '10']);
 
@@ -47,11 +47,10 @@ export function clampNihss(key, raw) {
   const item = key.split('-')[0];
   if (/^x$/i.test(v)) return NIHSS_X_ALLOWED.has(item) ? 'X' : '';
   // Same Number parser as the V1 total: trailing text ("1x") is cleared rather than kept as a cell the
-  // total silently skips; decimals ("1.5") stay as typed and are clamped to 0..item max.
+  // total silently skips; decimals ("1.5") truncate to match Math.trunc in nihssTotals and clamp to 0..item max.
   const n = Number(v);
   const max = NIHSS_MAX[item];
   if (!Number.isFinite(n)) return '';
-  if (max !== undefined && n > max) return String(max);
-  if (n < 0) return '0';
-  return raw;
+  const clamped = Math.max(0, max !== undefined ? Math.min(max, Math.trunc(n)) : Math.trunc(n));
+  return String(clamped);
 }

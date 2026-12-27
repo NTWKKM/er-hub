@@ -208,6 +208,10 @@ describe('legacyBoot helpers', () => {
     assert.equal(resolveLegacyOrderSlug('', '#/rtpa-v2'), null);
     assert.equal(resolveLegacyOrderSlug('?order=heparin', '#/rtpa'), 'heparin');
     assert.equal(resolveLegacyOrderSlug('?order=unknown', '#/rtpa'), 'rtpa');
+    assert.equal(resolveLegacyOrderSlug('?hn=12345', ''), 'rtpa');
+    assert.equal(resolveLegacyOrderSlug('?weight=70', '#/'), 'rtpa');
+    assert.equal(resolveLegacyOrderSlug('?hn=12345', '#/tools/drip-calculator'), null);
+    assert.equal(resolveLegacyOrderSlug('?weight=70', '#/orders/nstemi'), null);
   });
 
   test('cleanupLegacyCaches preserves er-hub-v146 while legacy SW may still control a client', async () => {

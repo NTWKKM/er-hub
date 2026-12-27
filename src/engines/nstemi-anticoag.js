@@ -12,6 +12,7 @@ const NSTEMI_ANTICOAG = {
 
     // UFH for ACS: 60 u/kg (max 4,000) then 12 u/kg/hr (max 1,000)
     heparin(weight) {
+        if (!(weight > 0)) return { bolus: null, infusion: null };
         return {
             bolus: Math.min(Math.round(weight * 60), 4000),
             infusion: Math.min(Math.round(weight * 12), 1000)
@@ -96,11 +97,18 @@ const NSTEMI_ANTICOAG = {
         let hepBody;
         if (hepRec) {
             const { bolus: hepBolus, infusion: hepInf } = this.heparin(weight);
-            const hepRate = (hepInf / 100).toFixed(1);
-            hepBody = `<strong>${hepBolus} u</strong> (60u/kg) IV bolus<br>
+            if (hepBolus === null) {
+                hepBody = `<strong>.................... u</strong> (60u/kg) IV bolus<br>
+                       then Heparin 10,000u + NSS 100ml<br>
+                       IV drip <strong>.................... u/hr</strong> (12u/kg/hr) = ............ ml/hr<br>
+                       MAX 1,000 u/hr × 2 Days`;
+            } else {
+                const hepRate = (hepInf / 100).toFixed(1);
+                hepBody = `<strong>${hepBolus} u</strong> (60u/kg) IV bolus<br>
                        then Heparin 10,000u + NSS 100ml<br>
                        IV drip <strong>${hepInf} u/hr</strong> (12u/kg/hr) = ${hepRate} ml/hr<br>
                        MAX 1,000 u/hr × 2 Days`;
+            }
         } else {
             hepBody = `<span style="font-size:9px;">(กรณี GFR &lt; ${this.ENOX_MIN_EGFR} เท่านั้น)</span>`;
         }
@@ -123,6 +131,7 @@ const NSTEMI_ANTICOAG = {
         }
         if (choice === 'hep') {
             const { bolus, infusion } = this.heparin(weight);
+            if (bolus === null) return 'Heparin IV — Bolus -- u → -- u/hr';
             return `Heparin IV — Bolus ${bolus}u → ${infusion}u/hr`;
         }
         return '--';

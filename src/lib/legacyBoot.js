@@ -9,7 +9,7 @@ export function resolveLegacyOrderSlug(search, hash) {
   const querySlug = params.get('order');
   if (querySlug && LEGACY_ORDER_SLUGS.includes(querySlug)) return querySlug;
   if (/^#\/?rtpa(?:$|[/?#])/.test(hash)) return 'rtpa';
-  if (params.has('hn') || params.has('weight')) return 'rtpa';
+  if ((!hash || hash === '#' || hash === '#/') && (params.has('hn') || params.has('weight'))) return 'rtpa';
   return null;
 }
 

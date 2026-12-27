@@ -3,6 +3,7 @@
 // The page keeps its original DOM script (src/pages/tools/scripts/tb-calculator.js), so the suite drives the rendered page.
 import { describe, test, afterAll } from 'vitest';
 import assert from 'node:assert/strict';
+import { act } from 'react';
 import fs from 'node:fs';
 import path from 'node:path';
 import { loadSync, unload, renderedHtml, setValue, click } from './helpers/page.jsx';
@@ -289,7 +290,8 @@ describe('TB Weight-Based Dosing Calculator Clinical Verification', () => {
         if (!docLonger.querySelector('.mdr-drug[value="am"]').checked) click(docLonger.querySelector('.mdr-drug[value="am"]'));
 
         longerWarnHTML = docLonger.getElementById('inline-warn-mdr-longer').innerHTML;
-        assert.ok(longerWarnHTML.includes('AM ในสูตรนี้ต้องปรับเป็น 3 วัน/สัปดาห์'), 'MDR-longer inline warning should dynamically include AM when checked');
+        assert.ok(longerWarnHTML.includes('AM ปรับเป็น 2-3 ครั้ง/สัปดาห์ (ถ้าฟอกไต ให้หลังฟอกไต)'), 'MDR-longer inline warning should state 2-3x/week for AM when checked');
+        assert.strictEqual(longerWarnHTML.includes('AM ในสูตรนี้ต้องปรับเป็น 3 วัน/สัปดาห์'), false, 'AM must not be grouped under 3 days/week');
     });
 
     test('Execution Test: MDR/RR-TB Shorter Bdq Regimen weight boundaries (CPG 2022 Table 6.3)', () => {
@@ -571,6 +573,95 @@ describe('TB Weight-Based Dosing Calculator Clinical Verification', () => {
         assert.strictEqual(special.value, 'h-mono');
         assert.ok(doc.getElementById('result-hmono').classList.contains('active'));
         assert.ok(doc.getElementById('clinical-warning').innerHTML.includes('ตับอักเสบ'));
+    });
+
+    test('Phase 2 audit fixes: initial patientType, CKD 4-FDC lead warning, zero/empty weight guard, AM note text', () => {
+        const dom = { window: loadSync(TbCalculator, 'tools/tb-calculator.html') };
+        const doc = dom.window.document;
+        assert.strictEqual(doc.getElementById('tb-patient-type').value, 'adult-standard', 'Initial patientType matches option value');
+
+        // CKD severe leads 4-FDC card with "ไม่แนะนำ 4-FDC"
+        setValue(doc.getElementById('tb-weight'), 55);
+        setValue(doc.getElementById('tb-renal'), 'ckd-severe');
+        assert.ok(doc.getElementById('fdc-4-val').textContent.startsWith('ไม่แนะนำ 4-FDC ในไตวายรุนแรง'), 'CKD 4-FDC must lead with not-recommended warning');
+
+        // MDR longer rxNote shows AM as 2-3 ครั้ง/สัปดาห์ (not 3 วัน/สัปดาห์)
+        setValue(doc.getElementById('tb-special'), 'mdr-longer');
+        const amCb = doc.querySelector('.mdr-drug[value="am"]');
+        if (amCb && !amCb.checked) click(amCb);
+        const note = doc.getElementById('clinical-note-text').textContent;
+        assert.ok(note.includes('Amikacin:') && note.includes('[2-3 ครั้ง/สัปดาห์ (ถ้าฟอกไต ให้หลังฟอกไต)]'), 'rxNote Amikacin line must state 2-3x/week');
+
+        // Blank/zero weight suppresses LFX 750mg recommendation
+        setValue(doc.getElementById('tb-special'), 'h-mono');
+        setValue(doc.getElementById('tb-weight'), '');
+        assert.strictEqual(doc.getElementById('hmono-lfx-val').textContent, '--');
+        assert.strictEqual(doc.getElementById('hmono-r-val').textContent, '--');
+
+        // Blank weight on hepatitis interim regimen renders '--' and never 'null mg'
+        setValue(doc.getElementById('tb-special'), 'hepatitis');
+        assert.ok(!doc.getElementById('hep-dose-output').textContent.includes('null'));
+        assert.ok(!doc.getElementById('clinical-note-text').textContent.includes('null'));
+        assert.strictEqual(doc.querySelector('#hep-dose-output tr[data-drug="lfx"] td.dose-value').textContent, '--');
+
+        // Copied rxNote must show weight-required warning instead of 0 mg doses when weight is blank
+        assert.match(doc.getElementById('clinical-note-text').textContent, /กรุณากรอกน้ำหนักตัว/);
+        assert.doesNotMatch(doc.getElementById('clinical-note-text').textContent, /\b0\s*mg\b|BW 0 kg/);
+        setValue(doc.getElementById('tb-special'), 'none');
+        assert.match(doc.getElementById('clinical-note-text').textContent, /กรุณากรอกน้ำหนักตัว/);
+        assert.doesNotMatch(doc.getElementById('clinical-note-text').textContent, /\b0\s*mg\b|BW 0 kg/);
+    });
+
+    test('Phase 3 UI/UX: progressive disclosure breakdown, active preset pill, reset button', () => {
+        const dom = { window: loadSync(TbCalculator, 'tools/tb-calculator.html') };
+        const doc = dom.window.document;
+        const details = doc.querySelector('.tb-breakdown-details');
+        assert.ok(details, 'Single drug breakdown details exists');
+        assert.strictEqual(details.open, false, 'Collapsed by default for standard 55 kg adult');
+
+        // Active preset pill matches 55 kg (50-69 kg band)
+        const pills = [...doc.querySelectorAll('.preset-pill:not(.tb-reset-btn)')];
+        assert.strictEqual(pills[2].classList.contains('active'), true, '50-69 kg pill highlighted at 55 kg');
+
+        // Individual band (< 35 kg) or CKD severe opens breakdown
+        setValue(doc.getElementById('tb-weight'), 30);
+        assert.strictEqual(details.open, true, 'Opens for < 35 kg individual band');
+
+        setValue(doc.getElementById('tb-weight'), 55);
+        assert.strictEqual(details.open, false);
+        setValue(doc.getElementById('tb-renal'), 'ckd-severe');
+        assert.strictEqual(details.open, true, 'Opens for severe renal impairment');
+
+        // Reset restores defaults
+        click(doc.getElementById('tb-reset-btn'));
+        assert.strictEqual(doc.getElementById('tb-weight').value, '55');
+        assert.strictEqual(doc.getElementById('tb-renal').value, 'normal');
+        assert.strictEqual(details.open, false);
+
+        // Manual open is tracked so Reset collapses it
+        act(() => {
+            details.open = true;
+            details.dispatchEvent(new dom.window.Event('toggle'));
+        });
+        click(doc.getElementById('tb-reset-btn'));
+        assert.strictEqual(details.open, false, 'Reset collapses manually opened breakdown');
+
+        // Manual collapse at qualifying weight still allows renal change or band switch to reopen
+        setValue(doc.getElementById('tb-weight'), 30);
+        assert.strictEqual(details.open, true);
+        act(() => {
+            details.open = false;
+            details.dispatchEvent(new dom.window.Event('toggle'));
+        });
+        assert.strictEqual(details.open, false);
+        setValue(doc.getElementById('tb-renal'), 'ckd-severe');
+        assert.strictEqual(details.open, true, 'Renal change reopens manually collapsed breakdown');
+        act(() => {
+            details.open = false;
+            details.dispatchEvent(new dom.window.Event('toggle'));
+        });
+        setValue(doc.getElementById('tb-weight'), 70);
+        assert.strictEqual(details.open, true, 'Switching to >= 70 kg band reopens manually collapsed breakdown');
     });
 
 });

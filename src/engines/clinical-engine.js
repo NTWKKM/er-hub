@@ -29,7 +29,8 @@ const CLINICAL_ENGINE = {
         return table[table.length - 1][1];
     },
 
-    // CKD-EPI 2021, unrounded. The only implementation; calcEGFR_CKD_EPI_2021 rounds it for display and ACS tiers.
+    // CKD-EPI 2021, unrounded. The only implementation: NSTEMI uses calcEGFRExact for < 30 / < 15
+    // anticoagulant boundaries; calcEGFR_CKD_EPI_2021 rounds it for integer display and legacy callers.
     calcEGFRExact: function(creatinine, age, sex) {
         if (!(creatinine > 0) || !(age > 0) || !sex) return null;
         const s = String(sex).toLowerCase().trim();

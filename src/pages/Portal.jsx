@@ -13,6 +13,7 @@ const RECENT_KEY = 'er-hub-recent';
 const RECENT_MAX = 4;
 const ALL_ITEMS = PORTAL_GROUPS.flatMap((g) => g.items);
 const BY_KEY = Object.fromEntries(ALL_ITEMS.map((i) => [i.key, i]));
+const PROTO_KEYS = new Set(PORTAL_GROUPS.filter((g) => g.proto).flatMap((g) => g.items.map((i) => i.key)));
 
 function readVersions() {
   const out = {};
@@ -140,6 +141,7 @@ export function Portal() {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState('');
   const [filter, setFilter] = useState('all'); // 'all' | 'orders' | 'tools'
+  const [hideProto, setHideProto] = useState(false);
   const inputRef = useRef(null);
   const searchBtnRef = useRef(null);
 
@@ -155,14 +157,21 @@ export function Portal() {
   const visible = useMemo(() => {
     const w = query.toLowerCase().trim().split(/\s+/).filter(Boolean);
     return Object.fromEntries(ALL_ITEMS.map((i) => {
+      const matchesProto = !hideProto || !PROTO_KEYS.has(i.key);
       const matchesFilter = filter === 'all' || (filter === 'orders' ? isOrderItem(i) : !isOrderItem(i));
       const matchesQuery = w.every((x) => HAY[i.key].includes(x));
-      return [i.key, matchesFilter && matchesQuery];
+      return [i.key, matchesProto && matchesFilter && matchesQuery];
     }));
-  }, [query, filter]);
+  }, [query, filter, hideProto]);
   const shownCount = ALL_ITEMS.filter((i) => visible[i.key]).length;
   const orderCount = ALL_ITEMS.filter(isOrderItem).length;
   const toolCount = ALL_ITEMS.length - orderCount;
+  const isFiltered = filter !== 'all' || query.trim() !== '';
+
+  const resetFilters = () => {
+    setFilter('all');
+    setQuery('');
+  };
 
   const openSearch = (seed = '') => {
     setOpen(true);
@@ -176,17 +185,23 @@ export function Portal() {
   };
 
   // Typing anywhere starts a search: "/" opens it, any other letter or digit opens it with that character.
+  // Thai IME composition fires e.key === 'Process' before a character is committed.
   useEffect(() => {
     const onKey = (e) => {
-      if (e.metaKey || e.ctrlKey || e.altKey || e.key.length !== 1 || e.key === ' ') return;
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
       const t = e.target;
       if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable)) return;
+      if (e.key === 'Process') {
+        if (!open) openSearch();
+        return;
+      }
+      if (e.key.length !== 1 || e.key === ' ') return;
       e.preventDefault();
       openSearch(e.key === '/' ? '' : e.key);
     };
     document.addEventListener('keydown', onKey);
     return () => document.removeEventListener('keydown', onKey);
-  }, []);
+  }, [open]);
 
   const firstMatch = ALL_ITEMS.find((i) => visible[i.key]);
 
@@ -233,7 +248,15 @@ export function Portal() {
             aria-controls="hub-find"
             onClick={() => (open ? closeSearch() : openSearch())}
           >
-            <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" strokeWidth="2" /><path d="M15.5 15.5 21 21" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg>
+            {open ? (
+              <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg>
+            ) : (
+              <>
+                <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" strokeWidth="2" /><path d="M15.5 15.5 21 21" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg>
+                <span className="bar-search-label">Search</span>
+                <kbd className="bar-kbd" aria-hidden="true">/</kbd>
+              </>
+            )}
           </button>
           <div className="bar-meta" id="nav-ver-display">
             <span className="bar-ver" id="nav-ver-text">{VERSION_LABEL}</span>
@@ -246,22 +269,6 @@ export function Portal() {
         <h1 className="visually-hidden">Standing orders and ER tools</h1>
 
         <div className="hub-controls">
-          <button
-            type="button"
-            className="hub-search-trigger"
-            onClick={() => openSearch()}
-            aria-label="Open quick search"
-          >
-            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false">
-              <circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" strokeWidth="2" />
-              <path d="M15.5 15.5 21 21" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-            </svg>
-            <span className="hub-search-placeholder">
-              {query ? `Filtering: "${query}"` : 'Quick search orders, drugs, or Thai keywords…'}
-            </span>
-            <kbd className="hub-kbd">/</kbd>
-          </button>
-
           <div className="hub-filters" role="group" aria-label="Filter by category">
             {[
               { id: 'all', label: 'All', count: ALL_ITEMS.length },
@@ -279,6 +286,23 @@ export function Portal() {
                 <span className="filter-count">{f.count}</span>
               </button>
             ))}
+          </div>
+
+          <div className="hub-control-actions">
+            <button
+              type="button"
+              id="hub-reset-filter"
+              className="hub-reset-btn"
+              hidden={!isFiltered}
+              onClick={resetFilters}
+            >Show all</button>
+            <button
+              type="button"
+              id="hub-hide-proto"
+              className="hub-toggle-pill"
+              aria-pressed={hideProto ? 'true' : 'false'}
+              onClick={() => setHideProto((v) => !v)}
+            >Hide prototypes</button>
           </div>
         </div>
 
@@ -349,9 +373,10 @@ export function Portal() {
           );
         })}
 
-        <div className="empty" id="hub-empty" role="status" hidden={!(shownCount === 0 && (words.length > 0 || filter !== 'all'))}>
+        <div className="empty" id="hub-empty" role="status" hidden={!(shownCount === 0 && (words.length > 0 || filter !== 'all' || hideProto))}>
           <p>No matching order or tool</p>
           <p>Try a drug, a condition or a code such as T3</p>
+          <button type="button" className="hub-reset-btn hub-empty-reset" onClick={resetFilters}>Show all</button>
         </div>
       </main>
 

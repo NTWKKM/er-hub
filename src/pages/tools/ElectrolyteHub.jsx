@@ -31,6 +31,51 @@ export default function ElectrolyteHub() {
 
   const v = useMemo(() => computeElectrolyteView(fields), [fields]);
 
+  const tabAbnormal = useMemo(() => {
+    const n = (k) => {
+      const s = String(fields[k] ?? '').trim();
+      if (s === '') return null;
+      const x = Number(s);
+      return Number.isFinite(x) ? x : null;
+    };
+    const na = n('na');
+    const k = n('k');
+    const ph = n('ph');
+    const hco3 = n('hco3');
+    const ica = n('ica');
+    const totalCa = n('totalCa');
+    const mg = n('mg');
+    const po4 = n('po4');
+    const corrAg = v.gapCorrText !== '--' ? parseFloat(v.gapCorrText) : null;
+    const osmGap = v.osmGapText !== '--' ? parseFloat(v.osmGapText) : null;
+    return {
+      na: na !== null && (na < 135 || na > 145),
+      k: k !== null && (k < 3.5 || k >= 5.0),
+      acid: (ph !== null && (ph < 7.35 || ph > 7.45)) || (hco3 !== null && (hco3 < 22 || hco3 > 28)),
+      minerals:
+        (ica !== null && (ica < 1.15 || ica > 1.33)) ||
+        (totalCa !== null && (totalCa < 8.5 || totalCa > 10.5)) ||
+        (mg !== null && (mg < 1.7 || mg > 2.4)) ||
+        (po4 !== null && (po4 < 2.5 || po4 > 4.5)),
+      gap: (corrAg !== null && corrAg > 10) || (osmGap !== null && osmGap > 10),
+    };
+  }, [fields, v.gapCorrText, v.osmGapText]);
+
+  const enteredLabChips = useMemo(() => {
+    const items = [
+      ['na', 'Na⁺'], ['k', 'K⁺'], ['cl', 'Cl⁻'], ['hco3', 'HCO₃⁻'],
+      ['bun', 'BUN'], ['cr', 'Cr'], ['glu', 'Glu'], ['fs-egfr', 'eGFR'],
+      ['ica', 'iCa²⁺'], ['totalCa', 'Ca'], ['alb', 'Alb'], ['mg', 'Mg²⁺'],
+      ['po4', 'PO₄³⁻'], ['ph', 'pH'], ['pco2', 'pCO₂'],
+      ['osm', 'Osm'], ['ethanol', 'Ethanol'],
+      ['uNa', 'U_Na'], ['uK', 'U_K'], ['uCl', 'U_Cl'],
+      ['uPh', 'U_pH'], ['uCr', 'U_Cr'], ['uUrea', 'U_Urea'], ['uUrate', 'U_Urate'],
+    ];
+    return items
+      .filter(([key]) => String(fields[key] ?? '').trim() !== '')
+      .map(([key, label]) => ({ key, label, val: fields[key] }));
+  }, [fields]);
+
   const showToast = (msg) => {
     setToastMsg(msg);
     if (toastTimerRef.current) window.clearTimeout(toastTimerRef.current);
@@ -39,7 +84,36 @@ export default function ElectrolyteHub() {
 
   const setField = (id, val) => {
     const key = fieldKey(id);
-    setFields((prev) => ({ ...prev, [key]: val }));
+    const wizardMatch = key.match(/^w-(na|hyperna|k|hyperk|acido|alkalo|ca)-/);
+    setFields((prev) => ({
+      ...prev,
+      [key]: val,
+      ...(wizardMatch ? { wizardTouched: { ...(prev.wizardTouched || {}), [wizardMatch[1]]: true } } : {}),
+    }));
+  };
+
+  const confirmWizard = (wizardId) => {
+    setFields((prev) => ({
+      ...prev,
+      wizardTouched: { ...(prev.wizardTouched || {}), [wizardId]: true },
+    }));
+  };
+
+  const renderWizardConfirm = (wizardId, label) => {
+    const confirmed = Boolean(fields.wizardTouched?.[wizardId]);
+    return (
+      <button
+        type="button"
+        id={`btn-confirm-w-${wizardId}`}
+        className="btn-xs no-print"
+        aria-pressed={confirmed ? 'true' : 'false'}
+        aria-label={`Confirm ${label} assessment`}
+        onClick={() => confirmWizard(wizardId)}
+        style={{ marginLeft: 'auto', fontSize: 'var(--el-fs-11, 11px)', whiteSpace: 'nowrap' }}
+      >
+        {confirmed ? 'Confirmed ✓' : 'Confirm'}
+      </button>
+    );
   };
 
   const switchTab = (target) => {
@@ -138,7 +212,7 @@ export default function ElectrolyteHub() {
                     {' '}
                     <input type="radio" name="pt-sex" value="male" checked={fields['pt-sex'] === 'male'} onChange={() => setField('pt-sex', 'male')} />
                     {' '}
-                    <span>♂ Male</span>
+                    <span>Male</span>
                     {' '}
                   </label>
                   {' '}
@@ -146,7 +220,7 @@ export default function ElectrolyteHub() {
                     {' '}
                     <input type="radio" name="pt-sex" value="female" checked={fields['pt-sex'] === 'female'} onChange={() => setField('pt-sex', 'female')} />
                     {' '}
-                    <span>♀ Female</span>
+                    <span>Female</span>
                     {' '}
                   </label>
                 </div>
@@ -170,16 +244,32 @@ export default function ElectrolyteHub() {
               </div>
             </div>
             <div className="pt-header-actions">
-              <button type="button" id="btn-load-normal-labs" className="btn-xs" title="Load Standard Normal Values" onClick={loadNormalLabs}>↺ Normal Labs</button>
+              <button type="button" id="btn-load-normal-labs" className="btn-xs" title="Load Standard Normal Values" onClick={loadNormalLabs}>Normal Labs</button>
               {' '}
               <button type="button" id="btn-clear-labs" className="btn-xs" title="Clear all lab inputs" onClick={clearLabs}>Clear</button>
               {' '}
-              <button type="button" id="btn-toggle-flowsheet" className="btn-xs" title="Expand or Collapse Lab Flowsheet" onClick={() => setFlowsheetOpen((o) => !o)}>
-                <span id="toggle-flowsheet-icon">{flowsheetOpen ? '▲' : '▼'}</span>
+              <button type="button" id="btn-toggle-flowsheet" className="btn-xs" aria-expanded={flowsheetOpen} title="Expand or Collapse Lab Flowsheet" onClick={() => setFlowsheetOpen((o) => !o)}>
+                <svg id="toggle-flowsheet-icon" className={'el-chevron' + (flowsheetOpen ? ' is-open' : '')} width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+                  <path d="M2.5 4.5L6 8L9.5 4.5" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
                 {' '}Flowsheet
               </button>
             </div>
           </div>
+          {!flowsheetOpen && (
+            <div className="flowsheet-collapsed-strip no-print" aria-label="Entered labs summary">
+              {enteredLabChips.length > 0 ? (
+                enteredLabChips.map((chip) => (
+                  <span key={chip.key} className="flowsheet-chip">
+                    <span className="flowsheet-chip-label">{chip.label}</span>
+                    <strong>{chip.val}</strong>
+                  </span>
+                ))
+              ) : (
+                <span className="flowsheet-collapsed-empty">ยังไม่ได้กรอกผล Lab — กดเปิด Flowsheet เพื่อกรอกค่า</span>
+              )}
+            </div>
+          )}
           {/* Integrated Inline Lab Flowsheet Panel (Live Two-Way Reactive & Range Color Highlighted) */}
           <div id="inline-lab-flowsheet" className="patient-flowsheet-body" style={{ display: flowsheetOpen ? 'block' : 'none' }}>
             <div className="flowsheet-grid-3">
@@ -279,12 +369,12 @@ export default function ElectrolyteHub() {
                 </div>
               </div>
               {/* 3. Osmolality & Urinalysis Profile */}
-              <div className="flowsheet-panel flowsheet-panel-emerald">
-                <div className="flowsheet-panel-title">
+              <details className="flowsheet-panel flowsheet-panel-emerald">
+                <summary className="flowsheet-panel-title" style={{ cursor: "pointer", listStyle: "none" }}>
                   <span style={{ color: "var(--signal-emerald)" }}>3. Osmolality & Urine</span>
                   {' '}
-                  <span className="panel-tag">Excretion</span>
-                </div>
+                  <span className="panel-tag">Excretion ▾</span>
+                </summary>
                 <div className="flowsheet-fields-grid">
                   <div className="fs-field">
                     <label htmlFor="fs-osm">Serum Osm</label>
@@ -332,22 +422,32 @@ export default function ElectrolyteHub() {
                     <input type="number" id="fs-u-urate" className={clsWithLab("fs-input", "fs-u-urate")} value={fields[fieldKey("fs-u-urate")] ?? ""} onChange={(e) => setField("fs-u-urate", e.target.value)} />
                   </div>
                 </div>
-              </div>
+              </details>
             </div>
           </div>
         </div>
         {/* ══ Accessible Navigation Tabs (Segmented Control) ══ */}
         <div className="tab-bar-container">
           <div className="tab-bar" role="tablist" aria-label="Electrolyte and Acid-Base Disorder Modules">
-            <button type="button" role="tab" aria-selected={activeTab === 'tab-sodium' ? 'true' : 'false'} aria-controls="tab-sodium" id="tab-btn-sodium" className={'tab-btn' + (activeTab === 'tab-sodium' ? ' active' : '')} data-tab="tab-sodium" onClick={() => switchTab('tab-sodium')}>Sodium (Na⁺)</button>
+            <button type="button" role="tab" aria-selected={activeTab === 'tab-sodium' ? 'true' : 'false'} aria-controls="tab-sodium" id="tab-btn-sodium" className={'tab-btn' + (activeTab === 'tab-sodium' ? ' active' : '') + (tabAbnormal.na ? ' is-abnormal' : '')} data-tab="tab-sodium" onClick={() => switchTab('tab-sodium')}>
+              Sodium (Na⁺){tabAbnormal.na && <span className="tab-abn-dot" aria-label="abnormal" />}
+            </button>
             {' '}
-            <button type="button" role="tab" aria-selected={activeTab === 'tab-potassium' ? 'true' : 'false'} aria-controls="tab-potassium" id="tab-btn-potassium" className={'tab-btn' + (activeTab === 'tab-potassium' ? ' active' : '')} data-tab="tab-potassium" onClick={() => switchTab('tab-potassium')}>Potassium (K⁺)</button>
+            <button type="button" role="tab" aria-selected={activeTab === 'tab-potassium' ? 'true' : 'false'} aria-controls="tab-potassium" id="tab-btn-potassium" className={'tab-btn' + (activeTab === 'tab-potassium' ? ' active' : '') + (tabAbnormal.k ? ' is-abnormal' : '')} data-tab="tab-potassium" onClick={() => switchTab('tab-potassium')}>
+              Potassium (K⁺){tabAbnormal.k && <span className="tab-abn-dot" aria-label="abnormal" />}
+            </button>
             {' '}
-            <button type="button" role="tab" aria-selected={activeTab === 'tab-acidosis' ? 'true' : 'false'} aria-controls="tab-acidosis" id="tab-btn-acidosis" className={'tab-btn' + (activeTab === 'tab-acidosis' ? ' active' : '')} data-tab="tab-acidosis" onClick={() => switchTab('tab-acidosis')}>Metabolic Acidosis</button>
+            <button type="button" role="tab" aria-selected={activeTab === 'tab-acidosis' ? 'true' : 'false'} aria-controls="tab-acidosis" id="tab-btn-acidosis" className={'tab-btn' + (activeTab === 'tab-acidosis' ? ' active' : '') + (tabAbnormal.acid ? ' is-abnormal' : '')} data-tab="tab-acidosis" onClick={() => switchTab('tab-acidosis')}>
+              Metabolic Acidosis{tabAbnormal.acid && <span className="tab-abn-dot" aria-label="abnormal" />}
+            </button>
             {' '}
-            <button type="button" role="tab" aria-selected={activeTab === 'tab-minerals' ? 'true' : 'false'} aria-controls="tab-minerals" id="tab-btn-minerals" className={'tab-btn' + (activeTab === 'tab-minerals' ? ' active' : '')} data-tab="tab-minerals" onClick={() => switchTab('tab-minerals')}>Calcium, Mg & PO₄</button>
+            <button type="button" role="tab" aria-selected={activeTab === 'tab-minerals' ? 'true' : 'false'} aria-controls="tab-minerals" id="tab-btn-minerals" className={'tab-btn' + (activeTab === 'tab-minerals' ? ' active' : '') + (tabAbnormal.minerals ? ' is-abnormal' : '')} data-tab="tab-minerals" onClick={() => switchTab('tab-minerals')}>
+              Calcium, Mg & PO₄{tabAbnormal.minerals && <span className="tab-abn-dot" aria-label="abnormal" />}
+            </button>
             {' '}
-            <button type="button" role="tab" aria-selected={activeTab === 'tab-gaps' ? 'true' : 'false'} aria-controls="tab-gaps" id="tab-btn-gaps" className={'tab-btn' + (activeTab === 'tab-gaps' ? ' active' : '')} data-tab="tab-gaps" onClick={() => switchTab('tab-gaps')}>Gaps & Excretions</button>
+            <button type="button" role="tab" aria-selected={activeTab === 'tab-gaps' ? 'true' : 'false'} aria-controls="tab-gaps" id="tab-btn-gaps" className={'tab-btn' + (activeTab === 'tab-gaps' ? ' active' : '') + (tabAbnormal.gap ? ' is-abnormal' : '')} data-tab="tab-gaps" onClick={() => switchTab('tab-gaps')}>
+              Gaps & Excretions{tabAbnormal.gap && <span className="tab-abn-dot" aria-label="abnormal" />}
+            </button>
             {' '}
             <button type="button" role="tab" aria-selected={activeTab === 'tab-workup' ? 'true' : 'false'} aria-controls="tab-workup" id="tab-btn-workup" className={'tab-btn' + (activeTab === 'tab-workup' ? ' active' : '')} data-tab="tab-workup" onClick={() => switchTab('tab-workup')}>Diagnostic Work-up</button>
           </div>
@@ -1352,8 +1452,9 @@ export default function ElectrolyteHub() {
           <div className="grid-2">
             {/* 1. Hyponatremia Wizard (Blue Theme) */}
             <div className="card" style={{ borderTop: "4px solid var(--signal-blue)" }}>
-              <h3 className="card-header u-blue">
+              <h3 className="card-header u-blue" style={{ display: "flex", alignItems: "center", gap: "8px", flexWrap: "wrap" }}>
                 <span>1. Hyponatremia Diagnostic Wizard</span>
+                {renderWizardConfirm('na', 'Hyponatremia')}
               </h3>
               <div className="decision-step u-edge-blue">
                 <h4>Step 1: Serum Tonicity</h4>
@@ -1388,8 +1489,9 @@ export default function ElectrolyteHub() {
             </div>
             {/* 2. Hypernatremia Wizard (Red Theme) */}
             <div className="card" style={{ borderTop: "4px solid var(--signal-red)" }}>
-              <h3 className="card-header u-red">
+              <h3 className="card-header u-red" style={{ display: "flex", alignItems: "center", gap: "8px", flexWrap: "wrap" }}>
                 <span>2. Hypernatremia Diagnostic Wizard</span>
+                {renderWizardConfirm('hyperna', 'Hypernatremia')}
               </h3>
               <div className="decision-step" style={{ borderLeftColor: "var(--signal-red)" }}>
                 <h4>Step 1: Urine Osmolality</h4>
@@ -1412,8 +1514,9 @@ export default function ElectrolyteHub() {
           <div className="grid-2 u-mt16">
             {/* 3. Hypokalemia Wizard (Teal Theme) */}
             <div className="card" style={{ borderTop: "4px solid var(--signal-cyan)" }}>
-              <h3 className="card-header" style={{ color: "var(--signal-cyan)" }}>
+              <h3 className="card-header" style={{ color: "var(--signal-cyan)", display: "flex", alignItems: "center", gap: "8px", flexWrap: "wrap" }}>
                 <span>3. Hypokalemia Diagnostic Wizard (Spot U_K/U_Cr)</span>
+                {renderWizardConfirm('k', 'Hypokalemia')}
               </h3>
               <div className="decision-step u-edge-cyan">
                 <h4>Step 1: Spot Urine K⁺/Cr Ratio (Replaces TTKG)</h4>
@@ -1446,8 +1549,9 @@ export default function ElectrolyteHub() {
             </div>
             {/* 4. Hyperkalemia Wizard (Amber Theme) */}
             <div className="card" style={{ borderTop: "4px solid var(--signal-amber)" }}>
-              <h3 className="card-header" style={{ color: "var(--signal-amber)" }}>
+              <h3 className="card-header" style={{ color: "var(--signal-amber)", display: "flex", alignItems: "center", gap: "8px", flexWrap: "wrap" }}>
                 <span>4. Hyperkalemia Diagnostic Wizard</span>
+                {renderWizardConfirm('hyperk', 'Hyperkalemia')}
               </h3>
               <div className="decision-step" style={{ borderLeftColor: "var(--signal-amber)" }}>
                 <h4>Step 1: Artifact & Shift Screen</h4>
@@ -1503,8 +1607,9 @@ export default function ElectrolyteHub() {
             </div>
             {/* 6. Metabolic Alkalosis Wizard (Emerald Theme) */}
             <div className="card" style={{ borderTop: "4px solid var(--signal-emerald)" }}>
-              <h3 className="card-header" style={{ color: "var(--signal-emerald)" }}>
+              <h3 className="card-header" style={{ color: "var(--signal-emerald)", display: "flex", alignItems: "center", gap: "8px", flexWrap: "wrap" }}>
                 <span>6. Metabolic Alkalosis Diagnostic Wizard</span>
+                {renderWizardConfirm('alkalo', 'Metabolic Alkalosis')}
               </h3>
               <div className="decision-step" style={{ borderLeftColor: "var(--signal-emerald)" }}>
                 <h4>Step 1: Urine Chloride (U_Cl)</h4>
@@ -1525,10 +1630,11 @@ export default function ElectrolyteHub() {
           </div>
           {/* 7. Interactive Calcium & Mineral Diagnostic Wizard */}
           <div className="card" style={{ marginTop: "20px", borderTop: "4px solid var(--color-muted)" }}>
-            <h3 className="card-header">
+            <h3 className="card-header" style={{ display: "flex", alignItems: "center", gap: "8px", flexWrap: "wrap" }}>
               <span>7. Calcium, Magnesium & Phosphate Diagnostic Wizard</span>
               {' '}
               <span className="u-small">Interactive Decision Engine</span>
+              {renderWizardConfirm('ca', 'Calcium')}
             </h3>
             <div className="grid-3 u-mt10">
               <div className="decision-step u-edge-muted">

@@ -1,6 +1,12 @@
 import { test, describe } from 'vitest';
 import assert from 'node:assert/strict';
 import { ELECTROLYTE_ENGINE } from '../src/engines/electrolyte-engine.js';
+import {
+    INITIAL_ELECTROLYTE_FIELDS,
+    PATIENT_LAB_CLEAR_PATCH,
+    computeElectrolyteView,
+    buildElectrolyteHisNote,
+} from '../src/pages/tools/electrolyteHubModel.js';
 
 describe('ELECTROLYTE_ENGINE: TBW & Sodium Calculations', () => {
     test('TBW calculation by sex and age', () => {
@@ -309,5 +315,39 @@ describe('ELECTROLYTE_ENGINE: Diagnostic Decision Trees', () => {
         const salicylate = ELECTROLYTE_ENGINE.calcSalicylateAlkalinization({ weightKg: 60, formulation: '75' });
         assert.ok(salicylate.recipe.includes('7.5%'));
         assert.ok(salicylate.potassiumMandate.includes('MANDATORY'));
+    });
+
+    test('Phase 2 audit regressions: pseudohyponatremia, Na < 105 ODS ceiling, workup guards, clear patch', () => {
+        // Hyperglycemic pseudohyponatremia HIS note & printAssessHtml
+        const pseudoFields = { ...INITIAL_ELECTROLYTE_FIELDS, 'pt-weight': '70', 'pt-age': '50', na: '126', glu: '800' };
+        const pseudoV = computeElectrolyteView(pseudoFields);
+        const pseudoHis = buildElectrolyteHisNote(pseudoFields, pseudoV);
+        assert.equal(pseudoV.isPseudoHyponatremia, true);
+        assert.ok(pseudoHis.includes('Hyperglycemic Osmotic Shift'));
+        assert.ok(!pseudoHis.includes('Emergency 3% NaCl Bolus'));
+        assert.ok(pseudoV.printAssessHtml.includes('Hyperglycemic Na⁺ shift (Corrected ≥ 135)'));
+
+        // Severe hyponatremia Na < 105 uses 4–6 mEq/L/24h ODS ceiling in print & HIS note
+        const sevFields = { ...INITIAL_ELECTROLYTE_FIELDS, 'pt-weight': '60', 'pt-age': '60', na: '102', naTargetDelta: '6' };
+        const sevV = computeElectrolyteView(sevFields);
+        const sevHis = buildElectrolyteHisNote(sevFields, sevV);
+        assert.ok(sevV.printOrdersHtml.includes('Max +4–6 mEq/L/24h (High ODS risk, Na⁺ < 105)'));
+        assert.ok(sevHis.includes('Max +4–6 mEq/L/24h (High ODS risk, Na⁺ < 105)'));
+
+        // Unassessed Tab 6 workup does not assert SIADH from defaults; assessed joins with ' — '
+        const unassessed = computeElectrolyteView({ ...INITIAL_ELECTROLYTE_FIELDS, 'pt-weight': '70', 'pt-age': '50', na: '122' });
+        assert.ok(unassessed.printWorkupHtml.includes('• Hyponatremia:'));
+        assert.ok(unassessed.printWorkupHtml.includes('Complete Diagnostic Work-up tab'));
+        assert.ok(!unassessed.printWorkupHtml.includes('SIADH'));
+        const assessed = computeElectrolyteView({ ...INITIAL_ELECTROLYTE_FIELDS, 'pt-weight': '70', 'pt-age': '50', na: '122', uNa: '45' });
+        assert.ok(assessed.printWorkupHtml.includes(' — '));
+
+        // Clear patch resets safety flags and wizardTouched
+        assert.equal(PATIENT_LAB_CLEAR_PATCH['acid-severe-switch'], false);
+        assert.equal(PATIENT_LAB_CLEAR_PATCH['min-mg-arrhythmia'], false);
+        assert.equal(PATIENT_LAB_CLEAR_PATCH['k-iv-route'], 'peripheral');
+        assert.equal(PATIENT_LAB_CLEAR_PATCH['k-iv-fluid'], '1000_nss');
+        assert.equal(PATIENT_LAB_CLEAR_PATCH['na-fluid-choice'], 'nacl_3');
+        assert.deepEqual(PATIENT_LAB_CLEAR_PATCH.wizardTouched, {});
     });
 });

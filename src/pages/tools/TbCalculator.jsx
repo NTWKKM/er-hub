@@ -6,23 +6,53 @@ import { computeTB } from './tbCalculatorModel.js';
 
 const html = (s) => ({ __html: s });
 
+const getWeightBand = (val) => {
+  const n = parseFloat(val);
+  const kg = Number.isFinite(n) && n > 0 ? Math.floor(n) : -1;
+  if (kg <= 0) return 'none';
+  if (kg < 35) return 'low';
+  if (kg >= 70) return 'high';
+  return 'standard';
+};
+
 // TB weight-based dosing (Thai CPG 2018/2022, WHO 2025/2026 MDR-TB), renal and hepatitis regimens (React state).
 export default function TbCalculator() {
   const [weight, setWeightRaw] = useState('55');
-  const [patientType, setPatientType] = useState('adult');
+  const [patientType, setPatientType] = useState('adult-standard');
   const [renal, setRenal] = useState('normal');
   const [liver, setLiverRaw] = useState('normal');
   const [special, setSpecial] = useState('none');
   const [hepKey, setHepKey] = useState('interim');
   const [mdrDrugs, setMdrDrugs] = useState([]);
-  const [toastOpen, setToastOpen] = useState(false);
+  const [breakdownOpen, setBreakdownOpen] = useState(false);
+  const [toastMsg, setToastMsg] = useState('');
   const toastTimer = useRef(null);
 
   useEffect(() => () => { if (toastTimer.current) clearTimeout(toastTimer.current); }, []);
 
-  const setWeight = (val) => setWeightRaw(String(val));
+  const wNum = parseFloat(weight);
+  const bandKg = Number.isFinite(wNum) && wNum > 0 ? Math.floor(wNum) : -1;
+  const isIndividualBand = bandKg > 0 && (bandKg < 35 || bandKg >= 70);
+
+  const setWeight = (val) => {
+    const nextStr = String(val);
+    const prevBand = getWeightBand(weight);
+    const nextBand = getWeightBand(nextStr);
+    setWeightRaw(nextStr);
+    if (nextBand !== prevBand) {
+      if (nextBand === 'low' || nextBand === 'high') setBreakdownOpen(true);
+      else if (renal !== 'ckd-severe') setBreakdownOpen(false);
+    }
+  };
   const adjustWeight = (delta) => {
-    setWeightRaw((cur) => String(Math.min(150, Math.max(2, (parseFloat(cur) || 0) + delta))));
+    setWeight(Math.min(150, Math.max(2, (parseFloat(weight) || 0) + delta)));
+  };
+  const onRenalChange = (nextRenal) => {
+    setRenal(nextRenal);
+    if (nextRenal !== renal) {
+      if (nextRenal === 'ckd-severe') setBreakdownOpen(true);
+      else if (!isIndividualBand) setBreakdownOpen(false);
+    }
   };
 
   // Hepatitis replaces the standard regimen: standard is disabled and auto-switches to hepatitis;
@@ -38,15 +68,35 @@ export default function TbCalculator() {
     setMdrDrugs((prev) => (on ? (prev.includes(val) ? prev : [...prev, val]) : prev.filter((x) => x !== val)));
   };
 
+  const resetTB = () => {
+    setWeightRaw('55');
+    setPatientType('adult-standard');
+    setRenal('normal');
+    setLiverRaw('normal');
+    setSpecial('none');
+    setHepKey('interim');
+    setMdrDrugs([]);
+    setBreakdownOpen(false);
+  };
+
   const tb = computeTB({ weightRaw: weight, patientType, renal, liver, special, hepKey, mdrDrugs });
 
+  const showToast = (msg) => {
+    setToastMsg(msg);
+    if (toastTimer.current) clearTimeout(toastTimer.current);
+    toastTimer.current = setTimeout(() => setToastMsg(''), 2500);
+  };
+
   const copyPrescriptionNote = () => {
-    if (!navigator.clipboard || !navigator.clipboard.writeText) return;
+    if (!navigator.clipboard || !navigator.clipboard.writeText) {
+      showToast('คัดลอกไม่สำเร็จ กรุณาลองใหม่');
+      return;
+    }
     navigator.clipboard.writeText(tb.rxNote).then(() => {
-      setToastOpen(true);
-      if (toastTimer.current) clearTimeout(toastTimer.current);
-      toastTimer.current = setTimeout(() => setToastOpen(false), 2500);
-    }).catch(() => {});
+      showToast('คัดลอก Clinical Note เรียบร้อยแล้ว');
+    }).catch(() => {
+      showToast('คัดลอกไม่สำเร็จ กรุณาลองใหม่');
+    });
   };
   return (
     <PageShell
@@ -79,13 +129,15 @@ export default function TbCalculator() {
                     </div>
                     <input aria-label="Body weight (kg) slider" type="range" id="tb-weight-slider" className="weight-slider" min="2" max="150" step="0.5" value={weight} onChange={(e) => setWeight(e.target.value)} />
                     <div className="preset-pills-row">
-                      <button type="button" className="preset-pill" onClick={() => setWeight(25)} title="< 35 kg: คำนวณยาเดี่ยวรายบุคคลตาม mg/kg">25 kg (individual)</button>
+                      <button type="button" className={'preset-pill' + (bandKg > 0 && bandKg < 35 ? ' active' : '')} aria-pressed={bandKg > 0 && bandKg < 35} onClick={() => setWeight(25)} title="< 35 kg: คำนวณยาเดี่ยวรายบุคคลตาม mg/kg">25 kg (individual)</button>
                       {' '}
-                      <button type="button" className="preset-pill" onClick={() => setWeight(35)} title="35-49 kg: H300 R450 Z1000 E800 (≈3 เม็ด)">35 kg (35–49 kg)</button>
+                      <button type="button" className={'preset-pill' + (bandKg >= 35 && bandKg <= 49 ? ' active' : '')} aria-pressed={bandKg >= 35 && bandKg <= 49} onClick={() => setWeight(35)} title="35-49 kg: H300 R450 Z1000 E800 (≈3 เม็ด)">35 kg (35–49 kg)</button>
                       {' '}
-                      <button type="button" className="preset-pill" onClick={() => setWeight(50)} title="50-69 kg: H300 R600 Z1500 E1000 (≈4 เม็ด)">50 kg (50–69 kg)</button>
+                      <button type="button" className={'preset-pill' + (bandKg >= 50 && bandKg <= 69 ? ' active' : '')} aria-pressed={bandKg >= 50 && bandKg <= 69} onClick={() => setWeight(50)} title="50-69 kg: H300 R600 Z1500 E1000 (≈4 เม็ด)">50 kg (50–69 kg)</button>
                       {' '}
-                      <button type="button" className="preset-pill" onClick={() => setWeight(70)} title=">= 70 kg: คำนวณยาเดี่ยวรายบุคคล (อ้างอิง H300 R600 Z2000 E1200)">{"70 kg (>= 70 kg)"}</button>
+                      <button type="button" className={'preset-pill' + (bandKg >= 70 ? ' active' : '')} aria-pressed={bandKg >= 70} onClick={() => setWeight(70)} title=">= 70 kg: คำนวณยาเดี่ยวรายบุคคล (อ้างอิง H300 R600 Z2000 E1200)">{"70 kg (>= 70 kg)"}</button>
+                      {' '}
+                      <button type="button" id="tb-reset-btn" className="preset-pill tb-reset-btn" aria-label="รีเซ็ตค่าทั้งหมด" onClick={resetTB}>รีเซ็ต</button>
                     </div>
                   </div>
                 </div>
@@ -104,7 +156,7 @@ export default function TbCalculator() {
                 </div>
                 <div className="input-group-row">
                   <label htmlFor="tb-renal">การทำงานของไต (Renal Function):</label>
-                  <select id="tb-renal" className="form-select" value={renal} onChange={(e) => setRenal(e.target.value)} required>
+                  <select id="tb-renal" className="form-select" value={renal} onChange={(e) => onRenalChange(e.target.value)} required>
                     <option value="normal">ปกติ (CrCl ≥ 30 mL/min)</option>
                     <option value="ckd-severe">{"ไตวายรุนแรง (CrCl < 30 หรือ Hemodialysis)"}</option>
                   </select>
@@ -160,8 +212,13 @@ export default function TbCalculator() {
                 <div className="fdc-dose-display" id="fdc-2-val">{tb.adult.fdc2}</div>
               </div>
             </div>
-            <h3 style={{ fontSize: "0.95rem", fontWeight: "700", color: "var(--color-ink-2)", margin: "20px 0 10px 0", textTransform: "uppercase", letterSpacing: "0.03em" }}>คำนวณขนาดยาเดี่ยว (Single Drug Breakdown)</h3>
-            <div className="clinical-table-wrapper">
+            <details
+              className="tb-breakdown-details"
+              open={breakdownOpen}
+              onToggle={(e) => setBreakdownOpen(e.currentTarget.open)}
+            >
+              <summary className="tb-breakdown-summary">ดูตารางคำนวณขนาดยาเดี่ยว (Single Drug Breakdown — H / R / Z / E)</summary>
+              <div className="clinical-table-wrapper">
               <table className="clinical-table">
                 <thead>
                   <tr>
@@ -228,7 +285,8 @@ export default function TbCalculator() {
                   </tr>
                 </tbody>
               </table>
-            </div>
+              </div>
+            </details>
           </div>
           {/* Pediatric Result Box */}
           <div id="result-pediatric" className={'result-box' + (tb.activeBox === 'pediatric' ? ' active' : '')}>
@@ -304,7 +362,7 @@ export default function TbCalculator() {
                 </tbody>
               </table>
             </div>
-            <h3 style={{ fontSize: "0.95rem", fontWeight: "700", color: "var(--color-ink-2)", margin: "24px 0 10px 0", textTransform: "uppercase", letterSpacing: "0.03em" }}>ยารวมเม็ดละลายน้ำ (Child Dispersible FDCs)</h3>
+            <h3 style={{ fontSize: "0.95rem", fontWeight: "700", color: "var(--color-ink-2)", margin: "24px 0 10px 0" }}>ยารวมเม็ดละลายน้ำ (Child Dispersible FDCs)</h3>
             <div className="fdc-card-grid">
               <div className="fdc-card">
                 <div className="fdc-phase-tag">3-FDC Child (RHZ 75/50/150)</div>
@@ -685,7 +743,7 @@ export default function TbCalculator() {
           </div>
         </div>
       </div>
-      <div id="toast" className="toast-notify" style={{ display: toastOpen ? 'block' : 'none' }}>คัดลอก Clinical Note เรียบร้อยแล้ว</div>
+      <div id="toast" className="toast-notify" role="status" aria-live="polite" style={{ display: toastMsg ? 'block' : 'none' }}>{toastMsg}</div>
       {' '}
       {' '}
     </PageShell>

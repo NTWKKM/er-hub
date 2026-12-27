@@ -12,36 +12,38 @@ const html = (s) => ({ __html: s });
 
 // Burn resuscitation and management hub (ATLS 11th, ABA 2023, Tintinalli 9th) in React state.
 export default function BurnManager() {
-  const [age, setAge] = useState('35');
-  const [weight, setWeight] = useState('70');
-  const [elapsed, setElapsed] = useState('1');
-  const [prehospital, setPrehospital] = useState('0');
+  const [age, setAge] = useState('');
+  const [weight, setWeight] = useState('');
+  const [elapsed, setElapsed] = useState('');
+  const [prehospital, setPrehospital] = useState('');
   const [mechanism, setMechanism] = useState('thermal');
   const [pigmenturia, setPigmenturia] = useState(false);
   const [directTbsa, setDirectTbsa] = useState('0');
   const [isDirectMode, setIsDirectMode] = useState(false);
   const [isDirectFocused, setIsDirectFocused] = useState(false);
-  const [measuredUo, setMeasuredUo] = useState('40');
+  const [measuredUo, setMeasuredUo] = useState('');
   const [currentRate, setCurrentRate] = useState('');
   // A number input reports '' for both a cleared field and unparseable text ("1e", "-"): keep them apart.
   // badInput is read in onInput, which fires on every keystroke: React skips onChange while value stays ''.
   const [currentRateBadInput, setCurrentRateBadInput] = useState(false);
   const [hypotensive, setHypotensive] = useState(false);
   const [bolusMlKg, setBolusMlKg] = useState(20);
-  const [cohb, setCohb] = useState('15');
+  const [cohb, setCohb] = useState('');
   const [pregnant, setPregnant] = useState(false);
   const [coO2, setCoO2] = useState('nrb_100');
-  const [lactate, setLactate] = useState('2.0');
+  const [lactate, setLactate] = useState('');
   const [activeDegree, setActiveDegree] = useState(2);
   const [paintedRegions, setPaintedRegions] = useState({});
   const [inhal, setInhal] = useState(INITIAL_INHAL);
   const [hboManual, setHboManual] = useState(INITIAL_HBO);
   const [abaManual, setAbaManual] = useState({});
   const [openAcc, setOpenAcc] = useState(INITIAL_ACCORDIONS);
+  const [copyStatus, setCopyStatus] = useState('idle');
 
   const isDraggingRef = useRef(false);
   const pointerHandledRef = useRef(null);
   const pointerTimerRef = useRef(null);
+  const copyTimerRef = useRef(null);
   const mechRef = useRef(null);
 
   useEffect(() => {
@@ -54,6 +56,7 @@ export default function BurnManager() {
     return () => {
       document.removeEventListener('pointerup', onPointerUp);
       if (pointerTimerRef.current) clearTimeout(pointerTimerRef.current);
+      if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
     };
   }, []);
 
@@ -144,6 +147,30 @@ export default function BurnManager() {
     setAbaManual({});
   };
 
+  const resetAll = () => {
+    setAge('');
+    setWeight('');
+    setElapsed('');
+    setPrehospital('');
+    setMechanism('thermal');
+    setPigmenturia(false);
+    setDirectTbsa('0');
+    setIsDirectMode(false);
+    setMeasuredUo('');
+    setCurrentRate('');
+    setCurrentRateBadInput(false);
+    setHypotensive(false);
+    setBolusMlKg(20);
+    setCohb('');
+    setPregnant(false);
+    setCoO2('nrb_100');
+    setLactate('');
+    setPaintedRegions({});
+    setInhal(INITIAL_INHAL);
+    setHboManual(INITIAL_HBO);
+    setAbaManual({});
+  };
+
   const palmPlus = () => {
     const cur = parseFloat(displayedDirectTbsa) || 0;
     setIsDirectMode(true);
@@ -174,9 +201,14 @@ export default function BurnManager() {
     const sel = mechRef.current;
     const mechLabel = sel && sel.options[sel.selectedIndex] ? sel.options[sel.selectedIndex].text : mechanism;
     const note = buildBurnEmrNote(stateObj, v, mechLabel);
+    const markCopied = () => {
+      setCopyStatus('ok');
+      if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
+      copyTimerRef.current = setTimeout(() => setCopyStatus('idle'), 2200);
+    };
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(note)
-        .then(() => window.alert('คัดลอกบันทึกเวชระเบียน (EMR Note) เรียบร้อยแล้ว!'))
+        .then(markCopied)
         .catch(() => window.prompt('คัดลอกข้อความด้านล่าง:', note));
     } else {
       window.prompt('คัดลอกข้อความด้านล่าง:', note);
@@ -205,33 +237,34 @@ export default function BurnManager() {
             {' '}
             {/* ═══════════════════════════════════════════════ */}
             <div className="patient-strip">
+              <p className="burn-workflow-cue">1) กรอกอายุ/น้ำหนัก/เวลาหลังไหม้ → 2) กรอกหรือวาด %TBSA → 3) ตรวจอัตราสารน้ำและ UO</p>
               <div className="input-group">
                 <label htmlFor="input-age">Age (Years)</label>
                 {' '}
-                <input type="number" id="input-age" className="input-control" value={age} onChange={(e) => setAge(e.target.value)} min="0" max="120" step="0.5" />
+                <input type="number" id="input-age" className="input-control" value={age} placeholder="เช่น 35" onChange={(e) => setAge(e.target.value)} min="0" max="120" step="0.5" />
                 {' '}
                 <span id="lund-column-badge" style={{ fontSize: "var(--bm-xs, var(--text-xs))", fontWeight: "700", color: "var(--burn-primary-dark)", marginTop: "2px" }}>{v.lundBadge}</span>
               </div>
               <div className="input-group">
                 <label htmlFor="input-weight">Weight (kg)</label>
                 {' '}
-                <input type="number" id="input-weight" className="input-control" value={weight} onChange={(e) => setWeight(e.target.value)} min="1" max="250" step="0.5" />
+                <input type="number" id="input-weight" className="input-control" value={weight} placeholder="เช่น 65" onChange={(e) => setWeight(e.target.value)} min="1" max="250" step="0.5" />
                 <div className="slider-row" style={{ marginTop: "4px" }}>
-                  <input aria-label="Body weight (kg) slider" type="range" id="slider-weight" className="slider-control" min="2" max="150" value={weight} onChange={(e) => setWeight(e.target.value)} step="1" />
+                  <input aria-label="Body weight (kg) slider" type="range" id="slider-weight" className={'slider-control' + (weight === '' ? ' is-unset' : '')} min="2" max="150" value={weight === '' ? '2' : weight} onChange={(e) => setWeight(e.target.value)} step="1" />
                 </div>
               </div>
               <div className="input-group">
                 <label htmlFor="input-elapsed">Time Post-Burn (Hours)</label>
                 {' '}
-                <input type="number" id="input-elapsed" className="input-control" value={elapsed} onChange={(e) => setElapsed(e.target.value)} min="0" max="24" step="0.5" />
+                <input type="number" id="input-elapsed" className="input-control" value={elapsed} placeholder="เช่น 1" onChange={(e) => setElapsed(e.target.value)} min="0" max="24" step="0.5" />
                 <div className="slider-row" style={{ marginTop: "4px" }}>
-                  <input aria-label="Hours elapsed since burn slider" type="range" id="slider-elapsed" className="slider-control" min="0" max="16" value={elapsed} onChange={(e) => setElapsed(e.target.value)} step="0.5" />
+                  <input aria-label="Hours elapsed since burn slider" type="range" id="slider-elapsed" className={'slider-control' + (elapsed === '' ? ' is-unset' : '')} min="0" max="16" value={elapsed === '' ? '0' : elapsed} onChange={(e) => setElapsed(e.target.value)} step="0.5" />
                 </div>
               </div>
               <div className="input-group">
                 <label htmlFor="input-prehospital">Prehospital Fluids (mL)</label>
                 {' '}
-                <input type="number" id="input-prehospital" className="input-control" value={prehospital} onChange={(e) => setPrehospital(e.target.value)} min="0" max="10000" step="50" />
+                <input type="number" id="input-prehospital" className="input-control" value={prehospital} placeholder="0" onChange={(e) => setPrehospital(e.target.value)} min="0" max="10000" step="50" />
               </div>
               <div className="input-group">
                 <label htmlFor="select-mechanism">Burn Mechanism</label>
@@ -293,7 +326,9 @@ export default function BurnManager() {
             {/* ═══════════════════════════════════════════════ */}
             <div className="module-toolbar">
               <span className="module-toolbar-label">หัวข้อการดูแลผู้ป่วยแผลไหม้ (Clinical modules)</span>
-              <div style={{ display: "flex", gap: "8px" }}>
+              <div style={{ display: "flex", gap: "8px", flexWrap: "wrap" }}>
+                <button type="button" id="btn-reset-all" className="tbtn is-quiet" onClick={resetAll}>ล้างข้อมูลทั้งหมด (ผู้ป่วยใหม่)</button>
+                {' '}
                 <button type="button" id="btn-expand-all" className="tbtn is-quiet" onClick={expandAll}>ขยายทั้งหมด</button>
                 {' '}
                 <button type="button" id="btn-collapse-all" className="tbtn is-quiet" onClick={collapseAll}>ยุบทั้งหมด</button>
@@ -893,7 +928,7 @@ export default function BurnManager() {
                   <span>5. แผนผังระบายแผลคำนวณ % TBSA (Interactive Lund & Browder Painter)</span>
                 </div>
                 <div className="header-right-meta">
-                  <button type="button" id="quick-reset-btn" className="tbtn is-quiet" onClick={quickReset}>ล้างทั้งหมด (Reset)</button>
+                  <button type="button" id="quick-reset-btn" className="tbtn is-quiet" onClick={quickReset}>ล้างแผนผังแผล (Reset Map)</button>
                   {' '}
                   <span className="chevron-icon" aria-hidden="true"></span>
                 </div>
@@ -1168,9 +1203,14 @@ export default function BurnManager() {
             </div>
             {/* Action Bar */}
             <div className="action-bar">
-              <button type="button" className="btn-action btn-outline" id="btn-copy-emr" onClick={copyEmr}>คัดลอก EMR note</button>
+              <button type="button" className="btn-action btn-outline" id="btn-copy-emr" onClick={copyEmr}>
+                {copyStatus === 'ok' ? 'คัดลอก EMR Note แล้ว ✓' : 'คัดลอก EMR note'}
+              </button>
               {' '}
               <button type="button" className="btn-action btn-primary" onClick={() => window.print()}>พิมพ์แผนกู้ชีพ</button>
+            </div>
+            <div className="burn-copy-toast no-print" role="status" aria-live="polite">
+              {copyStatus === 'ok' ? 'คัดลอกบันทึกเวชระเบียน (EMR Note) เรียบร้อยแล้ว' : ''}
             </div>
             {/* Clinical Evidence & Guidelines Drawer */}
             <div className="burn-reference no-print">
@@ -1196,7 +1236,7 @@ export default function BurnManager() {
                     </li>
                     <li>
                       <strong>Urine Output Targets:</strong>
-                      {' '}{"Adults: 0.5 mL/kg/hr (30-50 mL/hr); Children ≤30 kg: 1.0 mL/kg/hr; Electrical / Pigmenturia: 1.0-1.5 mL/kg/hr until urine clears."}
+                      {' '}{"Adults: 0.5 mL/kg/hr (30-50 mL/hr); Children < 14 yr: 1.0 mL/kg/hr; Electrical / Pigmenturia: Adult 100 mL/hr, Children (< 14 yr) 1.0–2.0 mL/kg/hr until pigment clears."}
                     </li>
                     <li>
                       <strong>Cyanide Toxicity Antidote:</strong>

@@ -132,6 +132,7 @@ export const HEP_REGIMENS = {
 const RENAL_ADJUST_DRUGS = ['z', 'e', 'am', 'lfx', 'cs'];
 // Cycloserine is not just spaced out in severe renal impairment: its dose is reduced.
 const CS_RENAL_TEXT = 'CS ต้องลดขนาดเป็น 250 mg/day หรือ 500 mg 3 วัน/สัปดาห์ (หลังฟอกไต)';
+const AM_RENAL_TEXT = 'AM ปรับเป็น 2-3 ครั้ง/สัปดาห์ (ถ้าฟอกไต ให้หลังฟอกไต)';
 const HEPATOTOXIC_DRUGS = ['h', 'r', 'z', 'eto', 'pto'];
 const SHORT_WARN_TEXT = 'ปรับกิน 3 วัน/สัปดาห์ (เช่น จ-พ-ศ หรือหลังฟอกไต)';
 
@@ -139,12 +140,13 @@ export function getInlineRxWarning(drugKeysInRegimen, renal, liver, { skipLiver 
   const effLiver = skipLiver ? 'normal' : liver;
   const parts = [];
   if (renal === 'ckd-severe') {
-    const affected = drugKeysInRegimen.filter((k) => RENAL_ADJUST_DRUGS.includes(k) && k !== 'cs');
+    const affected = drugKeysInRegimen.filter((k) => RENAL_ADJUST_DRUGS.includes(k) && k !== 'cs' && k !== 'am');
     const instr = [];
     if (affected.length > 0) {
       const names = affected.map((k) => k.toUpperCase()).join('/');
       instr.push(`${names} ในสูตรนี้ต้องปรับเป็น 3 วัน/สัปดาห์ (ขนาด mg/kg เท่าเดิม)`);
     }
+    if (drugKeysInRegimen.includes('am')) instr.push(AM_RENAL_TEXT);
     if (drugKeysInRegimen.includes('cs')) instr.push(CS_RENAL_TEXT);
     if (instr.length > 0) parts.push(`ไตวายรุนแรง (CrCl &lt; 30 หรือฟอกไต): ${instr.join('; ')}`);
   }
@@ -161,25 +163,28 @@ export function getInlineRxWarning(drugKeysInRegimen, renal, liver, { skipLiver 
 
 export function computeTB({ weightRaw, patientType, renal, liver, special, hepKey, mdrDrugs }) {
   const weight = parseFloat(weightRaw) || 0;
+  const hasWeight = weight > 0;
   const isPediatric = patientType === 'pediatric';
   const bandKg = Math.floor(weight);
 
-  let lfxDose = weight >= 50 ? 1000 : 750;
-  if (isPediatric) lfxDose = Math.min(1500, Math.round(weight * 15));
+  let lfxDose = hasWeight ? (weight >= 50 ? 1000 : 750) : null;
+  if (hasWeight && isPediatric) lfxDose = Math.min(1500, Math.round(weight * 15));
 
   let hHighDose;
-  if (weight >= 30) {
+  if (!hasWeight) {
+    hHighDose = null;
+  } else if (weight >= 30) {
     const bandIdx = getDrBandIndex(weight);
     hHighDose = bandIdx !== -1 ? SHORTER_REGIMEN_TABLE.h.bands[bandIdx] : 600;
   } else {
     hHighDose = Math.round(weight * 12.5);
   }
-  if (isPediatric) hHighDose = Math.min(600, Math.round(weight * 15));
+  if (hasWeight && isPediatric) hHighDose = Math.min(600, Math.round(weight * 15));
 
   // Stacked clinical warnings
   const warnings = [];
   if (special === 'h-mono') {
-    warnings.push(`<strong>H-monoresistance:</strong> แนะนำใช้สูตร 6(H)RZELfx (Levofloxacin ${lfxDose} mg/day)`);
+    warnings.push(`<strong>H-monoresistance:</strong> แนะนำใช้สูตร 6(H)RZELfx (Levofloxacin ${lfxDose === null ? '--' : `${lfxDose} mg/day`})`);
   }
   if (special === 'mdr-longer' && mdrDrugs.includes('am') && renal === 'ckd-severe') {
     warnings.push('<strong>Amikacin + ไตวายรุนแรง (CrCl &lt; 30):</strong> ยามีพิษต่อไตสูง ต้องปรับความถี่เป็น 2-3 ครั้ง/สัปดาห์ (ถ้าฟอกไต ให้หลังฟอกไต) หรือพิจารณาหลีกเลี่ยง (อ้างอิงหลักการทั่วไป ควรปรึกษาเภสัชกร/ผู้เชี่ยวชาญก่อนใช้)');
@@ -214,8 +219,8 @@ export function computeTB({ weightRaw, patientType, renal, liver, special, hepKe
     fdc4Tabs = 'คำนวณยาเดี่ยวตามน้ำหนักตัว (≥ 70 kg) — ค่าอ้างอิง H300/R600/Z2000/E1200';
     fdc2Tabs = 'คำนวณยาเดี่ยวตามน้ำหนักตัว (≥ 70 kg)';
   }
-  if (renal === 'ckd-severe' && weight >= 35) {
-    fdc4Tabs += '\nไตวายรุนแรง: ไม่แนะนำ FDC (ต้องใช้ยาเดี่ยวเพื่อปรับ Z/E เป็น 3 วัน/สัปดาห์)';
+  if (renal === 'ckd-severe' && bandKg >= 35) {
+    fdc4Tabs = `ไม่แนะนำ 4-FDC ในไตวายรุนแรง — ใช้ยาเดี่ยวปรับความถี่ Z/E\n(ค่าอ้างอิงตามน้ำหนัก: ${fdc4Tabs})`;
   }
   if (renal === 'ckd-severe') {
     zDose = Math.min(2000, Math.round(weight * 25));
@@ -268,14 +273,16 @@ export function computeTB({ weightRaw, patientType, renal, liver, special, hepKe
     r: { name: 'Rifampicin (R)', mg: activeR, freq: 'mg/day', tabs: suggestTablets(activeR, [600, 450, 300, 150], false), rx: isPediatric ? '15 (10-20) mg/kg/day • max 600 mg' : '10 (8-12) mg/kg/day • max 600 mg' },
     z: { name: 'Pyrazinamide (Z)', mg: activeZ, freq: zFreqStr, tabs: suggestTablets(activeZ, [1000, 500, 400]), rx: isPediatric ? '35 (30-40) mg/kg/day • max 2,000 mg' : '25 (20-30) mg/kg/day • max 2,000 mg' },
     e: { name: 'Ethambutol (E)', mg: activeE, freq: eFreqStr, tabs: suggestTablets(activeE, [500, 400]), rx: isPediatric ? '20 (15-25) mg/kg/day • max 1,200 mg' : '15 (15-20) mg/kg/day • max 1,200 mg' },
-    lfx: { name: 'Levofloxacin (Lfx)', mg: lfxDose, freq: zFreqStr, tabs: suggestTablets(lfxDose, [500, 250]), rx: isPediatric ? '15 mg/kg/day • max 1,500 mg' : '< 50 kg: 750 mg/day • ≥ 50 kg: 1,000 mg/day' },
+    lfx: { name: 'Levofloxacin (Lfx)', mg: lfxDose, freq: zFreqStr, tabs: lfxDose === null ? '' : suggestTablets(lfxDose, [500, 250]), rx: isPediatric ? '15 mg/kg/day • max 1,500 mg' : '< 50 kg: 750 mg/day • ≥ 50 kg: 1,000 mg/day' },
     s: { name: 'Streptomycin (S)', mg: sDose, freq: `mg ${injFreq}`, tabs: `ฉีด IM — อายุ > 59 ปี ลดเป็น ${sDoseElderly} mg (10 mg/kg, max 750 mg)`, rx: '15 (12-18) mg/kg/day • max 1 g' },
     am: { name: 'หรือ Amikacin (Am)', mg: amDose, freq: `mg ${injFreq}`, tabs: 'ใช้แทน Streptomycin (ไม่ให้ร่วมกัน) — ตรวจการได้ยินและ creatinine', rx: '15 (15-20) mg/kg/day • max 1 g' },
   };
   const hepRegimen = HEP_REGIMENS[hepKey] || HEP_REGIMENS.interim;
   const hepRows = hepRegimen.drugs.map((k) => {
     const d = hepDrugDose[k];
-    return `<tr data-drug="${k}"><td class="drug-name-col">${d.name}<small>${d.rx}</small></td><td class="dose-value">${d.mg} ${d.freq}</td><td class="dose-value">${d.tabs}</td></tr>`;
+    const doseDisplay = d.mg === null ? '--' : `${d.mg} ${d.freq}`;
+    const tabsDisplay = d.mg === null ? '' : d.tabs;
+    return `<tr data-drug="${k}"><td class="drug-name-col">${d.name}<small>${d.rx}</small></td><td class="dose-value">${doseDisplay}</td><td class="dose-value">${tabsDisplay}</td></tr>`;
   }).join('');
   const hepDoseHtml = `<div class="clinical-table-wrapper"><table class="clinical-table"><thead><tr><th>ยา</th><th>ขนาดยา</th><th>คำแนะนำจำนวนเม็ด / หมายเหตุ</th></tr></thead><tbody>${hepRows}</tbody></table></div>`;
 
@@ -366,6 +373,10 @@ export function computeTB({ weightRaw, patientType, renal, liver, special, hepKe
 
   // Clinical note
   let rxNote = '[TB RX NOTE - CPG 2022]\n';
+  if (!hasWeight) {
+    rxNote += `Patient: BW -- kg | Category: ${isPediatric ? 'Pediatric (<15 yrs)' : 'Adult (≥15 yrs)'} | Renal: ${renal} | Liver: ${liver}\n`;
+    rxNote += 'กรุณากรอกน้ำหนักตัว (> 0 kg) เพื่อคำนวณขนาดยา\n';
+  } else {
   rxNote += `Patient: BW ${weight} kg | Category: ${isPediatric ? 'Pediatric (<15 yrs)' : 'Adult (≥15 yrs)'} | Renal: ${renal} | Liver: ${liver}\n`;
   const stripArrow = (str) => str.replace('➔ ', '');
 
@@ -383,13 +394,17 @@ export function computeTB({ weightRaw, patientType, renal, liver, special, hepKe
     rxNote += `- RIF (${activeR}mg): ${stripArrow(suggestTablets(activeR, [600, 450, 300, 150], false))}\n`;
     rxNote += `- PZA (${activeZ}mg)${zTag}: ${stripArrow(suggestTablets(activeZ, [1000, 500, 400]))}\n`;
     rxNote += `- EMB (${activeE}mg)${eTag}: ${stripArrow(suggestTablets(activeE, [500, 400]))}\n`;
-    rxNote += `- Levofloxacin (${lfxDose}mg)${zTag}: ${stripArrow(suggestTablets(lfxDose, [500, 250]))}\n`;
-    rxNote += `- High-dose INH (พิจารณาใช้กรณี Low-level INH resistance): ${hHighDose} mg/day\n`;
+    rxNote += `- Levofloxacin (${lfxDose === null ? '--' : `${lfxDose}mg`})${zTag}: ${lfxDose === null ? '--' : stripArrow(suggestTablets(lfxDose, [500, 250]))}\n`;
+    rxNote += `- High-dose INH (พิจารณาใช้กรณี Low-level INH resistance): ${hHighDose === null ? '--' : `${hHighDose} mg/day`}\n`;
   } else if (special === 'hepatitis') {
     rxNote += `Hepatitis / DILI Regimen [${hepRegimen.code}]: ${hepRegimen.duration}\n`;
     hepRegimen.drugs.forEach((k) => {
       const d = hepDrugDose[k];
-      rxNote += `- ${d.name}: ${d.mg} ${d.freq} [${d.rx}] (${stripArrow(d.tabs)})\n`;
+      if (d.mg === null) {
+        rxNote += `- ${d.name}: -- [${d.rx}]\n`;
+      } else {
+        rxNote += `- ${d.name}: ${d.mg} ${d.freq} [${d.rx}] (${stripArrow(d.tabs)})\n`;
+      }
     });
     rxNote += hepRegimen.rechallenge.note
       ? `- Re-challenge เมื่อ ${RECHALLENGE_WHEN}: ${hepRegimen.rechallenge.note}; ขนาดปกติตั้งแต่แรก; ตรวจ AST/ALT และ total bilirubin ภายใน 1 สัปดาห์หลังเพิ่มยาแต่ละตัว ถ้ากลับสูงตามเกณฑ์ให้หยุดยาตัวนั้นและห้ามใช้อีก; ห้าม re-challenge ถ้าเป็น fulminant hepatitis\n`
@@ -424,7 +439,8 @@ export function computeTB({ weightRaw, patientType, renal, liver, special, hepKe
         const d = MDR_DOSE_TABLE[v];
         const label = MDR_DRUG_GROUPS[v].label;
         let doseText = d.fixed ? d.fixed : (d.bands[drBandIdx] === null ? (d.note || 'ปรึกษาตารางเด็ก') : `${d.bands[drBandIdx]} ${d.unit}`);
-        if (['z', 'e', 'am', 'lfx'].includes(v) && renal === 'ckd-severe') doseText += ' [3 วัน/สัปดาห์]';
+        if (['z', 'e', 'lfx'].includes(v) && renal === 'ckd-severe') doseText += ' [3 วัน/สัปดาห์]';
+        if (v === 'am' && renal === 'ckd-severe') doseText += ' [2-3 ครั้ง/สัปดาห์ (ถ้าฟอกไต ให้หลังฟอกไต)]';
         if (v === 'cs' && renal === 'ckd-severe') doseText += ' [ปรับเป็น 250 mg/day หรือ 500 mg 3 วัน/สัปดาห์ (หลังฟอกไต)]';
         rxNote += `- ${label}: ${doseText}\n`;
       });
@@ -476,32 +492,33 @@ export function computeTB({ weightRaw, patientType, renal, liver, special, hepKe
   if (liver === 'abnormal' && special !== 'hepatitis' && special !== 'mdr-bpal') {
     rxNote += '⚠️ หมายเหตุภาวะตับ: เอนไซม์ตับสูง >3x หลีกเลี่ยงยาทำลายตับ (H, R, Z)\n';
   }
+  }
 
   return {
     activeBox,
     warningHtml,
     shortWarn,
     adult: {
-      hVal: `${hDose} mg/day`, hRange: `(Range: ${hMinA} - ${hMaxA} mg)`, hTabs: suggestTablets(hDose, [300, 100]),
-      rVal: `${rDose} mg/day`, rRange: `(Range: ${rMinA} - ${rMaxA} mg)`, rTabs: suggestTablets(rDose, [600, 450, 300, 150], false),
-      zVal: `${zDose} ${zFreqStr}`, zRange: `(Range: ${zMinA} - ${zMaxA} mg)`, zTabs: suggestTablets(zDose, [1000, 500, 400]),
-      eVal: `${eDose} ${eFreqStr}`, eRange: `(Range: ${eMinA} - ${eMaxA} mg)`, eTabs: suggestTablets(eDose, [500, 400]),
-      fdc4: fdc4Tabs, fdc2: fdc2Tabs,
+      hVal: hasWeight ? `${hDose} mg/day` : '--', hRange: hasWeight ? `(Range: ${hMinA} - ${hMaxA} mg)` : '', hTabs: hasWeight ? suggestTablets(hDose, [300, 100]) : '',
+      rVal: hasWeight ? `${rDose} mg/day` : '--', rRange: hasWeight ? `(Range: ${rMinA} - ${rMaxA} mg)` : '', rTabs: hasWeight ? suggestTablets(rDose, [600, 450, 300, 150], false) : '',
+      zVal: hasWeight ? `${zDose} ${zFreqStr}` : '--', zRange: hasWeight ? `(Range: ${zMinA} - ${zMaxA} mg)` : '', zTabs: hasWeight ? suggestTablets(zDose, [1000, 500, 400]) : '',
+      eVal: hasWeight ? `${eDose} ${eFreqStr}` : '--', eRange: hasWeight ? `(Range: ${eMinA} - ${eMaxA} mg)` : '', eTabs: hasWeight ? suggestTablets(eDose, [500, 400]) : '',
+      fdc4: hasWeight ? fdc4Tabs : 'กรุณากรอกน้ำหนักตัว (> 0 kg)', fdc2: hasWeight ? fdc2Tabs : 'กรุณากรอกน้ำหนักตัว (> 0 kg)',
     },
     child: {
-      hVal: `${cH} mg/day`, hRange: `(Range: ${hMinC} - ${hMaxC} mg)`, hSyrup: `${(cH / 10).toFixed(1)} mL/day`,
-      rVal: `${cR} mg/day`, rRange: `(Range: ${rMinC} - ${rMaxC} mg)`,
-      zVal: `${cZ} ${zFreqStr}`, zRange: `(Range: ${zMinC} - ${zMaxC} mg)`,
-      eVal: `${cE} ${eFreqStr}`, eRange: `(Range: ${eMinC} - ${eMaxC} mg)`,
-      rhz: rhzVal.includes('เม็ด') ? `${rhzVal} วันละครั้ง` : rhzVal,
-      rh: rhVal.includes('เม็ด') ? `${rhVal} วันละครั้ง` : rhVal,
+      hVal: hasWeight ? `${cH} mg/day` : '--', hRange: hasWeight ? `(Range: ${hMinC} - ${hMaxC} mg)` : '', hSyrup: hasWeight ? `${(cH / 10).toFixed(1)} mL/day` : '--',
+      rVal: hasWeight ? `${cR} mg/day` : '--', rRange: hasWeight ? `(Range: ${rMinC} - ${rMaxC} mg)` : '',
+      zVal: hasWeight ? `${cZ} ${zFreqStr}` : '--', zRange: hasWeight ? `(Range: ${zMinC} - ${zMaxC} mg)` : '',
+      eVal: hasWeight ? `${cE} ${eFreqStr}` : '--', eRange: hasWeight ? `(Range: ${eMinC} - ${eMaxC} mg)` : '',
+      rhz: hasWeight ? (rhzVal.includes('เม็ด') ? `${rhzVal} วันละครั้ง` : rhzVal) : 'กรุณากรอกน้ำหนักตัว (> 0 kg)',
+      rh: hasWeight ? (rhVal.includes('เม็ด') ? `${rhVal} วันละครั้ง` : rhVal) : 'กรุณากรอกน้ำหนักตัว (> 0 kg)',
     },
     hmono: {
-      rVal: `${activeR} mg/day`, rTabs: suggestTablets(activeR, [600, 450, 300, 150], false),
-      zVal: `${activeZ} ${zFreqStr}`, zTabs: suggestTablets(activeZ, [1000, 500, 400]),
-      eVal: `${activeE} ${eFreqStr}`, eTabs: suggestTablets(activeE, [500, 400]),
-      lfxVal: `${lfxDose} ${zFreqStr}`, lfxTabs: suggestTablets(lfxDose, [500, 250]),
-      hVal: `${hHighDose} mg/day`, hTabs: suggestTablets(hHighDose, [300, 100]),
+      rVal: hasWeight ? `${activeR} mg/day` : '--', rTabs: hasWeight ? suggestTablets(activeR, [600, 450, 300, 150], false) : '',
+      zVal: hasWeight ? `${activeZ} ${zFreqStr}` : '--', zTabs: hasWeight ? suggestTablets(activeZ, [1000, 500, 400]) : '',
+      eVal: hasWeight ? `${activeE} ${eFreqStr}` : '--', eTabs: hasWeight ? suggestTablets(activeE, [500, 400]) : '',
+      lfxVal: lfxDose === null ? '--' : `${lfxDose} ${zFreqStr}`, lfxTabs: lfxDose === null ? '' : suggestTablets(lfxDose, [500, 250]),
+      hVal: hHighDose === null ? '--' : `${hHighDose} mg/day`, hTabs: hHighDose === null ? '' : suggestTablets(hHighDose, [300, 100]),
     },
     hep: {
       summary: `${hepRegimen.code} — ${hepRegimen.duration}`,
