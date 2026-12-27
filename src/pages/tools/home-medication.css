@@ -13,8 +13,8 @@
 @media screen {
   .med-card {
     overflow-x: auto;
-    border-radius: 16px;
-    box-shadow: 0 0 0 1px var(--line-soft, var(--line)), 0 2px 6px -1px oklch(20% 0.03 260 / 0.06), 0 8px 20px -6px oklch(20% 0.03 260 / 0.06);
+    border-radius: var(--radius-card, 12px);
+    box-shadow: 0 0 0 1px var(--line-soft, var(--line));
   }
 }
 .med-table {

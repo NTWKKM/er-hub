@@ -125,12 +125,6 @@ function DomainIcon({ cat, isOrder }) {
   );
 }
 
-const CHEVRON_RIGHT = (
-  <svg className="row-arrow" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false">
-    <path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-  </svg>
-);
-
 export function Portal() {
   useStyles(portalCss);
   usePageFrame({ title: 'MNRH-ED Standing Order Hub, Maharat Nakhon Ratchasima Hospital', lang: 'en' });
@@ -348,17 +342,14 @@ export function Portal() {
                           <span className={'row-icon' + (isOrder ? ' is-order' : '')} aria-hidden="true">
                             <DomainIcon cat={item.cat} isOrder={isOrder} />
                           </span>
-                          <div className="row-badges">
-                            {isFeatured && <span className="row-tier">Standing Order</span>}
-                            <span className="row-code">{item.code}</span>
-                          </div>
+                          <span className="row-code">{item.code}</span>
                         </div>
                         <div className="row-main">
                           <Link className="row-link" to={hrefOf(item)} onClick={() => remember(item.key)}>{item.title}</Link>
                           <span className="row-cat">{item.cat}</span>
                         </div>
-                        <div className="row-side">
-                          {item.v2 ? (
+                        {item.v2 && (
+                          <div className="row-side">
                             <span className="ver" role="group" aria-label={`${item.verLabel} version`}>
                               {['v1', 'v2'].map((ver) => (
                                 <button
@@ -375,13 +366,8 @@ export function Portal() {
                                 >{ver.toUpperCase()}</button>
                               ))}
                             </span>
-                          ) : (
-                            <span className="row-open" aria-hidden="true">
-                              <span>Open</span>
-                              {CHEVRON_RIGHT}
-                            </span>
-                          )}
-                        </div>
+                          </div>
+                        )}
                       </div>
                     </li>
                   );

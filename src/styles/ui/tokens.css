@@ -35,12 +35,12 @@
   --light: oklch(99.4% 0.016 84); --glint: oklch(99.1% 0.005 252);
   --font-display: "Inter Tight", Sarabun, ui-sans-serif, sans-serif; --font-body: Sarabun, ui-sans-serif, sans-serif;
   --font-outlier: "JetBrains Mono", ui-monospace, monospace;
-  --radius-card: 16px; --radius-input: 10px; --radius-sm: 10px; --radius-xs: 6px; --radius-pill: 999px; --rule-hair: 1px;
+  --radius-card: 12px; --radius-input: 8px; --radius-sm: 8px; --radius-xs: 6px; --radius-pill: 999px; --rule-hair: 1px;
   --control-h: 42px; --control-h-touch: 44px; --bar-h: 58px; /* sticky top bar height + hairline */
-  /* Clinical Bento elevation: crisp hairline + layered depth for modular cards, stronger authority for sticky results & floating layers */
-  --shadow-card: 0 0 0 var(--rule-hair) var(--color-rule-soft), 0 2px 6px -1px oklch(20% 0.03 260 / 0.06), 0 8px 20px -6px oklch(20% 0.03 260 / 0.06);
-  --shadow-card-hover: 0 0 0 var(--rule-hair) var(--color-accent-edge), 0 8px 24px -6px oklch(27% 0.08 264 / 0.14), 0 2px 6px -1px oklch(20% 0.03 260 / 0.06);
-  --shadow-result: 0 0 0 1.5px var(--color-accent-edge), 0 10px 28px -8px oklch(27% 0.08 264 / 0.16);
+  /* Hallmark Swiss-clinical elevation: crisp hairline + whisper depth, zero SaaS hover-bounce */
+  --shadow-card: 0 0 0 var(--rule-hair) var(--color-rule-soft), 0 1px 2px oklch(20% 0.03 260 / 0.05);
+  --shadow-card-hover: 0 0 0 var(--rule-hair) var(--color-accent-edge), 0 2px 6px -2px oklch(27% 0.08 264 / 0.10);
+  --shadow-result: 0 0 0 1.5px var(--color-accent-edge), 0 2px 8px -2px oklch(27% 0.08 264 / 0.10);
   --shadow-bar: 0 1px 0 var(--bar-rule), 0 4px 16px -6px oklch(18% 0.06 264 / 0.25);
   --shadow-pop: 0 1px 3px oklch(25% 0.04 262 / 0.12), 0 14px 34px -12px oklch(25% 0.07 262 / 0.28);
   --shadow-lift: var(--shadow-pop);
