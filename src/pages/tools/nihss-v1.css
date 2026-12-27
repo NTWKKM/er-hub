@@ -1,7 +1,6 @@
 /* Hallmark · checked: 2026-12-06 · genre: modern-minimal · shape: app screen · redesign: full · copy: verbatim · system: DESIGN.md Clinical Density · v2.0.0
  * screen: the NIHSS grid on a white sheet, 16px score fields, English item names 13px; on phones the grid scrolls in its sheet with the item column pinned */
 /* Hallmark · pre-emit critique: P3 H4 E4 S4 R4 V3 · weakest: P, the NIHSS grid is the standard sheet; the change is reading size and a phone layout that scrolls instead of crushing columns */
-/* Hallmark · dismissed 47a · .title-bar is the printed sheet heading (hidden on screen under the top bar), not drawn window chrome */
 html, body { overflow-x: clip; }
     :root {
       --cream: #ebe7df;
@@ -32,22 +31,23 @@ html, body { overflow-x: clip; }
       border: 2px solid var(--line);
     }
 
-    .title-bar {
+    .nihss-sheet-head {
       border-bottom: 2px solid var(--line);
       padding: 14px 18px;
       text-align: center;
     }
 
     /* the top bar replaces the heading and home link on screen; they stay if components.js did not load */
-    @media screen { body:has(.top-nav) :is(.title-bar, .toolbar-left) { display: none; } }
+    @media screen { body:has(.top-nav) :is(.nihss-sheet-head, .toolbar-left) { display: none; } }
 
-    .title-bar h1 {
+    .nihss-sheet-head h1 {
       margin: 0;
       font-size: 22px;
       letter-spacing: .5px;
+      text-wrap: balance;
     }
 
-    .title-bar p {
+    .nihss-sheet-head p {
       margin: var(--space-2xs) 0 0;
       font-size: 14px;
     }
@@ -186,16 +186,16 @@ html, body { overflow-x: clip; }
         border: none;
       }
 
-      .title-bar {
+      .nihss-sheet-head {
         border-bottom: 1.5px solid var(--color-print-ink);
         padding: var(--space-2xs) 6px;
       }
 
-      .title-bar h1 {
+      .nihss-sheet-head h1 {
         font-size: 14pt;
       }
 
-      .title-bar p {
+      .nihss-sheet-head p {
         font-size: 9pt;
         margin-top: var(--space-3xs);
       }
@@ -277,9 +277,19 @@ html, body { overflow-x: clip; }
       font-size: 14px;
       padding: var(--space-xs) var(--space-md);
       border: 1px solid var(--line);
+      background: var(--color-surface);
+      color: var(--color-ink);
+      cursor: pointer;
+    }
+
+    .toolbar-right button:first-child {
       background: var(--header-bg);
       color: var(--color-on-fill);
-      cursor: pointer;
+    }
+
+    .toolbar button:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
     }
 
     .toolbar button:hover {
@@ -305,18 +315,19 @@ html, body { overflow-x: clip; }
       table { font-size: 15px; }
       th, td { border: 0; border-bottom: 1px solid var(--color-rule-soft); padding: var(--space-sm); }
       td + td, th + th { border-left: 1px solid var(--color-rule-soft); }
-      thead th { background: var(--color-paper-2); color: var(--color-ink-2); font-size: var(--text-sm); vertical-align: bottom; position: sticky; top: var(--bar-h, 58px); z-index: 5; }
+      tbody tr:hover td { background: var(--color-paper); }
+      thead th { background: var(--color-paper-2); color: var(--color-ink-2); font-size: var(--text-sm); vertical-align: bottom; position: sticky; top: var(--bar-h, 58px); z-index: 5; box-shadow: 0 1px 0 var(--color-rule-soft); }
       .cat-en { font-size: var(--text-xs); }
       .score-list div { margin: 2px 0; }
       input.cell {
         min-height: var(--control-h); padding: var(--space-2xs) var(--space-xs);
-        border: 1px solid var(--color-muted); border-radius: var(--radius-sm); background: var(--color-surface);
+        border: 1px solid var(--color-rule); border-radius: var(--radius-sm); background: var(--color-field, var(--color-surface));
         font-size: 16px; font-weight: 700; text-align: center; font-variant-numeric: tabular-nums;
         transition: border-color var(--dur-micro) var(--ease-out), background-color var(--dur-micro) var(--ease-out);
       }
       input.cell:hover { border-color: var(--color-ink-2); }
       input.cell:focus { outline: none; border-color: var(--color-accent); background: var(--color-surface); }
-      input.cell:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 1px; }
+      input.cell:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 1px; box-shadow: var(--shadow-focus-ring, none); }
       input.x-reason { width: 100%; font-size: var(--text-xs, 12px); margin-top: 2px; }
       tr.total td { background: var(--color-paper-2); font-size: var(--text-lg); font-variant-numeric: tabular-nums; }
       .footer-note { border-top: 0; color: var(--color-muted); font-size: var(--text-xs); }
@@ -324,14 +335,15 @@ html, body { overflow-x: clip; }
       .toolbar-right { gap: var(--space-xs); }
       .toolbar button {
         min-height: var(--control-h); padding: 0 var(--space-md); border-radius: var(--radius-input);
-        border: 1px solid var(--color-muted); background: var(--color-surface); color: var(--color-ink);
+        border: 1px solid var(--color-rule); background: var(--color-surface); color: var(--color-ink);
+        box-shadow: var(--shadow-btn-subtle, none);
         font-family: var(--font-body); font-weight: 700;
         transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out), transform var(--dur-micro) var(--ease-out);
       }
       .toolbar button:hover { background: var(--color-paper-2); color: var(--color-ink); border-color: var(--color-ink-2); }
       .toolbar button:active { transform: translateY(1px); }
       .toolbar button:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
-      .toolbar-right button:first-child { background: var(--color-accent); border-color: var(--color-accent); color: var(--color-accent-ink); }
+      .toolbar-right button:first-child { background: var(--color-accent); border-color: var(--color-accent); color: var(--color-accent-ink); box-shadow: var(--shadow-btn-primary, none); }
       .toolbar-right button:first-child:hover { background: var(--color-accent-deep); border-color: var(--color-accent-deep); color: var(--color-accent-ink); }
     }
     @media screen and (min-width: 40.01rem) { .sheet { overflow: clip; } }

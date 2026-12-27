@@ -116,20 +116,21 @@ body {
 }
 
 .form-container {
-    padding: 30px;
+    padding: var(--space-lg);
 }
 
 .header {
     text-align: center;
-    margin-bottom: 20px;
-    padding-bottom: 20px;
+    margin-bottom: var(--space-lg);
+    padding-bottom: var(--space-lg);
     border-bottom: 1px solid var(--border-neutral);
 }
 
 h1 {
-    margin: 10px 0 5px 0;
+    margin: var(--space-xs) 0 var(--space-2xs) 0;
     font-size: 1.5em;
     font-weight: 700;
+    text-wrap: balance;
 }
 
 /* Theme selectors for headers */
@@ -137,8 +138,8 @@ h1 {
 .theme-cardiac h1 { color: var(--cardiac-primary); }
 
 h3 {
-    padding-bottom: 5px;
-    margin-bottom: 15px;
+    padding-bottom: var(--space-2xs);
+    margin-bottom: var(--space-md);
     font-size: 1.2em;
     font-weight: 700;
 }
@@ -148,8 +149,8 @@ h3 {
 /* ===== Form Layout ===== */
 .input-layout {
     display: flex;
-    gap: 20px;
-    margin-bottom: 20px;
+    gap: var(--space-lg);
+    margin-bottom: var(--space-lg);
 }
 
 .input-column {
@@ -160,7 +161,7 @@ h3 {
 .inline-input-group {
     display: flex;
     align-items: center;
-    margin-bottom: 11px;
+    margin-bottom: var(--space-sm);
 }
 
 .inline-input-group label {
@@ -186,11 +187,11 @@ select {
     padding: var(--space-xs) var(--space-sm);
     border-radius: var(--radius-sm);
     border: var(--rule-hair) solid var(--color-muted);
-    background-color: var(--color-surface);
+    background-color: var(--color-field);
     box-sizing: border-box;
     font-size: 14px;
     font-family: var(--font-ui);
-    transition: border-color var(--dur-micro) var(--ease-out), box-shadow var(--dur-micro) var(--ease-out), background-color var(--dur-micro) var(--ease-out);
+    transition: border-color var(--dur-micro) var(--ease-out), background-color var(--dur-micro) var(--ease-out);
 }
 
 input[type="text"]:hover:not(:disabled),
@@ -206,7 +207,7 @@ select:hover:not(:disabled) {
 .theme-cardiac input[type="number"]:focus,
 .theme-cardiac select:focus {
     border-color: var(--color-accent);
-    box-shadow: 0 0 0 3px color-mix(in oklab, var(--color-accent) 20%, transparent);
+    box-shadow: var(--shadow-focus-ring);
     outline: none;
 }
 
@@ -275,7 +276,7 @@ input[type="checkbox"] {
 .theme-stroke .fib-card.selected,
 .theme-cardiac .fib-card.selected {
     border-color: var(--color-accent);
-    box-shadow: inset 0 0 0 var(--rule-hair) var(--color-accent), 0 2px 8px -4px oklch(27% 0.08 264 / 0.16);
+    box-shadow: var(--shadow-result);
     background: var(--color-accent-soft);
 }
 
@@ -334,7 +335,7 @@ input[type="checkbox"] {
 .theme-stroke .btn-calculate { background-color: var(--stroke-primary); }
 .theme-stroke .btn-calculate:hover { background-color: var(--stroke-hover); }
 
-.theme-cardiac .btn-calculate { background-color: var(--cardiac-primary); }
+.theme-cardiac .btn-calculate { background-color: var(--cardiac-primary); color: var(--color-accent-ink); }
 .theme-cardiac .btn-calculate:hover { background-color: var(--cardiac-hover); }
 
 .btn-clear { background-color: var(--neutral-primary); }

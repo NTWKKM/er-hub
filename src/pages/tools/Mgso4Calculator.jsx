@@ -15,6 +15,9 @@ const PAGE_CSS = `
 .so-grid { display: grid; gap: var(--space-md); }
 .uo-out { font-weight: 700; font-variant-numeric: tabular-nums; }
 .ladder > li::before { color: var(--color-error); }
+.rate-option { transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out); }
+.rate-option.is-active { background: var(--color-accent-soft); border-color: var(--color-accent-edge); }
+@media (prefers-reduced-motion: reduce) { .rate-option { transition: none; } }
 `;
 const CRIT_IDS = ['crit-bmi', 'crit-cr', 'crit-uo'];
 const L = so.loading;
@@ -165,7 +168,7 @@ export default function Mgso4Calculator() {
                     <tbody id="monitor-body">{so.monitoring.map((m) => <Row key={m.what} cells={[m.what, { text: m.every, num: true }, m.what === 'Urine output' ? `Notify แพทย์ (${m.notify})` : m.notify]} />)}</tbody>
                   </table>
                 </div>
-                <div className="callout is-warn" id="antidote-banner-body" style={{ marginTop: "var(--space-md)" }}><><p className="callout-title">สงสัยพิษ MgSO4 — หยุดยา / พิจารณา Antidote</p><p>DTR หาย, RR &lt; 14/min หรือ urine &lt; 25 mL/h (เกณฑ์หยุดยา/พิจารณา Antidote — แยกจากเกณฑ์ Notify แพทย์ &lt; 0.5 mL/kg/h): ให้ <strong>{cg.name} {cg.dose}</strong></p><p className="muted">{SERUM_MG_NOTE}</p></></div>
+                <div className="callout is-warn" id="antidote-banner-body" style={{ marginTop: "var(--space-md)" }}><><p className="callout-title">สงสัยพิษ MgSO4 — หยุดยา / พิจารณา Antidote</p><p>DTR หาย, RR &lt; 14/min หรือ urine &lt; 25 mL/h (แยกจากเกณฑ์ Notify &lt; 0.5 mL/kg/h): ให้ <strong>{cg.name} {cg.dose}</strong></p><p className="muted">{SERUM_MG_NOTE}</p></></div>
               </section>
             </div>
             {/* BP control */}

@@ -2,6 +2,15 @@
 
 > **Paths (ADR-50, v4.0.0):** the app is now React. Shared CSS moved from `shared/` and `tools/screen/` to `src/styles/`, pages are under `src/pages/`, and the top bar, action bar and validation are React components and hooks. Historical notes below may still name the old static files.
 
+### Hallmark Comfort System & Active 15 Redesign (2026-12-27)
+
+Low-glare OKLCH screen comfort pass across the Portal and 14 Active screens (30 modified files, `0` changes to `src/engines/*`, `src/route-table.js`, `src/pages/loaders.js`, `tests/*`, or Prototype JSX templates):
+
+- **Low-Glare OKLCH Comfort Surface Ladder (`src/styles/ui/tokens.css`, `src/styles/screen/tokens.css`, `src/styles/er-note.css`):** softened `@media screen` grounds and surfaces to eliminate pure white (`#fff` / `oklch(100% 0 0)`) screen glare while keeping crisp separation: `--color-paper` `oklch(96.4% 0.007 252)`, `--color-paper-2` `oklch(94.4% 0.010 252)` (borderless tinted wells), `--color-paper-3` `oklch(91.2% 0.016 252)`, `--color-surface` / `--glint` `oklch(99.1% 0.005 252)`, `--color-field` `oklch(99.5% 0.005 252)`, plus tokenized elevation/focus (`--shadow-btn-subtle`, `--shadow-action-bar`, `--shadow-btn-primary`, `--shadow-btn-primary-hover`, `--shadow-focus-ring`). Inner boxes (labs, formula wells, risk breakdowns, reference panels) use borderless `--color-paper-2` wells and soft hairlines instead of nested bordered cards.
+- **Single-Primary Button Hierarchy:** one filled primary button per screen (`Print` / `Copy Note` / primary action), with secondary controls demoted to quiet outline or `--color-accent-soft` / `--color-accent-edge` tinted selection pills (`:active` and `:disabled` states, `prefers-reduced-motion: reduce`, `white-space: nowrap` on toolbar buttons).
+- **Minimal Helper Copy & Spacing Discipline:** trimmed redundant helper filler while preserving every clinical formula, ISMP Tall-Man name, safety alert, DOM ID, and test-pinned string; aligned off-scale `REFLEX 24b` spacing values onto the 4px `--space-*` scale; renamed `.dot-w*` → `.fill-w*` (rt-PA) and `.title-bar` → `.nihss-sheet-head` (NIHSS); cleared `FAIL 15/24a/27/30a/47a/48/63/67`.
+- **A4 Print Preservation:** all `@media print` blocks, `:root` print palettes (`--color-print-paper` / `--color-print-ink`), font-size fallbacks, and A4 page fits remain 100% intact (Home Medication = 1 page, NIHSS = 1 page, NSTEMI = 1 page, rt-PA empty-load guard = 1 page suppressing `#print-area` via `.is-order-incomplete`).
+
 ### UI/UX Pro Max Simplicity Pass (2026-12-26, `fix/active-deep-audit`, Active Scope)
 
 Progressive disclosure, 1-tap shortcuts, calm empty states, and accessibility polish across the Portal and 14 Active screens (Prototype untouched, 100% `@media print` preserved):

@@ -4,6 +4,30 @@
   "depth": "full",
   "scope": "app",
   "shape": "app screen",
+  "theme": "locked (DESIGN.md Dose navy, Hallmark Comfort System 2026-12-27)",
+  "signature": "low-glare OKLCH comfort surface ladder with borderless paper-2 wells, single filled primary action per screen, and 100% preserved A4 print",
+  "sections": [
+   "portal",
+   "rt-PA V1/V2",
+   "NSTEMI V1/V2",
+   "Drip",
+   "NIHSS V1/V2",
+   "TB",
+   "Electrolyte",
+   "Burn",
+   "MgSO4",
+   "Home Medication",
+   "Score Hub"
+  ],
+  "waived": [],
+  "prompt": "Hallmark comfort system and Active 15 screen redesign: low-glare OKLCH neutrals, single-primary button hierarchy, reduced box-in-box clutter, 4px spacing alignment, preserve A4 print and clinical safety",
+  "date": "2026-12-27"
+ },
+ {
+  "mode": "redesign",
+  "depth": "full",
+  "scope": "app",
+  "shape": "app screen",
   "theme": "locked (DESIGN.md Dose navy, Flat System, Clinical Density 2026-12-06)",
   "signature": "each screen's result figure in a result panel; screen text 16/14px with print sizes as var() fallbacks",
   "sections": [

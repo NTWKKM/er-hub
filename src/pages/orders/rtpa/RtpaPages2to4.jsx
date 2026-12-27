@@ -14,7 +14,7 @@ export function RtpaPages2to4({ o, isTnk = false }) {
                 <div className="checklist-frame">
                   <div className="checklist-frame-top">
                     Resident / Attending staff{' '}
-                    <span className="dotted-line dot-w400"></span>
+                    <span className="dotted-line fill-w400"></span>
                   </div>
                   {/* Inclusion Criteria (AHA/ASA 2026 section 4.3, 4.6.1) */}
                   <p className="p1-heading-sm">
@@ -402,17 +402,17 @@ export function RtpaPages2to4({ o, isTnk = false }) {
                   {' '}ให้ยา rt-PA{' '}
                   <span className="chk-sq" aria-hidden="true"></span>
                   {' '}ไม่ให้ยา rt-PA เนื่องจาก:{' '}
-                  <span className="dotted-line dot-w250"></span>
+                  <span className="dotted-line fill-w250"></span>
                 </p>
                 <p className="p1-sign-line">
                   แพทย์ผู้ประเมิน{' '}
-                  <span className="dotted-line dot-w150"></span>
+                  <span className="dotted-line fill-w150"></span>
                   {' '}Staff NM{' '}
-                  <span className="dotted-line dot-w100"></span>
+                  <span className="dotted-line fill-w100"></span>
                   {' '}วันที่{' '}
-                  <span className="sync-order-date dotted-line dot-w80">{o.syncDate}</span>
+                  <span className="sync-order-date dotted-line fill-w80">{o.syncDate}</span>
                   {' '}เวลา{' '}
-                  <span className="sync-order-time dotted-line dot-w80">{o.syncTime}</span>
+                  <span className="sync-order-time dotted-line fill-w80">{o.syncTime}</span>
                 </p>
                 <div className="page-footer-row page-footer-mt3">
                   <p className="page-update-note">Update วันที่ 30 พ.ย. 69 (AHA/ASA 2026)</p>
@@ -445,9 +445,9 @@ export function RtpaPages2to4({ o, isTnk = false }) {
                 </p>
                 <p className="p2-field-line">
                   โดยหนังสือฉบับนี้ ข้าพเจ้า นาย/นาง/นางสาว{' '}
-                  <span className="dotted-line dot-w350"></span>
+                  <span className="dotted-line fill-w350"></span>
                   {' '}อายุ{' '}
-                  <span className="dotted-line dot-w40"></span>
+                  <span className="dotted-line fill-w40"></span>
                   {' '}ปี
                 </p>
                 <p className="p2-field-line">
@@ -459,17 +459,17 @@ export function RtpaPages2to4({ o, isTnk = false }) {
                   {' '}บัตรประกันสังคม{' '}
                   <span className="chk-sq" aria-hidden="true"></span>
                   {' '}บัตรทอง เลขที่{' '}
-                  <span className="dotted-line dot-w150"></span>
+                  <span className="dotted-line fill-w150"></span>
                 </p>
                 <p className="p2-field-line">
                   สังกัด{' '}
-                  <span className="dotted-line dot-w150"></span>
+                  <span className="dotted-line fill-w150"></span>
                   {' '}ในฐานะเป็น{' '}
                   <span className="chk-sq" aria-hidden="true"></span>
                   {' '}ผู้ป่วย{' '}
                   <span className="chk-sq" aria-hidden="true"></span>
                   {' '}ผู้มีอำนาจกระทำการแทนในฐานะ{' '}
-                  <span className="dotted-line dot-w150"></span>
+                  <span className="dotted-line fill-w150"></span>
                   {' '}ของผู้ป่วย
                 </p>
                 <div className="consent-text">
@@ -525,47 +525,47 @@ export function RtpaPages2to4({ o, isTnk = false }) {
                     <tr>
                       <td>
                         (
-                        <span className="dotted-line dot-w180"></span>
+                        <span className="dotted-line fill-w180"></span>
                         )
                       </td>
                       <td>
                         (
-                        <span className="dotted-line dot-w180"></span>
+                        <span className="dotted-line fill-w180"></span>
                         )
                       </td>
                     </tr>
                     <tr>
                       <td>
                         เกี่ยวข้องเป็น{' '}
-                        <span className="dotted-line dot-w100"></span>
+                        <span className="dotted-line fill-w100"></span>
                         {' '}กับผู้ป่วย
                       </td>
                       <td>
                         เกี่ยวข้องเป็น{' '}
-                        <span className="dotted-line dot-w100"></span>
+                        <span className="dotted-line fill-w100"></span>
                         {' '}กับผู้ป่วย
                       </td>
                     </tr>
                     <tr>
                       <td>
                         วันที่{' '}
-                        <span className="dotted-line dot-w40"></span>
+                        <span className="dotted-line fill-w40"></span>
                         /
-                        <span className="dotted-line dot-w40"></span>
+                        <span className="dotted-line fill-w40"></span>
                         /
-                        <span className="dotted-line dot-w40"></span>
+                        <span className="dotted-line fill-w40"></span>
                         {' '}เวลา{' '}
-                        <span className="dotted-line dot-w60"></span>
+                        <span className="dotted-line fill-w60"></span>
                       </td>
                       <td>
                         วันที่{' '}
-                        <span className="dotted-line dot-w40"></span>
+                        <span className="dotted-line fill-w40"></span>
                         /
-                        <span className="dotted-line dot-w40"></span>
+                        <span className="dotted-line fill-w40"></span>
                         /
-                        <span className="dotted-line dot-w40"></span>
+                        <span className="dotted-line fill-w40"></span>
                         {' '}เวลา{' '}
-                        <span className="dotted-line dot-w60"></span>
+                        <span className="dotted-line fill-w60"></span>
                       </td>
                     </tr>
                   </tbody>
@@ -587,45 +587,45 @@ export function RtpaPages2to4({ o, isTnk = false }) {
                     <tr>
                       <td>
                         (
-                        <span className="dotted-line dot-w180"></span>
+                        <span className="dotted-line fill-w180"></span>
                         )
                       </td>
                       <td>
                         (
-                        <span className="dotted-line dot-w180"></span>
+                        <span className="dotted-line fill-w180"></span>
                         )
                       </td>
                     </tr>
                     <tr>
                       <td>
                         ตำแหน่ง{' '}
-                        <span className="dotted-line dot-w180"></span>
+                        <span className="dotted-line fill-w180"></span>
                       </td>
                       <td>
                         ตำแหน่ง{' '}
-                        <span className="dotted-line dot-w180"></span>
+                        <span className="dotted-line fill-w180"></span>
                       </td>
                     </tr>
                     <tr>
                       <td>
                         วันที่{' '}
-                        <span className="dotted-line dot-w40"></span>
+                        <span className="dotted-line fill-w40"></span>
                         /
-                        <span className="dotted-line dot-w40"></span>
+                        <span className="dotted-line fill-w40"></span>
                         /
-                        <span className="dotted-line dot-w40"></span>
+                        <span className="dotted-line fill-w40"></span>
                         {' '}เวลา{' '}
-                        <span className="dotted-line dot-w60"></span>
+                        <span className="dotted-line fill-w60"></span>
                       </td>
                       <td>
                         วันที่{' '}
-                        <span className="dotted-line dot-w40"></span>
+                        <span className="dotted-line fill-w40"></span>
                         /
-                        <span className="dotted-line dot-w40"></span>
+                        <span className="dotted-line fill-w40"></span>
                         /
-                        <span className="dotted-line dot-w40"></span>
+                        <span className="dotted-line fill-w40"></span>
                         {' '}เวลา{' '}
-                        <span className="dotted-line dot-w60"></span>
+                        <span className="dotted-line fill-w60"></span>
                       </td>
                     </tr>
                   </tbody>
@@ -670,7 +670,7 @@ export function RtpaPages2to4({ o, isTnk = false }) {
                 </div>
                 <p className="p3-date-line">
                   วันที่{' '}
-                  <span className="sync-order-date dotted-line dot-w200">{o.syncDate}</span>
+                  <span className="sync-order-date dotted-line fill-w200">{o.syncDate}</span>
                 </p>
                 <table className="p3-table">
                   <colgroup>
@@ -683,9 +683,9 @@ export function RtpaPages2to4({ o, isTnk = false }) {
                     <tr>
                       <td colSpan="2">
                         Resident MED/ER{' '}
-                        <span className="dotted-line dot-w145"></span>
+                        <span className="dotted-line fill-w145"></span>
                         {' '}Staff NM{' '}
-                        <span className="dotted-line dot-w145"></span>
+                        <span className="dotted-line fill-w145"></span>
                       </td>
                       <td className="time-col">
                         <strong>Time</strong>
@@ -699,7 +699,7 @@ export function RtpaPages2to4({ o, isTnk = false }) {
                         Symptoms at onset อ่อนแรง ชา ปากเบี้ยว พูดไม่ชัด เดินเซ
                         <br />
                         ตามัว อื่นๆ{' '}
-                        <span className="dotted-line dot-w220"></span>
+                        <span className="dotted-line fill-w220"></span>
                       </td>
                       <td className="sub-col">Onset</td>
                       <td></td>
@@ -708,9 +708,9 @@ export function RtpaPages2to4({ o, isTnk = false }) {
                     <tr>
                       <td colSpan="2">
                         แรกรับ NIHSS{' '}
-                        <span className="dotted-line dot-w100"></span>
+                        <span className="dotted-line fill-w100"></span>
                         {' '}BP{' '}
-                        <span className="dotted-line dot-w100"></span>
+                        <span className="dotted-line fill-w100"></span>
                       </td>
                       <td></td>
                       <td></td>
@@ -753,11 +753,11 @@ export function RtpaPages2to4({ o, isTnk = false }) {
                         <br />
                         <span className="chk-sq" aria-hidden="true"></span>
                         {' '}อื่นๆ (ระบุ){' '}
-                        <span className="dotted-line dot-w260"></span>
+                        <span className="dotted-line fill-w260"></span>
                         <br />
                         <span className="chk-sq" aria-hidden="true"></span>
                         {' '}Staff NM/ER ให้ rt-PA{' '}
-                        <span className="dotted-line dot-w240"></span>
+                        <span className="dotted-line fill-w240"></span>
                       </td>
                       <td></td>
                       <td></td>
@@ -765,7 +765,7 @@ export function RtpaPages2to4({ o, isTnk = false }) {
                     <tr>
                       <td colSpan="2">
                         CT scan result{' '}
-                        <span className="dotted-line dot-w300"></span>
+                        <span className="dotted-line fill-w300"></span>
                         <br />
                         <span className="chk-sq" aria-hidden="true"></span>
                         {' '}No evidence of ICH{' '}
@@ -826,11 +826,11 @@ export function RtpaPages2to4({ o, isTnk = false }) {
                         {' '}Consent form is signed
                         <br />
                         ก่อนให้ยา NIHSS{' '}
-                        <span className="dotted-line dot-w45"></span>
+                        <span className="dotted-line fill-w45"></span>
                         {' '}BP{' '}
-                        <span className="dotted-line dot-w65"></span>
+                        <span className="dotted-line fill-w65"></span>
                         {' '}DOOR TO NEEDLE TIME{' '}
-                        <span className="dotted-line dot-w45"></span>
+                        <span className="dotted-line fill-w45"></span>
                         {' '}นาที
                       </td>
                       <td className="time-col p3-dtn-cell">DTN time</td>
@@ -883,7 +883,7 @@ export function RtpaPages2to4({ o, isTnk = false }) {
                 <p className="p3-not-given-row">
                   <span className="chk-circle" aria-hidden="true"></span>
                   {' '}Others{' '}
-                  <span className="dotted-line dot-w400"></span>
+                  <span className="dotted-line fill-w400"></span>
                 </p>
                 <div className="page-footer-row page-footer-mt8">
                   <p className="page-update-note">Update วันที่ 7 กุมภาพันธ์ 2563</p>

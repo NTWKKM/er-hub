@@ -152,7 +152,7 @@ export default function DripCalculator() {
       sheets={[...BASE_SHEETS, pageCss]}
     >
           <div className="container">
-            <div className="form-container">
+            <div className="form-container drip-workspace">
               <form id="calc-form" onSubmit={(e) => e.preventDefault()}>
                 <div className="input-layout">
                   {/* Column 1: Drug & Formula */}
@@ -163,7 +163,7 @@ export default function DripCalculator() {
                     </div>
                     <div className="inline-input-group" style={{ display: "flex", flexDirection: "column", alignItems: "flex-start", gap: "6px" }}>
                       <label style={{ width: "auto", textAlign: "left", paddingRight: "0" }}>Medication Formula:</label>
-                      <div id="prep-radio-container" style={{ display: "flex", flexDirection: "column", gap: "4px", width: "100%" }}>
+                      <div id="prep-radio-container" className="drip-formula-well" style={{ display: "flex", flexDirection: "column", gap: "4px" }}>
                         {!drug ? (
                           <span style={{ color: 'var(--color-muted)', fontSize: '14px', padding: '4px 0', display: 'inline-block' }}>-- Please select a drug first --</span>
                         ) : drug.preparations.length === 1 ? (
@@ -288,9 +288,9 @@ export default function DripCalculator() {
                       <button type="button" id="factor-btn-15" data-factor="15" className={'drop-factor-btn' + (dropFactor === 15 ? ' active' : '')} onClick={() => setDropFactor(15)}>Blood (15 gtt/mL)</button>
                     </div>
                   </div>
-                  <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: "14px", background: "var(--color-paper)", padding: "10px 14px", borderRadius: "6px", border: "1px solid var(--color-rule-soft)" }}>
+                  <div className="drop-rate-well">
                     <div style={{ display: "flex", alignItems: "baseline", gap: "8px" }}>
-                      <span id="res-drop-rate" style={{ fontSize: "2em", fontWeight: "800", fontFamily: "var(--font-mono, monospace)", color: "var(--color-accent)" }}>{r ? r.dropRateText : '--'}</span>
+                      <span id="res-drop-rate" style={{ fontSize: "2em", fontWeight: "800", fontFamily: "var(--font-outlier)", color: "var(--color-accent)" }}>{r ? r.dropRateText : '--'}</span>
                       {' '}
                       <span style={{ fontSize: "var(--dr-fs-14, 14px)", fontWeight: "700", color: "var(--color-accent)" }}>gtt/min (หยด/นาที)</span>
                     </div>
@@ -334,7 +334,7 @@ export default function DripCalculator() {
                   </details>
                 </div>
                 {/* Double-Check Summary Card */}
-                <div id="verify-card" className="no-print" style={{ background: "var(--color-paper-2)", border: "2px solid var(--color-accent-mid)", borderRadius: "8px", padding: "15px", marginTop: "15px" }}>
+                <div id="verify-card" className="drip-verify-card no-print">
                   <h4 style={{ marginTop: "0", color: "var(--color-accent)" }}>Double-Check Summary (ตรวจสอบก่อนตั้งเครื่อง)</h4>
                   <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "10px", fontSize: "var(--dr-fs-14, 14px)" }}>
                     <div>

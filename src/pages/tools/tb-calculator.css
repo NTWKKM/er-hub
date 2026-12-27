@@ -1,5 +1,5 @@
-/* Hallmark · checked: 2026-12-06 · genre: modern-minimal · shape: app screen · redesign: full · copy: verbatim · system: DESIGN.md Clinical Density · v2.0.0
- * screen: patient and clinical status side by side, then the regimen cards and the per-drug dose table; weight presets 32px (44px on touch), table heads 14px, drug notes and tags 13px and up */
+/* Hallmark · checked: 2026-12-27 · genre: modern-minimal · shape: app screen · redesign: full · copy: verbatim · system: DESIGN.md Clinical Density · v2.0.0
+ * screen: patient and clinical status side by side, then calm surface-ladder regimen cards and per-drug dose table; #btn-copy-note is the single primary filled button while presets/steppers stay quiet tactile pills */
 
 :root {
             --brand-navy: var(--color-accent);
@@ -37,9 +37,8 @@
             color: var(--color-ink-2);
             font-size: 12px;
             font-weight: 600;
-            padding: var(--space-2xs) 10px;
+            padding: var(--space-2xs) var(--space-sm);
             border-radius: var(--radius-sm);
-            letter-spacing: 0.03em;
         }
 
         .meta-badge.primary {
@@ -48,7 +47,7 @@
         }
 
         .form-container {
-            padding: var(--space-lg) 30px 10px 30px;
+            padding: var(--space-lg) var(--space-lg) var(--space-sm) var(--space-lg);
         }
 
         /* Card Section Layout - Minimal Column Style */
@@ -80,7 +79,7 @@
         }
 
         .input-group-row {
-            margin-bottom: 14px;
+            margin-bottom: var(--space-md);
         }
 
         .input-group-row:last-child {
@@ -92,15 +91,15 @@
             font-size: 13.5px;
             font-weight: 600;
             color: var(--color-ink-2);
-            margin-bottom: 6px;
+            margin-bottom: var(--space-xs);
         }
 
-        /* Ergonomic Weight Control */
+        /* Ergonomic Weight Control: calm borderless surface-ladder well */
         .weight-control-box {
-            background: var(--color-paper);
-            border: 1px solid var(--color-rule-soft);
+            background: var(--color-paper-2);
+            border: none;
             border-radius: var(--radius-input);
-            padding: var(--space-sm) 14px;
+            padding: var(--space-sm) var(--space-md);
         }
 
         .weight-input-row {
@@ -117,13 +116,13 @@
             text-align: center;
             border: 2px solid var(--color-rule) !important;
             border-radius: var(--radius-sm) !important;
-            padding: 6px var(--space-xs) !important;
+            padding: var(--space-2xs) var(--space-xs) !important;
             background: var(--color-surface) !important;
         }
 
         .weight-num-input:focus {
             border-color: var(--brand-navy) !important;
-            box-shadow: 0 0 0 3px color-mix(in oklch, var(--color-accent) 15%, transparent) !important;
+            box-shadow: var(--shadow-focus-ring) !important;
         }
 
         .unit-label {
@@ -133,21 +132,21 @@
         }
 
         .stepper-btn {
-            background: var(--color-surface);
-            border: 1px solid var(--color-rule);
+            background: transparent;
+            border: 1px solid var(--color-rule-soft);
             color: var(--color-ink-2);
             font-weight: 700;
             font-size: 14px;
-            padding: 6px var(--space-sm);
+            padding: var(--space-xs) var(--space-sm);
             border-radius: var(--radius-sm);
             cursor: pointer;
-            transition: color 0.15s ease, background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease, opacity 0.15s ease;
+            transition: color 0.15s ease, background-color 0.15s ease, border-color 0.15s ease, transform 0.15s ease, opacity 0.15s ease;
             user-select: none;
         }
 
         .stepper-btn:hover {
             background: var(--color-paper);
-            border-color: var(--color-rule);
+            border-color: var(--color-accent-edge);
         }
 
         .stepper-btn:active {
@@ -156,7 +155,7 @@
 
         .weight-slider {
             width: 100%;
-            margin-top: 10px;
+            margin-top: var(--space-sm);
             cursor: pointer;
             accent-color: var(--brand-navy);
         }
@@ -164,34 +163,36 @@
         .preset-pills-row {
             display: flex;
             align-items: center;
-            gap: 6px;
+            gap: var(--space-xs);
             flex-wrap: wrap;
-            margin-top: 10px;
+            margin-top: var(--space-sm);
         }
 
         .preset-pill {
             background: var(--color-surface);
-            border: 1px solid var(--color-rule);
+            border: 1px solid var(--color-rule-soft);
+            box-shadow: var(--shadow-btn-subtle);
             color: var(--color-ink-2);
             font-size: 12px;
             font-weight: 600;
-            padding: 3px var(--space-xs);
-            border-radius: var(--radius-xs);
+            padding: var(--space-2xs) var(--space-xs);
+            border-radius: var(--radius-pill);
             cursor: pointer;
             transition: color 0.15s ease, background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease, opacity 0.15s ease;
         }
 
         .preset-pill:hover {
-            border-color: var(--brand-navy);
+            border-color: var(--color-accent-edge);
             color: var(--brand-navy);
-            background: var(--clin-ok-bg);
+            background: var(--color-paper);
         }
 
         .preset-pill.active {
             background: var(--color-accent-soft, var(--color-paper-2));
-            border-color: var(--brand-navy);
-            color: var(--brand-navy);
+            border-color: var(--color-accent-edge);
+            color: var(--color-accent-deep);
             font-weight: 700;
+            box-shadow: none;
         }
 
         .preset-pill.tb-reset-btn {
@@ -201,11 +202,11 @@
         }
 
         .tb-breakdown-details {
-            margin-top: 18px;
+            margin-top: var(--space-md);
             border: 1px solid var(--color-rule-soft);
             border-radius: var(--radius-input);
             background: var(--color-surface);
-            padding: 10px 14px;
+            padding: var(--space-sm) var(--space-md);
         }
 
         .tb-breakdown-summary {
@@ -226,7 +227,7 @@
 
         .form-select {
             width: 100%;
-            padding: 9px var(--space-sm);
+            padding: var(--space-xs) var(--space-sm);
             border-radius: var(--radius-sm);
             border: 1px solid var(--color-rule);
             font-size: 14px;
@@ -237,21 +238,21 @@
 
         .form-select:focus {
             border-color: var(--brand-navy);
-            box-shadow: 0 0 0 3px color-mix(in oklch, var(--color-accent) 15%, transparent);
+            box-shadow: var(--shadow-focus-ring);
             outline: none;
         }
 
         /* Results Area Layout - Borderless Minimal */
         .results-wrapper {
-            padding: 10px 30px 32px 30px;
+            padding: var(--space-sm) var(--space-lg) var(--space-xl) var(--space-lg);
         }
 
         .clinical-warning-card {
             background: var(--alert-amber-bg);
             border: 1px solid var(--alert-amber-border);
-            padding: 14px 18px;
+            padding: var(--space-sm) var(--space-md);
             border-radius: var(--radius-sm);
-            margin-bottom: 20px;
+            margin-bottom: var(--space-md);
             font-size: 14px;
             color: var(--alert-amber-text);
             line-height: 1.5;
@@ -283,9 +284,9 @@
             display: flex;
             align-items: center;
             justify-content: space-between;
-            padding-bottom: 10px;
+            padding-bottom: var(--space-sm);
             border-bottom: 2px solid var(--color-paper);
-            margin-bottom: 18px;
+            margin-bottom: var(--space-md);
             flex-wrap: wrap;
             gap: var(--space-xs);
         }
@@ -298,7 +299,7 @@
             margin: 0;
         }
 
-        /* FDC Highlight Box */
+        /* FDC Highlight Box: calm surface-ladder steps (no card-in-card borders) */
         .fdc-card-grid {
             display: grid;
             grid-template-columns: 1fr 1fr;
@@ -307,16 +308,16 @@
         }
 
         .fdc-card {
-            background: var(--color-surface);
-            border: 1px solid var(--color-rule);
+            background: var(--color-paper-2);
+            border: none;
             border-radius: var(--radius-input);
             padding: var(--space-md);
             position: relative;
         }
 
         .fdc-card.primary-choice {
-            background: var(--color-paper-2);
-            border-color: var(--color-accent-edge);
+            background: var(--color-accent-soft);
+            border: 1px solid var(--color-accent-edge);
         }
 
         .fdc-phase-tag {
@@ -331,6 +332,7 @@
             font-weight: 700;
             color: var(--brand-navy);
             margin-bottom: var(--space-xs);
+            letter-spacing: 0;
         }
 
         .fdc-subtitle {
@@ -343,13 +345,13 @@
             font-size: 1.2rem;
             font-weight: 700;
             color: var(--color-accent-mid);
-            margin-top: 6px;
+            margin-top: var(--space-xs);
         }
 
         /* Clinical Data Table */
         .clinical-table-wrapper {
             overflow-x: auto;
-            margin-top: 10px;
+            margin-top: var(--space-sm);
         }
 
         .clinical-table {
@@ -360,17 +362,16 @@
         }
 
         .clinical-table th {
-            background: var(--color-paper);
+            background: var(--color-paper-2);
             color: var(--color-muted);
             font-weight: 700;
-            padding: 10px 14px;
+            padding: var(--space-sm) var(--space-md);
             border-bottom: 2px solid var(--color-rule-soft);
             font-size: 13px;
-            letter-spacing: 0.03em;
         }
 
         .clinical-table td {
-            padding: var(--space-sm) 14px;
+            padding: var(--space-sm) var(--space-md);
             border-bottom: 1px solid var(--color-rule-soft);
             vertical-align: top;
         }
@@ -404,7 +405,7 @@
             font-size: 12px;
             color: var(--color-muted);
             font-weight: 400;
-            margin-left: 6px;
+            margin-left: var(--space-xs);
         }
 
         .dose-warn-badge {
@@ -415,7 +416,7 @@
             font-weight: 600;
             padding: var(--space-3xs) var(--space-xs);
             border-radius: var(--radius-xs);
-            margin-left: 6px;
+            margin-left: var(--space-xs);
             border: 1px solid var(--clin-warn-tint);
             vertical-align: middle;
         }
@@ -453,10 +454,10 @@
         }
 
         .note-preview {
-            background: var(--color-paper);
-            border: 1px solid var(--color-rule-soft);
+            background: var(--color-paper-2);
+            border: none;
             border-radius: var(--radius-input);
-            padding: 14px var(--space-md);
+            padding: var(--space-md);
             font-family: var(--font-outlier);
             font-size: 13px;
             line-height: 1.5;
@@ -470,14 +471,15 @@
             background: var(--brand-navy);
             color: var(--color-on-fill);
             border: none;
-            padding: 9px 18px;
+            box-shadow: var(--shadow-btn-primary);
+            padding: var(--space-xs) var(--space-md);
             border-radius: var(--radius-sm);
             cursor: pointer;
             font-weight: 700;
             font-size: 13.5px;
             display: inline-flex;
             align-items: center;
-            gap: 6px;
+            gap: var(--space-xs);
             transition: background 0.15s ease;
         }
 
@@ -514,7 +516,7 @@
                 padding: var(--space-md) 20px;
             }
         }
-/* Hallmark · pre-emit critique: P3 H4 E4 S4 R4 V3 · weakest: P, the dosing table is the right object already; it now reads at arm's length */
+/* Hallmark · pre-emit critique: P4 H4 E4 S4 R4 V4 · weakest: P, calm surface-ladder steps keep #btn-copy-note as the single primary button */
 
 /* ══ Clinical Density (2026-12-06), screen only; print uses the rules above unchanged. ══ */
 @media screen {

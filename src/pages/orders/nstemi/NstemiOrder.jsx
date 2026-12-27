@@ -24,7 +24,7 @@ const OVR_STYLE_V1 = { fontSize: 'var(--ns-fs-10, 10px)', color: 'var(--clin-urg
 const CI_STYLE_V2 = { fontSize: 'var(--ns-fs-10, 10px)', color: 'var(--clin-danger)', fontWeight: 'bold' };
 const OVR_STYLE_V2 = { fontSize: 'var(--ns-fs-10, 10px)', color: 'var(--clin-urgent)' };
 const BLANK2 = { long: '....................' };
-const tick = (on) => (on ? '☑' : '☐');
+const tick = (on) => (on ? '\u2611' : '\u2610');
 const OVERRIDE_TEXT = { fonda: `ใช้นอกGuideline ไม่ควรให้เมื่อ eGFR < ${FONDA_MIN_EGFR}`, enox: `ใช้นอกGuideline ไม่ควรให้เมื่อ eGFR < ${ENOX_MIN_EGFR}` };
 
 const VARIANT_CONFIG = {
@@ -724,7 +724,7 @@ export function NstemiOrder({ variant, pageCss }) {
               <div className="grid-header">Order for Continuation</div>
               {/* Col 1: Progress Note */}
               <div className="grid-cell">
-                <strong>NSTEMI</strong>
+                <strong className="p-dx-head">NSTEMI</strong>
                 <br />
                 <span style={{ whiteSpace: 'nowrap' }}>
                   HN:{' '}
@@ -908,7 +908,7 @@ export function NstemiOrder({ variant, pageCss }) {
                     {' '}Validated in-hospital mortality score predicting ischemia and urgency of coronary angiography (Low ≤108, Intermediate 109-140, High &gt;140).
                   </li>
                   <li>
-                    <strong>CKD-EPI 2021:</strong>
+                    <strong>CKD-EPI 2021 formula:</strong>
                     {' '}Race-free serum creatinine formula (Inker LA et al. N Engl J Med. 2021;385:1737-1749).
                   </li>
                 </ul>

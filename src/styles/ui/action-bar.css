@@ -17,7 +17,7 @@
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
   border-top: var(--rule-hair) solid var(--color-rule-soft);
-  box-shadow: 0 -8px 28px -12px oklch(20% 0.04 262 / 0.16);
+  box-shadow: var(--shadow-action-bar);
   padding-bottom: env(safe-area-inset-bottom, 0px);
   font-family: var(--font-body); color: var(--color-ink);
 }
@@ -40,14 +40,14 @@
 .oab-clear { border: var(--rule-hair) solid transparent; background: transparent; color: var(--clin-danger-deep); text-decoration: none; }
 .oab-clear:hover { color: var(--clin-danger-dark); background: var(--clin-danger-bg); border-color: var(--clin-danger-edge); }
 
-.oab-secondary { border: var(--rule-hair) solid var(--color-rule); background: var(--color-surface); color: var(--color-ink); box-shadow: 0 1px 2px oklch(20% 0.03 260 / 0.04); }
+.oab-secondary { border: var(--rule-hair) solid var(--color-rule); background: var(--color-surface); color: var(--color-ink); box-shadow: var(--shadow-btn-subtle); }
 .oab-secondary:hover { background: var(--color-paper-2); border-color: var(--color-ink-2); }
 
 .oab-primary {
   min-width: 168px; border: 0; background: var(--color-accent); color: var(--color-accent-ink); font-size: var(--text-md);
-  box-shadow: 0 1px 2px oklch(20% 0.06 262 / 0.2), 0 4px 12px -4px oklch(36% 0.1 262 / 0.35);
+  box-shadow: var(--shadow-btn-primary);
 }
-.oab-primary:hover { background: var(--color-accent-deep); box-shadow: 0 2px 6px oklch(20% 0.06 262 / 0.25), 0 8px 18px -6px oklch(28% 0.09 264 / 0.4); }
+.oab-primary:hover { background: var(--color-accent-deep); box-shadow: var(--shadow-btn-primary-hover); }
 .oab-primary:disabled, .oab-primary[aria-disabled="true"] { cursor: not-allowed; background: var(--color-paper-3); color: var(--color-muted); box-shadow: none; transform: none; }
 .is-ready .oab-primary { background: var(--clin-urgent); outline: 2px solid var(--clin-urgent); outline-offset: 2px; }
 .is-ready .oab-primary:hover { background: var(--clin-urgent-deep); }

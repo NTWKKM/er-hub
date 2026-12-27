@@ -43,7 +43,7 @@ export default function NihssV2() {
             </div>
           </div>
           <div className="sheet">
-            <div className="title-bar">
+            <div className="nihss-sheet-head">
               <h1>NIHSS — National Institutes of Health Stroke Scale</h1>
               <p>แบบประเมินความรุนแรงของโรคหลอดเลือดสมอง (Stroke Scale Assessment Worksheet)</p>
             </div>

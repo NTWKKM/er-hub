@@ -241,6 +241,7 @@
             padding: var(--space-xs) var(--space-sm);
             border: 1px solid var(--color-rule);
             border-radius: var(--radius-sm);
+            background-color: var(--color-field, var(--color-surface));
             font-size: 15px;
             box-sizing: border-box;
         }
@@ -280,14 +281,14 @@
             padding: 0 var(--space-md);
             display: flex;
             align-items: center;
-            border: 2px solid var(--rtpa-dose-edge);
+            border: 1px solid var(--rtpa-dose-edge);
             border-radius: var(--radius-input);
             background-color: var(--color-surface);
             color: var(--rtpa-dose-ink);
             font-size: 15px;
             font-weight: bold;
             cursor: pointer;
-            transition: background-color 0.2s, border-color 0.2s, color 0.2s, box-shadow 0.2s;
+            transition: background-color 0.2s, border-color 0.2s, color 0.2s;
             text-align: left;
             width: 100%;
             box-sizing: border-box;
@@ -304,16 +305,28 @@
             background-color: var(--color-paper);
         }
 
+        .dose-button:active {
+            transform: translateY(1px);
+        }
+
+        .dose-button:disabled,
+        .btn-blank-order:disabled,
+        .btn-blank-nihss:disabled,
+        .btn-clear-red:disabled {
+            opacity: 0.55;
+            cursor: not-allowed;
+        }
+
         .dose-button.active {
-            background-color: var(--stroke-primary);
-            color: var(--color-on-fill);
-            border: 2px solid var(--stroke-primary);
+            background-color: var(--color-accent-soft);
+            color: var(--color-ink);
+            border: 1px solid var(--color-accent);
             box-shadow: none;
             outline: none;
         }
 
         .dose-button.active:hover {
-            background-color: var(--color-accent-mid);
+            background-color: var(--color-accent-soft);
         }
 
         .btn-calculate {
@@ -348,20 +361,22 @@
             height: 44px;
             font-size: 15px;
             font-weight: bold;
-            background-color: var(--color-accent) !important;
-            color: var(--color-on-fill) !important;
-            border: none !important;
+            background-color: var(--color-surface) !important;
+            color: var(--color-ink) !important;
+            border: 1px solid var(--color-rule) !important;
             border-radius: var(--radius-input);
+            box-shadow: var(--shadow-btn-subtle, none);
             cursor: pointer;
             margin: 0 !important;
             display: flex;
             align-items: center;
             justify-content: center;
-            transition: background-color 0.2s;
+            transition: background-color 0.2s, border-color 0.2s;
         }
 
         .btn-blank-order:hover {
-            background-color: var(--color-accent-deep) !important;
+            background-color: var(--color-paper-2) !important;
+            border-color: var(--color-accent-edge) !important;
         }
 
         .btn-blank-nihss {
@@ -369,21 +384,23 @@
             height: 44px;
             font-size: 14px;
             font-weight: bold;
-            background-color: var(--color-accent-mid) !important;
-            color: var(--color-on-fill) !important;
-            border: none !important;
+            background-color: var(--color-surface) !important;
+            color: var(--color-ink) !important;
+            border: 1px solid var(--color-rule) !important;
             border-radius: var(--radius-input);
+            box-shadow: var(--shadow-btn-subtle, none);
             cursor: pointer;
             margin: 0 !important;
             white-space: nowrap;
             display: flex;
             align-items: center;
             justify-content: center;
-            transition: background-color 0.2s;
+            transition: background-color 0.2s, border-color 0.2s;
         }
 
         .btn-blank-nihss:hover {
-            background-color: var(--color-focus) !important;
+            background-color: var(--color-paper-2) !important;
+            border-color: var(--color-accent-edge) !important;
         }
 
         .btn-clear-red {
@@ -536,4 +553,12 @@
   .dose-button.active:hover { background-color: var(--color-accent-soft); }
   #preview-toggle-btn { white-space: nowrap; }
   details li { overflow-wrap: anywhere; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .micro-badge, .micro-badge.visible, .live-dose-line, .live-dose-val, .live-dose-val.fade-in,
+  .dose-button, .btn-calculate, .btn-blank-order, .btn-blank-nihss, .btn-clear-red, .btn-rescue-tips {
+    animation: none !important;
+    transition: none !important;
+  }
+  .dose-button:active { transform: none; }
 }
