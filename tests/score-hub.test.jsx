@@ -296,6 +296,12 @@ describe('Clinical Score Hub (tools/score-hub.html)', () => {
         assert.ok(text(w, 'summary-mgmt-sirs').includes('3 ชม.'));
         assert.ok(text(w, 'summary-mgmt-sirs').includes('Probable/Definite sepsis'));
         assert.ok(text(w, 'summary-mgmt-sirs').includes('1-hr Sepsis bundle'));
+        // SIRS panel bundle block agrees with summary on SSC 2026 possible vs probable/shock antibiotic timing
+        assert.ok(text(w, 'sepsis-guidance').includes('ไม่ยืนยัน Sepsis'));
+        assert.ok(text(w, 'sepsis-guidance').includes('Possible sepsis'));
+        assert.ok(text(w, 'sepsis-guidance').includes('3 ชม.'));
+        assert.ok(text(w, 'sepsis-guidance').includes('Probable/Definite sepsis'));
+        assert.ok(text(w, 'sepsis-guidance').includes('1-hr Sepsis bundle'));
 
         // Clicking a row name jumps to that score's tab and sub-tab
         click(w.document.querySelector('#summary-row-news2 .score-summary-jump'));
@@ -369,6 +375,8 @@ describe('Clinical Score Hub (tools/score-hub.html)', () => {
         // Destination panels agree with summary rows when Low risk + PERC 8/8
         assert.ok(text(w, 'perc-risk-badge').includes('PE Ruled Out'));
         assert.ok(text(w, 'perc-guidance').includes('Rule-Out PE สำเร็จ'));
+        assert.ok(text(w, 'wells-guidance').includes('Wells Score < 2.0 (Low risk) + PERC 8/8'));
+        assert.ok(!text(w, 'wells-guidance').includes('≤ 4.0'));
         assert.ok(text(w, 'wells-guidance').includes('ไม่ต้องส่ง D-dimer/CTA เพิ่ม'));
         assert.ok(text(w, 'geneva-guidance').includes('ไม่ต้องส่ง D-dimer/CTA เพิ่ม'));
 
@@ -419,6 +427,48 @@ describe('Clinical Score Hub (tools/score-hub.html)', () => {
         assert.ok(copied.includes('ใช้ PERC Rule out PE ไม่ได้'));
         assert.ok(!copied.includes('PE Ruled Out'));
         assert.ok(!copied.includes('Rule out PE สำเร็จ'));
+
+        // Geneva-only ineligibility transition: Wells < 2 (0.0), Geneva >= 4 (4), PERC 8/8 -> not applicable, then uncheck returns eligibility
+        click($(w, 'wells-dvt'));
+        click($(w, 'wells-alt'));
+        assert.equal(text(w, 'summary-val-wells'), '0.0');
+        click($(w, 'geneva-palp'));
+        assert.equal(text(w, 'summary-val-geneva'), '4');
+        assert.ok(text(w, 'perc-risk-badge').includes('PERC Not Applicable (pretest probability not Low — cannot rule out PE)'));
+        assert.equal(text(w, 'summary-badge-perc'), text(w, 'perc-risk-badge'));
+        assert.ok(text(w, 'geneva-guidance').includes('Intermediate Risk'));
+        assert.ok(!text(w, 'geneva-guidance').includes('ไม่ต้องส่ง D-dimer/CTA เพิ่ม'));
+
+        let copiedGenevaHigh = '';
+        Object.defineProperty(w.navigator, 'clipboard', {
+            configurable: true,
+            value: { writeText: async (s) => { copiedGenevaHigh = s; } },
+        });
+        await act(async () => {
+            click($(w, 'score-summary-copy'));
+            await Promise.resolve();
+        });
+        assert.ok(copiedGenevaHigh.includes('PERC Not Applicable (pretest probability not Low — cannot rule out PE)'));
+        assert.ok(!copiedGenevaHigh.includes('PE Ruled Out'));
+        assert.ok(!copiedGenevaHigh.includes('Rule out PE สำเร็จ'));
+
+        click($(w, 'geneva-palp'));
+        assert.equal(text(w, 'summary-val-geneva'), '0');
+        assert.ok(text(w, 'perc-risk-badge').includes('PE Ruled Out'));
+        assert.equal(text(w, 'summary-badge-perc'), text(w, 'perc-risk-badge'));
+        assert.ok(text(w, 'geneva-guidance').includes('ไม่ต้องส่ง D-dimer/CTA เพิ่ม'));
+
+        let copiedGenevaLow = '';
+        Object.defineProperty(w.navigator, 'clipboard', {
+            configurable: true,
+            value: { writeText: async (s) => { copiedGenevaLow = s; } },
+        });
+        await act(async () => {
+            click($(w, 'score-summary-copy'));
+            await Promise.resolve();
+        });
+        assert.ok(copiedGenevaLow.includes('PE Ruled Out'));
+        assert.ok(copiedGenevaLow.includes('Rule out PE สำเร็จ'));
 
         // Unit checks for cross-score PE consistency matrix
         const allPercChecks = Object.fromEntries(percIds.map((id) => [id, true]));

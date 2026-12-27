@@ -540,7 +540,7 @@ export function evalPEResults({ checks, wells, geneva, perc }) {
   const percRes = percSummary(checks, { peLowBoth, peNotLow }, perc);
 
   const wellsHtml = peRuledOutByPerc
-    ? '<strong>Wells Score ≤ 4.0 (Low risk) + PERC 8/8:</strong> Rule out PE สำเร็จ (&lt; 1.5%) ไม่ต้องส่ง D-dimer/CTA เพิ่ม<br><small style="color: var(--graphite); margin-top: 4px; display: inline-block;">3-Tier: Low Risk (&lt; 2.0 — 1.3%)</small>'
+    ? '<strong>Wells Score &lt; 2.0 (Low risk) + PERC 8/8:</strong> Rule out PE สำเร็จ (&lt; 1.5%) ไม่ต้องส่ง D-dimer/CTA เพิ่ม<br><small style="color: var(--graphite); margin-top: 4px; display: inline-block;">3-Tier: Low Risk (&lt; 2.0 — 1.3%)</small>'
     : wells.html;
 
   const genevaHtml = peRuledOutByPerc

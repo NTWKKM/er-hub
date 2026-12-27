@@ -519,10 +519,24 @@ export default function ScoreHub() {
                   </div>
                 </div>
                 <div className="clinical-guidance-box" id="sepsis-guidance">
-                  <h5>Sepsis Resuscitation Bundle Checklist (1-Hour Bundle):</h5>
+                  <h5>Sepsis Resuscitation Bundle Checklist (SSC 2026):</h5>
+                  {sirs.badgeText.includes('POSITIVE') ? (
+                    <p style={{ margin: '4px 0 8px' }}>
+                      <strong>SIRS ≥ 2 ไม่ยืนยัน Sepsis โดยลำพัง</strong>
+                      {' '}— ประเมินทันทีว่าสงสัยการติดเชื้อ/Sepsis หรือภาวะช็อกหรือไม่ (SSC 2026)
+                    </p>
+                  ) : (
+                    <p style={{ margin: '4px 0 8px' }}>
+                      SIRS &lt; 2: เฝ้าระวังอาการติดเชื้อและติดตาม V/S ตามรอบ (SSC 2026: แนะนำใช้ NEWS2/SIRS ร่วมกับอาการทางคลินิก) — หากสงสัย Sepsis หรือภาวะช็อกทางคลินิก ให้ใช้แนวทางด้านล่าง
+                    </p>
+                  )}
                   <ul style={{ margin: "4px 0 0 18px", padding: "0" }}>
                     <li>เจาะ Serum Lactate และเก็บ Hemoculture อย่างน้อย 2 sets จาก 2 ตำแหน่ง (ผู้ใหญ่ 20–30 mL ต่อ set; จำนวนขวดต่อ set ตาม SOP ของ รพ.) ก่อนเริ่ม Antibiotic</li>
-                    <li>ให้ Empiric IV Antibiotics ภายใน 1 ชั่วโมงแรก</li>
+                    <li>
+                      <strong>เวลาให้ Empiric IV Antibiotics (SSC 2026):</strong>
+                      {' '}กรณี Possible sepsis ไม่มีช็อก → ตรวจประเมินด่วนและให้ IV Abx ใน <strong>3 ชม.</strong> หากยังสงสัยการติดเชื้อ;
+                      {' '}กรณี Probable/Definite sepsis หรือ Septic shock → เริ่ม <strong>1-hr Sepsis bundle</strong> ทันที (ให้ IV Abx ใน <strong>1 ชม.</strong>)
+                    </li>
                     <li>
                       {"หากมี Hypotension (MAP < 65) หรือ Lactate ≥ 4 mmol/L: ให้ 0.9% NSS 30 mL/kg IV drip in 3 hr (ระวัง fluid overload ในผู้ป่วยสูงอายุ/CHF)"}
                     </li>
