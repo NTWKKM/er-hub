@@ -92,6 +92,30 @@ export default function ElectrolyteHub() {
     }));
   };
 
+  const confirmWizard = (wizardId) => {
+    setFields((prev) => ({
+      ...prev,
+      wizardTouched: { ...(prev.wizardTouched || {}), [wizardId]: true },
+    }));
+  };
+
+  const renderWizardConfirm = (wizardId, label) => {
+    const confirmed = Boolean(fields.wizardTouched?.[wizardId]);
+    return (
+      <button
+        type="button"
+        id={`btn-confirm-w-${wizardId}`}
+        className="btn-xs no-print"
+        aria-pressed={confirmed ? 'true' : 'false'}
+        aria-label={`Confirm ${label} assessment`}
+        onClick={() => confirmWizard(wizardId)}
+        style={{ marginLeft: 'auto', fontSize: 'var(--el-fs-11, 11px)', whiteSpace: 'nowrap' }}
+      >
+        {confirmed ? 'Confirmed ✓' : 'Confirm'}
+      </button>
+    );
+  };
+
   const switchTab = (target) => {
     if (document.startViewTransition) {
       document.startViewTransition(() => flushSync(() => setActiveTab(target)));
@@ -1428,8 +1452,9 @@ export default function ElectrolyteHub() {
           <div className="grid-2">
             {/* 1. Hyponatremia Wizard (Blue Theme) */}
             <div className="card" style={{ borderTop: "4px solid var(--signal-blue)" }}>
-              <h3 className="card-header u-blue">
+              <h3 className="card-header u-blue" style={{ display: "flex", alignItems: "center", gap: "8px", flexWrap: "wrap" }}>
                 <span>1. Hyponatremia Diagnostic Wizard</span>
+                {renderWizardConfirm('na', 'Hyponatremia')}
               </h3>
               <div className="decision-step u-edge-blue">
                 <h4>Step 1: Serum Tonicity</h4>
@@ -1464,8 +1489,9 @@ export default function ElectrolyteHub() {
             </div>
             {/* 2. Hypernatremia Wizard (Red Theme) */}
             <div className="card" style={{ borderTop: "4px solid var(--signal-red)" }}>
-              <h3 className="card-header u-red">
+              <h3 className="card-header u-red" style={{ display: "flex", alignItems: "center", gap: "8px", flexWrap: "wrap" }}>
                 <span>2. Hypernatremia Diagnostic Wizard</span>
+                {renderWizardConfirm('hyperna', 'Hypernatremia')}
               </h3>
               <div className="decision-step" style={{ borderLeftColor: "var(--signal-red)" }}>
                 <h4>Step 1: Urine Osmolality</h4>
@@ -1488,8 +1514,9 @@ export default function ElectrolyteHub() {
           <div className="grid-2 u-mt16">
             {/* 3. Hypokalemia Wizard (Teal Theme) */}
             <div className="card" style={{ borderTop: "4px solid var(--signal-cyan)" }}>
-              <h3 className="card-header" style={{ color: "var(--signal-cyan)" }}>
+              <h3 className="card-header" style={{ color: "var(--signal-cyan)", display: "flex", alignItems: "center", gap: "8px", flexWrap: "wrap" }}>
                 <span>3. Hypokalemia Diagnostic Wizard (Spot U_K/U_Cr)</span>
+                {renderWizardConfirm('k', 'Hypokalemia')}
               </h3>
               <div className="decision-step u-edge-cyan">
                 <h4>Step 1: Spot Urine K⁺/Cr Ratio (Replaces TTKG)</h4>
@@ -1522,8 +1549,9 @@ export default function ElectrolyteHub() {
             </div>
             {/* 4. Hyperkalemia Wizard (Amber Theme) */}
             <div className="card" style={{ borderTop: "4px solid var(--signal-amber)" }}>
-              <h3 className="card-header" style={{ color: "var(--signal-amber)" }}>
+              <h3 className="card-header" style={{ color: "var(--signal-amber)", display: "flex", alignItems: "center", gap: "8px", flexWrap: "wrap" }}>
                 <span>4. Hyperkalemia Diagnostic Wizard</span>
+                {renderWizardConfirm('hyperk', 'Hyperkalemia')}
               </h3>
               <div className="decision-step" style={{ borderLeftColor: "var(--signal-amber)" }}>
                 <h4>Step 1: Artifact & Shift Screen</h4>
@@ -1579,8 +1607,9 @@ export default function ElectrolyteHub() {
             </div>
             {/* 6. Metabolic Alkalosis Wizard (Emerald Theme) */}
             <div className="card" style={{ borderTop: "4px solid var(--signal-emerald)" }}>
-              <h3 className="card-header" style={{ color: "var(--signal-emerald)" }}>
+              <h3 className="card-header" style={{ color: "var(--signal-emerald)", display: "flex", alignItems: "center", gap: "8px", flexWrap: "wrap" }}>
                 <span>6. Metabolic Alkalosis Diagnostic Wizard</span>
+                {renderWizardConfirm('alkalo', 'Metabolic Alkalosis')}
               </h3>
               <div className="decision-step" style={{ borderLeftColor: "var(--signal-emerald)" }}>
                 <h4>Step 1: Urine Chloride (U_Cl)</h4>
@@ -1601,10 +1630,11 @@ export default function ElectrolyteHub() {
           </div>
           {/* 7. Interactive Calcium & Mineral Diagnostic Wizard */}
           <div className="card" style={{ marginTop: "20px", borderTop: "4px solid var(--color-muted)" }}>
-            <h3 className="card-header">
+            <h3 className="card-header" style={{ display: "flex", alignItems: "center", gap: "8px", flexWrap: "wrap" }}>
               <span>7. Calcium, Magnesium & Phosphate Diagnostic Wizard</span>
               {' '}
               <span className="u-small">Interactive Decision Engine</span>
+              {renderWizardConfirm('ca', 'Calcium')}
             </h3>
             <div className="grid-3 u-mt10">
               <div className="decision-step u-edge-muted">

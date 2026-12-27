@@ -282,10 +282,16 @@
   select.cell:focus-visible, input.cell:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 1px; }
   @media (pointer: coarse) { select.cell, input.cell { min-height: var(--control-h-touch); } }
 
+  @media (min-width: 40.01rem) {
+    .sheet, .table-container { overflow: clip; }
+  }
+
   /* Phones: the five-column sheet keeps readable columns and scrolls inside .sheet, the item column pinned. */
   @media (max-width: 40rem) {
+    .table-container { overflow-x: visible; }
     .sheet table { min-width: 40rem; }
+    .sheet thead th { top: 0; }
     .sheet tbody td:first-child:not([colspan]), .sheet thead th:first-child:not([colspan]) { position: sticky; left: 0; z-index: 1; background: var(--color-surface); }
-    .sheet thead th:first-child:not([colspan]) { background: var(--color-paper-2); }
+    .sheet thead th:first-child:not([colspan]) { z-index: 6; background: var(--color-paper-2); }
   }
 }

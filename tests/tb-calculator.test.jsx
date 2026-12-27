@@ -603,6 +603,13 @@ describe('TB Weight-Based Dosing Calculator Clinical Verification', () => {
         assert.ok(!doc.getElementById('hep-dose-output').textContent.includes('null'));
         assert.ok(!doc.getElementById('clinical-note-text').textContent.includes('null'));
         assert.strictEqual(doc.querySelector('#hep-dose-output tr[data-drug="lfx"] td.dose-value').textContent, '--');
+
+        // Copied rxNote must show weight-required warning instead of 0 mg doses when weight is blank
+        assert.match(doc.getElementById('clinical-note-text').textContent, /กรุณากรอกน้ำหนักตัว/);
+        assert.doesNotMatch(doc.getElementById('clinical-note-text').textContent, /\b0\s*mg\b|BW 0 kg/);
+        setValue(doc.getElementById('tb-special'), 'none');
+        assert.match(doc.getElementById('clinical-note-text').textContent, /กรุณากรอกน้ำหนักตัว/);
+        assert.doesNotMatch(doc.getElementById('clinical-note-text').textContent, /\b0\s*mg\b|BW 0 kg/);
     });
 
     test('Phase 3 UI/UX: progressive disclosure breakdown, active preset pill, reset button', () => {

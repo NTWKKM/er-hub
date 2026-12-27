@@ -373,6 +373,10 @@ export function computeTB({ weightRaw, patientType, renal, liver, special, hepKe
 
   // Clinical note
   let rxNote = '[TB RX NOTE - CPG 2022]\n';
+  if (!hasWeight) {
+    rxNote += `Patient: BW -- kg | Category: ${isPediatric ? 'Pediatric (<15 yrs)' : 'Adult (≥15 yrs)'} | Renal: ${renal} | Liver: ${liver}\n`;
+    rxNote += 'กรุณากรอกน้ำหนักตัว (> 0 kg) เพื่อคำนวณขนาดยา\n';
+  } else {
   rxNote += `Patient: BW ${weight} kg | Category: ${isPediatric ? 'Pediatric (<15 yrs)' : 'Adult (≥15 yrs)'} | Renal: ${renal} | Liver: ${liver}\n`;
   const stripArrow = (str) => str.replace('➔ ', '');
 
@@ -487,6 +491,7 @@ export function computeTB({ weightRaw, patientType, renal, liver, special, hepKe
   }
   if (liver === 'abnormal' && special !== 'hepatitis' && special !== 'mdr-bpal') {
     rxNote += '⚠️ หมายเหตุภาวะตับ: เอนไซม์ตับสูง >3x หลีกเลี่ยงยาทำลายตับ (H, R, Z)\n';
+  }
   }
 
   return {
