@@ -562,5 +562,5 @@
     animation: none !important;
     transition: none !important;
   }
-  .dose-button:active { transform: none; }
+  .dose-button:active:not(:disabled) { transform: none; }
 }

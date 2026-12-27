@@ -3,7 +3,7 @@ import { test, describe, afterAll } from 'vitest';
 import assert from 'node:assert/strict';
 import { act } from 'react';
 import { load, unload, $, text, set, click } from './helpers/page.jsx';
-import { buildSummaryRows } from '../src/pages/tools/scoreHubModel.js';
+import { buildSummaryRows, formatSummaryText } from '../src/pages/tools/scoreHubModel.js';
 
 const choose = (w, field, val) => {
     const btn = w.document.querySelector(`button[data-field="${field}"][data-val="${val}"]`);
@@ -321,21 +321,25 @@ describe('Clinical Score Hub (tools/score-hub.html)', () => {
         const percIds = ['perc-age', 'perc-hr', 'perc-spo2', 'perc-prev', 'perc-surg', 'perc-hemo', 'perc-estrogen', 'perc-leg'];
         percIds.forEach((id) => click($(w, id)));
 
-        // PERC 8/8 with Low pretest probability (Wells 0.0 < 2) retains Low-risk prerequisite
+        // PERC 8/8 with Low pretest probability (Wells 0.0 < 2) retains PE Ruled Out badge and Low-risk prerequisite
         assert.equal(text(w, 'summary-val-wells'), '0.0');
         assert.equal(text(w, 'summary-val-perc'), '8 / 8');
+        assert.ok(text(w, 'summary-badge-perc').includes('PE Ruled Out'));
         assert.ok(text(w, 'summary-mgmt-perc').includes('Low pretest probability (Wells < 2)'));
         assert.ok(text(w, 'summary-mgmt-perc').includes('Rule out PE สำเร็จ'));
 
-        // PERC 8/8 with Wells >= 2 (e.g. DVT 3.0 + Alt 3.0 = 6.0) must NOT rule out PE unconditionally
+        // PERC 8/8 with Wells >= 2 (e.g. DVT 3.0 + Alt 3.0 = 6.0) must NOT show PE Ruled Out badge or rule out PE
         click($(w, 'wells-dvt'));
         click($(w, 'wells-alt'));
         assert.equal(text(w, 'summary-val-wells'), '6.0');
+        assert.ok($(w, 'summary-badge-perc').className.includes('risk-mod'));
+        assert.ok(text(w, 'summary-badge-perc').includes('PERC Not Applicable (Wells ≥ 2 — cannot rule out PE)'));
+        assert.ok(!text(w, 'summary-badge-perc').includes('PE Ruled Out'));
         assert.ok(text(w, 'summary-mgmt-perc').includes('ใช้ PERC Rule out PE ไม่ได้'));
         assert.ok(text(w, 'summary-mgmt-perc').includes('Wells < 2'));
         assert.ok(!text(w, 'summary-mgmt-perc').includes('Rule out PE สำเร็จ'));
 
-        // Copied summary text reflects the Wells >= 2 warning
+        // Copied summary text reflects the Wells >= 2 badge and warning consistently
         let copied = '';
         Object.defineProperty(w.navigator, 'clipboard', {
             configurable: true,
@@ -345,10 +349,12 @@ describe('Clinical Score Hub (tools/score-hub.html)', () => {
             click($(w, 'score-summary-copy'));
             await Promise.resolve();
         });
+        assert.ok(copied.includes('PERC Not Applicable (Wells ≥ 2 — cannot rule out PE)'));
         assert.ok(copied.includes('ใช้ PERC Rule out PE ไม่ได้'));
+        assert.ok(!copied.includes('PE Ruled Out'));
         assert.ok(!copied.includes('Rule out PE สำเร็จ'));
 
-        // PERC 8/8 with unknown/incomplete Wells retains Low pretest probability prerequisite
+        // PERC 8/8 with unknown/incomplete Wells retains Low pretest probability prerequisite in both badge and text
         const allPercChecks = Object.fromEntries(percIds.map((id) => [id, true]));
         const dummy = { display: '0', badgeClass: '', badgeText: '' };
         const rows = buildSummaryRows({
@@ -358,12 +364,18 @@ describe('Clinical Score Hub (tools/score-hub.html)', () => {
             heart: dummy, graceRes: dummy,
             wells: { display: '—', badgeClass: '', badgeText: 'Incomplete' },
             geneva: dummy,
-            perc: { display: '8 / 8', badgeClass: '', badgeText: 'Low' },
+            perc: { display: '8 / 8', badgeClass: 'risk-badge risk-low', badgeText: 'PERC Negative (8/8 met — PE Ruled Out)' },
         });
         const percRow = rows.find((r) => r.key === 'perc');
+        const unknownText = formatSummaryText(rows);
+        assert.equal(percRow.badgeClass, 'risk-badge risk-mod');
+        assert.equal(percRow.badgeText, 'PERC 8/8 — Confirm Low risk (Wells < 2)');
+        assert.ok(!percRow.badgeText.includes('PE Ruled Out'));
         assert.ok(percRow.management.includes('ยังไม่มีผล Wells PE'));
         assert.ok(percRow.management.includes('Wells < 2'));
         assert.ok(!percRow.management.includes('Rule out PE สำเร็จ'));
+        assert.ok(unknownText.includes('PERC 8/8 — Confirm Low risk (Wells < 2)'));
+        assert.ok(!unknownText.includes('PE Ruled Out'));
 
         // NEWS2 incomplete with single parameter = 3 gets Low-Medium urgent team assessment (not generic Medium Risk)
         const news2Row = buildSummaryRows({
