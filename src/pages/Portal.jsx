@@ -334,40 +334,58 @@ export function Portal() {
                 {g.note && <p className="group-note">{g.note}</p>}
               </div>
               <ol className="list">
-                {g.items.map((item) => (
-                  <li key={item.key} className="item" hidden={!visible[item.key]}>
-                    <div className="row" data-key={item.key}>
-                      <span className={'row-icon' + (isOrderItem(item) ? ' is-order' : '')} aria-hidden="true">
-                        <DomainIcon cat={item.cat} isOrder={isOrderItem(item)} />
-                      </span>
-                      <span className="row-code">{item.code}</span>
-                      <div className="row-main">
-                        <Link className="row-link" to={hrefOf(item)} onClick={() => remember(item.key)}>{item.title}</Link>
-                        <span className="row-cat">{item.cat}</span>
-                      </div>
-                      <div className="row-side">
-                        {item.v2 ? (
-                          <span className="ver" role="group" aria-label={`${item.verLabel} version`}>
-                            {['v1', 'v2'].map((ver) => (
-                              <button
-                                key={ver}
-                                className="ver-btn"
-                                type="button"
-                                data-ver={ver}
-                                aria-label={`${item.title} ${ver.toUpperCase()}`}
-                                aria-pressed={versions[item.key] === ver ? 'true' : 'false'}
-                                onClick={() => {
-                                  store.set(VER_PREFIX + item.key, ver);
-                                  setVersions((v) => ({ ...v, [item.key]: ver }));
-                                }}
-                              >{ver.toUpperCase()}</button>
-                            ))}
+                {g.items.map((item) => {
+                  const isOrder = isOrderItem(item);
+                  const isFeatured = !g.proto && isOrder;
+                  return (
+                    <li
+                      key={item.key}
+                      className={'item' + (isFeatured ? ' is-featured' : '') + (isOrder ? ' is-order-item' : '')}
+                      hidden={!visible[item.key]}
+                    >
+                      <div className="row" data-key={item.key}>
+                        <div className="row-top">
+                          <span className={'row-icon' + (isOrder ? ' is-order' : '')} aria-hidden="true">
+                            <DomainIcon cat={item.cat} isOrder={isOrder} />
                           </span>
-                        ) : CHEVRON_RIGHT}
+                          <div className="row-badges">
+                            {isFeatured && <span className="row-tier">Standing Order</span>}
+                            <span className="row-code">{item.code}</span>
+                          </div>
+                        </div>
+                        <div className="row-main">
+                          <Link className="row-link" to={hrefOf(item)} onClick={() => remember(item.key)}>{item.title}</Link>
+                          <span className="row-cat">{item.cat}</span>
+                        </div>
+                        <div className="row-side">
+                          {item.v2 ? (
+                            <span className="ver" role="group" aria-label={`${item.verLabel} version`}>
+                              {['v1', 'v2'].map((ver) => (
+                                <button
+                                  key={ver}
+                                  className="ver-btn"
+                                  type="button"
+                                  data-ver={ver}
+                                  aria-label={`${item.title} ${ver.toUpperCase()}`}
+                                  aria-pressed={versions[item.key] === ver ? 'true' : 'false'}
+                                  onClick={() => {
+                                    store.set(VER_PREFIX + item.key, ver);
+                                    setVersions((v) => ({ ...v, [item.key]: ver }));
+                                  }}
+                                >{ver.toUpperCase()}</button>
+                              ))}
+                            </span>
+                          ) : (
+                            <span className="row-open" aria-hidden="true">
+                              <span>Open</span>
+                              {CHEVRON_RIGHT}
+                            </span>
+                          )}
+                        </div>
                       </div>
-                    </div>
-                  </li>
-                ))}
+                    </li>
+                  );
+                })}
               </ol>
             </section>
           );

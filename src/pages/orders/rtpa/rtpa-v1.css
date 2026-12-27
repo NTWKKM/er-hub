@@ -539,13 +539,26 @@
         .btn-rescue-close:hover { border-color: var(--color-muted); }
         @media print { .rescue-tips { display: none !important; } }
 
-/* ══ Clinical Density (2026-12-06), screen only; the print rules above are unchanged. ══ */
+/* ══ Clinical Density & Bento Card Modules, screen only; the print rules above are unchanged. ══ */
 @media screen {
   :root { --rp-fs-11: 0.8125rem; --rp-fs-12-5: var(--text-md); }
+  .form-section-inputs,
+  .form-section-dose {
+    background: var(--color-surface);
+    border-radius: var(--radius-card);
+    box-shadow: var(--shadow-card);
+    padding: var(--space-lg);
+  }
+  .form-section-time {
+    background: var(--color-surface);
+    border-radius: var(--radius-card);
+    box-shadow: var(--shadow-card);
+    padding: var(--space-sm) var(--space-lg);
+  }
   /* The live dose is the result panel: Total, Push and Drip read at arm's length. */
   .live-dose-line {
     gap: var(--space-sm) var(--space-lg); padding: var(--space-md) var(--space-lg); margin-bottom: var(--space-md);
-    border: var(--rule-hair) solid var(--color-accent-edge); border-radius: var(--radius-card); font-size: var(--text-md);
+    border: 0; border-radius: var(--radius-card); box-shadow: var(--shadow-result); font-size: var(--text-md);
   }
   .live-dose-val { font-size: var(--text-2xl); }
   .live-dose-val.total { padding: var(--space-3xs) var(--space-xs); }

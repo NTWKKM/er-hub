@@ -376,9 +376,19 @@
         }
 /* Hallmark · pre-emit critique: P4 H4 E4 S4 R4 V4 · weakest: P, left-input / right-sticky-result balance with quiet pills keeps the double-check summary undisputed */
 
-/* ══ Clinical Density (2026-12-06), screen only; print uses the rules above unchanged. ══ */
+/* ══ Clinical Density & Bento Card Modules, screen only; print uses the rules above unchanged. ══ */
 @media screen {
   :root { --dr-fs-11: 0.8125rem; --dr-fs-12: var(--text-sm); --dr-fs-13: var(--text-sm); --dr-fs-13-5: var(--text-md); --dr-fs-14: var(--text-md); --dr-fs-15: var(--text-md); }
+  #calc-form {
+    background: var(--color-surface);
+    border-radius: var(--radius-card);
+    box-shadow: var(--shadow-card);
+    padding: var(--space-lg);
+  }
+  #calc-form .drip-formula-well {
+    background: var(--color-paper-2);
+    box-shadow: none;
+  }
   #prep-radio-container label { width: auto; max-width: 100%; white-space: normal !important; text-align: left; padding-right: 0; }
   .drop-factor-btn { min-height: 32px; font-size: var(--text-sm); }
   @media (pointer: coarse) { .drop-factor-btn, .weight-preset-pill { min-height: 44px; } }

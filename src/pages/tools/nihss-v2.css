@@ -305,7 +305,8 @@
   @media (pointer: coarse) { select.cell, input.cell { min-height: var(--control-h-touch); } }
 
   @media (min-width: 40.01rem) {
-    .sheet, .table-container { overflow: clip; }
+    .sheet { box-shadow: var(--shadow-card); border-radius: var(--radius-card); }
+  .sheet, .table-container { overflow: clip; }
   }
 
   /* Phones: the five-column sheet keeps readable columns and scrolls inside .sheet, the item column pinned. */

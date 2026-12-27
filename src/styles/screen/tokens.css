@@ -7,10 +7,10 @@
   --color-error: oklch(52% 0.19 27); --color-success: oklch(50% 0.12 150);
   --container: 1120px; --gutter: 24px; --gap-columns: 32px; --section-gap-s: 120px; --section-gap: 144px; --section-gap-l: 176px;
   --z-base: 1; --z-raised: 10; --z-dropdown: 100; --z-sticky: 200; --z-sticky-nav: 300; --z-modal: 400; --z-toast: 500; --z-tooltip: 600;
-  /* Aligned with UI/UX Pro Max Clinical Precision Navy system (src/styles/ui/tokens.css) */
-  --color-paper: oklch(94.6% 0.011 252); --color-paper-2: oklch(99.6% 0.003 252); --color-paper-3: oklch(90.8% 0.014 252); --color-field: oklch(99.8% 0.002 252);
+  /* Aligned with UI/UX Pro Max Clinical Bento Navy system (src/styles/ui/tokens.css) */
+  --color-paper: oklch(93.6% 0.012 252); --color-paper-2: oklch(99.7% 0.002 252); --color-paper-3: oklch(95.8% 0.009 252); --color-surface: oklch(99.7% 0.002 252); --color-field: oklch(99.8% 0.002 252);
   --color-ink: oklch(19.5% 0.030 258); --color-ink-2: oklch(30% 0.028 258); --color-muted: oklch(40.5% 0.026 256);
-  --color-rule: oklch(73% 0.022 252); --color-rule-2: oklch(64% 0.026 254);
+  --color-rule: oklch(74% 0.022 252); --color-rule-2: oklch(64% 0.026 254);
   --color-accent: oklch(36% 0.105 262); --color-accent-ink: oklch(99% 0.004 255); --color-focus: oklch(42% 0.135 262);
   --color-accent-soft: oklch(91.5% 0.048 256); --color-warn: oklch(48% 0.12 70); --color-warn-soft: oklch(96% 0.04 85);
   --color-error-soft: oklch(96% 0.025 27); --color-success-soft: oklch(96% 0.03 150);
@@ -18,8 +18,8 @@
   --color-deg1: oklch(93% 0.13 100); --color-deg2: oklch(76% 0.15 55); --color-deg3: oklch(55% 0.2 27); --color-accent-ob: oklch(36% 0.105 262); --color-accent-ob-soft: oklch(93% 0.035 256); --color-accent-burn: oklch(36% 0.105 262); --color-accent-burn-soft: oklch(93% 0.035 256);
   --color-panel: oklch(27% 0.088 264); --color-panel-ink: oklch(96% 0.008 255); --color-panel-muted: oklch(80% 0.015 255);
   --font-display: "Inter Tight", Sarabun, ui-sans-serif, sans-serif; --font-body: Sarabun, ui-sans-serif, sans-serif; --font-outlier: "JetBrains Mono", ui-monospace, monospace;
-  --radius-card: 12px; --radius-input: 8px; --radius-sm: 8px; --radius-xs: 6px; --radius-pill: 999px; --rule-hair: 1px;
-  --color-rule-soft: oklch(82.5% 0.016 252); --shadow-card: 0 0 0 var(--rule-hair) var(--color-rule-soft), 0 1px 3px oklch(20% 0.03 260 / 0.07), 0 2px 8px -2px oklch(20% 0.03 260 / 0.05);
+  --radius-card: 16px; --radius-input: 10px; --radius-sm: 10px; --radius-xs: 6px; --radius-pill: 999px; --rule-hair: 1px;
+  --color-rule-soft: oklch(84% 0.016 252); --shadow-card: 0 0 0 var(--rule-hair) var(--color-rule-soft), 0 2px 6px -1px oklch(20% 0.03 260 / 0.06), 0 8px 20px -6px oklch(20% 0.03 260 / 0.06);
   --shadow-btn-subtle: 0 1px 2px oklch(20% 0.03 260 / 0.04);
   --shadow-focus-ring: 0 0 0 3px oklch(42% 0.135 262 / 0.16);
   --shadow-pop: 0 1px 3px oklch(25% 0.04 262 / 0.12), 0 14px 34px -12px oklch(25% 0.07 262 / 0.28);

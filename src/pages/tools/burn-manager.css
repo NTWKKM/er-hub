@@ -7,7 +7,7 @@
         .burn-modules { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-sm); min-width: 0; } /* an implicit auto track grew to its widest card and ran 102px past a 375 screen */
 
         /* Patient inputs */
-        .patient-strip { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--space-sm); background: var(--color-paper-2); border: 0; border-radius: var(--radius-card); padding: var(--space-md); }
+        .patient-strip { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--space-sm); background: var(--color-surface); border: 0; border-radius: var(--radius-card); box-shadow: var(--shadow-card); padding: var(--space-md); }
         .patient-strip .input-group:last-child { grid-column: 1 / -1; }
         .input-group { display: grid; gap: var(--space-2xs); min-width: 0; align-content: start; }
         .input-group > label:first-child { font-size: var(--text-sm); font-weight: 600; color: var(--color-ink-2); }
@@ -43,7 +43,7 @@
         .module-toolbar-label { font-size: var(--text-sm); font-weight: 600; color: var(--color-muted); }
         .module-toolbar > div { display: flex; gap: var(--space-2xs); }
         .module-toolbar .tbtn { white-space: nowrap; }
-        .accordion-item { background: var(--color-surface); border: var(--rule-hair) solid var(--color-rule-soft); border-radius: var(--radius-card); }
+        .accordion-item { background: var(--color-surface); border: 0; border-radius: var(--radius-card); box-shadow: var(--shadow-card); overflow: clip; }
         .accordion-header { display: flex; align-items: center; justify-content: space-between; gap: var(--space-md); min-height: 44px; padding: var(--space-2xs) var(--space-md); cursor: pointer; font-weight: 700; font-size: var(--text-md); transition: background-color var(--dur-micro) var(--ease-out); }
         .accordion-header:hover { background: var(--color-paper-2); }
         .accordion-header:focus-visible { outline: 2px solid var(--color-focus); outline-offset: -2px; }

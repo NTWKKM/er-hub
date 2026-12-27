@@ -312,7 +312,7 @@ html, body { overflow-x: clip; }
        A4 grid above; only @media screen changes here. */
     @media screen {
       body { background: var(--color-paper); font-family: var(--font-body); }
-      .sheet { background: var(--color-surface); border: 1px solid var(--color-rule-soft); border-radius: var(--radius-card); }
+      .sheet { background: var(--color-surface); border: 0; border-radius: var(--radius-card); box-shadow: var(--shadow-card); }
       table { font-size: 15px; }
       th, td { border: 0; border-bottom: 1px solid var(--color-rule-soft); padding: var(--space-sm); }
       td + td, th + th { border-left: 1px solid var(--color-rule-soft); }

@@ -416,14 +416,16 @@
   .input-group label, .check-item label { font-size: var(--text-md); }
   .tab-btn, .search-result-title { font-size: var(--text-sm); }
   .calc-card {
-    box-shadow: none;
-    border-color: var(--color-rule-soft);
+    background: var(--color-surface);
+    box-shadow: var(--shadow-card);
+    border: 0;
+    border-radius: var(--radius-card);
     padding: var(--space-lg);
   }
   .choice-btn {
     font-size: var(--text-md);
     font-weight: 400;
-    background: var(--color-paper);
+    background: var(--color-paper-2);
     border-color: var(--color-rule-soft);
   }
   .choice-btn:hover:where(:not(:disabled)) {
@@ -470,9 +472,10 @@
     border-color: var(--color-accent);
   }
   .result-banner {
-    border: var(--rule-hair) solid var(--color-accent-edge);
+    border: 0;
     border-radius: var(--radius-card);
-    background: var(--color-paper);
+    background: var(--color-surface);
+    box-shadow: var(--shadow-result);
   }
   .score-val-large { font-size: var(--text-3xl); font-variant-numeric: tabular-nums; color: var(--color-accent); }
   .risk-badge { font-size: var(--text-sm); letter-spacing: 0; }

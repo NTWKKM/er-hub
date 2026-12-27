@@ -50,19 +50,19 @@
             padding: var(--space-lg) var(--space-lg) var(--space-sm) var(--space-lg);
         }
 
-        /* Card Section Layout - Minimal Column Style */
+        /* Bento Card Section Layout */
         .section-grid {
             display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 36px;
+            grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+            gap: var(--space-md);
         }
 
         .section-card {
-            background: transparent;
-            border: none;
-            border-radius: 0;
-            padding: 0;
-            box-shadow: none;
+            background: var(--color-surface);
+            border: 0;
+            border-radius: var(--radius-card);
+            padding: var(--space-lg);
+            box-shadow: var(--shadow-card);
         }
 
         .section-card-title {
@@ -94,11 +94,11 @@
             margin-bottom: var(--space-xs);
         }
 
-        /* Ergonomic Weight Control: crisp elevated surface */
+        /* Ergonomic Weight Control: recessed inner well inside Bento card */
         .weight-control-box {
-            background: var(--color-surface);
+            background: var(--color-paper-2);
             border: 1px solid var(--color-rule-soft);
-            box-shadow: var(--shadow-card);
+            box-shadow: none;
             border-radius: var(--radius-input);
             padding: var(--space-sm) var(--space-md);
         }
