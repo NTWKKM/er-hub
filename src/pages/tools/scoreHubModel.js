@@ -475,47 +475,48 @@ function graceManagement(graceRes) {
   return 'Selective Invasive / Ischemia-guided approach';
 }
 
-function wellsManagement(wells, percAllMet) {
-  const score = parseFloat(wells.display);
+function wellsManagement(wells, peRuledOutByPerc) {
+  const score = wells && wells.display !== '—' ? parseFloat(wells.display) : NaN;
+  if (Number.isNaN(score)) return 'ประเมินเกณฑ์ Wells PE ให้ครบก่อนแปลผล';
   if (score > 4.0) return 'ส่ง CTA Pulmonary Angiogram ด่วน และพิจารณา Empiric Anticoagulation หากไม่มีข้อห้าม';
-  if (percAllMet && !Number.isNaN(score) && score < 2.0) {
+  if (peRuledOutByPerc) {
     return 'Low risk + PERC ครบ 8/8: Rule out PE สำเร็จ (< 1.5%) ไม่ต้องส่ง D-dimer/CTA เพิ่ม';
   }
   return 'ส่ง hs-D-dimer (ถ้าปกติ < 500 ng/mL หรือ age-adjusted → Rule out PE)';
 }
 
-function genevaManagement(geneva, percAllMet, wellsScore) {
-  const score = parseInt(geneva.display, 10) || 0;
+function genevaManagement(geneva, peRuledOutByPerc) {
+  const score = geneva && geneva.display !== '—' ? parseInt(geneva.display, 10) : NaN;
+  if (Number.isNaN(score)) return 'ประเมินเกณฑ์ Revised Geneva ให้ครบก่อนแปลผล';
   if (score >= 11) return 'ส่ง CTA Pulmonary Angiogram ทันที';
   if (score >= 4) return 'ส่ง D-dimer หรือ CTA Pulmonary Angiogram ตามความเหมาะสม';
-  if (percAllMet && (Number.isNaN(wellsScore) || wellsScore < 2.0)) {
+  if (peRuledOutByPerc) {
     return 'Low risk + PERC ครบ 8/8: Rule out PE สำเร็จ (< 1.5%) ไม่ต้องส่ง D-dimer/CTA เพิ่ม';
   }
   return 'ส่ง D-dimer เพื่อ Rule out PE';
 }
 
-function percSummary(checks, wells, perc) {
+function percSummary(checks, { peLowBoth, peNotLow }, perc) {
   const count = PERC_IDS.reduce((n, id) => n + (checks[id] ? 1 : 0), 0);
-  const wellsScore = wells && wells.display !== '—' ? parseFloat(wells.display) : NaN;
   if (count === 8) {
-    if (Number.isNaN(wellsScore)) {
+    if (peNotLow) {
       return {
         badgeClass: 'risk-badge risk-mod',
-        badgeText: 'PERC 8/8 — Confirm Low risk (Wells < 2)',
-        management: 'PERC ครบ 8/8 แต่ยังไม่มีผล Wells PE — ใช้ Rule out PE (< 1.5%) ได้เฉพาะกลุ่ม Low pretest probability (Wells < 2) เท่านั้น',
+        badgeText: 'PERC Not Applicable (pretest probability not Low — cannot rule out PE)',
+        management: 'ใช้ PERC Rule out PE ไม่ได้ — PERC ต้องใช้เฉพาะกลุ่ม Low pretest probability (Wells < 2 และ Geneva < 4); ให้ยึดแนวทาง Wells/Geneva/D-dimer/CTA แทน',
       };
     }
-    if (wellsScore >= 2.0) {
+    if (!peLowBoth) {
       return {
         badgeClass: 'risk-badge risk-mod',
-        badgeText: 'PERC Not Applicable (Wells ≥ 2 — cannot rule out PE)',
-        management: 'ใช้ PERC Rule out PE ไม่ได้ — PERC ต้องใช้เฉพาะกลุ่ม Low pretest probability (Wells < 2); ให้ยึดแนวทาง Wells/D-dimer/CTA แทน',
+        badgeText: 'PERC 8/8 — Confirm Low risk (Wells < 2 & Geneva < 4)',
+        management: 'PERC ครบ 8/8 แต่ยังประเมิน Wells PE หรือ Revised Geneva ไม่ครบ — ใช้ Rule out PE (< 1.5%) ได้เฉพาะเมื่อทั้ง Wells < 2 และ Geneva < 4',
       };
     }
     return {
       badgeClass: perc.badgeClass,
       badgeText: perc.badgeText,
-      management: 'Low pretest probability (Wells < 2) และ PERC ครบ 8/8 — Rule out PE สำเร็จ (< 1.5%) ไม่ต้องส่ง D-dimer/CTA เพิ่ม',
+      management: 'Low pretest probability (Wells < 2 และ Geneva < 4) และ PERC ครบ 8/8 — Rule out PE สำเร็จ (< 1.5%) ไม่ต้องส่ง D-dimer/CTA เพิ่ม',
     };
   }
   return {
@@ -528,7 +529,11 @@ function percSummary(checks, wells, perc) {
 export function buildSummaryRows({ choices, checks, aws, news2, mews, sirs, abcd2, heart, graceRes, wells, geneva, perc }) {
   const percAllMet = PERC_IDS.every((id) => Boolean(checks[id]));
   const wellsScore = wells && wells.display !== '—' ? parseFloat(wells.display) : NaN;
-  const percRes = percSummary(checks, wells, perc);
+  const genevaScore = geneva && geneva.display !== '—' ? parseInt(geneva.display, 10) : NaN;
+  const peLowBoth = !Number.isNaN(wellsScore) && wellsScore < 2.0 && !Number.isNaN(genevaScore) && genevaScore < 4;
+  const peNotLow = (!Number.isNaN(wellsScore) && wellsScore >= 2.0) || (!Number.isNaN(genevaScore) && genevaScore >= 4);
+  const peRuledOutByPerc = percAllMet && peLowBoth;
+  const percRes = percSummary(checks, { peLowBoth, peNotLow }, perc);
   return [
     { key: 'aws', tabKey: 'aws', name: 'AWS (CIWA-Ar)', display: aws.display, badgeClass: aws.badgeClass, badgeText: aws.badgeText, management: awsManagement(choices) },
     { key: 'news2', tabKey: 'sepsis', subKey: 'news2', name: 'NEWS2', display: news2.display, badgeClass: news2.badgeClass, badgeText: news2.badgeText, management: news2Management(news2) },
@@ -537,8 +542,8 @@ export function buildSummaryRows({ choices, checks, aws, news2, mews, sirs, abcd
     { key: 'abcd2', tabKey: 'abcd2', name: 'ABCD2 (TIA)', display: abcd2.display, badgeClass: abcd2.badgeClass, badgeText: abcd2.badgeText, management: abcd2Management(choices) },
     { key: 'heart', tabKey: 'heart', name: 'HEART Score', display: heart.display, badgeClass: heart.badgeClass, badgeText: heart.badgeText, management: heartManagement(choices) },
     { key: 'grace', tabKey: 'grace', name: 'GRACE Score', display: graceRes.display, badgeClass: graceRes.badgeClass, badgeText: graceRes.badgeText, management: graceManagement(graceRes) },
-    { key: 'wells', tabKey: 'pe', subKey: 'wells', name: 'Wells PE', display: wells.display, badgeClass: wells.badgeClass, badgeText: wells.badgeText, management: wellsManagement(wells, percAllMet) },
-    { key: 'geneva', tabKey: 'pe', subKey: 'geneva', name: 'Revised Geneva', display: geneva.display, badgeClass: geneva.badgeClass, badgeText: geneva.badgeText, management: genevaManagement(geneva, percAllMet, wellsScore) },
+    { key: 'wells', tabKey: 'pe', subKey: 'wells', name: 'Wells PE', display: wells.display, badgeClass: wells.badgeClass, badgeText: wells.badgeText, management: wellsManagement(wells, peRuledOutByPerc) },
+    { key: 'geneva', tabKey: 'pe', subKey: 'geneva', name: 'Revised Geneva', display: geneva.display, badgeClass: geneva.badgeClass, badgeText: geneva.badgeText, management: genevaManagement(geneva, peRuledOutByPerc) },
     { key: 'perc', tabKey: 'pe', subKey: 'perc', name: 'PERC Rule', display: perc.display, badgeClass: percRes.badgeClass, badgeText: percRes.badgeText, management: percRes.management },
   ];
 }

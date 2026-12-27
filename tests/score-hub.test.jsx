@@ -323,12 +323,12 @@ describe('Clinical Score Hub (tools/score-hub.html)', () => {
         const percIds = ['perc-age', 'perc-hr', 'perc-spo2', 'perc-prev', 'perc-surg', 'perc-hemo', 'perc-estrogen', 'perc-leg'];
         percIds.forEach((id) => click($(w, id)));
 
-        // PERC 8/8 with Low pretest probability (Wells 0.0 < 2) retains PE Ruled Out badge and aligns Wells/Geneva
+        // PERC 8/8 with Low pretest probability (Wells 0.0 < 2 AND Geneva 0 < 4) retains PE Ruled Out badge and aligns all 3 rows
         assert.equal(text(w, 'summary-val-wells'), '0.0');
         assert.equal(text(w, 'summary-val-geneva'), '0');
         assert.equal(text(w, 'summary-val-perc'), '8 / 8');
         assert.ok(text(w, 'summary-badge-perc').includes('PE Ruled Out'));
-        assert.ok(text(w, 'summary-mgmt-perc').includes('Low pretest probability (Wells < 2)'));
+        assert.ok(text(w, 'summary-mgmt-perc').includes('Low pretest probability (Wells < 2 และ Geneva < 4)'));
         assert.ok(text(w, 'summary-mgmt-perc').includes('Rule out PE สำเร็จ'));
         assert.ok(text(w, 'summary-mgmt-wells').includes('ไม่ต้องส่ง D-dimer/CTA เพิ่ม'));
         assert.ok(text(w, 'summary-mgmt-geneva').includes('ไม่ต้องส่ง D-dimer/CTA เพิ่ม'));
@@ -351,15 +351,15 @@ describe('Clinical Score Hub (tools/score-hub.html)', () => {
         click($(w, 'wells-alt'));
         assert.equal(text(w, 'summary-val-wells'), '6.0');
         assert.ok($(w, 'summary-badge-perc').className.includes('risk-mod'));
-        assert.ok(text(w, 'summary-badge-perc').includes('PERC Not Applicable (Wells ≥ 2 — cannot rule out PE)'));
+        assert.ok(text(w, 'summary-badge-perc').includes('PERC Not Applicable (pretest probability not Low — cannot rule out PE)'));
         assert.ok(!text(w, 'summary-badge-perc').includes('PE Ruled Out'));
         assert.ok(text(w, 'summary-mgmt-perc').includes('ใช้ PERC Rule out PE ไม่ได้'));
-        assert.ok(text(w, 'summary-mgmt-perc').includes('Wells < 2'));
+        assert.ok(text(w, 'summary-mgmt-perc').includes('Wells < 2 และ Geneva < 4'));
         assert.ok(!text(w, 'summary-mgmt-perc').includes('Rule out PE สำเร็จ'));
         assert.ok(text(w, 'summary-mgmt-wells').includes('CTA Pulmonary Angiogram'));
         assert.ok(text(w, 'summary-mgmt-geneva').includes('ส่ง D-dimer'));
 
-        // Copied summary text reflects the Wells >= 2 badge and warning consistently
+        // Copied summary text reflects the non-Low pretest probability badge and warning consistently
         let copied = '';
         Object.defineProperty(w.navigator, 'clipboard', {
             configurable: true,
@@ -369,33 +369,67 @@ describe('Clinical Score Hub (tools/score-hub.html)', () => {
             click($(w, 'score-summary-copy'));
             await Promise.resolve();
         });
-        assert.ok(copied.includes('PERC Not Applicable (Wells ≥ 2 — cannot rule out PE)'));
+        assert.ok(copied.includes('PERC Not Applicable (pretest probability not Low — cannot rule out PE)'));
         assert.ok(copied.includes('ใช้ PERC Rule out PE ไม่ได้'));
         assert.ok(!copied.includes('PE Ruled Out'));
         assert.ok(!copied.includes('Rule out PE สำเร็จ'));
 
-        // PERC 8/8 with unknown/incomplete Wells retains Low pretest probability prerequisite in both badge and text
+        // Unit checks for cross-score PE consistency matrix
         const allPercChecks = Object.fromEntries(percIds.map((id) => [id, true]));
         const dummy = { display: '0', badgeClass: '', badgeText: '' };
-        const rows = buildSummaryRows({
-            choices: {},
-            checks: allPercChecks,
-            aws: dummy, news2: dummy, mews: dummy, sirs: dummy, abcd2: dummy,
-            heart: dummy, graceRes: dummy,
-            wells: { display: '—', badgeClass: '', badgeText: 'Incomplete' },
-            geneva: dummy,
-            perc: { display: '8 / 8', badgeClass: 'risk-badge risk-low', badgeText: 'PERC Negative (8/8 met — PE Ruled Out)' },
-        });
-        const percRow = rows.find((r) => r.key === 'perc');
-        const unknownText = formatSummaryText(rows);
-        assert.equal(percRow.badgeClass, 'risk-badge risk-mod');
-        assert.equal(percRow.badgeText, 'PERC 8/8 — Confirm Low risk (Wells < 2)');
-        assert.ok(!percRow.badgeText.includes('PE Ruled Out'));
-        assert.ok(percRow.management.includes('ยังไม่มีผล Wells PE'));
-        assert.ok(percRow.management.includes('Wells < 2'));
-        assert.ok(!percRow.management.includes('Rule out PE สำเร็จ'));
-        assert.ok(unknownText.includes('PERC 8/8 — Confirm Low risk (Wells < 2)'));
-        assert.ok(!unknownText.includes('PE Ruled Out'));
+        const percDefault = { display: '8 / 8', badgeClass: 'risk-badge risk-low', badgeText: 'PERC Negative (8/8 met — PE Ruled Out)' };
+        const buildPE = (wellsDisplay, genevaDisplay) => {
+            const rows = buildSummaryRows({
+                choices: {},
+                checks: allPercChecks,
+                aws: dummy, news2: dummy, mews: dummy, sirs: dummy, abcd2: dummy,
+                heart: dummy, graceRes: dummy,
+                wells: { display: wellsDisplay, badgeClass: '', badgeText: '' },
+                geneva: { display: genevaDisplay, badgeClass: '', badgeText: '' },
+                perc: percDefault,
+            });
+            return {
+                wells: rows.find((r) => r.key === 'wells'),
+                geneva: rows.find((r) => r.key === 'geneva'),
+                perc: rows.find((r) => r.key === 'perc'),
+                text: formatSummaryText(rows),
+            };
+        };
+
+        // Case A: Wells 0.0 + Geneva 4 + PERC 8/8 -> not ruled out, no contradiction
+        const highGeneva = buildPE('0.0', '4');
+        assert.equal(highGeneva.perc.badgeClass, 'risk-badge risk-mod');
+        assert.equal(highGeneva.perc.badgeText, 'PERC Not Applicable (pretest probability not Low — cannot rule out PE)');
+        assert.ok(!highGeneva.text.includes('PE Ruled Out'));
+        assert.ok(!highGeneva.text.includes('Rule out PE สำเร็จ'));
+        assert.ok(highGeneva.wells.management.includes('hs-D-dimer'));
+        assert.ok(highGeneva.geneva.management.includes('D-dimer หรือ CTA'));
+
+        // Case B: Wells unknown ('—') + Geneva 0 + PERC 8/8 -> confirm both, no contradiction
+        const missingWells = buildPE('—', '0');
+        assert.equal(missingWells.perc.badgeClass, 'risk-badge risk-mod');
+        assert.equal(missingWells.perc.badgeText, 'PERC 8/8 — Confirm Low risk (Wells < 2 & Geneva < 4)');
+        assert.ok(!missingWells.text.includes('PE Ruled Out'));
+        assert.ok(!missingWells.text.includes('Rule out PE สำเร็จ'));
+        assert.ok(missingWells.wells.management.includes('ให้ครบ'));
+        assert.ok(missingWells.geneva.management.includes('ส่ง D-dimer'));
+
+        // Case C: Wells 0.0 + Geneva unknown ('—') + PERC 8/8 -> confirm both, no contradiction
+        const missingGeneva = buildPE('0.0', '—');
+        assert.equal(missingGeneva.perc.badgeClass, 'risk-badge risk-mod');
+        assert.equal(missingGeneva.perc.badgeText, 'PERC 8/8 — Confirm Low risk (Wells < 2 & Geneva < 4)');
+        assert.ok(!missingGeneva.text.includes('PE Ruled Out'));
+        assert.ok(!missingGeneva.text.includes('Rule out PE สำเร็จ'));
+        assert.ok(missingGeneva.wells.management.includes('hs-D-dimer'));
+        assert.ok(missingGeneva.geneva.management.includes('ให้ครบ'));
+
+        // Case D: Wells 0.0 + Geneva 0 + PERC 8/8 -> all 3 rows agree on Low risk + PERC 8/8 PE Ruled Out
+        const lowBoth = buildPE('0.0', '0');
+        assert.equal(lowBoth.perc.badgeClass, 'risk-badge risk-low');
+        assert.ok(lowBoth.perc.badgeText.includes('PE Ruled Out'));
+        assert.ok(lowBoth.wells.management.includes('ไม่ต้องส่ง D-dimer/CTA เพิ่ม'));
+        assert.ok(lowBoth.geneva.management.includes('ไม่ต้องส่ง D-dimer/CTA เพิ่ม'));
+        assert.ok(lowBoth.perc.management.includes('ไม่ต้องส่ง D-dimer/CTA เพิ่ม'));
 
         // NEWS2 incomplete with single parameter = 3 gets Low-Medium urgent team assessment (not generic Medium Risk)
         const news2Row = buildSummaryRows({
