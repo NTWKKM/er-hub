@@ -487,9 +487,9 @@
   }
   .clinical-guidance-box h5 { font-size: var(--text-md); }
   .reference-card.no-print {
-    background: var(--color-surface) !important;
+    background: var(--color-paper-2) !important;
     border-color: var(--color-rule-soft) !important;
-    box-shadow: var(--shadow-card);
+    box-shadow: none;
     border-radius: var(--radius-card) !important;
   }
 

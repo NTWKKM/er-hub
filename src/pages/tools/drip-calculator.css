@@ -103,9 +103,9 @@
         }
 
         .guide-box {
-            background: var(--color-surface);
+            background: var(--color-paper-2);
             border: 1px solid var(--color-rule-soft);
-            box-shadow: var(--shadow-card);
+            box-shadow: none;
             border-radius: var(--radius-input);
             padding: var(--space-md);
             margin-top: var(--space-md);
@@ -387,7 +387,12 @@
   }
   #calc-form .drip-formula-well {
     background: var(--color-paper-2);
+    border: 0;
     box-shadow: none;
+  }
+  .drip-ref-box {
+    background: var(--color-paper-2) !important;
+    box-shadow: none !important;
   }
   #prep-radio-container label { width: auto; max-width: 100%; white-space: normal !important; text-align: left; padding-right: 0; }
   .drop-factor-btn { min-height: 32px; font-size: var(--text-sm); }

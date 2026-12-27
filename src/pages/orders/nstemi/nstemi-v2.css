@@ -388,22 +388,39 @@
     --ns-fs-10: 0.8125rem; --ns-fs-10-5: 0.8125rem; --ns-fs-11: var(--text-sm); --ns-fs-12: var(--text-sm);
     --ns-fs-12-5: var(--text-md); --ns-fs-13: var(--text-sm); --ns-fs-14: var(--text-md);
   }
-  /* One elevated Bento Card per clinical step: patient, assessment; the GRACE result carries the accent edge. */
-  .form-container .patient-section, .form-container .input-layout {
-    background: var(--color-surface); border: 0; box-shadow: var(--shadow-card);
-    border-radius: var(--radius-card); padding: var(--space-lg); margin-bottom: var(--space-lg);
+  /* Card 1: unified Patient + Risk Assessment card with hairline divider */
+  .form-container {
+    background: var(--color-surface); border-radius: var(--radius-card);
+    box-shadow: var(--shadow-card); padding: var(--space-lg); margin-bottom: var(--space-lg);
+  }
+  .form-container .patient-section {
+    background: transparent; border: 0; box-shadow: none;
+    border-radius: 0; padding: 0 0 var(--space-lg); margin-bottom: var(--space-lg);
+    border-bottom: var(--rule-hair) solid var(--color-rule-soft);
+  }
+  .form-container .input-layout {
+    background: transparent; border: 0; box-shadow: none;
+    border-radius: 0; padding: 0; margin-bottom: 0;
   }
   .form-container h3, .results-container > h3 { font-size: var(--text-lg); }
   .patient-field label, .patient-field > span { font-size: var(--text-sm); }
   .patient-field input:not([type="checkbox"]):not([type="radio"]) { font-size: var(--text-md); }
   .flag-label, .ac-radio-label, .killip-group-vertical label { font-size: var(--text-md); }
+  /* Card 2: GRACE result + unified DAPT/Anticoag treatment card */
   .grace-summary {
     background: var(--color-surface); border: 0; box-shadow: var(--shadow-result);
     border-radius: var(--radius-card); padding: var(--space-lg);
   }
   .grace-label, .grace-breakdown { font-size: var(--text-sm); }
   .ac-badge { font-size: var(--text-xs); }
-  #dapt-panel, #anticoag-panel { border-radius: var(--radius-card) !important; padding: var(--space-lg) !important; box-shadow: var(--shadow-card); }
+  .dapt-anticoag-row {
+    background: var(--color-surface); border-radius: var(--radius-card);
+    box-shadow: var(--shadow-card); padding: var(--space-lg); gap: var(--space-lg);
+  }
+  #dapt-panel, #anticoag-panel {
+    background: transparent !important; border: 0 !important; box-shadow: none !important;
+    border-radius: 0 !important; padding: 0 !important;
+  }
   /* The per-panel reset was a 19px chip; now a 32px control with a 44px reach on touch. */
   #reset-dapt-btn, #reset-anticoag-btn {
     min-height: 32px; padding: 0 var(--space-sm) !important; border-radius: var(--radius-sm) !important; white-space: nowrap;
@@ -426,7 +443,7 @@
   .nstemi-preview-bar {
     display: flex; align-items: center; justify-content: space-between; gap: var(--space-sm); flex-wrap: wrap;
     padding: var(--space-sm) var(--space-md); margin-bottom: var(--space-md);
-    background: var(--color-surface); border: 0; box-shadow: var(--shadow-card);
+    background: var(--color-paper-2); border: var(--rule-hair) solid var(--color-rule-soft); box-shadow: none;
     border-radius: var(--radius-card);
   }
   .nstemi-preview-pills {

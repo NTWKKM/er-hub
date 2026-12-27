@@ -60,9 +60,9 @@
         }
 
         .reference-card {
-            background: var(--color-surface) !important;
+            background: var(--color-paper-2) !important;
             border: 1px solid var(--color-rule-soft) !important;
-            box-shadow: var(--shadow-card);
+            box-shadow: none;
         }
 
 
@@ -526,7 +526,7 @@
 
         /* Post-thrombolysis rescue tips */
         .rescue-tips { margin-top: var(--space-sm); }
-        .btn-rescue-tips { width: 100%; min-height: 40px; padding: var(--space-xs) var(--space-sm); border: 1px solid var(--color-rule-soft); border-radius: var(--radius-input); background: var(--color-surface); box-shadow: var(--shadow-card); color: var(--color-ink); font-size: 14px; font-weight: 600; text-align: left; cursor: pointer; white-space: nowrap; transition: background-color 0.15s ease, border-color 0.15s ease; }
+        .btn-rescue-tips { width: 100%; min-height: 40px; padding: var(--space-xs) var(--space-sm); border: 1px solid var(--color-rule-soft); border-radius: var(--radius-input); background: var(--color-paper-2); box-shadow: none; color: var(--color-ink); font-size: 14px; font-weight: 600; text-align: left; cursor: pointer; white-space: nowrap; transition: background-color 0.15s ease, border-color 0.15s ease; }
         .btn-rescue-tips:hover { background: var(--color-paper-2); border-color: var(--color-muted); }
         .btn-rescue-tips:focus-visible, .btn-rescue-close:focus-visible { outline: 2px solid var(--color-ink); outline-offset: 2px; }
         .rescue-tips-pop { width: calc(100% - 32px); max-width: 560px; max-height: min(80vh, 720px); overflow-y: auto; margin: auto; padding: var(--space-md) 20px; border: 1px solid var(--color-rule); border-radius: var(--radius-input); background: var(--color-surface); color: var(--color-ink); font-size: 14px; line-height: 1.5; }
@@ -539,23 +539,21 @@
         .btn-rescue-close:hover { border-color: var(--color-muted); }
         @media print { .rescue-tips { display: none !important; } }
 
-/* ══ Clinical Density & Bento Card Modules, screen only; the print rules above are unchanged. ══ */
+/* ══ Clinical Density & 2-Card Consolidation, screen only; the print rules above are unchanged. ══ */
 @media screen {
   :root { --rp-fs-11: 0.8125rem; --rp-fs-12-5: var(--text-md); }
-  .form-section-inputs,
-  .form-section-dose {
+  /* Card 1: unified order inputs + dose + time in one card */
+  .input-layout {
     background: var(--color-surface);
     border-radius: var(--radius-card);
     box-shadow: var(--shadow-card);
     padding: var(--space-lg);
   }
   .form-section-time {
-    background: var(--color-surface);
-    border-radius: var(--radius-card);
-    box-shadow: var(--shadow-card);
-    padding: var(--space-sm) var(--space-lg);
+    padding-top: var(--space-sm);
+    border-top: var(--rule-hair) solid var(--color-rule-soft);
   }
-  /* The live dose is the result panel: Total, Push and Drip read at arm's length. */
+  /* Card 2: live dose result panel */
   .live-dose-line {
     gap: var(--space-sm) var(--space-lg); padding: var(--space-md) var(--space-lg); margin-bottom: var(--space-md);
     border: 0; border-radius: var(--radius-card); box-shadow: var(--shadow-result); font-size: var(--text-md);

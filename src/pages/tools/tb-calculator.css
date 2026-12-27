@@ -50,19 +50,23 @@
             padding: var(--space-lg) var(--space-lg) var(--space-sm) var(--space-lg);
         }
 
-        /* Bento Card Section Layout */
+        /* Card 1: unified 2-column Patient + Clinical Status card */
         .section-grid {
             display: grid;
             grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-            gap: var(--space-md);
-        }
-
-        .section-card {
+            gap: var(--space-lg);
             background: var(--color-surface);
-            border: 0;
             border-radius: var(--radius-card);
             padding: var(--space-lg);
             box-shadow: var(--shadow-card);
+        }
+
+        .section-card {
+            background: transparent;
+            border: 0;
+            border-radius: 0;
+            padding: 0;
+            box-shadow: none;
         }
 
         .section-card-title {
