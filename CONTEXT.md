@@ -467,3 +467,12 @@ Similarly, standalone tools in `tools/` (like `nihss.html` and `Urgent-Clinic-Ho
   4. ER NOTE keeps its own token copies but takes the navy values. Supersedes the "Not changed" note on ER NOTE's indigo and rt-PA's `#ECECEE` canvas in ADR-46.
 - **Not changed**: clinical content, doses, clinical colour meaning, A4 print output, the order of anything on a page.
 
+## ADR-52: ScoreHub PE Rule-Out Confirmation & SIRS Antibiotic-Timing Alignment (2026-12-27)
+
+- **Context**: In `ScoreHub.jsx` and `scoreHubModel.js`, (1) untouched Wells and Geneva inputs default to `0.0` and `0`, so completing only PERC 8/8 could spuriously show PE ruled out; (2) summary rows and destination panels previously evaluated PE eligibility separately; and (3) the SIRS panel checklist (`#sepsis-guidance`) showed an unconditional 1-hour antibiotic instruction while `sirsManagement` distinguished Possible sepsis (3 hr) from Probable/Definite sepsis or Septic shock (1-hr bundle).
+- **Decision**:
+  1. Added explicit completion checkboxes `#wells-assessed` and `#geneva-assessed` in `INITIAL_CHECKS` and the Wells/Geneva panels so clinicians can confirm completed assessments including all-negative (`0.0` / `0`) results; per-score and Reset All controls clear them automatically.
+  2. Centralized PE eligibility in `evalPEResults({ checks, wells, geneva, perc })`, shared by both the summary rows and destination panels (`#pe-sub-wells`, `#pe-sub-geneva`, `#pe-sub-perc`). Rule-out requires `wells-assessed`, `geneva-assessed`, `Wells < 2.0`, `Geneva < 4`, and `PERC 8/8`. `Wells >= 2.0` or `Geneva >= 4` immediately triggers `PERC Not Applicable` even when unconfirmed.
+  3. Updated `#sepsis-guidance` to match `sirsManagement` on SSC 2026 antibiotic timing (SIRS ≥ 2 does not confirm sepsis alone; Possible sepsis without shock → IV Abx within 3 hr; Probable/Definite sepsis or Septic shock → 1-hr Sepsis bundle / IV Abx within 1 hr). Clinical wording and SSC 2026 timing should be confirmed with the clinical owner before merging.
+- **Not changed**: route mappings (`src/route-table.js`, `src/pages/loaders.js`), scoring point weights, or other calculators.
+

@@ -198,7 +198,7 @@ export default function TbCalculator() {
               <div className="fdc-card primary-choice">
                 <div className="fdc-phase-tag">ระยะเข้มข้น (2 เดือนแรก)</div>
                 <div className="fdc-title">
-                  4-FDC{' '}
+                  ยารวมเม็ด 4-FDC fixed-dose{' '}
                   <span className="fdc-subtitle">(H75/R150/Z400/E275)</span>
                 </div>
                 <div className="fdc-dose-display" id="fdc-4-val">{tb.adult.fdc4}</div>
@@ -206,7 +206,7 @@ export default function TbCalculator() {
               <div className="fdc-card">
                 <div className="fdc-phase-tag">ระยะต่อเนื่อง (4 เดือนหลัง)</div>
                 <div className="fdc-title">
-                  2-FDC{' '}
+                  ยารวมเม็ด 2-FDC fixed-dose{' '}
                   <span className="fdc-subtitle">(H150/R300 หรือ H75/R150)</span>
                 </div>
                 <div className="fdc-dose-display" id="fdc-2-val">{tb.adult.fdc2}</div>
@@ -670,7 +670,7 @@ export default function TbCalculator() {
             </div>
             <div id="hep-regimen-summary" style={{ padding: "8px 12px", fontWeight: "600", marginBottom: "12px", borderRadius: "6px", background: "var(--color-paper-2)", color: "var(--color-ink-2)" }}>{tb.hep.summary}</div>
             <div id="hep-dose-output" dangerouslySetInnerHTML={html(tb.hep.doseHtml)} />
-            <h3 style={{ fontSize: "0.95rem", fontWeight: "700", color: "var(--color-ink-2)", margin: "20px 0 10px 0", letterSpacing: "0.03em" }}>การเริ่มยาใหม่ทีละตัว (Sequential Re-challenge)</h3>
+            <h3 style={{ fontSize: "0.95rem", fontWeight: "700", color: "var(--color-ink-2)", margin: "24px 0 8px 0" }}>การเริ่มยาใหม่ทีละตัว (Sequential Re-challenge)</h3>
             <div id="hep-rechallenge-scope" style={{ display: tb.hep.scope ? undefined : 'none', padding: "8px 12px", marginBottom: "8px", borderRadius: "6px", background: "var(--clin-warn-bg)", color: "var(--clin-urgent-deep)", fontSize: "0.9em", lineHeight: "1.5" }}>{tb.hep.scope}</div>
             <ol id="hep-rechallenge-steps" style={{ display: tb.hep.hideSteps ? 'none' : undefined, margin: "0 0 8px 0", paddingLeft: "20px", lineHeight: "1.6", fontSize: "0.92em" }}>
               <li>
@@ -705,7 +705,7 @@ export default function TbCalculator() {
           <div className="emr-section">
             <div className="emr-header">
               <h3 className="emr-title">Clinical Note (สำหรับเวชระเบียน)</h3>
-              <button type="button" className="btn-copy" onClick={copyPrescriptionNote}>
+              <button type="button" id="btn-copy-note" className="btn-copy" onClick={copyPrescriptionNote}>
                 <span>คัดลอก Note</span>
               </button>
             </div>

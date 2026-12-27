@@ -6,7 +6,7 @@ import pageCss from './score-hub.css?inline';
 import {
   SCORE_REGISTRY, INITIAL_CHOICES, INITIAL_CHECKS, INITIAL_GRACE, SEPSIS_ABX,
   evalAWS, evalSIRS, evalNEWS2, evalMEWS, evalABCD2, evalHEART, evalGRACE,
-  evalWells, evalGeneva, evalPERC,
+  evalWells, evalGeneva, evalPERC, evalPEResults, buildSummaryRows, formatSummaryText,
 } from './scoreHubModel.js';
 
 const html = (s) => ({ __html: s });
@@ -21,8 +21,12 @@ export default function ScoreHub() {
   const [choices, setChoices] = useState(INITIAL_CHOICES);
   const [checks, setChecks] = useState(INITIAL_CHECKS);
   const [grace, setGrace] = useState(INITIAL_GRACE);
+  const [summaryCopied, setSummaryCopied] = useState(false);
   const searchWrapRef = useRef(null);
   const searchInputRef = useRef(null);
+  const copyTimerRef = useRef(null);
+
+  useEffect(() => () => { if (copyTimerRef.current) clearTimeout(copyTimerRef.current); }, []);
 
   useEffect(() => {
     const onDocClick = (e) => {
@@ -144,9 +148,29 @@ export default function ScoreHub() {
   const abcd2 = evalABCD2(choices);
   const heart = evalHEART(choices);
   const graceRes = evalGRACE(grace, choices, checks);
-  const wells = evalWells(checks);
-  const geneva = evalGeneva(choices, checks);
-  const perc = evalPERC(checks);
+  const { wells, geneva, perc } = evalPEResults({
+    checks,
+    wells: evalWells(checks),
+    geneva: evalGeneva(choices, checks),
+    perc: evalPERC(checks),
+  });
+  const summaryRows = buildSummaryRows({ choices, checks, aws, news2, mews, sirs, abcd2, heart, graceRes, wells, geneva, perc, peResults: { wells, geneva, perc } });
+
+  const copySummary = () => {
+    const payload = formatSummaryText(summaryRows);
+    const markCopied = () => {
+      setSummaryCopied(true);
+      if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
+      copyTimerRef.current = setTimeout(() => setSummaryCopied(false), 1800);
+    };
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+      navigator.clipboard.writeText(payload)
+        .then(markCopied)
+        .catch(() => window.prompt?.('คัดลอกข้อความด้านล่าง:', payload));
+    } else {
+      window.prompt?.('คัดลอกข้อความด้านล่าง:', payload);
+    }
+  };
 
   const choiceProps = (id, val, band = val) => {
     const on = bands[id] !== undefined ? bands[id] === band : choices[id] === val;
@@ -495,10 +519,24 @@ export default function ScoreHub() {
                   </div>
                 </div>
                 <div className="clinical-guidance-box" id="sepsis-guidance">
-                  <h5>Sepsis Resuscitation Bundle Checklist (1-Hour Bundle):</h5>
+                  <h5>Sepsis Resuscitation Bundle Checklist (SSC 2026):</h5>
+                  {sirs.badgeText.includes('POSITIVE') ? (
+                    <p style={{ margin: '4px 0 8px' }}>
+                      <strong>SIRS ≥ 2 ไม่ยืนยัน Sepsis โดยลำพัง</strong>
+                      {' '}— ประเมินทันทีว่าสงสัยการติดเชื้อ/Sepsis หรือภาวะช็อกหรือไม่ (SSC 2026)
+                    </p>
+                  ) : (
+                    <p style={{ margin: '4px 0 8px' }}>
+                      SIRS &lt; 2: เฝ้าระวังอาการติดเชื้อและติดตาม V/S ตามรอบ (SSC 2026: แนะนำใช้ NEWS2/SIRS ร่วมกับอาการทางคลินิก) — หากสงสัย Sepsis หรือภาวะช็อกทางคลินิก ให้ใช้แนวทางด้านล่าง
+                    </p>
+                  )}
                   <ul style={{ margin: "4px 0 0 18px", padding: "0" }}>
                     <li>เจาะ Serum Lactate และเก็บ Hemoculture อย่างน้อย 2 sets จาก 2 ตำแหน่ง (ผู้ใหญ่ 20–30 mL ต่อ set; จำนวนขวดต่อ set ตาม SOP ของ รพ.) ก่อนเริ่ม Antibiotic</li>
-                    <li>ให้ Empiric IV Antibiotics ภายใน 1 ชั่วโมงแรก</li>
+                    <li>
+                      <strong>เวลาให้ Empiric IV Antibiotics (SSC 2026):</strong>
+                      {' '}กรณี Possible sepsis ไม่มีช็อก → ตรวจประเมินด่วนและให้ IV Abx ใน <strong>3 ชม.</strong> หากยังสงสัยการติดเชื้อ;
+                      {' '}กรณี Probable/Definite sepsis หรือ Septic shock → เริ่ม <strong>1-hr Sepsis bundle</strong> ทันที (ให้ IV Abx ใน <strong>1 ชม.</strong>)
+                    </li>
                     <li>
                       {"หากมี Hypotension (MAP < 65) หรือ Lactate ≥ 4 mmol/L: ให้ 0.9% NSS 30 mL/kg IV drip in 3 hr (ระวัง fluid overload ในผู้ป่วยสูงอายุ/CHF)"}
                     </li>
@@ -1086,6 +1124,13 @@ export default function ScoreHub() {
                       <strong>[+1.0]</strong>
                     </label>
                   </div>
+                  <div className="check-item" style={{ marginTop: '6px', paddingTop: '10px', borderTop: '1px dashed var(--color-rule)' }}>
+                    <input type="checkbox" id="wells-assessed" checked={checks['wells-assessed']} onChange={toggleCheck('wells-assessed')} />
+                    {' '}
+                    <label htmlFor="wells-assessed">
+                      <strong>ยืนยันว่าประเมินเกณฑ์ Wells PE ครบทุกข้อแล้ว</strong> (รวมกรณีไม่มีปัจจัยเสี่ยง / 0.0)
+                    </label>
+                  </div>
                 </div>
               </div>
               <div className="result-banner">
@@ -1160,6 +1205,13 @@ export default function ScoreHub() {
                     <input type="checkbox" id="geneva-palp" checked={checks['geneva-palp']} onChange={toggleCheck('geneva-palp')} />
                     {' '}
                     <label htmlFor="geneva-palp">Pain on deep vein palpation & unilateral edema (+4)</label>
+                  </div>
+                  <div className="check-item" style={{ marginTop: '6px', paddingTop: '10px', borderTop: '1px dashed var(--color-rule)' }}>
+                    <input type="checkbox" id="geneva-assessed" checked={checks['geneva-assessed']} onChange={toggleCheck('geneva-assessed')} />
+                    {' '}
+                    <label htmlFor="geneva-assessed">
+                      <strong>ยืนยันว่าประเมินเกณฑ์ Revised Geneva ครบทุกข้อแล้ว</strong> (รวมกรณีไม่มีปัจจัยเสี่ยง / 0)
+                    </label>
                   </div>
                 </div>
               </div>
@@ -1245,6 +1297,60 @@ export default function ScoreHub() {
               </div>
             </div>
           </div>
+          {/* Combined Live Score Summary & Management Table */}
+          <section className="score-summary-card" id="score-summary-card" aria-labelledby="score-summary-heading">
+            <div className="score-summary-head">
+              <div>
+                <h2 id="score-summary-heading" className="score-summary-title">ตารางสรุปคะแนนรวมและแนวทางดูแล</h2>
+              </div>
+              <div className="score-summary-actions no-print">
+                <button
+                  type="button"
+                  id="score-summary-copy"
+                  className="sub-btn score-summary-copy-btn"
+                  onClick={copySummary}
+                >
+                  {summaryCopied ? 'คัดลอกแล้ว' : 'คัดลอกสรุป'}
+                </button>
+              </div>
+            </div>
+            <div className="score-summary-table-wrap">
+              <table className="score-summary-table" id="score-summary-table">
+                <thead>
+                  <tr>
+                    <th scope="col">Score</th>
+                    <th scope="col">คะแนน</th>
+                    <th scope="col">ความเสี่ยง</th>
+                    <th scope="col">Management</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {summaryRows.map((row) => {
+                    const isActive = tab === row.tabKey && (row.tabKey === 'sepsis' ? sepsisSub === row.subKey : row.tabKey === 'pe' ? peSub === row.subKey : true);
+                    const target = SCORE_REGISTRY.find((r) => r.tabKey === row.tabKey && (row.subKey ? r.subKey === row.subKey : !r.subKey));
+                    return (
+                      <tr key={row.key} id={`summary-row-${row.key}`} className={isActive ? 'is-active' : undefined}>
+                        <td className="score-summary-name">
+                          <button
+                            type="button"
+                            className="score-summary-jump"
+                            onClick={() => selectScoreItem(target || { tabKey: row.tabKey, subKey: row.subKey, title: row.name })}
+                          >
+                            {row.name}
+                          </button>
+                        </td>
+                        <td className="score-summary-val" id={`summary-val-${row.key}`}>{row.display}</td>
+                        <td className="score-summary-risk">
+                          <span className={row.badgeClass} id={`summary-badge-${row.key}`}>{row.badgeText}</span>
+                        </td>
+                        <td className="score-summary-mgmt" id={`summary-mgmt-${row.key}`}>{row.management}</td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          </section>
           {/* Clinical Evidence & Guidelines Drawer */}
           <div className="reference-card no-print" style={{ marginTop: "24px", padding: "14px 18px", background: "var(--color-paper)", border: "1px solid var(--color-rule)", borderRadius: "8px", fontSize: "var(--sh-fs-12-5, 12.5px)", color: "var(--color-muted)" }}>
             <details>

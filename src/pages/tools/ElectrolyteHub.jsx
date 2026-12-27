@@ -524,7 +524,7 @@ export default function ElectrolyteHub() {
             {v.isPseudoHyponatremia ? (
               <span>
                 <strong>CONTRAINDICATION ALERT (Hyperglycemia-corrected Sodium):</strong>
-                {' '}Patient's measured Na⁺ is{' '}
+                {' '}Patient’s measured Na⁺ is{' '}
                 <strong id="disp-na-contra-val">{v.measNa ?? '--'}</strong>
                 {' '}mEq/L, but glucose-corrected Na⁺ (Hillier) is{' '}
                 <strong>{v.corrNaHillier}</strong>
@@ -535,7 +535,7 @@ export default function ElectrolyteHub() {
             ) : (
               <span>
                 <strong>CONTRAINDICATION ALERT (Hypernatremia / Normonatremia):</strong>
-                {' '}Patient's measured Na⁺ is{' '}
+                {' '}Patient’s measured Na⁺ is{' '}
                 <strong id="disp-na-contra-val">{v.measNa ?? '--'}</strong>
                 {' '}mEq/L (≥ 135 mEq/L).{' '}
                 <strong>Hypertonic Saline (3% NaCl) bolus and sodium-raising infusions are STRICTLY CONTRAINDICATED</strong>
@@ -592,7 +592,7 @@ export default function ElectrolyteHub() {
                 <select id="na-fluid-choice" className="input-control-sm" style={{ height: "38px", width: "100%" }} value={fields["na-fluid-choice"]} onChange={(e) => setField("na-fluid-choice", e.target.value)}>
                   <option value="nacl_3">3% NaCl (Hypertonic) — 513 mEq/L</option>
                   <option value="nacl_09">0.9% NaCl (Normal Saline) — 154 mEq/L</option>
-                  <option value="lr">Lactated Ringer's — 130 mEq/L</option>
+                  <option value="lr">Lactated Ringer’s — 130 mEq/L</option>
                   <option value="nacl_045">0.45% NaCl — 77 mEq/L (Caution: Hypotonic)</option>
                   <option value="d5w">5% Dextrose in Water (D5W) — 0 mEq/L (Contraindicated in Hyponatremia)</option>
                 </select>
@@ -689,7 +689,7 @@ export default function ElectrolyteHub() {
           <div id="k-hypo-contraindicated-alert" className="alert-box alert-danger" style={{ display: v.kHypoContraShow ? "flex" : "none", marginBottom: "14px" }}>
             <span>
               <strong>CONTRAINDICATION ALERT (Hypokalemia):</strong>
-              {' '}Patient's serum K⁺ is{' '}
+              {' '}Patient’s serum K⁺ is{' '}
               <strong id="disp-k-contra-val">{v.hypok ?? '--'}</strong>
               {' '}{"mEq/L (< 3.5 mEq/L)."}{' '}
               <strong>Insulin, Salbutamol, and Potassium-lowering agents are STRICTLY CONTRAINDICATED</strong>
@@ -1622,7 +1622,7 @@ export default function ElectrolyteHub() {
                 <h4>Step 2: Blood Pressure & Volume</h4>
                 <select aria-label="Step 2: Blood Pressure & Volume" id="w-alkalo-bp" className="input-control-sm" style={{ height: "36px", width: "100%" }} value={fields["w-alkalo-bp"]} onChange={(e) => setField("w-alkalo-bp", e.target.value)}>
                   <option value="normal">Normal / Low BP (Vomiting, Diuretics, Gitelman/Bartter)</option>
-                  <option value="hypertensive">Hypertensive (Mineralocorticoid excess, Conn's, Cushing)</option>
+                  <option value="hypertensive">Hypertensive (Mineralocorticoid excess, Conn’s, Cushing)</option>
                 </select>
               </div>
               <div id="disp-w-alkalo-result" className="alert-box alert-success" style={{ marginTop: "12px" }} dangerouslySetInnerHTML={{ __html: v.wAlkaloHtml }} />
@@ -1719,7 +1719,7 @@ export default function ElectrolyteHub() {
         <div className="print-header-mnrh">
           <h2>MAHARAT NAKHON RATCHASIMA HOSPITAL</h2>
           <p>EMERGENCY DEPARTMENT & CRITICAL CARE CLINICAL PROTOCOL</p>
-          <p style={{ fontWeight: "700", marginTop: "4px" }}>⚡ Electrolyte & Acid-Base Clinical Management Worksheet</p>
+          <p style={{ fontWeight: "700", marginTop: "4px" }}>Electrolyte & Acid-Base Clinical Management Worksheet</p>
         </div>
         <div className="print-patient-box">
           <div>
@@ -1761,14 +1761,14 @@ export default function ElectrolyteHub() {
             </div>
           </div>
         </div>
-        {/* Active Doctor's Orders Table */}
+        {/* Active Doctor’s Orders Table */}
         <div className="print-section">
-          <div className="print-section-title">📋 1. ACTIVE DOCTOR'S ORDERS & INFUSION PRESCRIPTION</div>
+          <div className="print-section-title">1. Active Doctor’s Orders & Infusion Prescription</div>
           <table className="print-table">
             <thead>
               <tr>
                 <th style={{ width: "20%" }}>Target Condition</th>
-                <th style={{ width: "45%" }}>Doctor's Order / Solution Recipe</th>
+                <th style={{ width: "45%" }}>Doctor’s Order / Solution Recipe</th>
                 <th style={{ width: "20%" }}>Infusion Rate / Dosing</th>
                 <th style={{ width: "15%" }}>Monitoring</th>
               </tr>
@@ -1778,7 +1778,7 @@ export default function ElectrolyteHub() {
         </div>
         {/* Comprehensive Calculated Assessment Summary */}
         <div className="print-section">
-          <div className="print-section-title">📊 2. CLINICAL ASSESSMENT & GAP PROFILE</div>
+          <div className="print-section-title">2. Clinical Assessment & Gap Profile</div>
           <table className="print-table">
             <thead>
               <tr>
@@ -1793,7 +1793,7 @@ export default function ElectrolyteHub() {
         </div>
         {/* Diagnostic Decision Summary */}
         <div className="print-section">
-          <div className="print-section-title">🧭 3. DIAGNOSTIC WORK-UP CONCLUSIONS</div>
+          <div className="print-section-title">3. Diagnostic Work-up Conclusions</div>
           <div id="print-workup-summary" style={{ fontSize: "9.5pt", lineHeight: "1.45" }} dangerouslySetInnerHTML={{ __html: v.printWorkupHtml }} />
         </div>
         <div style={{ display: "flex", justifyContent: "space-between", marginTop: "24px", fontSize: "10pt" }}>

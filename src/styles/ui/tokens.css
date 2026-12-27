@@ -10,23 +10,29 @@
   --color-error: oklch(52% 0.19 27); --color-success: oklch(50% 0.12 150);
   --container: 1440px; --gutter: 64px; --gap-columns: 32px; --section-gap-s: 120px; --section-gap: 144px; --section-gap-l: 176px;
   --z-base: 1; --z-raised: 10; --z-dropdown: 100; --z-sticky: 200; --z-sticky-nav: 300; --z-modal: 400; --z-toast: 500; --z-tooltip: 600;
-  --color-paper: oklch(97.2% 0.006 255); --color-paper-2: oklch(95.0% 0.012 255); --color-paper-3: oklch(91.2% 0.020 255);
-  --color-ink: oklch(20% 0.032 260); --color-ink-2: oklch(31% 0.030 260); --color-muted: oklch(43% 0.028 258);
-  --color-rule: oklch(79% 0.020 254); --color-rule-soft: oklch(88.5% 0.014 254); /* inner dividers and card hairlines */
+  --color-paper: oklch(96.4% 0.007 252); --color-paper-2: oklch(94.4% 0.010 252); --color-paper-3: oklch(91.2% 0.016 252);
+  --color-ink: oklch(20.5% 0.028 258); --color-ink-2: oklch(32% 0.026 258); --color-muted: oklch(43.5% 0.024 256);
+  --color-rule: oklch(79.5% 0.018 252); --color-rule-soft: oklch(88.2% 0.012 252); /* inner dividers and card hairlines */
   /* top bar: deep clinical navy with subtle vertical sheen */
   --bar-bg: oklch(27% 0.088 264); --bar-bg-top: oklch(31% 0.090 264); --bar-hover: oklch(36% 0.088 263); --bar-active: oklch(42% 0.088 263); --bar-rule: oklch(44% 0.072 262);
   --bar-ink: oklch(99% 0.004 255); --bar-ink-2: oklch(93% 0.015 255); --bar-muted: oklch(84% 0.030 255); --bar-focus: oklch(88% 0.11 90);
-  --bar-search-bg: oklch(100% 0 0 / 0.06); --bar-pill-bg: oklch(100% 0 0 / 0.08); --bar-pill-border: oklch(100% 0 0 / 0.14);
+  --bar-search-bg: oklch(99% 0.005 255 / 0.06); --bar-pill-bg: oklch(99% 0.005 255 / 0.08); --bar-pill-border: oklch(99% 0.005 255 / 0.14);
+  --bar-switch-bg: oklch(21% 0.075 264 / 0.55); --bar-kbd-bg: oklch(99% 0.005 255 / 0.12);
   --bar-dot-online: oklch(76% 0.15 152); --bar-offline-bg: oklch(54% 0.16 45 / 0.28); --bar-offline-border: oklch(76% 0.12 55 / 0.6); --bar-dot-offline: oklch(82% 0.16 65);
-  --surface-hover-tint: oklch(100% 0 0 / 0.55);
+  --surface-hover-tint: oklch(99% 0.005 252 / 0.55);
   --shadow-pill: 0 1px 2px oklch(20% 0.03 260 / 0.08), 0 0 0 1px var(--color-rule-soft);
   --shadow-ver-active: 0 1px 2px oklch(20% 0.03 260 / 0.1);
+  --shadow-btn-subtle: 0 1px 2px oklch(20% 0.03 260 / 0.04);
+  --shadow-action-bar: 0 -8px 28px -12px oklch(20% 0.04 262 / 0.14);
+  --shadow-btn-primary: 0 1px 2px oklch(20% 0.06 262 / 0.18), 0 4px 12px -4px oklch(36% 0.1 262 / 0.28);
+  --shadow-btn-primary-hover: 0 2px 6px oklch(20% 0.06 262 / 0.22), 0 8px 18px -6px oklch(28% 0.09 264 / 0.34);
+  --shadow-focus-ring: 0 0 0 3px oklch(42% 0.135 262 / 0.16);
   --color-accent: oklch(36% 0.105 262); --color-accent-deep: oklch(28% 0.088 264); --color-accent-soft: oklch(93% 0.035 256); --color-accent-ink: oklch(99% 0.004 255);
   --color-focus: oklch(42% 0.135 262);
   --color-ver1: oklch(88% 0.060 245); --color-ver2: oklch(88% 0.060 322); /* selected V1 / V2, no clinical meaning */
   --p-mon: oklch(85% 0.052 22); --p-tue: oklch(87.5% 0.058 64); --p-wed: oklch(91.5% 0.064 98); --p-thu: oklch(86.5% 0.075 160);
   --p-fri: oklch(87% 0.048 210); --p-sat: oklch(84% 0.045 270); --p-sun: oklch(84% 0.048 322);
-  --light: oklch(99.4% 0.016 84); --glint: oklch(100% 0 0);
+  --light: oklch(99.4% 0.016 84); --glint: oklch(99.1% 0.005 252);
   --font-display: "Inter Tight", Sarabun, ui-sans-serif, sans-serif; --font-body: Sarabun, ui-sans-serif, sans-serif;
   --font-outlier: "JetBrains Mono", ui-monospace, monospace;
   --radius-card: 12px; --radius-input: 8px; --radius-sm: 8px; --radius-xs: 6px; --radius-pill: 999px; --rule-hair: 1px;
@@ -48,7 +54,8 @@
  * Steps by lightness: bg 97, tint 93, edge 75, fill (vivid), base 52, deep 40, dark 30.
  * base and deep pass 4.5:1 on paper and surface; fill carries on-fill text only when dark enough. */
 :root {
-  --color-surface: oklch(100% 0 0);
+  --color-surface: oklch(99.1% 0.005 252);
+  --color-field: oklch(99.5% 0.005 252);
   --color-on-fill: oklch(99% 0.004 255);
   --color-accent-mid: oklch(49% 0.12 260);
   --color-accent-edge: oklch(72% 0.07 258);

@@ -103,53 +103,6 @@
     }
 }
 
-/* ── Live Preview Readiness Bar (outside #results-container, screen only) ── */
-.preview-readiness-bar {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    min-height: 44px;
-    margin-top: var(--space-xs);
-    padding: var(--space-2xs) var(--space-md);
-    border: 1px solid var(--color-rule-soft);
-    border-radius: var(--radius-card);
-    background-color: var(--color-surface);
-    box-shadow: var(--shadow-card);
-}
-
-.preview-readiness-pill {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--space-xs);
-    font-size: 13.5px;
-    font-weight: 700;
-    color: var(--color-muted);
-    font-variant-numeric: tabular-nums;
-    text-align: center;
-    line-height: 1.35;
-}
-
-.preview-readiness-dot {
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    flex-shrink: 0;
-    background-color: var(--color-muted);
-}
-
-.preview-readiness-bar.is-ready {
-    border-color: color-mix(in oklch, var(--clin-ok, #16a34a) 35%, var(--color-rule-soft));
-    background-color: color-mix(in oklch, var(--clin-ok-bg, #f0fdf4) 65%, var(--color-surface));
-}
-
-.preview-readiness-bar.is-ready .preview-readiness-pill {
-    color: var(--color-ink);
-}
-
-.preview-readiness-bar.is-ready .preview-readiness-dot {
-    background-color: var(--clin-ok, #16a34a);
-}
-
 /* ── Collapsible Live Preview ── */
 .results-container {
     padding-top: var(--space-xs);
@@ -416,61 +369,61 @@
 .pharm-heading { font-weight: 700; font-size: 6.2pt; white-space: nowrap; }
 .pharm-heading-sub { margin-top: 1px; }
 .pharm-subnote { font-weight: 400; font-size: 5.8pt; }
-.pharm-table { width: 100%; border-collapse: collapse; font-size: 6.5pt; margin-top: 2px; white-space: nowrap; }
+.pharm-table { width: 100%; border-collapse: collapse; font-size: 6.5pt; margin-top: var(--space-3xs); white-space: nowrap; }
 .pharm-table td { padding: 1px 0; }
-.pharm-table td.pharm-opt { text-align: center; padding: 1px 2px; }
+.pharm-table td.pharm-opt { text-align: center; padding: 1px var(--space-3xs); }
 .pharm-sign { margin-top: 3px; font-size: 6.8pt; }
 .med-order-list { font-size: 8pt; line-height: 1.25; }
-.med-order-sublist { padding-left: 14px; margin-top: 2px; list-style-type: disc; }
-.med-item-ppi { margin-top: 2px; }
-.med-sublist-disc { padding-left: 12px; list-style-type: disc; }
+.med-order-sublist { padding-left: 14px; margin-top: var(--space-3xs); list-style-type: disc; }
+.med-item-ppi { margin-top: var(--space-3xs); }
+.med-sublist-disc { padding-left: var(--space-sm); list-style-type: disc; }
 .med-item-others { margin-top: 3px; }
 .med-supp-box { padding-left: 6px; margin-top: 1px; }
 
-.dot-w40 { min-width: 40px; }
-.dot-w45 { min-width: 45px; }
-.dot-w60 { min-width: 60px; }
-.dot-w65 { min-width: 65px; }
-.dot-w80 { min-width: 80px; }
-.dot-w100 { min-width: 100px; }
-.dot-w145 { min-width: 145px; }
-.dot-w150 { min-width: 150px; }
-.dot-w180 { min-width: 180px; }
-.dot-w200 { min-width: 200px; }
-.dot-w220 { min-width: 220px; }
-.dot-w240 { min-width: 240px; }
-.dot-w250 { min-width: 250px; }
-.dot-w260 { min-width: 260px; }
-.dot-w300 { min-width: 300px; }
-.dot-w350 { min-width: 350px; }
-.dot-w400 { min-width: 400px; }
+.fill-w40 { min-width: 40px; }
+.fill-w45 { min-width: 45px; }
+.fill-w60 { min-width: 60px; }
+.fill-w65 { min-width: 65px; }
+.fill-w80 { min-width: 80px; }
+.fill-w100 { min-width: 100px; }
+.fill-w145 { min-width: 145px; }
+.fill-w150 { min-width: 150px; }
+.fill-w180 { min-width: 180px; }
+.fill-w200 { min-width: 200px; }
+.fill-w220 { min-width: 220px; }
+.fill-w240 { min-width: 240px; }
+.fill-w250 { min-width: 250px; }
+.fill-w260 { min-width: 260px; }
+.fill-w300 { min-width: 300px; }
+.fill-w350 { min-width: 350px; }
+.fill-w400 { min-width: 400px; }
 
-.p1-heading-sm { font-size: 9pt; margin: 2px 0; }
-.p1-summary-line { font-size: 9pt; margin: 4px 0 2px 0; }
-.p1-sign-line { font-size: 9pt; margin: 2px 0; }
+.p1-heading-sm { font-size: 9pt; margin: var(--space-3xs) 0; }
+.p1-summary-line { font-size: 9pt; margin: var(--space-2xs) 0 var(--space-3xs) 0; }
+.p1-sign-line { font-size: 9pt; margin: var(--space-3xs) 0; }
 .page-footer-row { display: flex; justify-content: space-between; align-items: flex-end; }
 .page-footer-mt3 { margin-top: 3px; }
 .page-footer-mt6 { margin-top: 6px; }
-.page-footer-mt8 { margin-top: 8px; }
+.page-footer-mt8 { margin-top: var(--space-xs); }
 .page-update-note { font-size: 7pt; margin: 0; }
 
 .p2-title-lg { font-size: 11pt; }
 .p2-title-md { font-size: 10pt; }
-.p2-instruction-line { font-size: 9pt; text-align: center; margin: 4px 0; }
+.p2-instruction-line { font-size: 9pt; text-align: center; margin: var(--space-2xs) 0; }
 .p2-field-line { font-size: 9pt; }
-.p2-section-heading { font-size: 10pt; font-weight: 700; margin: 8px 0 4px 0; text-decoration: underline; }
-.p2-choice-top { font-size: 10pt; margin: 10px 0 4px 0; }
-.p2-choice-row { font-size: 10pt; margin: 4px 0; }
-.consent-text-flush { text-indent: 0; margin-top: 8px; }
+.p2-section-heading { font-size: 10pt; font-weight: 700; margin: var(--space-xs) 0 var(--space-2xs) 0; text-decoration: underline; }
+.p2-choice-top { font-size: 10pt; margin: 10px 0 var(--space-2xs) 0; }
+.p2-choice-row { font-size: 10pt; margin: var(--space-2xs) 0; }
+.consent-text-flush { text-indent: 0; margin-top: var(--space-xs); }
 .consent-para-indent { text-indent: 40px; }
-.sig-grid-top { margin-top: 12px; }
+.sig-grid-top { margin-top: var(--space-sm); }
 .sig-grid-second { margin-top: 10px; }
 .footnote-sub { padding-left: 28px; }
 
-.p3-date-line { font-size: 10pt; text-align: center; margin: 4px 0; }
-.p3-blood-grid { display: grid; grid-template-columns: 195px auto; padding-left: 8px; margin-top: 2px; line-height: 1.4; }
-.p3-not-given-head { font-size: 9.5pt; margin: 6px 0 2px 0; }
-.p3-not-given-row { font-size: 9pt; padding-left: 20px; margin: 2px 0; }
+.p3-date-line { font-size: 10pt; text-align: center; margin: var(--space-2xs) 0; }
+.p3-blood-grid { display: grid; grid-template-columns: 195px auto; padding-left: var(--space-xs); margin-top: var(--space-3xs); line-height: 1.4; }
+.p3-not-given-head { font-size: 9.5pt; margin: 6px 0 var(--space-3xs) 0; }
+.p3-not-given-row { font-size: 9pt; padding-left: 20px; margin: var(--space-3xs) 0; }
 .opt-gap-md { display: inline-block; width: 16px; }
 
 /* ── Accessible native confirmation modal (<dialog>) ── */

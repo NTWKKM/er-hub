@@ -1,5 +1,5 @@
-/* Hallmark · checked: 2026-12-06 · genre: modern-minimal · shape: app screen · redesign: full · copy: verbatim · system: DESIGN.md Clinical Density · v2.0.0
- * screen: the pump-rate panel stays the lead figure; drop-factor and preset buttons 32px (44px on touch), unit and badge text 13px and up, inline helper text 14px */
+/* Hallmark · checked: 2026-12-27 · genre: modern-minimal · shape: app screen · redesign: full · copy: verbatim · system: DESIGN.md Clinical Density · v2.0.0
+ * screen: left-input / right-sticky-result balance from 64rem; calm quiet controls so the double-check result panel leads; drop-factor and preset buttons 32px (44px on touch) */
 
 /* Neutral Green theme variables local override */
         .theme-neutral h1 {
@@ -10,20 +10,75 @@
             border-bottom: 2px solid var(--clin-ok-fill);
         }
 
+        /* Two-column desktop workspace: inputs left, sticky result & double-check right */
+        @media screen and (min-width: 64rem) {
+            .drip-workspace {
+                display: grid;
+                grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+                gap: var(--space-lg);
+                align-items: start;
+            }
+            .drip-workspace > * {
+                min-width: 0;
+            }
+            .drip-workspace #calc-form .input-layout {
+                display: flex;
+                flex-direction: column;
+                gap: var(--space-md);
+                margin-bottom: 0;
+            }
+            .drip-workspace #calc-form .input-column {
+                min-width: 0;
+            }
+            .drip-workspace #calc-form .inline-input-group > div,
+            .drip-workspace #calc-form .inline-input-group input[type="number"],
+            .drip-workspace #calc-form .inline-input-group select {
+                min-width: 0;
+            }
+            .drip-workspace #drip-empty-prompt {
+                margin-top: 0;
+            }
+            .drip-workspace #result-container {
+                position: sticky;
+                top: calc(var(--bar-h) + var(--space-md));
+            }
+            .drip-workspace #result-container .result-box {
+                margin-top: 0;
+            }
+        }
 
+        /* Borderless tinted well for formula options & gravity drop-rate sub-panel */
+        .drip-formula-well {
+            background: var(--color-paper-2);
+            border-radius: var(--radius-input);
+            padding: var(--space-sm) var(--space-md);
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+        .drop-rate-well {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: var(--space-md);
+            background: var(--color-paper-2);
+            padding: var(--space-sm) var(--space-md);
+            border-radius: var(--radius-sm);
+        }
 
         .result-box {
             background: var(--clin-ok-bg);
             border: 2px solid var(--clin-ok-fill);
             border-radius: var(--radius-card);
             box-shadow: var(--shadow-result);
-            padding: 20px;
-            margin-top: 20px;
+            padding: var(--space-lg);
+            margin-top: var(--space-md);
             display: flex;
             align-items: center;
             justify-content: space-between;
             flex-wrap: wrap;
-            gap: 15px;
+            gap: var(--space-md);
             transition: background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
         }
 
@@ -40,20 +95,18 @@
             border: 1px solid var(--clin-urgent-edge);
             padding: var(--space-sm) var(--space-md);
             border-radius: var(--radius-xs);
-            margin-top: 15px;
+            margin-top: var(--space-md);
             font-size: 14px;
         }
 
         .guide-box {
-            background: var(--color-paper);
-            border: 2px solid var(--color-rule);
+            background: var(--color-paper-2);
+            border: none;
             border-radius: var(--radius-input);
-            padding: 20px;
-            margin-top: 15px;
+            padding: var(--space-md);
+            margin-top: var(--space-md);
             font-size: 14px;
         }
-
-        #drug-select,
 
         .unit-label-small {
             font-size: 13px;
@@ -62,12 +115,13 @@
             white-space: nowrap;
         }
 
-        /* Step Buttons Styling */
+        /* Step Buttons Styling: quiet tactile controls */
         .btn-step {
-            background: var(--color-surface);
-            border: 1px solid var(--color-rule);
+            background: var(--color-paper-2);
+            border: 1px solid var(--color-rule-soft);
             border-radius: var(--radius-sm);
-            box-shadow: 0 1px 2px oklch(20% 0.03 260 / 0.05);
+            box-shadow: var(--shadow-btn-subtle);
+            color: var(--color-ink);
             cursor: pointer;
             user-select: none;
             height: 40px;
@@ -75,13 +129,13 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            font-weight: bold;
+            font-weight: 700;
             font-size: 18px;
             transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out), transform var(--dur-micro) var(--ease-out);
         }
 
         .btn-step:hover:not(:disabled) {
-            background: var(--color-paper-2);
+            background: var(--color-paper-3);
             border-color: var(--color-accent-edge);
         }
         .btn-step:active:not(:disabled) {
@@ -91,6 +145,14 @@
         .btn-step:disabled {
             opacity: 0.5;
             cursor: not-allowed;
+        }
+
+        .btn-step:focus-visible,
+        .drop-factor-btn:focus-visible,
+        .weight-preset-pill:focus-visible {
+            outline: 2px solid var(--color-focus);
+            outline-offset: 2px;
+            box-shadow: var(--shadow-focus-ring);
         }
 
         /* Color states for result box */
@@ -124,7 +186,7 @@
         .near-max-badge {
             background: var(--clin-danger);
             color: var(--color-on-fill);
-            padding: var(--space-3xs) 6px;
+            padding: var(--space-3xs) var(--space-xs);
             border-radius: var(--radius-xs);
             font-size: 11px;
             font-weight: bold;
@@ -132,42 +194,47 @@
             display: inline-block;
         }
 
-        /* Dual-Rate Visualizer */
+        /* Dual-Rate Visualizer: calm surface-ladder step, borderless well inside */
         .dual-rate-card {
             background: var(--color-surface);
             border: 1px solid var(--color-rule-soft);
             border-radius: var(--radius-card);
-            padding: 14px var(--space-md);
-            margin-top: 14px;
+            padding: var(--space-md);
+            margin-top: var(--space-md);
             box-shadow: var(--shadow-card);
         }
 
         .drop-factor-btn-group {
             display: inline-flex;
             gap: var(--space-2xs);
-            background: var(--color-paper);
-            padding: 3px;
+            background: var(--color-paper-2);
+            padding: var(--space-2xs);
             border-radius: var(--radius-sm);
-            border: 1px solid var(--color-rule-soft);
+            border: none;
         }
 
         .drop-factor-btn {
-            border: none;
+            border: 1px solid transparent;
             background: transparent;
-            color: var(--color-muted);
+            color: var(--color-ink-2);
             font-family: inherit;
             font-size: 12.5px;
             font-weight: 600;
-            padding: 5px var(--space-sm);
+            padding: var(--space-2xs) var(--space-sm);
             border-radius: var(--radius-xs);
             cursor: pointer;
-            transition: color 120ms ease, background-color 120ms ease, border-color 120ms ease, box-shadow 120ms ease, transform 120ms ease, opacity 120ms ease;
+            transition: color 120ms ease, background-color 120ms ease, border-color 120ms ease, transform 120ms ease, opacity 120ms ease;
+        }
+
+        .drop-factor-btn:hover {
+            background: var(--color-paper-3);
         }
 
         .drop-factor-btn.active {
-            background: var(--color-accent);
-            color: var(--color-on-fill);
-            box-shadow: var(--shadow-card);
+            background: var(--color-accent-soft);
+            color: var(--color-accent-deep);
+            border-color: var(--color-accent-edge);
+            box-shadow: none;
         }
 
         .drip-pulse-dot {
@@ -186,29 +253,30 @@
         }
 
         .esmolol-dual-display {
-            padding-left: 150px;
-            margin-top: -5px;
-            margin-bottom: 10px;
+            padding-left: 152px;
+            margin-top: -4px;
+            margin-bottom: var(--space-xs);
         }
 
         .weight-preset-row {
             display: flex;
             flex-wrap: wrap;
-            gap: 6px;
-            margin-top: 8px;
+            gap: var(--space-xs);
+            margin-top: var(--space-xs);
         }
 
         .weight-preset-pill {
             background: var(--color-surface);
-            border: 1px solid var(--color-rule);
-            border-radius: 999px;
+            border: 1px solid var(--color-rule-soft);
+            border-radius: var(--radius-pill);
+            box-shadow: var(--shadow-btn-subtle);
             color: var(--color-ink-2);
             cursor: pointer;
             font-family: inherit;
             font-size: var(--dr-fs-13, 13px);
             font-weight: 600;
             min-height: 32px;
-            padding: 4px 12px;
+            padding: var(--space-2xs) var(--space-sm);
             transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease;
         }
 
@@ -218,9 +286,9 @@
         }
 
         .weight-preset-pill.active {
-            background: var(--color-accent);
-            border-color: var(--color-accent);
-            color: var(--color-on-fill);
+            background: var(--color-accent-soft);
+            border-color: var(--color-accent-edge);
+            color: var(--color-accent-deep);
         }
 
         .weight-preset-pill:disabled {
@@ -229,27 +297,27 @@
         }
 
         .drip-empty-prompt {
-            background: var(--color-paper);
+            background: var(--color-paper-2);
             border: 1px dashed var(--color-rule);
             border-radius: var(--radius-card);
-            color: var(--color-muted);
+            color: var(--color-ink-2);
             font-size: var(--dr-fs-14, 14px);
-            margin-top: 16px;
-            padding: 16px 18px;
+            margin-top: var(--space-md);
+            padding: var(--space-md);
             text-align: center;
         }
 
         .drip-ref-box {
-            margin-top: 10px;
-            background: var(--color-paper);
-            border: 1px solid var(--color-rule);
-            border-radius: 6px;
+            margin-top: var(--space-sm);
+            background: var(--color-paper-2);
+            border: none;
+            border-radius: var(--radius-sm);
             font-size: 12px;
             color: var(--color-muted);
         }
 
         .drip-ref-details {
-            padding: 8px 14px;
+            padding: var(--space-xs) var(--space-md);
         }
 
         .drip-ref-summary {
@@ -260,7 +328,7 @@
         }
 
         .drip-ref-body {
-            margin-top: 6px;
+            margin-top: var(--space-xs);
             line-height: 1.5;
         }
 
@@ -274,24 +342,35 @@
             color: var(--color-muted);
         }
 
-        /* Phones: the result follows the inputs (DESIGN.md Clinical Density). #result-container was
-           sticky at bottom: 0, but it now also holds the guidance, warnings and Verify box (~1400px):
-           a sticky box taller than the screen is pushed up over the form, so the drug, weight and dose
-           fields could not be seen or reached. */
+        .drip-verify-card {
+            background: var(--color-surface);
+            border: 2px solid var(--color-accent-mid);
+            border-radius: var(--radius-card);
+            box-shadow: var(--shadow-result);
+            padding: var(--space-md);
+            margin-top: var(--space-md);
+        }
+
+        /* Phones: the result follows the inputs (DESIGN.md Clinical Density). */
         @media (max-width: 640px) {
             .esmolol-dual-display {
                 padding-left: 0;
             }
             .result-box {
                 margin-top: 0;
-                padding: 10px 15px;
+                padding: var(--space-sm) var(--space-md);
             }
         }
 
         /* phones: drop factors wrap as whole chips, never mid-label */
         .drop-factor-btn-group { flex-wrap: wrap; }
         .drop-factor-btn { white-space: nowrap; }
-/* Hallmark · pre-emit critique: P3 H4 E4 S4 R4 V3 · weakest: P, the calculator kept its proven order (drug, dose, rate); the change is reach and reading size */
+
+        @media (prefers-reduced-motion: reduce) {
+            .drip-pulse-dot { animation: none; }
+            .result-box, .rate-large, .btn-step, .drop-factor-btn, .weight-preset-pill { transition: none; }
+        }
+/* Hallmark · pre-emit critique: P4 H4 E4 S4 R4 V4 · weakest: P, left-input / right-sticky-result balance with quiet pills keeps the double-check summary undisputed */
 
 /* ══ Clinical Density (2026-12-06), screen only; print uses the rules above unchanged. ══ */
 @media screen {

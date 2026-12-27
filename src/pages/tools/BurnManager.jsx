@@ -327,7 +327,7 @@ export default function BurnManager() {
             <div className="module-toolbar">
               <span className="module-toolbar-label">หัวข้อการดูแลผู้ป่วยแผลไหม้ (Clinical modules)</span>
               <div style={{ display: "flex", gap: "8px", flexWrap: "wrap" }}>
-                <button type="button" id="btn-reset-all" className="tbtn is-quiet" onClick={resetAll}>ล้างข้อมูลทั้งหมด (ผู้ป่วยใหม่)</button>
+                <button type="button" id="btn-reset-all" className="tbtn is-quiet" style={{ whiteSpace: 'nowrap' }} onClick={resetAll}>ล้างข้อมูลทั้งหมด (ผู้ป่วยใหม่)</button>
                 {' '}
                 <button type="button" id="btn-expand-all" className="tbtn is-quiet" onClick={expandAll}>ขยายทั้งหมด</button>
                 {' '}
@@ -352,12 +352,12 @@ export default function BurnManager() {
               </div>
               <div className="accordion-content">
                 {/* Prehospital Initial Rate Banner (ATLS 11th Table 8-3) */}
-                <div style={{ background: "var(--color-paper-3)", border: "1.5px solid var(--color-rule-2)", borderRadius: "8px", padding: "8px 12px", marginBottom: "12px", display: "flex", alignItems: "center", justifyContent: "space-between", fontSize: "var(--bm-xs, var(--text-xs))" }}>
+                <div style={{ background: "var(--color-paper-2)", border: "0", borderRadius: "8px", padding: "10px 12px", marginBottom: "12px", display: "flex", alignItems: "center", justifyContent: "space-between", gap: "12px", fontSize: "var(--bm-xs, var(--text-xs))" }}>
                   <div>
                     <strong style={{ color: "var(--color-ink)" }}>EMS Prehospital Initial IV Rate (ATLS 11th Table 8-3):</strong>
-                    <div style={{ color: "var(--color-ink)", fontSize: "var(--bm-xs, var(--text-xs))" }}>อัตราเริ่มให้สารน้ำเบื้องต้นทาง EMS/ER ก่อนคำนวณ % TBSA ละเอียด</div>
+                    <div style={{ color: "var(--color-ink-2)", fontSize: "var(--bm-xs, var(--text-xs))" }}>อัตราเริ่มให้สารน้ำเบื้องต้นทาง EMS/ER ก่อนคำนวณ % TBSA ละเอียด</div>
                   </div>
-                  <div style={{ fontVariantNumeric: "tabular-nums", fontSize: "1.15rem", fontWeight: "700", color: "var(--color-ink)" }} id="val-prehospital-rate">{v.prehospitalRate}</div>
+                  <div style={{ fontVariantNumeric: "tabular-nums", fontSize: "1.15rem", fontWeight: "700", color: "var(--color-ink)", whiteSpace: "nowrap" }} id="val-prehospital-rate">{v.prehospitalRate}</div>
                 </div>
                 {/* Dual Formula Comparison Grid */}
                 <div className="fluid-comparison-grid">
@@ -475,14 +475,14 @@ export default function BurnManager() {
                         <div style={{ fontSize: "var(--bm-xs, var(--text-xs))", color: "var(--color-error)" }}>เลือกขนาดสารน้ำอุ่น (Warmed Balanced LR) ที่ต้องการให้ IV Bolus ทันที:</div>
                       </div>
                       <div className="shock-bolus-selector" style={{ display: "flex", gap: "6px" }}>
-                        <button type="button" className={'bolus-btn' + (bolusMlKg === 10 ? ' active' : '')} data-bolus="10" onClick={() => setBolusMlKg(10)} style={{ padding: '4px 10px', fontSize: 'var(--text-xs)', fontWeight: '700', borderRadius: '4px', cursor: 'pointer', border: '1.5px solid var(--color-error)', background: bolusMlKg === 10 ? 'var(--color-error)' : 'var(--color-paper-2)', color: bolusMlKg === 10 ? 'var(--color-paper-2)' : 'var(--color-error)' }}>10 mL/kg</button>
+                        <button type="button" className={'bolus-btn' + (bolusMlKg === 10 ? ' active' : '')} data-bolus="10" onClick={() => setBolusMlKg(10)}>10 mL/kg</button>
                         {' '}
-                        <button type="button" className={'bolus-btn' + (bolusMlKg === 15 ? ' active' : '')} data-bolus="15" onClick={() => setBolusMlKg(15)} style={{ padding: '4px 10px', fontSize: 'var(--text-xs)', fontWeight: '700', borderRadius: '4px', cursor: 'pointer', border: '1.5px solid var(--color-error)', background: bolusMlKg === 15 ? 'var(--color-error)' : 'var(--color-paper-2)', color: bolusMlKg === 15 ? 'var(--color-paper-2)' : 'var(--color-error)' }}>15 mL/kg</button>
+                        <button type="button" className={'bolus-btn' + (bolusMlKg === 15 ? ' active' : '')} data-bolus="15" onClick={() => setBolusMlKg(15)}>15 mL/kg</button>
                         {' '}
-                        <button type="button" className={'bolus-btn' + (bolusMlKg === 20 ? ' active' : '')} data-bolus="20" onClick={() => setBolusMlKg(20)} style={{ padding: '4px 10px', fontSize: 'var(--text-xs)', fontWeight: '700', borderRadius: '4px', cursor: 'pointer', border: '1.5px solid var(--color-error)', background: bolusMlKg === 20 ? 'var(--color-error)' : 'var(--color-paper-2)', color: bolusMlKg === 20 ? 'var(--color-paper-2)' : 'var(--color-error)' }}>20 mL/kg</button>
+                        <button type="button" className={'bolus-btn' + (bolusMlKg === 20 ? ' active' : '')} data-bolus="20" onClick={() => setBolusMlKg(20)}>20 mL/kg</button>
                       </div>
                     </div>
-                    <div style={{ marginTop: "8px", display: "flex", alignItems: "baseline", gap: "8px", background: "var(--color-paper-2)", padding: "6px 10px", borderRadius: "5px", border: "1px solid var(--color-error-line)" }}>
+                    <div style={{ marginTop: "8px", display: "flex", alignItems: "baseline", gap: "8px", background: "var(--color-surface)", padding: "8px 10px", borderRadius: "6px", border: "0" }}>
                       <span style={{ fontSize: "var(--bm-xs, var(--text-xs))", fontWeight: "600", color: "var(--color-error)" }}>ปริมาณ Bolus ที่คำนวณได้:</span>
                       {' '}
                       <span id="val-shock-bolus-vol" style={{ fontVariantNumeric: "tabular-nums", fontSize: "1.25rem", fontWeight: "700", color: "var(--color-error)" }}>{v.shockBolusVol}</span>
@@ -928,7 +928,7 @@ export default function BurnManager() {
                   <span>5. แผนผังระบายแผลคำนวณ % TBSA (Interactive Lund & Browder Painter)</span>
                 </div>
                 <div className="header-right-meta">
-                  <button type="button" id="quick-reset-btn" className="tbtn is-quiet" onClick={quickReset}>ล้างแผนผังแผล (Reset Map)</button>
+                  <button type="button" id="quick-reset-btn" className="tbtn is-quiet" style={{ whiteSpace: 'nowrap' }} onClick={quickReset}>ล้างแผนผังแผล (Reset Map)</button>
                   {' '}
                   <span className="chevron-icon" aria-hidden="true"></span>
                 </div>

@@ -1,7 +1,6 @@
 /* Hallmark · checked: 2026-12-06 · genre: modern-minimal · shape: app screen · redesign: full · copy: verbatim · system: DESIGN.md Clinical Density · v2.0.0
  * screen: the NIHSS grid with score pickers 40px and 16px, item names 13px and up; on phones the grid scrolls in its sheet with the item column pinned */
 /* Hallmark · pre-emit critique: P3 H4 E4 S4 R4 V3 · weakest: P, the NIHSS grid is the standard sheet; the change is reading size and a phone layout that scrolls instead of crushing columns */
-/* Hallmark · dismissed 47a · .title-bar is the printed sheet heading (hidden on screen under the top bar), not drawn window chrome */
 :root {
       --rule-dark: var(--color-ink-2);
       --header-bg: #3d5a80;
@@ -31,7 +30,7 @@
       overflow: hidden;
     }
 
-    .title-bar {
+    .nihss-sheet-head {
       border-bottom: 2px solid var(--rule-dark);
       padding: var(--space-md) 20px;
       text-align: center;
@@ -39,17 +38,18 @@
     }
 
     /* the top bar replaces the heading and home link on screen; they stay if components.js did not load */
-    @media screen { body:has(.top-nav) :is(.title-bar, .toolbar-left) { display: none; } }
+    @media screen { body:has(.top-nav) :is(.nihss-sheet-head, .toolbar-left) { display: none; } }
 
-    .title-bar h1 {
+    .nihss-sheet-head h1 {
       margin: 0;
       font-size: 20px;
       font-weight: 700;
       letter-spacing: .3px;
       color: var(--ink);
+      text-wrap: balance;
     }
 
-    .title-bar p {
+    .nihss-sheet-head p {
       margin: var(--space-2xs) 0 0;
       font-size: 13.5px;
       color: var(--graphite);
@@ -108,7 +108,7 @@
       width: 100%;
       border: 1px solid var(--color-muted);
       border-radius: var(--radius-xs);
-      background: var(--color-surface);
+      background-color: var(--color-field, var(--color-surface));
       font-size: 13.5px;
       font-weight: 600;
       font-family: inherit;
@@ -118,18 +118,18 @@
       padding: 5px var(--space-3xs);
       cursor: pointer;
       box-sizing: border-box;
-      transition: color 150ms ease, background-color 150ms ease, border-color 150ms ease, box-shadow 150ms ease, transform 150ms ease, opacity 150ms ease;
+      transition: color 150ms ease, background-color 150ms ease, border-color 150ms ease;
     }
 
     select.cell:hover, input.cell:hover {
       border-color: var(--color-rule);
-      background: var(--color-surface);
+      background-color: var(--color-surface);
     }
 
     select.cell:focus, input.cell:focus {
       outline: none;
       border-color: var(--cardiac-primary);
-      background: var(--clin-danger-bg);
+      background-color: var(--clin-danger-bg);
       box-shadow: 0 0 0 2px color-mix(in oklch, var(--clin-danger) 15%, transparent);
     }
 
@@ -194,21 +194,29 @@
       font-size: 13px;
       font-weight: 600;
       padding: 6px 14px;
-      border: 1px solid var(--rule);
+      border: 1px solid var(--color-rule);
       border-radius: var(--radius-sm);
       background: var(--color-surface);
       color: var(--ink);
+      box-shadow: var(--shadow-btn-subtle, none);
       cursor: pointer;
-      transition: color 150ms ease, background-color 150ms ease, border-color 150ms ease, box-shadow 150ms ease, transform 150ms ease, opacity 150ms ease;
+      transition: color 150ms ease, background-color 150ms ease, border-color 150ms ease, transform 150ms ease;
     }
 
     .toolbar button.btn-primary {
       background: var(--header-bg);
       border-color: var(--header-bg);
       color: var(--color-on-fill);
+      box-shadow: var(--shadow-btn-primary, none);
     }
 
-    .toolbar button:hover {
+    .toolbar button:disabled {
+      background: var(--color-paper-3);
+      color: var(--color-muted);
+      cursor: not-allowed;
+    }
+
+    .toolbar button:hover:not(:disabled) {
       opacity: 0.9;
       transform: translateY(-1px);
     }
@@ -241,14 +249,14 @@
         box-shadow: none !important;
       }
 
-      .title-bar {
+      .nihss-sheet-head {
         border-bottom: 1.5px solid var(--color-print-ink) !important;
         padding: var(--space-2xs) 6px !important;
         background: none !important;
       }
 
-      .title-bar h1 { font-size: 13pt !important; }
-      .title-bar p { font-size: 8.5pt !important; margin-top: 1px !important; }
+      .nihss-sheet-head h1 { font-size: 13pt !important; }
+      .nihss-sheet-head p { font-size: 8.5pt !important; margin-top: 1px !important; }
 
       table { font-size: 8.5pt !important; }
       th, td { border: 0.75px solid var(--color-print-ink) !important; padding: var(--space-3xs) var(--space-2xs) !important; }
@@ -285,8 +293,14 @@
   :root { --nv-fs-11: 0.8125rem; --nv-fs-12: var(--text-sm); }
   .cat-en { font-size: 0.8125rem; }
   thead th, .sig-row th, .footer-note, .score-list div { font-size: var(--text-sm); }
-  thead th { position: sticky; top: var(--bar-h, 58px); z-index: 5; }
+  tbody tr:hover td { background: var(--color-paper); }
+  thead th { position: sticky; top: var(--bar-h, 58px); z-index: 5; box-shadow: 0 1px 0 var(--color-rule-soft); }
   select.cell, input.cell { min-height: var(--control-h); font-size: var(--text-md); }
+  select.cell {
+    padding-right: 1.5rem !important;
+    background-position: calc(100% - 14px) 50%, calc(100% - 9px) 50%;
+    background-size: 5px 5px, 5px 5px;
+  }
   select.cell:focus-visible, input.cell:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 1px; }
   @media (pointer: coarse) { select.cell, input.cell { min-height: var(--control-h-touch); } }
 

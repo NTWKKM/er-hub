@@ -108,7 +108,7 @@
             padding: var(--space-xs) 10px;
             border: 1px solid var(--rule);
             border-radius: var(--radius-sm);
-            background: var(--color-surface);
+            background: var(--color-field, var(--color-surface));
             font-size: 14px;
             font-family: inherit;
             box-sizing: border-box;
@@ -439,20 +439,22 @@
             height: 44px;
             font-size: 15px;
             font-weight: bold;
-            background-color: var(--color-accent) !important;
-            color: var(--color-on-fill) !important;
-            border: none !important;
+            background-color: var(--color-surface) !important;
+            color: var(--color-ink) !important;
+            border: 1px solid var(--color-rule) !important;
             border-radius: var(--radius-input);
+            box-shadow: var(--shadow-btn-subtle, none);
             cursor: pointer;
             margin: 0 !important;
             display: flex;
             align-items: center;
             justify-content: center;
-            transition: background-color 0.2s;
+            transition: background-color 0.2s, border-color 0.2s;
         }
 
         .btn-blank-order:hover {
-            background-color: var(--color-accent-deep) !important;
+            background-color: var(--color-paper-2) !important;
+            border-color: var(--color-accent-edge) !important;
         }
 
         .btn-blank-nihss {
@@ -460,21 +462,23 @@
             height: 44px;
             font-size: 14px;
             font-weight: bold;
-            background-color: var(--color-accent-mid) !important;
-            color: var(--color-on-fill) !important;
-            border: none !important;
+            background-color: var(--color-surface) !important;
+            color: var(--color-ink) !important;
+            border: 1px solid var(--color-rule) !important;
             border-radius: var(--radius-input);
+            box-shadow: var(--shadow-btn-subtle, none);
             cursor: pointer;
             margin: 0 !important;
             white-space: nowrap;
             display: flex;
             align-items: center;
             justify-content: center;
-            transition: background-color 0.2s;
+            transition: background-color 0.2s, border-color 0.2s;
         }
 
         .btn-blank-nihss:hover {
-            background-color: var(--color-focus) !important;
+            background-color: var(--color-paper-2) !important;
+            border-color: var(--color-accent-edge) !important;
         }
 
         .btn-clear-red {
@@ -638,4 +642,12 @@
   .regimen-card.active .subtitle { color: var(--color-ink-2); }
   .regimen-card .subtitle { font-size: var(--text-sm); }
   #preview-toggle-btn { white-space: nowrap; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .micro-badge, .micro-badge.visible, .live-dose-line, .live-dose-val, .live-dose-val.animate-fade,
+  .hud-value.animate-fade, .time-checkbox-label, .btn-calculate, .btn-blank-order, .btn-blank-nihss,
+  .btn-clear-red, .btn-rescue-tips {
+    animation: none !important;
+    transition: none !important;
+  }
 }

@@ -316,14 +316,6 @@ export default function RtpaV2() {
               </form>
             </div>
             {/* ══════════════ RESULTS / PRINT AREA ══════════════ */}
-            <div className={'preview-readiness-bar no-print' + (o.isComplete ? ' is-ready' : '')} aria-live="polite">
-              <span className="preview-readiness-pill">
-                <span className="preview-readiness-dot" aria-hidden="true" />
-                {o.isComplete
-                  ? `พร้อมพิมพ์ 4 หน้า · HN ${o.safeHn} · ${o.dose.formatted.weight} kg · Total ${o.dose.formatted.totalDose} mg`
-                  : 'กรอก HN และน้ำหนัก (10–250 kg) เพื่อดูใบสั่งยา'}
-              </span>
-            </div>
             <div id="results-container" className={o.resultsClass}>
               <div className="preview-toggle-row">
                 <button type="button" id="preview-toggle-btn" className="preview-toggle-btn" aria-controls="print-area" aria-expanded={o.previewOpen ? 'true' : 'false'} onClick={() => o.setPreviewOpen(!o.previewOpen)}>
