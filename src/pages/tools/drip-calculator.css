@@ -47,9 +47,11 @@
             }
         }
 
-        /* Borderless tinted well for formula options & gravity drop-rate sub-panel */
+        /* Elevated white surface for formula options & recessed well for gravity drop-rate sub-panel */
         .drip-formula-well {
-            background: var(--color-paper-2);
+            background: var(--color-surface);
+            border: 1px solid var(--color-rule-soft);
+            box-shadow: var(--shadow-card);
             border-radius: var(--radius-input);
             padding: var(--space-sm) var(--space-md);
             width: 100%;
@@ -63,6 +65,7 @@
             flex-wrap: wrap;
             gap: var(--space-md);
             background: var(--color-paper-2);
+            border: 1px solid var(--color-rule-soft);
             padding: var(--space-sm) var(--space-md);
             border-radius: var(--radius-sm);
         }
@@ -100,8 +103,9 @@
         }
 
         .guide-box {
-            background: var(--color-paper-2);
-            border: none;
+            background: var(--color-surface);
+            border: 1px solid var(--color-rule-soft);
+            box-shadow: var(--shadow-card);
             border-radius: var(--radius-input);
             padding: var(--space-md);
             margin-top: var(--space-md);
@@ -117,8 +121,8 @@
 
         /* Step Buttons Styling: quiet tactile controls */
         .btn-step {
-            background: var(--color-paper-2);
-            border: 1px solid var(--color-rule-soft);
+            background: var(--color-surface);
+            border: 1px solid var(--color-rule);
             border-radius: var(--radius-sm);
             box-shadow: var(--shadow-btn-subtle);
             color: var(--color-ink);
@@ -267,7 +271,7 @@
 
         .weight-preset-pill {
             background: var(--color-surface);
-            border: 1px solid var(--color-rule-soft);
+            border: 1px solid var(--color-rule);
             border-radius: var(--radius-pill);
             box-shadow: var(--shadow-btn-subtle);
             color: var(--color-ink-2);
@@ -297,8 +301,8 @@
         }
 
         .drip-empty-prompt {
-            background: var(--color-paper-2);
-            border: 1px dashed var(--color-rule);
+            background: var(--color-surface);
+            border: 1.5px dashed var(--color-rule);
             border-radius: var(--radius-card);
             color: var(--color-ink-2);
             font-size: var(--dr-fs-14, 14px);
@@ -309,8 +313,8 @@
 
         .drip-ref-box {
             margin-top: var(--space-sm);
-            background: var(--color-paper-2);
-            border: none;
+            background: var(--color-surface);
+            border: 1px solid var(--color-rule-soft);
             border-radius: var(--radius-sm);
             font-size: 12px;
             color: var(--color-muted);

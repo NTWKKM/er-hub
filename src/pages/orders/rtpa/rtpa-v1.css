@@ -6,8 +6,8 @@
             /* rt-PA worksheet tones: slate canvas, card edge and the dose-line accents */
             --rtpa-canvas: var(--color-paper);
             --rtpa-card-edge: var(--color-rule-soft);
-            --rtpa-dose-edge: #C9C6B8;
-            --rtpa-dose-ink: #55524B;
+            --rtpa-dose-edge: var(--color-rule);
+            --rtpa-dose-ink: var(--color-ink-2);
             --rtpa-total-bg: #FEF08A;
             --rtpa-push: #0066CC;
             --rtpa-drip: #187C2B;
@@ -60,8 +60,9 @@
         }
 
         .reference-card {
-            background: var(--color-paper) !important;
-            border: 1px solid var(--color-paper-3) !important;
+            background: var(--color-surface) !important;
+            border: 1px solid var(--color-rule-soft) !important;
+            box-shadow: var(--shadow-card);
         }
 
 
@@ -147,6 +148,7 @@
             gap: var(--space-xs) 14px;
             background-color: var(--color-surface);
             border: 1px solid var(--color-rule-soft);
+            box-shadow: var(--shadow-card);
             border-radius: var(--radius-sm);
             padding: var(--space-xs) 14px;
             margin-top: var(--space-2xs);
@@ -524,7 +526,7 @@
 
         /* Post-thrombolysis rescue tips */
         .rescue-tips { margin-top: var(--space-sm); }
-        .btn-rescue-tips { width: 100%; min-height: 40px; padding: var(--space-xs) var(--space-sm); border: 1px solid var(--color-rule); border-radius: var(--radius-input); background: var(--color-paper); color: var(--color-ink); font-size: 14px; font-weight: 600; text-align: left; cursor: pointer; white-space: nowrap; transition: background-color 0.15s ease, border-color 0.15s ease; }
+        .btn-rescue-tips { width: 100%; min-height: 40px; padding: var(--space-xs) var(--space-sm); border: 1px solid var(--color-rule-soft); border-radius: var(--radius-input); background: var(--color-surface); box-shadow: var(--shadow-card); color: var(--color-ink); font-size: 14px; font-weight: 600; text-align: left; cursor: pointer; white-space: nowrap; transition: background-color 0.15s ease, border-color 0.15s ease; }
         .btn-rescue-tips:hover { background: var(--color-paper-2); border-color: var(--color-muted); }
         .btn-rescue-tips:focus-visible, .btn-rescue-close:focus-visible { outline: 2px solid var(--color-ink); outline-offset: 2px; }
         .rescue-tips-pop { width: calc(100% - 32px); max-width: 560px; max-height: min(80vh, 720px); overflow-y: auto; margin: auto; padding: var(--space-md) 20px; border: 1px solid var(--color-rule); border-radius: var(--radius-input); background: var(--color-surface); color: var(--color-ink); font-size: 14px; line-height: 1.5; }

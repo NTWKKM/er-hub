@@ -2,6 +2,17 @@
 
 > **Paths (ADR-50, v4.0.0):** the app is now React. Shared CSS moved from `shared/` and `tools/screen/` to `src/styles/`, pages are under `src/pages/`, and the top bar, action bar and validation are React components and hooks. Historical notes below may still name the old static files.
 
+### Hallmark Contrast & Surface-Separation Fix (2026-12-27)
+
+Fixed washed-out / blending surfaces reported across rt-PA V1/V2, Drip Calculator, TB Calculator, and Score Hub (all `@media print` blocks untouched):
+
+- **Widened OKLCH Surface Ladder (`src/styles/ui/tokens.css`, `src/styles/screen/tokens.css`):** deepened `--color-paper` (`96.4% → 94.6%`), `--color-paper-2` (`94.4% → 90.8%`; screen `paper-2` stays white `99.6%`), `--color-paper-3` (`91.2% → 87.2%`), lifted `--color-surface` (`99.1% → 99.6%`) / `--color-field` (`99.5% → 99.8%`), crisper `--color-rule-soft` (`88.2% → 82.5%`), `--color-rule` (`79.5% → 73%`), `--color-muted` (`43.5% → 40.5%`), stronger `--color-accent-soft` (`91.5% 0.048`) / `--color-accent-edge` (`64% 0.09`), and clearer `--shadow-card`.
+- **Eliminated Same-as-Ground & Borderless Blending:**
+  - `src/pages/orders/rtpa/rtpa-v1.css` & `rtpa-v2.css`: `.reference-card`, `.patient-section` (V2), `.btn-rescue-tips`, and `.live-dose-line` lifted onto `--color-surface` + `--color-rule-soft` + `--shadow-card`; `--rtpa-dose-edge` unified onto `var(--color-rule)` and `--rtpa-dose-ink` onto `var(--color-ink-2)`.
+  - `src/pages/tools/drip-calculator.css`: canvas-level `.drip-formula-well`, `.guide-box`, `.drip-empty-prompt`, and `.drip-ref-box` lifted to `--color-surface` with crisp borders; inner `.drop-rate-well` keeps recessed `--color-paper-2` + hairline border; `.btn-step` and `.weight-preset-pill` use `var(--color-rule)`.
+  - `src/pages/tools/tb-calculator.css`: replaced invisible `2px solid var(--color-paper)` section/result dividers with `1.5px solid var(--color-rule-soft)`; lifted `.weight-control-box`, `.fdc-card`, and `.note-preview` to `--color-surface` + `--color-rule-soft` + `--shadow-card`; `.stepper-btn` and `.preset-pill` use `var(--color-rule)`.
+  - `src/pages/tools/score-hub.css`: sharpened `.tab-bar` bottom rail (`var(--color-rule)`), inactive `.tab-btn` (`var(--color-ink-2)`), `.score-chip-btn` border (`var(--color-rule)`), and `.reference-card.no-print` surface (`var(--color-surface)`).
+
 ### Hallmark Comfort System & Active 15 Redesign (2026-12-27)
 
 Low-glare OKLCH screen comfort pass across the Portal and 14 Active screens (30 modified files, `0` changes to `src/engines/*`, `src/route-table.js`, `src/pages/loaders.js`, `tests/*`, or Prototype JSX templates):

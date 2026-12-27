@@ -118,7 +118,7 @@
             scrollbar-width: none;
             gap: var(--space-xs);
             margin-bottom: var(--space-lg);
-            border-bottom: 1px solid var(--color-rule-soft);
+            border-bottom: 1px solid var(--color-rule);
             padding-bottom: 0;
         }
         .tab-bar::-webkit-scrollbar {
@@ -136,7 +136,7 @@
             font-family: var(--font-ui);
             font-size: 14px;
             font-weight: 700;
-            color: var(--color-muted);
+            color: var(--color-ink-2);
             cursor: pointer;
             transition: color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
             display: flex;
@@ -484,8 +484,9 @@
   }
   .clinical-guidance-box h5 { font-size: var(--text-md); }
   .reference-card.no-print {
-    background: var(--color-paper-2) !important;
+    background: var(--color-surface) !important;
     border-color: var(--color-rule-soft) !important;
+    box-shadow: var(--shadow-card);
     border-radius: var(--radius-card) !important;
   }
 
@@ -499,7 +500,7 @@
   .score-chip-btn {
     min-height: 32px;
     padding: var(--space-2xs) var(--space-sm);
-    border: 1px solid var(--color-rule-soft);
+    border: 1px solid var(--color-rule);
     border-radius: var(--radius-pill, 999px);
     background: var(--color-surface);
     color: var(--color-ink-2);
