@@ -1327,13 +1327,14 @@ export default function ScoreHub() {
                 <tbody>
                   {summaryRows.map((row) => {
                     const isActive = tab === row.tabKey && (row.tabKey === 'sepsis' ? sepsisSub === row.subKey : row.tabKey === 'pe' ? peSub === row.subKey : true);
+                    const target = SCORE_REGISTRY.find((r) => r.tabKey === row.tabKey && (row.subKey ? r.subKey === row.subKey : !r.subKey));
                     return (
                       <tr key={row.key} id={`summary-row-${row.key}`} className={isActive ? 'is-active' : undefined}>
                         <td className="score-summary-name">
                           <button
                             type="button"
                             className="score-summary-jump"
-                            onClick={() => selectScoreItem({ tabKey: row.tabKey, subKey: row.subKey, title: row.name })}
+                            onClick={() => selectScoreItem(target || { tabKey: row.tabKey, subKey: row.subKey, title: row.name })}
                           >
                             {row.name}
                           </button>

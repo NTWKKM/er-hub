@@ -303,10 +303,11 @@ describe('Clinical Score Hub (tools/score-hub.html)', () => {
         assert.ok(text(w, 'sepsis-guidance').includes('Probable/Definite sepsis'));
         assert.ok(text(w, 'sepsis-guidance').includes('1-hr Sepsis bundle'));
 
-        // Clicking a row name jumps to that score's tab and sub-tab
+        // Clicking a row name jumps to that score's tab and sub-tab and populates the registry title
         click(w.document.querySelector('#summary-row-news2 .score-summary-jump'));
         assert.ok($(w, 'panel-sepsis').classList.contains('active'));
         assert.equal($(w, 'sepsis-sub-news2').style.display, 'block');
+        assert.equal($(w, 'score-search').value, 'Sepsis: NEWS2 Score');
 
         // Reset All resets summary values back to defaults
         click($(w, 'score-reset-all'));
