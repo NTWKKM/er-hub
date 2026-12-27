@@ -288,11 +288,12 @@ html, body { overflow-x: clip; }
     }
 
     .toolbar button:disabled {
-      opacity: 0.55;
+      background: var(--color-paper-3);
+      color: var(--color-muted);
       cursor: not-allowed;
     }
 
-    .toolbar button:hover {
+    .toolbar button:hover:not(:disabled) {
       background: var(--color-rule);
       color: var(--color-ink);
     }

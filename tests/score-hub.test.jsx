@@ -3,6 +3,7 @@ import { test, describe, afterAll } from 'vitest';
 import assert from 'node:assert/strict';
 import { act } from 'react';
 import { load, unload, $, text, set, click } from './helpers/page.jsx';
+import { buildSummaryRows } from '../src/pages/tools/scoreHubModel.js';
 
 const choose = (w, field, val) => {
     const btn = w.document.querySelector(`button[data-field="${field}"][data-val="${val}"]`);
@@ -280,10 +281,12 @@ describe('Clinical Score Hub (tools/score-hub.html)', () => {
         assert.equal(text(w, 'summary-val-news2'), '8');
         assert.ok(text(w, 'summary-mgmt-news2').includes('ICU'));
 
-        // SIRS positive shows 1-hr bundle and SSC 2026 guidance
+        // SIRS positive requires suspected infection/sepsis assessment before 1-hr bundle
         click($(w, 'sirs-temp'));
         click($(w, 'sirs-hr'));
         assert.equal(text(w, 'summary-val-sirs'), '2 / 4');
+        assert.ok(text(w, 'summary-mgmt-sirs').includes('ไม่ยืนยัน Sepsis'));
+        assert.ok(text(w, 'summary-mgmt-sirs').includes('หากสงสัย/ยืนยัน Sepsis'));
         assert.ok(text(w, 'summary-mgmt-sirs').includes('1-hr Sepsis bundle'));
 
         // Clicking a row name jumps to that score's tab and sub-tab
@@ -311,6 +314,75 @@ describe('Clinical Score Hub (tools/score-hub.html)', () => {
         assert.ok(copied.includes('AWS (CIWA-Ar)'));
         assert.ok(copied.includes('NEWS2'));
         assert.ok(copied.includes('SIRS'));
+    });
+
+    test('16. Review fixes: PERC requires Low Wells (< 2) and NEWS2 incomplete Low-Medium tier matches first', async () => {
+        const w = await load('tools/score-hub.html');
+        const percIds = ['perc-age', 'perc-hr', 'perc-spo2', 'perc-prev', 'perc-surg', 'perc-hemo', 'perc-estrogen', 'perc-leg'];
+        percIds.forEach((id) => click($(w, id)));
+
+        // PERC 8/8 with Low pretest probability (Wells 0.0 < 2) retains Low-risk prerequisite
+        assert.equal(text(w, 'summary-val-wells'), '0.0');
+        assert.equal(text(w, 'summary-val-perc'), '8 / 8');
+        assert.ok(text(w, 'summary-mgmt-perc').includes('Low pretest probability (Wells < 2)'));
+        assert.ok(text(w, 'summary-mgmt-perc').includes('Rule out PE สำเร็จ'));
+
+        // PERC 8/8 with Wells >= 2 (e.g. DVT 3.0 + Alt 3.0 = 6.0) must NOT rule out PE unconditionally
+        click($(w, 'wells-dvt'));
+        click($(w, 'wells-alt'));
+        assert.equal(text(w, 'summary-val-wells'), '6.0');
+        assert.ok(text(w, 'summary-mgmt-perc').includes('ใช้ PERC Rule out PE ไม่ได้'));
+        assert.ok(text(w, 'summary-mgmt-perc').includes('Wells < 2'));
+        assert.ok(!text(w, 'summary-mgmt-perc').includes('Rule out PE สำเร็จ'));
+
+        // Copied summary text reflects the Wells >= 2 warning
+        let copied = '';
+        Object.defineProperty(w.navigator, 'clipboard', {
+            configurable: true,
+            value: { writeText: async (s) => { copied = s; } },
+        });
+        await act(async () => {
+            click($(w, 'score-summary-copy'));
+            await Promise.resolve();
+        });
+        assert.ok(copied.includes('ใช้ PERC Rule out PE ไม่ได้'));
+        assert.ok(!copied.includes('Rule out PE สำเร็จ'));
+
+        // PERC 8/8 with unknown/incomplete Wells retains Low pretest probability prerequisite
+        const allPercChecks = Object.fromEntries(percIds.map((id) => [id, true]));
+        const dummy = { display: '0', badgeClass: '', badgeText: '' };
+        const rows = buildSummaryRows({
+            choices: {},
+            checks: allPercChecks,
+            aws: dummy, news2: dummy, mews: dummy, sirs: dummy, abcd2: dummy,
+            heart: dummy, graceRes: dummy,
+            wells: { display: '—', badgeClass: '', badgeText: 'Incomplete' },
+            geneva: dummy,
+            perc: { display: '8 / 8', badgeClass: '', badgeText: 'Low' },
+        });
+        const percRow = rows.find((r) => r.key === 'perc');
+        assert.ok(percRow.management.includes('ยังไม่มีผล Wells PE'));
+        assert.ok(percRow.management.includes('Wells < 2'));
+        assert.ok(!percRow.management.includes('Rule out PE สำเร็จ'));
+
+        // NEWS2 incomplete with single parameter = 3 gets Low-Medium urgent team assessment (not generic Medium Risk)
+        const news2Row = buildSummaryRows({
+            choices: {},
+            checks: {},
+            aws: dummy,
+            news2: {
+                display: '3*',
+                incomplete: true,
+                badgeClass: 'risk-warn',
+                badgeText: 'Incomplete — at least Low-Medium Risk (single parameter = 3)',
+            },
+            mews: dummy, sirs: dummy, abcd2: dummy, heart: dummy, graceRes: dummy,
+            wells: { display: '0.0', badgeClass: '', badgeText: 'Low' },
+            geneva: dummy,
+            perc: { display: '0 / 8', badgeClass: '', badgeText: 'Low' },
+        }).find((r) => r.key === 'news2');
+        assert.ok(news2Row.management.includes('พยาบาลแจ้งทีมแพทย์ประเมินด่วน'));
+        assert.ok(!news2Row.management.includes('รายงานแพทย์ทันที'));
     });
 });
 

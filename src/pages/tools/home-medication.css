@@ -136,18 +136,20 @@
     cursor: pointer;
     transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
   }
-  .hm-jump-pill:hover {
+  .hm-jump-pill:hover:not(:disabled) {
     background: var(--paper-2);
     border-color: var(--accent);
     color: var(--accent);
   }
-  .hm-jump-pill:active {
+  .hm-jump-pill:active:not(:disabled) {
     background: var(--accent-soft);
     border-color: var(--accent);
     transform: translateY(1px);
   }
   .hm-jump-pill:disabled {
-    opacity: 0.5;
+    background: var(--paper-3);
+    color: var(--muted);
+    border-color: var(--line-soft);
     cursor: not-allowed;
   }
   .hm-jump-pill:focus-visible {
@@ -228,7 +230,7 @@
   .med-table td > div[style*="display: flex"] > label { min-width: 0; flex: 1 1 auto; }
   .med-table label input[type="checkbox"] { width: 20px; height: 20px; flex-shrink: 0; }
   .med-table input[type="text"], .med-table input[type="number"] { font-size: var(--text-md); border-color: var(--line); background: var(--surface); }
-  .med-table input[type="text"]:disabled, .med-table input[type="number"]:disabled, .meta-field input:disabled { opacity: 0.55; cursor: not-allowed; }
+  .med-table input[type="text"]:disabled, .med-table input[type="number"]:disabled, .meta-field input:disabled { background: var(--paper-3); color: var(--muted); cursor: not-allowed; }
   /* Dose and quantity boxes carry 30-60px inline widths sized for the printed sheet. A min-width
      beats an inline width without !important, so the full value shows at 16px; print never sees it. */
   .med-table input[id$="-tsp"], .med-table input[id$="-qty"], #home-med-erig-vials { min-width: 4.5rem; }
@@ -257,7 +259,7 @@
   /* One filled primary (Print); the rest outline, Clear a quiet danger text button. */
   .action-bar .btn-secondary { background: var(--surface); border-color: var(--line); }
   .action-bar .btn-secondary:active, .action-bar .btn-primary:active, .action-bar .btn-danger:active { transform: translateY(1px); }
-  .action-bar .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+  .action-bar .btn:disabled { background: var(--paper-3); color: var(--muted); border-color: var(--line-soft); cursor: not-allowed; }
   .action-bar .btn-danger { background: transparent; border-color: transparent; color: var(--clin-danger-deep); }
 }
 

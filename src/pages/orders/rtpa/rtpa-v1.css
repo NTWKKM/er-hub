@@ -300,12 +300,12 @@
             outline: none !important;
         }
 
-        .dose-button:hover {
+        .dose-button:hover:not(:disabled) {
             border-color: var(--color-rule);
             background-color: var(--color-paper);
         }
 
-        .dose-button:active {
+        .dose-button:active:not(:disabled) {
             transform: translateY(1px);
         }
 
@@ -313,7 +313,9 @@
         .btn-blank-order:disabled,
         .btn-blank-nihss:disabled,
         .btn-clear-red:disabled {
-            opacity: 0.55;
+            background-color: var(--color-paper-3) !important;
+            color: var(--color-muted) !important;
+            border-color: var(--color-rule) !important;
             cursor: not-allowed;
         }
 
@@ -374,7 +376,7 @@
             transition: background-color 0.2s, border-color 0.2s;
         }
 
-        .btn-blank-order:hover {
+        .btn-blank-order:hover:not(:disabled) {
             background-color: var(--color-paper-2) !important;
             border-color: var(--color-accent-edge) !important;
         }
@@ -398,7 +400,7 @@
             transition: background-color 0.2s, border-color 0.2s;
         }
 
-        .btn-blank-nihss:hover {
+        .btn-blank-nihss:hover:not(:disabled) {
             background-color: var(--color-paper-2) !important;
             border-color: var(--color-accent-edge) !important;
         }
@@ -421,7 +423,7 @@
             transition: background-color 0.2s;
         }
 
-        .btn-clear-red:hover {
+        .btn-clear-red:hover:not(:disabled) {
             background-color: var(--clin-danger) !important;
         }
 

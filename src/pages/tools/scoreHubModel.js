@@ -425,8 +425,8 @@ function awsManagement(choices) {
 function news2Management(news2) {
   if (news2.incomplete) {
     if (news2.badgeText.includes('High Risk')) return 'ตามแพทย์ฉุกเฉินทันที เฝ้าระวังต่อเนื่อง — เลือกช่วง SpO2 ตาม scale ให้ครบ';
-    if (news2.badgeText.includes('Medium Risk')) return 'รายงานแพทย์ทันที ประเมิน V/S ทุก 1 ชม. — เลือกช่วง SpO2 ตาม scale ให้ครบ';
     if (news2.badgeText.includes('Low-Medium')) return 'พยาบาลแจ้งทีมแพทย์ประเมินด่วน ประเมิน V/S ทุก 1 ชม. — เลือกช่วง SpO2 ให้ครบ';
+    if (news2.badgeText.includes('Medium Risk')) return 'รายงานแพทย์ทันที ประเมิน V/S ทุก 1 ชม. — เลือกช่วง SpO2 ตาม scale ให้ครบ';
     return 'เลือกช่วง SpO2 ของ scale ที่ใช้เพื่อแปลผลให้ครบ';
   }
   const score = parseInt(news2.display, 10) || 0;
@@ -446,7 +446,7 @@ function mewsManagement(choices) {
 function sirsManagement(checks) {
   const score = ['sirs-temp', 'sirs-hr', 'sirs-rr', 'sirs-wbc'].reduce((s, id) => s + (checks[id] ? 1 : 0), 0);
   if (score >= 2) {
-    return 'เริ่ม 1-hr Sepsis bundle: Lactate + H/C ≥ 2 sets, IV Abx ใน 1 ชม.; หาก MAP < 65 หรือ Lactate ≥ 4 ให้ NSS 30 mL/kg ใน 3 ชม., NE เป้า MAP ≥ 65 (60–65 ในอายุ ≥ 65 ปี); SSC 2026: พิจารณา De-resuscitation หลังพ้นระยะช็อก';
+    return 'SIRS ≥ 2 ไม่ยืนยัน Sepsis โดยลำพัง — ประเมินทันทีว่าสงสัยการติดเชื้อ/Sepsis หรือภาวะช็อกหรือไม่; หากสงสัย/ยืนยัน Sepsis หรือ Septic shock จึงเริ่ม 1-hr Sepsis bundle (Lactate + H/C ≥ 2 sets, IV Abx ใน 1 ชม., NSS 30 mL/kg ใน 3 ชม. หาก MAP < 65 หรือ Lactate ≥ 4, NE เป้า MAP ≥ 65 [60–65 ในอายุ ≥ 65 ปี]; SSC 2026: พิจารณา De-resuscitation หลังพ้นระยะช็อก)';
   }
   return 'เฝ้าระวังอาการติดเชื้อและติดตาม V/S ตามรอบ (SSC 2026: แนะนำใช้ NEWS2/SIRS ร่วมกับอาการทางคลินิก)';
 }
@@ -488,9 +488,18 @@ function genevaManagement(geneva) {
   return 'ส่ง D-dimer เพื่อ Rule out PE';
 }
 
-function percManagement(checks) {
+function percManagement(checks, wells) {
   const count = PERC_IDS.reduce((n, id) => n + (checks[id] ? 1 : 0), 0);
-  if (count === 8) return 'Rule out PE สำเร็จ (< 1.5%) ไม่ต้องส่ง D-dimer/CTA เพิ่ม';
+  const wellsScore = wells && wells.display !== '—' ? parseFloat(wells.display) : NaN;
+  if (count === 8) {
+    if (Number.isNaN(wellsScore)) {
+      return 'PERC ครบ 8/8 แต่ยังไม่มีผล Wells PE — ใช้ Rule out PE (< 1.5%) ได้เฉพาะกลุ่ม Low pretest probability (Wells < 2) เท่านั้น';
+    }
+    if (wellsScore >= 2.0) {
+      return 'ใช้ PERC Rule out PE ไม่ได้ — PERC ต้องใช้เฉพาะกลุ่ม Low pretest probability (Wells < 2); ให้ยึดแนวทาง Wells/D-dimer/CTA แทน';
+    }
+    return 'Low pretest probability (Wells < 2) และ PERC ครบ 8/8 — Rule out PE สำเร็จ (< 1.5%) ไม่ต้องส่ง D-dimer/CTA เพิ่ม';
+  }
   return 'Rule out ไม่สำเร็จ — พิจารณาตรวจ D-dimer เพิ่มเติมในกลุ่ม Low risk';
 }
 
@@ -505,7 +514,7 @@ export function buildSummaryRows({ choices, checks, aws, news2, mews, sirs, abcd
     { key: 'grace', tabKey: 'grace', name: 'GRACE Score', display: graceRes.display, badgeClass: graceRes.badgeClass, badgeText: graceRes.badgeText, management: graceManagement(graceRes) },
     { key: 'wells', tabKey: 'pe', subKey: 'wells', name: 'Wells PE', display: wells.display, badgeClass: wells.badgeClass, badgeText: wells.badgeText, management: wellsManagement(wells) },
     { key: 'geneva', tabKey: 'pe', subKey: 'geneva', name: 'Revised Geneva', display: geneva.display, badgeClass: geneva.badgeClass, badgeText: geneva.badgeText, management: genevaManagement(geneva) },
-    { key: 'perc', tabKey: 'pe', subKey: 'perc', name: 'PERC Rule', display: perc.display, badgeClass: perc.badgeClass, badgeText: perc.badgeText, management: percManagement(checks) },
+    { key: 'perc', tabKey: 'pe', subKey: 'perc', name: 'PERC Rule', display: perc.display, badgeClass: perc.badgeClass, badgeText: perc.badgeText, management: percManagement(checks, wells) },
   ];
 }
 

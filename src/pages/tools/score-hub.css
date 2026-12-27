@@ -260,7 +260,7 @@
             text-align: left;
             justify-content: flex-start;
         }
-        .choice-btn:hover {
+        .choice-btn:hover:not(:disabled) {
             background: var(--color-paper-2);
             border-color: var(--color-rule);
         }
@@ -426,14 +426,14 @@
     background: var(--color-paper);
     border-color: var(--color-rule-soft);
   }
-  .choice-btn:hover {
+  .choice-btn:hover:not(:disabled) {
     background: var(--color-paper-2);
     border-color: var(--color-rule);
   }
-  .choice-btn:active,
-  .sub-btn:active,
-  .score-chip-btn:active,
-  .score-summary-copy-btn:active {
+  .choice-btn:active:not(:disabled),
+  .sub-btn:active:not(:disabled),
+  .score-chip-btn:active:not(:disabled),
+  .score-summary-copy-btn:active:not(:disabled) {
     transform: translateY(1px);
   }
   .choice-btn:disabled,
@@ -441,7 +441,9 @@
   .sub-btn:disabled,
   .score-chip-btn:disabled,
   .score-summary-copy-btn:disabled {
-    opacity: 0.5;
+    background: var(--color-paper-3);
+    color: var(--color-muted);
+    border-color: var(--color-rule-soft);
     cursor: not-allowed;
   }
   .choice-btn.selected {
@@ -507,7 +509,7 @@
     cursor: pointer;
     transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
   }
-  .score-chip-btn:hover {
+  .score-chip-btn:hover:not(:disabled) {
     background: var(--color-paper-2);
     border-color: var(--color-accent);
   }
