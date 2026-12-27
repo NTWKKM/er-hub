@@ -1110,6 +1110,13 @@ export default function ScoreHub() {
                       <strong>[+1.0]</strong>
                     </label>
                   </div>
+                  <div className="check-item" style={{ marginTop: '6px', paddingTop: '10px', borderTop: '1px dashed var(--color-rule)' }}>
+                    <input type="checkbox" id="wells-assessed" checked={checks['wells-assessed']} onChange={toggleCheck('wells-assessed')} />
+                    {' '}
+                    <label htmlFor="wells-assessed">
+                      <strong>ยืนยันว่าประเมินเกณฑ์ Wells PE ครบทุกข้อแล้ว</strong> (รวมกรณีไม่มีปัจจัยเสี่ยง / 0.0)
+                    </label>
+                  </div>
                 </div>
               </div>
               <div className="result-banner">
@@ -1184,6 +1191,13 @@ export default function ScoreHub() {
                     <input type="checkbox" id="geneva-palp" checked={checks['geneva-palp']} onChange={toggleCheck('geneva-palp')} />
                     {' '}
                     <label htmlFor="geneva-palp">Pain on deep vein palpation & unilateral edema (+4)</label>
+                  </div>
+                  <div className="check-item" style={{ marginTop: '6px', paddingTop: '10px', borderTop: '1px dashed var(--color-rule)' }}>
+                    <input type="checkbox" id="geneva-assessed" checked={checks['geneva-assessed']} onChange={toggleCheck('geneva-assessed')} />
+                    {' '}
+                    <label htmlFor="geneva-assessed">
+                      <strong>ยืนยันว่าประเมินเกณฑ์ Revised Geneva ครบทุกข้อแล้ว</strong> (รวมกรณีไม่มีปัจจัยเสี่ยง / 0)
+                    </label>
                   </div>
                 </div>
               </div>

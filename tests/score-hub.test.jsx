@@ -166,10 +166,16 @@ describe('Clinical Score Hub (tools/score-hub.html)', () => {
         assert.equal(text(w, 'perc-score-val'), '0 / 8');
         assert.ok(text(w, 'perc-risk-badge').includes('PERC Positive'));
 
-        // Check all 8 -> PERC Negative (Rule Out PE)
+        // Check all 8 PERC alone (Wells/Geneva not yet confirmed) -> rule-out NOT enabled yet
         const ids = ['perc-age', 'perc-hr', 'perc-spo2', 'perc-prev', 'perc-surg', 'perc-hemo', 'perc-estrogen', 'perc-leg'];
         ids.forEach((id) => click($(w, id)));
         assert.equal(text(w, 'perc-score-val'), '8 / 8');
+        assert.ok(text(w, 'perc-risk-badge').includes('Confirm Low risk'));
+        assert.ok(!text(w, 'perc-risk-badge').includes('PE Ruled Out'));
+
+        // Explicitly confirm all-negative Wells & Geneva -> PERC Negative (Rule Out PE)
+        click($(w, 'wells-assessed'));
+        click($(w, 'geneva-assessed'));
         assert.ok(text(w, 'perc-risk-badge').includes('PERC Negative'));
     });
 
@@ -318,15 +324,43 @@ describe('Clinical Score Hub (tools/score-hub.html)', () => {
         assert.ok(copied.includes('SIRS'));
     });
 
-    test('16. Review fixes: PERC requires Low Wells (< 2) and NEWS2 incomplete Low-Medium tier matches first', async () => {
+    test('16. Review fixes: PERC requires confirmed Low Wells (< 2) & Geneva (< 4) and NEWS2 incomplete Low-Medium tier matches first', async () => {
         const w = await load('tools/score-hub.html');
         const percIds = ['perc-age', 'perc-hr', 'perc-spo2', 'perc-prev', 'perc-surg', 'perc-hemo', 'perc-estrogen', 'perc-leg'];
         percIds.forEach((id) => click($(w, id)));
 
-        // PERC 8/8 with Low pretest probability (Wells 0.0 < 2 AND Geneva 0 < 4) retains PE Ruled Out badge and aligns all 3 rows
+        // Completing only PERC (Wells 0.0 and Geneva 0 untouched/unconfirmed) must NOT enable rule-out
         assert.equal(text(w, 'summary-val-wells'), '0.0');
         assert.equal(text(w, 'summary-val-geneva'), '0');
         assert.equal(text(w, 'summary-val-perc'), '8 / 8');
+        assert.ok($(w, 'summary-badge-perc').className.includes('risk-mod'));
+        assert.equal(text(w, 'summary-badge-perc'), 'PERC 8/8 — Confirm Low risk (Wells < 2 & Geneva < 4)');
+        assert.equal(text(w, 'perc-risk-badge'), text(w, 'summary-badge-perc'));
+        assert.ok(!text(w, 'summary-badge-perc').includes('PE Ruled Out'));
+        assert.ok(!text(w, 'summary-mgmt-perc').includes('Rule out PE สำเร็จ'));
+        assert.ok(!text(w, 'summary-mgmt-wells').includes('ไม่ต้องส่ง D-dimer/CTA เพิ่ม'));
+        assert.ok(!text(w, 'summary-mgmt-geneva').includes('ไม่ต้องส่ง D-dimer/CTA เพิ่ม'));
+        assert.ok(!text(w, 'perc-guidance').includes('Rule-Out PE สำเร็จ'));
+        assert.ok(!text(w, 'wells-guidance').includes('ไม่ต้องส่ง D-dimer/CTA เพิ่ม'));
+        assert.ok(!text(w, 'geneva-guidance').includes('ไม่ต้องส่ง D-dimer/CTA เพิ่ม'));
+
+        // Copied summary text while only PERC is completed must not claim rule-out
+        let copiedUnconfirmed = '';
+        Object.defineProperty(w.navigator, 'clipboard', {
+            configurable: true,
+            value: { writeText: async (s) => { copiedUnconfirmed = s; } },
+        });
+        await act(async () => {
+            click($(w, 'score-summary-copy'));
+            await Promise.resolve();
+        });
+        assert.ok(!copiedUnconfirmed.includes('PE Ruled Out'));
+        assert.ok(!copiedUnconfirmed.includes('Rule out PE สำเร็จ'));
+        assert.ok(!copiedUnconfirmed.includes('ไม่ต้องส่ง D-dimer/CTA เพิ่ม'));
+
+        // Explicitly confirming all-negative Wells (0.0) and Geneva (0) enables PE rule-out across all 3 rows and panels
+        click($(w, 'wells-assessed'));
+        click($(w, 'geneva-assessed'));
         assert.ok(text(w, 'summary-badge-perc').includes('PE Ruled Out'));
         assert.ok(text(w, 'summary-mgmt-perc').includes('Low pretest probability (Wells < 2 และ Geneva < 4)'));
         assert.ok(text(w, 'summary-mgmt-perc').includes('Rule out PE สำเร็จ'));
@@ -388,12 +422,13 @@ describe('Clinical Score Hub (tools/score-hub.html)', () => {
 
         // Unit checks for cross-score PE consistency matrix
         const allPercChecks = Object.fromEntries(percIds.map((id) => [id, true]));
+        const assessedPercChecks = { ...allPercChecks, 'wells-assessed': true, 'geneva-assessed': true };
         const dummy = { display: '0', badgeClass: '', badgeText: '' };
         const percDefault = { display: '8 / 8', badgeClass: 'risk-badge risk-low', badgeText: 'PERC Negative (8/8 met — PE Ruled Out)' };
-        const buildPE = (wellsDisplay, genevaDisplay) => {
+        const buildPE = (wellsDisplay, genevaDisplay, checkOverrides = assessedPercChecks) => {
             const rows = buildSummaryRows({
                 choices: {},
-                checks: allPercChecks,
+                checks: checkOverrides,
                 aws: dummy, news2: dummy, mews: dummy, sirs: dummy, abcd2: dummy,
                 heart: dummy, graceRes: dummy,
                 wells: { display: wellsDisplay, badgeClass: '', badgeText: '' },
@@ -407,6 +442,23 @@ describe('Clinical Score Hub (tools/score-hub.html)', () => {
                 text: formatSummaryText(rows),
             };
         };
+
+        // Case 0: Wells 0.0 + Geneva 0 unconfirmed + PERC 8/8 -> rule-out NOT enabled
+        const unconfirmedOnlyPerc = buildPE('0.0', '0', allPercChecks);
+        assert.equal(unconfirmedOnlyPerc.perc.badgeClass, 'risk-badge risk-mod');
+        assert.equal(unconfirmedOnlyPerc.perc.badgeText, 'PERC 8/8 — Confirm Low risk (Wells < 2 & Geneva < 4)');
+        assert.ok(!unconfirmedOnlyPerc.text.includes('PE Ruled Out'));
+        assert.ok(!unconfirmedOnlyPerc.text.includes('Rule out PE สำเร็จ'));
+        assert.ok(unconfirmedOnlyPerc.wells.management.includes('hs-D-dimer'));
+        assert.ok(unconfirmedOnlyPerc.geneva.management.includes('ส่ง D-dimer'));
+
+        // Case 0b: Only one pretest score confirmed -> rule-out NOT enabled
+        const onlyWellsConfirmed = buildPE('0.0', '0', { ...allPercChecks, 'wells-assessed': true });
+        assert.equal(onlyWellsConfirmed.perc.badgeClass, 'risk-badge risk-mod');
+        assert.ok(!onlyWellsConfirmed.text.includes('PE Ruled Out'));
+        const onlyGenevaConfirmed = buildPE('0.0', '0', { ...allPercChecks, 'geneva-assessed': true });
+        assert.equal(onlyGenevaConfirmed.perc.badgeClass, 'risk-badge risk-mod');
+        assert.ok(!onlyGenevaConfirmed.text.includes('PE Ruled Out'));
 
         // Case A: Wells 0.0 + Geneva 4 + PERC 8/8 -> not ruled out, no contradiction
         const highGeneva = buildPE('0.0', '4');

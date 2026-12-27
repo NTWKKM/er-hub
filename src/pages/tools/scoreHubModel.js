@@ -29,8 +29,8 @@ export const INITIAL_CHOICES = {
 export const INITIAL_CHECKS = {
   'sirs-temp': false, 'sirs-hr': false, 'sirs-rr': false, 'sirs-wbc': false,
   'grace-arrest': false, 'grace-st': false, 'grace-enzyme': false,
-  'wells-dvt': false, 'wells-alt': false, 'wells-hr': false, 'wells-immob': false, 'wells-prev': false, 'wells-hemo': false, 'wells-ca': false,
-  'geneva-prev': false, 'geneva-surg': false, 'geneva-ca': false, 'geneva-leg-pain': false, 'geneva-hemo': false, 'geneva-palp': false,
+  'wells-dvt': false, 'wells-alt': false, 'wells-hr': false, 'wells-immob': false, 'wells-prev': false, 'wells-hemo': false, 'wells-ca': false, 'wells-assessed': false,
+  'geneva-prev': false, 'geneva-surg': false, 'geneva-ca': false, 'geneva-leg-pain': false, 'geneva-hemo': false, 'geneva-palp': false, 'geneva-assessed': false,
   'perc-age': false, 'perc-hr': false, 'perc-spo2': false, 'perc-prev': false, 'perc-surg': false, 'perc-hemo': false, 'perc-estrogen': false, 'perc-leg': false,
 };
 
@@ -510,7 +510,7 @@ function percSummary(checks, { peLowBoth, peNotLow }, perc) {
       return {
         badgeClass: 'risk-badge risk-mod',
         badgeText: 'PERC 8/8 — Confirm Low risk (Wells < 2 & Geneva < 4)',
-        management: 'PERC ครบ 8/8 แต่ยังประเมิน Wells PE หรือ Revised Geneva ไม่ครบ — ใช้ Rule out PE (< 1.5%) ได้เฉพาะเมื่อทั้ง Wells < 2 และ Geneva < 4',
+        management: 'PERC ครบ 8/8 แต่ยังไม่ได้ยืนยันการประเมิน Wells PE และ Revised Geneva ให้ครบ — ใช้ Rule out PE (< 1.5%) ได้เฉพาะเมื่อยืนยันทั้ง Wells < 2 และ Geneva < 4',
       };
     }
     return {
@@ -527,10 +527,14 @@ function percSummary(checks, { peLowBoth, peNotLow }, perc) {
 }
 
 export function evalPEResults({ checks, wells, geneva, perc }) {
+  const wellsAssessed = Boolean(checks['wells-assessed']);
+  const genevaAssessed = Boolean(checks['geneva-assessed']);
   const percAllMet = PERC_IDS.every((id) => Boolean(checks[id]));
   const wellsScore = wells && wells.display !== '—' ? parseFloat(wells.display) : NaN;
   const genevaScore = geneva && geneva.display !== '—' ? parseInt(geneva.display, 10) : NaN;
-  const peLowBoth = !Number.isNaN(wellsScore) && wellsScore < 2.0 && !Number.isNaN(genevaScore) && genevaScore < 4;
+  const peLowBoth = wellsAssessed && genevaAssessed
+    && !Number.isNaN(wellsScore) && wellsScore < 2.0
+    && !Number.isNaN(genevaScore) && genevaScore < 4;
   const peNotLow = (!Number.isNaN(wellsScore) && wellsScore >= 2.0) || (!Number.isNaN(genevaScore) && genevaScore >= 4);
   const peRuledOutByPerc = percAllMet && peLowBoth;
   const percRes = percSummary(checks, { peLowBoth, peNotLow }, perc);
@@ -547,7 +551,7 @@ export function evalPEResults({ checks, wells, geneva, perc }) {
   if (percAllMet && peNotLow) {
     percHtml = '<strong>PERC Not Applicable (pretest probability not Low — cannot rule out PE):</strong> ใช้ PERC Rule out PE ไม่ได้ — PERC ต้องใช้เฉพาะกลุ่ม Low pretest probability (Wells &lt; 2 และ Geneva &lt; 4); ให้ยึดแนวทาง Wells/Geneva/D-dimer/CTA แทน';
   } else if (percAllMet && !peLowBoth) {
-    percHtml = '<strong>PERC 8/8 — Confirm Low risk (Wells &lt; 2 &amp; Geneva &lt; 4):</strong> PERC ครบ 8/8 แต่ยังประเมิน Wells PE หรือ Revised Geneva ไม่ครบ — ใช้ Rule out PE (&lt; 1.5%) ได้เฉพาะเมื่อทั้ง Wells &lt; 2 และ Geneva &lt; 4';
+    percHtml = '<strong>PERC 8/8 — Confirm Low risk (Wells &lt; 2 &amp; Geneva &lt; 4):</strong> PERC ครบ 8/8 แต่ยังไม่ได้ยืนยันการประเมิน Wells PE และ Revised Geneva ให้ครบ — ใช้ Rule out PE (&lt; 1.5%) ได้เฉพาะเมื่อยืนยันทั้ง Wells &lt; 2 และ Geneva &lt; 4';
   }
 
   return {
