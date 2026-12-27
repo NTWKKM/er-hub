@@ -269,8 +269,16 @@
       tr.total td { font-size: 9.5pt !important; padding: 3px !important; border-top: 1.5px solid var(--color-print-ink) !important; }
       .footer-note { font-size: 7.5pt !important; padding: var(--space-3xs) var(--space-2xs) !important; border-top: 0.75px solid var(--color-print-ink) !important; }
     }
-    /* phones: the five-column sheet scrolls inside itself; the body clips (Hallmark 34) */
-    @media screen and (max-width: 40rem) { .sheet { overflow-x: auto; max-width: 100%; min-width: 0; } }
+    /* phones: the five-column sheet scrolls horizontally and vertically inside itself so sticky headers stay visible; the body clips (Hallmark 34) */
+    @media screen and (max-width: 40rem) {
+      .sheet {
+        overflow: auto;
+        max-width: 100%;
+        min-width: 0;
+        max-height: calc(100vh - var(--bar-h, 58px) - 2 * var(--space-md));
+        max-height: calc(100dvh - var(--bar-h, 58px) - 2 * var(--space-md));
+      }
+    }
 
 /* ══ Clinical Density (2026-12-06), screen only. ══ */
 @media screen {

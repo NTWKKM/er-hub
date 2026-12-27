@@ -243,6 +243,7 @@ describe('NIHSS sticky header CSS guards', () => {
     const v1 = fs.readFileSync('src/pages/tools/nihss-v1.css', 'utf8');
     const v2 = fs.readFileSync('src/pages/tools/nihss-v2.css', 'utf8');
     for (const [name, css] of [['v1', v1], ['v2', v2]]) {
+      assert.match(css, /\.sheet\s*\{[\s\S]*?overflow:\s*auto;[\s\S]*?max-height:\s*calc\(100dvh/, `${name}: phone .sheet bounds vertical height so sticky thead stays visible`);
       assert.match(css, /\.sheet thead th \{ top: 0; \}/, `${name}: phone header uses container-relative top: 0`);
       assert.match(css, /\.sheet thead th:first-child:not\(\[colspan\]\) \{ z-index: 6;/, `${name}: pinned header z-index above siblings`);
     }

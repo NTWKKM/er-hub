@@ -286,8 +286,16 @@ html, body { overflow-x: clip; }
       background: var(--color-rule);
       color: var(--color-ink);
     }
-    /* phones: the five-column sheet scrolls inside itself; the body clips (Hallmark 34) */
-    @media screen and (max-width: 40rem) { .sheet { overflow-x: auto; max-width: 100%; min-width: 0; } }
+    /* phones: the five-column sheet scrolls horizontally and vertically inside itself so sticky headers stay visible; the body clips (Hallmark 34) */
+    @media screen and (max-width: 40rem) {
+      .sheet {
+        overflow: auto;
+        max-width: 100%;
+        min-width: 0;
+        max-height: calc(100vh - var(--bar-h, 58px) - 2 * var(--space-md));
+        max-height: calc(100dvh - var(--bar-h, 58px) - 2 * var(--space-md));
+      }
+    }
 
     /* Screen (2026-12-04 restyle): the sheet joins the hub's flat system. Print keeps the
        A4 grid above; only @media screen changes here. */
