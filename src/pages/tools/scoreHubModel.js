@@ -526,7 +526,7 @@ function percSummary(checks, { peLowBoth, peNotLow }, perc) {
   };
 }
 
-export function buildSummaryRows({ choices, checks, aws, news2, mews, sirs, abcd2, heart, graceRes, wells, geneva, perc }) {
+export function evalPEResults({ checks, wells, geneva, perc }) {
   const percAllMet = PERC_IDS.every((id) => Boolean(checks[id]));
   const wellsScore = wells && wells.display !== '—' ? parseFloat(wells.display) : NaN;
   const genevaScore = geneva && geneva.display !== '—' ? parseInt(geneva.display, 10) : NaN;
@@ -534,6 +534,31 @@ export function buildSummaryRows({ choices, checks, aws, news2, mews, sirs, abcd
   const peNotLow = (!Number.isNaN(wellsScore) && wellsScore >= 2.0) || (!Number.isNaN(genevaScore) && genevaScore >= 4);
   const peRuledOutByPerc = percAllMet && peLowBoth;
   const percRes = percSummary(checks, { peLowBoth, peNotLow }, perc);
+
+  const wellsHtml = peRuledOutByPerc
+    ? '<strong>Wells Score ≤ 4.0 (Low risk) + PERC 8/8:</strong> Rule out PE สำเร็จ (&lt; 1.5%) ไม่ต้องส่ง D-dimer/CTA เพิ่ม<br><small style="color: var(--graphite); margin-top: 4px; display: inline-block;">3-Tier: Low Risk (&lt; 2.0 — 1.3%)</small>'
+    : wells.html;
+
+  const genevaHtml = peRuledOutByPerc
+    ? '<strong>Geneva 0-3 (Low Risk) + PERC 8/8:</strong> Rule out PE สำเร็จ (&lt; 1.5%) ไม่ต้องส่ง D-dimer/CTA เพิ่ม'
+    : geneva.html;
+
+  let percHtml = perc.html;
+  if (percAllMet && peNotLow) {
+    percHtml = '<strong>PERC Not Applicable (pretest probability not Low — cannot rule out PE):</strong> ใช้ PERC Rule out PE ไม่ได้ — PERC ต้องใช้เฉพาะกลุ่ม Low pretest probability (Wells &lt; 2 และ Geneva &lt; 4); ให้ยึดแนวทาง Wells/Geneva/D-dimer/CTA แทน';
+  } else if (percAllMet && !peLowBoth) {
+    percHtml = '<strong>PERC 8/8 — Confirm Low risk (Wells &lt; 2 &amp; Geneva &lt; 4):</strong> PERC ครบ 8/8 แต่ยังประเมิน Wells PE หรือ Revised Geneva ไม่ครบ — ใช้ Rule out PE (&lt; 1.5%) ได้เฉพาะเมื่อทั้ง Wells &lt; 2 และ Geneva &lt; 4';
+  }
+
+  return {
+    wells: { ...wells, html: wellsHtml, management: wellsManagement(wells, peRuledOutByPerc) },
+    geneva: { ...geneva, html: genevaHtml, management: genevaManagement(geneva, peRuledOutByPerc) },
+    perc: { ...perc, badgeClass: percRes.badgeClass, badgeText: percRes.badgeText, html: percHtml, management: percRes.management },
+  };
+}
+
+export function buildSummaryRows({ choices, checks, aws, news2, mews, sirs, abcd2, heart, graceRes, wells, geneva, perc, peResults }) {
+  const pe = peResults || evalPEResults({ checks, wells, geneva, perc });
   return [
     { key: 'aws', tabKey: 'aws', name: 'AWS (CIWA-Ar)', display: aws.display, badgeClass: aws.badgeClass, badgeText: aws.badgeText, management: awsManagement(choices) },
     { key: 'news2', tabKey: 'sepsis', subKey: 'news2', name: 'NEWS2', display: news2.display, badgeClass: news2.badgeClass, badgeText: news2.badgeText, management: news2Management(news2) },
@@ -542,9 +567,9 @@ export function buildSummaryRows({ choices, checks, aws, news2, mews, sirs, abcd
     { key: 'abcd2', tabKey: 'abcd2', name: 'ABCD2 (TIA)', display: abcd2.display, badgeClass: abcd2.badgeClass, badgeText: abcd2.badgeText, management: abcd2Management(choices) },
     { key: 'heart', tabKey: 'heart', name: 'HEART Score', display: heart.display, badgeClass: heart.badgeClass, badgeText: heart.badgeText, management: heartManagement(choices) },
     { key: 'grace', tabKey: 'grace', name: 'GRACE Score', display: graceRes.display, badgeClass: graceRes.badgeClass, badgeText: graceRes.badgeText, management: graceManagement(graceRes) },
-    { key: 'wells', tabKey: 'pe', subKey: 'wells', name: 'Wells PE', display: wells.display, badgeClass: wells.badgeClass, badgeText: wells.badgeText, management: wellsManagement(wells, peRuledOutByPerc) },
-    { key: 'geneva', tabKey: 'pe', subKey: 'geneva', name: 'Revised Geneva', display: geneva.display, badgeClass: geneva.badgeClass, badgeText: geneva.badgeText, management: genevaManagement(geneva, peRuledOutByPerc) },
-    { key: 'perc', tabKey: 'pe', subKey: 'perc', name: 'PERC Rule', display: perc.display, badgeClass: percRes.badgeClass, badgeText: percRes.badgeText, management: percRes.management },
+    { key: 'wells', tabKey: 'pe', subKey: 'wells', name: 'Wells PE', display: pe.wells.display, badgeClass: pe.wells.badgeClass, badgeText: pe.wells.badgeText, management: pe.wells.management },
+    { key: 'geneva', tabKey: 'pe', subKey: 'geneva', name: 'Revised Geneva', display: pe.geneva.display, badgeClass: pe.geneva.badgeClass, badgeText: pe.geneva.badgeText, management: pe.geneva.management },
+    { key: 'perc', tabKey: 'pe', subKey: 'perc', name: 'PERC Rule', display: pe.perc.display, badgeClass: pe.perc.badgeClass, badgeText: pe.perc.badgeText, management: pe.perc.management },
   ];
 }
 

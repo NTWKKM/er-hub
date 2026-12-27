@@ -6,7 +6,7 @@ import pageCss from './score-hub.css?inline';
 import {
   SCORE_REGISTRY, INITIAL_CHOICES, INITIAL_CHECKS, INITIAL_GRACE, SEPSIS_ABX,
   evalAWS, evalSIRS, evalNEWS2, evalMEWS, evalABCD2, evalHEART, evalGRACE,
-  evalWells, evalGeneva, evalPERC, buildSummaryRows, formatSummaryText,
+  evalWells, evalGeneva, evalPERC, evalPEResults, buildSummaryRows, formatSummaryText,
 } from './scoreHubModel.js';
 
 const html = (s) => ({ __html: s });
@@ -148,10 +148,13 @@ export default function ScoreHub() {
   const abcd2 = evalABCD2(choices);
   const heart = evalHEART(choices);
   const graceRes = evalGRACE(grace, choices, checks);
-  const wells = evalWells(checks);
-  const geneva = evalGeneva(choices, checks);
-  const perc = evalPERC(checks);
-  const summaryRows = buildSummaryRows({ choices, checks, aws, news2, mews, sirs, abcd2, heart, graceRes, wells, geneva, perc });
+  const { wells, geneva, perc } = evalPEResults({
+    checks,
+    wells: evalWells(checks),
+    geneva: evalGeneva(choices, checks),
+    perc: evalPERC(checks),
+  });
+  const summaryRows = buildSummaryRows({ choices, checks, aws, news2, mews, sirs, abcd2, heart, graceRes, wells, geneva, perc, peResults: { wells, geneva, perc } });
 
   const copySummary = () => {
     const payload = formatSummaryText(summaryRows);

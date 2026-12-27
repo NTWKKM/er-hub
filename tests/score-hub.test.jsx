@@ -332,6 +332,11 @@ describe('Clinical Score Hub (tools/score-hub.html)', () => {
         assert.ok(text(w, 'summary-mgmt-perc').includes('Rule out PE สำเร็จ'));
         assert.ok(text(w, 'summary-mgmt-wells').includes('ไม่ต้องส่ง D-dimer/CTA เพิ่ม'));
         assert.ok(text(w, 'summary-mgmt-geneva').includes('ไม่ต้องส่ง D-dimer/CTA เพิ่ม'));
+        // Destination panels agree with summary rows when Low risk + PERC 8/8
+        assert.ok(text(w, 'perc-risk-badge').includes('PE Ruled Out'));
+        assert.ok(text(w, 'perc-guidance').includes('Rule-Out PE สำเร็จ'));
+        assert.ok(text(w, 'wells-guidance').includes('ไม่ต้องส่ง D-dimer/CTA เพิ่ม'));
+        assert.ok(text(w, 'geneva-guidance').includes('ไม่ต้องส่ง D-dimer/CTA เพิ่ม'));
 
         // Copied summary text agrees on no further D-dimer/CTA testing when Low risk + PERC 8/8
         let copiedLow = '';
@@ -358,6 +363,13 @@ describe('Clinical Score Hub (tools/score-hub.html)', () => {
         assert.ok(!text(w, 'summary-mgmt-perc').includes('Rule out PE สำเร็จ'));
         assert.ok(text(w, 'summary-mgmt-wells').includes('CTA Pulmonary Angiogram'));
         assert.ok(text(w, 'summary-mgmt-geneva').includes('ส่ง D-dimer'));
+        // Destination panels agree with summary rows when pretest probability is not Low
+        assert.ok($(w, 'perc-risk-badge').className.includes('risk-mod'));
+        assert.equal(text(w, 'perc-risk-badge'), text(w, 'summary-badge-perc'));
+        assert.ok(text(w, 'perc-guidance').includes('ใช้ PERC Rule out PE ไม่ได้'));
+        assert.ok(!text(w, 'perc-guidance').includes('Rule-Out PE สำเร็จ'));
+        assert.ok(text(w, 'wells-guidance').includes('CTA Pulmonary Angiogram'));
+        assert.ok(!text(w, 'geneva-guidance').includes('ไม่ต้องส่ง D-dimer/CTA เพิ่ม'));
 
         // Copied summary text reflects the non-Low pretest probability badge and warning consistently
         let copied = '';

@@ -229,7 +229,7 @@
   .med-table td > div[style*="display: flex"] { flex-wrap: wrap; gap: var(--space-2xs) var(--space-xs); align-items: center; }
   .med-table td > div[style*="display: flex"] > label { min-width: 0; flex: 1 1 auto; }
   .med-table label input[type="checkbox"] { width: 20px; height: 20px; flex-shrink: 0; }
-  .med-table input[type="text"], .med-table input[type="number"] { font-size: var(--text-md); border-color: var(--line); background: var(--surface); }
+  .med-table input[type="text"], .med-table input[type="number"] { font-size: var(--text-md); border-color: var(--muted); background: var(--surface); }
   .med-table input[type="text"]:disabled, .med-table input[type="number"]:disabled, .meta-field input:disabled { background: var(--paper-3); color: var(--muted); cursor: not-allowed; }
   /* Dose and quantity boxes carry 30-60px inline widths sized for the printed sheet. A min-width
      beats an inline width without !important, so the full value shows at 16px; print never sees it. */
@@ -249,7 +249,7 @@
     margin-bottom: var(--space-md);
   }
   .meta-field label { font-size: var(--text-sm); color: var(--ink); font-weight: 700; }
-  .meta-field input { border-color: var(--line-soft); }
+  .meta-field input { border-color: var(--muted); }
   .reference-card.no-print {
     background: var(--paper-2) !important;
     border-color: var(--line-soft) !important;
