@@ -39,7 +39,12 @@ export function WeightConfirmDialog({ o }) {
 
   const handleCancel = (e) => {
     e.preventDefault();
-    o.cancelWeight();
+    const el = dialogRef.current;
+    if (el && typeof el.close === 'function' && el.open) {
+      el.close('cancel');
+    } else {
+      o.cancelWeight();
+    }
   };
 
   const handleSubmit = (e) => {

@@ -203,3 +203,22 @@ describe('Electrolyte Hub invalid K⁺ / Mg²⁺', () => {
     assert.match(computeElectrolyteView({ ...base, k: '3.0' }).printOrdersHtml, /KCl \d/);
   });
 });
+
+describe('Electrolyte Hub collapsed flowsheet summary chips', () => {
+  test('includes ethanol, urine pH, urine creatinine, urine urea, and urine urate', async () => {
+    const w = await load('tools/electrolyte-hub.html');
+    set(w, 'fs-ethanol', '120');
+    set(w, 'fs-u-ph', '6.0');
+    set(w, 'fs-u-cr', '100');
+    set(w, 'fs-u-urea', '800');
+    set(w, 'fs-u-urate', '35');
+    if ($(w, 'btn-toggle-flowsheet').getAttribute('aria-expanded') === 'true') {
+      click($(w, 'btn-toggle-flowsheet'));
+    }
+    const strip = w.document.querySelector('.flowsheet-collapsed-strip')?.textContent || '';
+    for (const expected of ['Ethanol120', 'U_pH6.0', 'U_Cr100', 'U_Urea800', 'U_Urate35']) {
+      assert.ok(strip.includes(expected), `missing chip ${expected} in "${strip}"`);
+    }
+    assert.ok(!strip.includes('ยังไม่ได้กรอกผล Lab'));
+  });
+});

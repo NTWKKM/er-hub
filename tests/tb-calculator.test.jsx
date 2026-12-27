@@ -3,6 +3,7 @@
 // The page keeps its original DOM script (src/pages/tools/scripts/tb-calculator.js), so the suite drives the rendered page.
 import { describe, test, afterAll } from 'vitest';
 import assert from 'node:assert/strict';
+import { act } from 'react';
 import fs from 'node:fs';
 import path from 'node:path';
 import { loadSync, unload, renderedHtml, setValue, click } from './helpers/page.jsx';
@@ -629,6 +630,31 @@ describe('TB Weight-Based Dosing Calculator Clinical Verification', () => {
         assert.strictEqual(doc.getElementById('tb-weight').value, '55');
         assert.strictEqual(doc.getElementById('tb-renal').value, 'normal');
         assert.strictEqual(details.open, false);
+
+        // Manual open is tracked so Reset collapses it
+        act(() => {
+            details.open = true;
+            details.dispatchEvent(new dom.window.Event('toggle'));
+        });
+        click(doc.getElementById('tb-reset-btn'));
+        assert.strictEqual(details.open, false, 'Reset collapses manually opened breakdown');
+
+        // Manual collapse at qualifying weight still allows renal change or band switch to reopen
+        setValue(doc.getElementById('tb-weight'), 30);
+        assert.strictEqual(details.open, true);
+        act(() => {
+            details.open = false;
+            details.dispatchEvent(new dom.window.Event('toggle'));
+        });
+        assert.strictEqual(details.open, false);
+        setValue(doc.getElementById('tb-renal'), 'ckd-severe');
+        assert.strictEqual(details.open, true, 'Renal change reopens manually collapsed breakdown');
+        act(() => {
+            details.open = false;
+            details.dispatchEvent(new dom.window.Event('toggle'));
+        });
+        setValue(doc.getElementById('tb-weight'), 70);
+        assert.strictEqual(details.open, true, 'Switching to >= 70 kg band reopens manually collapsed breakdown');
     });
 
 });

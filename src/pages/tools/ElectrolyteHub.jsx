@@ -67,7 +67,9 @@ export default function ElectrolyteHub() {
       ['bun', 'BUN'], ['cr', 'Cr'], ['glu', 'Glu'], ['fs-egfr', 'eGFR'],
       ['ica', 'iCa²⁺'], ['totalCa', 'Ca'], ['alb', 'Alb'], ['mg', 'Mg²⁺'],
       ['po4', 'PO₄³⁻'], ['ph', 'pH'], ['pco2', 'pCO₂'],
-      ['osm', 'Osm'], ['uNa', 'U_Na'], ['uK', 'U_K'], ['uCl', 'U_Cl'],
+      ['osm', 'Osm'], ['ethanol', 'Ethanol'],
+      ['uNa', 'U_Na'], ['uK', 'U_K'], ['uCl', 'U_Cl'],
+      ['uPh', 'U_pH'], ['uCr', 'U_Cr'], ['uUrea', 'U_Urea'], ['uUrate', 'U_Urate'],
     ];
     return items
       .filter(([key]) => String(fields[key] ?? '').trim() !== '')

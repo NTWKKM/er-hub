@@ -2,7 +2,7 @@
 import { describe, test, afterAll } from 'vitest';
 import assert from 'node:assert/strict';
 import { act } from 'react';
-import { load, unload, $, text, set } from './helpers/page.jsx';
+import { load, unload, $, text, set, click } from './helpers/page.jsx';
 
 afterAll(unload);
 
@@ -88,6 +88,21 @@ describe('Drip calculator', () => {
     assert.match(text(w, 'dose-ceiling-note'), /คำนวณจริงที่ 5 mcg\/kg\/hr ตามเพดาน 500 mcg\/hr/);
     act(() => { $(w, 'dose-input').dispatchEvent(new w.FocusEvent('focusout', { bubbles: true })); });
     assert.equal($(w, 'dose-input').value, '5');
+  });
+
+  test('fentanyl at 75 kg clamps to non-aligned 6.66 cleanly with valid input and preserved 0.1 step button', async () => {
+    const w = await load('tools/drip-calculator.html');
+    set(w, 'drug-select', 'fentanyl');
+    set(w, 'weight-input', 75);
+    set(w, 'dose-input', 10);
+    assert.equal(text(w, 'res-target'), '6.66 mcg/kg/hr');
+    act(() => { $(w, 'dose-input').dispatchEvent(new w.FocusEvent('focusout', { bubbles: true })); });
+    assert.equal($(w, 'dose-input').value, '6.66');
+    assert.equal($(w, 'dose-input').checkValidity(), true);
+    click($(w, 'btn-step-up'));
+    assert.equal($(w, 'dose-input').value, '6.76');
+    click($(w, 'btn-step-down'));
+    assert.equal($(w, 'dose-input').value, '6.66');
   });
 
   test('nitroprusside step reaches max 10 cleanly and single-prep drugs render plain text (no radio)', async () => {

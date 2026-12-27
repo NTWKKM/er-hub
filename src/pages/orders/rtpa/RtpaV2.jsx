@@ -594,7 +594,7 @@ export default function RtpaV2() {
         onClear={() => o.clear()}
         secondary={[
           { id: 'print-blank-btn', label: 'Blank order', onClick: o.printBlank },
-          { id: 'print-nihss-blank-btn', label: 'Blank NIHSS', onClick: () => { if (openBlankNihss('/tools/nihss-v2', () => { const msg = 'เบราว์เซอร์บล็อกหน้าต่างป๊อปอัป — กรุณาอนุญาตป๊อปอัปหรือเปิด NIHSS Score Sheet จากหน้าหลัก'; o.setNotice(msg); o.announce(msg, 0, 'notice'); })) o.setNotice(''); } },
+          { id: 'print-nihss-blank-btn', label: 'Blank NIHSS', onClick: () => { if (openBlankNihss('/tools/nihss-v2', () => { const msg = 'เบราว์เซอร์บล็อกหน้าต่างป๊อปอัป — กรุณาอนุญาตป๊อปอัปหรือเปิด NIHSS Score Sheet จากหน้าหลัก'; o.setNotice(msg); o.announce(msg, 0, 'notice'); })) { o.setNotice(''); o.clearAnnouncement('notice'); } } },
         ]}
         onPrint={o.print}
         printDisabled={!o.isComplete}

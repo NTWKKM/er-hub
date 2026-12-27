@@ -13,6 +13,7 @@ const RECENT_KEY = 'er-hub-recent';
 const RECENT_MAX = 4;
 const ALL_ITEMS = PORTAL_GROUPS.flatMap((g) => g.items);
 const BY_KEY = Object.fromEntries(ALL_ITEMS.map((i) => [i.key, i]));
+const PROTO_KEYS = new Set(PORTAL_GROUPS.filter((g) => g.proto).flatMap((g) => g.items.map((i) => i.key)));
 
 function readVersions() {
   const out = {};
@@ -156,16 +157,13 @@ export function Portal() {
   const visible = useMemo(() => {
     const w = query.toLowerCase().trim().split(/\s+/).filter(Boolean);
     return Object.fromEntries(ALL_ITEMS.map((i) => {
+      const matchesProto = !hideProto || !PROTO_KEYS.has(i.key);
       const matchesFilter = filter === 'all' || (filter === 'orders' ? isOrderItem(i) : !isOrderItem(i));
       const matchesQuery = w.every((x) => HAY[i.key].includes(x));
-      return [i.key, matchesFilter && matchesQuery];
+      return [i.key, matchesProto && matchesFilter && matchesQuery];
     }));
-  }, [query, filter]);
-  const shownCount = ALL_ITEMS.filter((i) => {
-    if (!visible[i.key]) return false;
-    if (hideProto && PORTAL_GROUPS.some((g) => g.proto && g.items.includes(i))) return false;
-    return true;
-  }).length;
+  }, [query, filter, hideProto]);
+  const shownCount = ALL_ITEMS.filter((i) => visible[i.key]).length;
   const orderCount = ALL_ITEMS.filter(isOrderItem).length;
   const toolCount = ALL_ITEMS.length - orderCount;
   const isFiltered = filter !== 'all' || query.trim() !== '';
@@ -329,7 +327,7 @@ export function Portal() {
         {PORTAL_GROUPS.map((g) => {
           const n = g.items.filter((i) => visible[i.key]).length;
           return (
-            <section key={g.id} className={'group' + (g.proto ? ' group--proto' : '')} aria-labelledby={g.id} hidden={n === 0 || (g.proto && hideProto)}>
+            <section key={g.id} className={'group' + (g.proto ? ' group--proto' : '')} aria-labelledby={g.id} hidden={n === 0}>
               <div className="group-head">
                 <h2 id={g.id}>{g.title}</h2>
                 <span className="group-count">{n}</span>

@@ -156,4 +156,19 @@ describe('Portal', () => {
     assert.equal($(w, 'hub-search').value, '');
     assert.equal(resetBtn.hidden, true);
   });
+
+  test('Enter skips hidden prototype matches when hideProto is active and navigates when shown', async () => {
+    const w = await load('/');
+    click($(w, 'hub-hide-proto'));
+    click($(w, 'hub-search-btn'));
+    setValue($(w, 'hub-search'), 'anaphylaxis');
+    press(w, $(w, 'hub-search'), 'Enter');
+    assert.equal(w.localStorage.getItem('er-hub-recent'), null, 'hidden prototype must not be navigated via Enter');
+    assert.equal($(w, 'hub-empty').hidden, false, 'empty state shown when only hidden prototypes match');
+
+    click($(w, 'hub-hide-proto'));
+    assert.equal($(w, 'hub-empty').hidden, true);
+    press(w, $(w, 'hub-search'), 'Enter');
+    assert.deepEqual(JSON.parse(w.localStorage.getItem('er-hub-recent')), ['anaphylaxis']);
+  });
 });

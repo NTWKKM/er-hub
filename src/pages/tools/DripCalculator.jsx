@@ -187,7 +187,7 @@ export default function DripCalculator() {
                         <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
                           <button type="button" id="btn-step-down" className="btn-step" aria-label="Decrease dose" disabled={!drug} onClick={() => step(-1)}>–</button>
                           {' '}
-                          <input type="number" id="dose-input" required placeholder="Enter dose" style={{ flexGrow: "1" }} disabled={!drug} min={range ? range.min : undefined} max={range ? range.max : undefined} step={range ? range.step : '0.01'} value={dose} onChange={(e) => setDose(e.target.value)} onBlur={clampDose} onKeyDown={onDoseKey} />
+                          <input type="number" id="dose-input" required placeholder="Enter dose" style={{ flexGrow: "1" }} disabled={!drug} min={range ? range.min : undefined} max={range ? range.max : undefined} step={drug && drug.absoluteMaxPerHour && drug.isWeightBased ? '0.01' : (range ? range.step : '0.01')} value={dose} onChange={(e) => setDose(e.target.value)} onBlur={clampDose} onKeyDown={onDoseKey} />
                           {' '}
                           <button type="button" id="btn-step-up" className="btn-step" aria-label="Increase dose" disabled={!drug} onClick={() => step(1)}>+</button>
                           {' '}

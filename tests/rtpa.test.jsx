@@ -363,4 +363,59 @@ describe('rt-PA packet wording (rendered)', () => {
       assert.ok(badge.classList.contains('visible'), `${page}: 100 kg reaches max dose`);
     }
   });
+
+  test('TopBar prompts after Clear and button-based alternative regimen selection in V1', async () => {
+    const w = await load('orders/rtpa.html');
+    set(w, 'hn', '1122334');
+    click($(w, 'oab-clear'));
+    pickRegimen(w, '0.6');
+    let prompted = false;
+    w.confirm = () => { prompted = true; return false; };
+    click(w.document.querySelector('.nav-switch-link[data-ver="v2"]'));
+    assert.equal(prompted, true, 'must prompt when switching after selecting alternative regimen');
+  });
+
+  test('openBlankNihss retry clears notice and announcement timer on success', async () => {
+    for (const page of PAGES) {
+      const w = await load(page);
+      const origOpen = w.open;
+      const live = () => w.document.querySelector('[aria-live="polite"].visually-hidden');
+      try {
+        w.open = () => null;
+        click($(w, 'print-nihss-blank-btn'));
+        assert.match(text(w, 'oab-status'), /เบราว์เซอร์บล็อก/);
+        await act(async () => { await new Promise((r) => setTimeout(r, 20)); });
+        assert.match(live().textContent, /เบราว์เซอร์บล็อก/);
+
+        w.open = () => ({ opener: null });
+        click($(w, 'print-nihss-blank-btn'));
+        await act(async () => { await new Promise((r) => setTimeout(r, 20)); });
+        assert.doesNotMatch(text(w, 'oab-status'), /เบราว์เซอร์บล็อก/);
+        assert.equal(live().textContent, '');
+      } finally {
+        w.open = origOpen;
+      }
+    }
+  });
+
+  test('WeightConfirmDialog Escape closes native modal with cancel result before calling cancelWeight', async () => {
+    const w = await load('orders/rtpa.html');
+    set(w, 'hn', '5550001');
+    set(w, 'weight', '160');
+    const dlg = $(w, 'weight-confirm-dialog');
+    const events = [];
+    dlg.showModal = function () { this.setAttribute('open', ''); this.returnValue = ''; };
+    dlg.close = function (val = '') {
+      events.push(`close:${val}`);
+      this.returnValue = val;
+      this.removeAttribute('open');
+      this.dispatchEvent(new w.Event('close'));
+    };
+    click($(w, 'oab-print'));
+    assert.equal(dlg.open, true);
+    fire(w, dlg, new w.Event('cancel', { cancelable: true }));
+    assert.deepEqual(events, ['close:cancel']);
+    assert.equal(dlg.hasAttribute('open'), false);
+    assert.ok(rc(w).classList.contains('is-print-unauthorized'));
+  });
 });

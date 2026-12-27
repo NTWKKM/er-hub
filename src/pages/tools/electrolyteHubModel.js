@@ -129,7 +129,7 @@ export const PATIENT_LAB_CLEAR_PATCH = {
   osm: '', ethanol: '', uNa: '', uK: '', uCl: '', uPh: '', uCr: '', uUrea: '', uUrate: '',
   'acid-aki-stage': '', 'fe-s-urea': '', 'fe-s-urate': '', 'fe-u-ca': '',
   'acid-severe-switch': false, 'min-mg-arrhythmia': false,
-  'k-iv-route': 'peripheral', 'k-iv-meq': '40', kIvRate: '100',
+  'k-iv-route': 'peripheral', 'k-iv-fluid': '1000_nss', 'k-iv-meq': '40', kIvRate: '100',
   'na-fluid-choice': 'nacl_3',
   wizardTouched: {},
 };

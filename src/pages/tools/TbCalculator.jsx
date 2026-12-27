@@ -6,6 +6,15 @@ import { computeTB } from './tbCalculatorModel.js';
 
 const html = (s) => ({ __html: s });
 
+const getWeightBand = (val) => {
+  const n = parseFloat(val);
+  const kg = Number.isFinite(n) && n > 0 ? Math.floor(n) : -1;
+  if (kg <= 0) return 'none';
+  if (kg < 35) return 'low';
+  if (kg >= 70) return 'high';
+  return 'standard';
+};
+
 // TB weight-based dosing (Thai CPG 2018/2022, WHO 2025/2026 MDR-TB), renal and hepatitis regimens (React state).
 export default function TbCalculator() {
   const [weight, setWeightRaw] = useState('55');
@@ -15,14 +24,35 @@ export default function TbCalculator() {
   const [special, setSpecial] = useState('none');
   const [hepKey, setHepKey] = useState('interim');
   const [mdrDrugs, setMdrDrugs] = useState([]);
+  const [breakdownOpen, setBreakdownOpen] = useState(false);
   const [toastMsg, setToastMsg] = useState('');
   const toastTimer = useRef(null);
 
   useEffect(() => () => { if (toastTimer.current) clearTimeout(toastTimer.current); }, []);
 
-  const setWeight = (val) => setWeightRaw(String(val));
+  const wNum = parseFloat(weight);
+  const bandKg = Number.isFinite(wNum) && wNum > 0 ? Math.floor(wNum) : -1;
+  const isIndividualBand = bandKg > 0 && (bandKg < 35 || bandKg >= 70);
+
+  const setWeight = (val) => {
+    const nextStr = String(val);
+    const prevBand = getWeightBand(weight);
+    const nextBand = getWeightBand(nextStr);
+    setWeightRaw(nextStr);
+    if (nextBand !== prevBand) {
+      if (nextBand === 'low' || nextBand === 'high') setBreakdownOpen(true);
+      else if (renal !== 'ckd-severe') setBreakdownOpen(false);
+    }
+  };
   const adjustWeight = (delta) => {
-    setWeightRaw((cur) => String(Math.min(150, Math.max(2, (parseFloat(cur) || 0) + delta))));
+    setWeight(Math.min(150, Math.max(2, (parseFloat(weight) || 0) + delta)));
+  };
+  const onRenalChange = (nextRenal) => {
+    setRenal(nextRenal);
+    if (nextRenal !== renal) {
+      if (nextRenal === 'ckd-severe') setBreakdownOpen(true);
+      else if (!isIndividualBand) setBreakdownOpen(false);
+    }
   };
 
   // Hepatitis replaces the standard regimen: standard is disabled and auto-switches to hepatitis;
@@ -46,11 +76,9 @@ export default function TbCalculator() {
     setSpecial('none');
     setHepKey('interim');
     setMdrDrugs([]);
+    setBreakdownOpen(false);
   };
 
-  const wNum = parseFloat(weight);
-  const bandKg = Number.isFinite(wNum) && wNum > 0 ? Math.floor(wNum) : -1;
-  const isIndividualBand = bandKg > 0 && (bandKg < 35 || bandKg >= 70);
   const tb = computeTB({ weightRaw: weight, patientType, renal, liver, special, hepKey, mdrDrugs });
 
   const showToast = (msg) => {
@@ -128,7 +156,7 @@ export default function TbCalculator() {
                 </div>
                 <div className="input-group-row">
                   <label htmlFor="tb-renal">การทำงานของไต (Renal Function):</label>
-                  <select id="tb-renal" className="form-select" value={renal} onChange={(e) => setRenal(e.target.value)} required>
+                  <select id="tb-renal" className="form-select" value={renal} onChange={(e) => onRenalChange(e.target.value)} required>
                     <option value="normal">ปกติ (CrCl ≥ 30 mL/min)</option>
                     <option value="ckd-severe">{"ไตวายรุนแรง (CrCl < 30 หรือ Hemodialysis)"}</option>
                   </select>
@@ -184,7 +212,11 @@ export default function TbCalculator() {
                 <div className="fdc-dose-display" id="fdc-2-val">{tb.adult.fdc2}</div>
               </div>
             </div>
-            <details className="tb-breakdown-details" open={renal === 'ckd-severe' || isIndividualBand}>
+            <details
+              className="tb-breakdown-details"
+              open={breakdownOpen}
+              onToggle={(e) => setBreakdownOpen(e.currentTarget.open)}
+            >
               <summary className="tb-breakdown-summary">ดูตารางคำนวณขนาดยาเดี่ยว (Single Drug Breakdown — H / R / Z / E)</summary>
               <div className="clinical-table-wrapper">
               <table className="clinical-table">

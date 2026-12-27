@@ -346,6 +346,7 @@ describe('ELECTROLYTE_ENGINE: Diagnostic Decision Trees', () => {
         assert.equal(PATIENT_LAB_CLEAR_PATCH['acid-severe-switch'], false);
         assert.equal(PATIENT_LAB_CLEAR_PATCH['min-mg-arrhythmia'], false);
         assert.equal(PATIENT_LAB_CLEAR_PATCH['k-iv-route'], 'peripheral');
+        assert.equal(PATIENT_LAB_CLEAR_PATCH['k-iv-fluid'], '1000_nss');
         assert.equal(PATIENT_LAB_CLEAR_PATCH['na-fluid-choice'], 'nacl_3');
         assert.deepEqual(PATIENT_LAB_CLEAR_PATCH.wizardTouched, {});
     });

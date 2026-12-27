@@ -448,15 +448,18 @@ export function computeBurnView(s) {
 export function buildBurnEmrNote(s, v, mechLabel) {
   const ageStr = String(s.age ?? '').trim() || '--';
   const weightStr = String(s.weight ?? '').trim() || '--';
-  const elapsedStr = String(s.elapsed ?? '').trim() || '0';
-  const prehospitalStr = String(s.prehospital ?? '').trim() || '0';
+  const elapsedStr = String(s.elapsed ?? '').trim() || '--';
+  const prehospitalStr = String(s.prehospital ?? '').trim() || '--';
   const cohbStr = String(s.cohb ?? '').trim() || '--';
   const lactateStr = String(s.lactate ?? '').trim() || '--';
-  const weight = Number(s.weight) || 0;
+  const weight = Number(s.weight);
+  const hasValidWeight = Number.isFinite(weight) && weight > 0;
   const shockBolusNote = v.isHypo
-    ? `\n- Resuscitation Shock Bolus: Warmed LR ${Math.round(weight * s.bolusMlKg).toLocaleString()} mL (${s.bolusMlKg} mL/kg) IV in 15-30 min`
+    ? (hasValidWeight
+      ? `\n- Resuscitation Shock Bolus: Warmed LR ${Math.round(weight * s.bolusMlKg).toLocaleString()} mL (${s.bolusMlKg} mL/kg) IV in 15-30 min`
+      : '\n- Resuscitation Shock Bolus: กรุณาใส่น้ำหนักผู้ป่วย')
     : '';
-  const pedsMaintenanceNote = (weight > 0 && weight <= 30)
+  const pedsMaintenanceNote = (hasValidWeight && weight <= 30)
     ? `\n  * Pediatric Maintenance Fluid: D5LR ${v.pedsRate} (Holliday-Segar for <= 30 kg)`
     : '';
   return `[MNRH ED BURN RESUSCITATION NOTE]

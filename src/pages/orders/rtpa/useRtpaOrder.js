@@ -231,7 +231,7 @@ export function useRtpaOrder({ compute, defaultRegimen = '0.9' }) {
     hn, hnTrim, safeHn, hnValid, weight, regimen, useTime, dose, isComplete, isAuthorized, blank, previewOpen, announcement, notice,
     hnInvalid, weightInvalid, hnRef, weightRef, dateStr, timeStr, showTime, resultsClass, pendingConfirm,
     setHn, setWeight, setRegimen, setUseTime, setPreviewOpen, onHnBlur, onWeightBlur, onHnKeyDown, onWeightKeyDown,
-    print, confirmWeight, cancelWeight, printBlank, clear, announce, setNotice,
+    print, confirmWeight, cancelWeight, printBlank, clear, announce, clearAnnouncement, setNotice,
     // Pages 2–4 stickers and dates
     syncHn: blank ? '........' : (safeHn || '........'),
     syncDate: blank || !showTime ? '' : dateStr,
