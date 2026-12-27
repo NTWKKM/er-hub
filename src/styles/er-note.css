@@ -149,7 +149,22 @@ a { color:var(--accent-2); text-decoration:none; }
 @media (max-width:40rem) { .field-row { grid-template-columns:minmax(0, 1fr); gap:var(--space-2xs); } .wound-illust-pair { flex-wrap:wrap; } }
 .field-row label { font-size:13px; color:var(--ink); padding-top:7px; }
 input[type=text],input[type=number],input[type=date],input[type=time],input[type=datetime-local],textarea,select {
-  width:100%; min-height:40px; padding:var(--space-xs) var(--space-sm); border:1px solid var(--muted); border-radius:var(--radius-sm); background:var(--surface); font-family:inherit; font-size:15px;
+  width:100%; min-height:40px; padding:var(--space-xs) var(--space-sm); border:1px solid var(--muted); border-radius:var(--radius-sm); background-color:var(--surface); font-family:inherit; font-size:15px;
+}
+@media screen {
+  select:not([multiple]):not([size]) {
+    appearance:none;
+    -webkit-appearance:none;
+    padding-right:2.25rem;
+    background-image:
+      linear-gradient(45deg, transparent calc(50% - 0.9px), var(--ink) calc(50% - 0.9px), var(--ink) calc(50% + 0.9px), transparent calc(50% + 0.9px)),
+      linear-gradient(135deg, transparent calc(50% - 0.9px), var(--ink) calc(50% - 0.9px), var(--ink) calc(50% + 0.9px), transparent calc(50% + 0.9px));
+    background-position:
+      calc(100% - 18px) 50%,
+      calc(100% - 13px) 50%;
+    background-size:6px 6px, 6px 6px;
+    background-repeat:no-repeat;
+  }
 }
 textarea { min-height:56px; resize:vertical; field-sizing:content; }
 input:focus,textarea:focus,select:focus { outline:none; border-color:var(--accent); }

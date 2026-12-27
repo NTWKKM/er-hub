@@ -413,3 +413,106 @@ export function evalPERC(checks) {
     html: 'เข้าเกณฑ์ไม่ครบ 8 ข้อ (' + count + '/8): มีปัจจัยเสี่ยง (PERC Positive) ไม่สามารถ Rule out PE ได้ แนะนำพิจารณาตรวจ D-dimer เพิ่มเติมในผู้ป่วยกลุ่ม Low risk',
   };
 }
+
+// Concise bedside management text per score tier (mirrors the evaluators above + SSC 2026 bundle).
+function awsManagement(choices) {
+  const score = AWS_IDS.reduce((sum, id) => sum + (parseInt(choices[id], 10) || 0), 0);
+  if (score < 10) return 'ยังไม่จำเป็นต้องให้ Benzo ทันที — ติดตามอาการและประเมิน CIWA-Ar ทุก 4–8 ชม.';
+  if (score <= 19) return 'Lorazepam 2–4 mg หรือ Diazepam 10–20 mg PO/IV q1–2h จน CIWA < 10, ติดตาม V/S q1–2h';
+  return 'Lorazepam 4 mg IV หรือ Diazepam 20 mg IV q1h, พิจารณา Monitored bed/ICU, Thiamine 100–500 mg IV ก่อน Glucose';
+}
+
+function news2Management(news2) {
+  if (news2.incomplete) {
+    if (news2.badgeText.includes('High Risk')) return 'ตามแพทย์ฉุกเฉินทันที เฝ้าระวังต่อเนื่อง — เลือกช่วง SpO2 ตาม scale ให้ครบ';
+    if (news2.badgeText.includes('Medium Risk')) return 'รายงานแพทย์ทันที ประเมิน V/S ทุก 1 ชม. — เลือกช่วง SpO2 ตาม scale ให้ครบ';
+    if (news2.badgeText.includes('Low-Medium')) return 'พยาบาลแจ้งทีมแพทย์ประเมินด่วน ประเมิน V/S ทุก 1 ชม. — เลือกช่วง SpO2 ให้ครบ';
+    return 'เลือกช่วง SpO2 ของ scale ที่ใช้เพื่อแปลผลให้ครบ';
+  }
+  const score = parseInt(news2.display, 10) || 0;
+  if (score >= 7) return 'ตามแพทย์ฉุกเฉิน/แพทย์เจ้าของไข้ทันที เฝ้าระวังต่อเนื่อง พิจารณา ICU/Step-down';
+  if (score >= 5) return 'รายงานแพทย์ทันที ประเมิน V/S ซ้ำทุก 1 ชม.';
+  if (news2.badgeText.includes('Single parameter = 3')) return 'พยาบาลแจ้งทีมแพทย์ประเมินด่วน และประเมิน V/S ซ้ำทุก 1 ชม.';
+  return 'ประเมิน V/S ตามรอบปกติทุก 4–6 ชม.';
+}
+
+function mewsManagement(choices) {
+  const score = MEWS_IDS.reduce((sum, id) => sum + (parseInt(choices[id], 10) || 0), 0);
+  if (score >= 5) return 'ตามแพทย์ฉุกเฉินทันที เฝ้าระวังใกล้ชิด พิจารณา ICU/HDU';
+  if (score >= 2) return 'รายงานแพทย์/พยาบาลเจ้าของไข้ ประเมิน V/S ซ้ำทุก 1–2 ชม.';
+  return 'ประเมิน V/S ตามรอบปกติทุก 4–6 ชม.';
+}
+
+function sirsManagement(checks) {
+  const score = ['sirs-temp', 'sirs-hr', 'sirs-rr', 'sirs-wbc'].reduce((s, id) => s + (checks[id] ? 1 : 0), 0);
+  if (score >= 2) {
+    return 'เริ่ม 1-hr Sepsis bundle: Lactate + H/C ≥ 2 sets, IV Abx ใน 1 ชม.; หาก MAP < 65 หรือ Lactate ≥ 4 ให้ NSS 30 mL/kg ใน 3 ชม., NE เป้า MAP ≥ 65 (60–65 ในอายุ ≥ 65 ปี); SSC 2026: พิจารณา De-resuscitation หลังพ้นระยะช็อก';
+  }
+  return 'เฝ้าระวังอาการติดเชื้อและติดตาม V/S ตามรอบ (SSC 2026: แนะนำใช้ NEWS2/SIRS ร่วมกับอาการทางคลินิก)';
+}
+
+function abcd2Management(choices) {
+  const score = ['abcd2-age', 'abcd2-bp', 'abcd2-clinical', 'abcd2-duration', 'abcd2-dm']
+    .reduce((sum, id) => sum + (parseInt(choices[id], 10) || 0), 0);
+  if (score >= 6) return 'Admit Stroke Unit/Observe, ทำ CT/MRI Brain และพิจารณา DAPT (ASA + Clopidogrel)';
+  if (score >= 4) return 'Observe หรือนัดคลินิก Stroke ด่วนภายใน 24 ชม. และพิจารณาเริ่ม DAPT';
+  return 'ประเมินสาเหตุ TIA แบบ OPD (Carotid Doppler, Echo, Holter), เริ่ม Single Antiplatelet';
+}
+
+function heartManagement(choices) {
+  const score = ['heart-history', 'heart-ecg', 'heart-age', 'heart-risk', 'heart-trop']
+    .reduce((sum, id) => sum + (parseInt(choices[id], 10) || 0), 0);
+  if (score >= 7) return 'Admit Monitored bed, เริ่มยาตามแนวทาง ACS, ปรึกษา Cardio ส่งทำ CAG ด่วน';
+  if (score >= 4) return 'Admit/Observe, ติดตาม serial Troponin และทำ Non-invasive stress test';
+  return 'ความเสี่ยง MACE ต่ำ พิจารณาให้กลับบ้านพร้อมนัดติดตามได้';
+}
+
+function graceManagement(graceRes) {
+  if (graceRes.display === '--') return 'กรอก Age, HR, SBP และ Cr ให้ครบ (อยู่ในช่วงปกติ) เพื่อประเมิน';
+  const score = parseInt(graceRes.display, 10);
+  if (score > 140) return 'Early Invasive Strategy (CAG ภายใน 24 ชม.)';
+  if (score >= 109) return 'Invasive Strategy ภายใน 72 ชม.';
+  return 'Selective Invasive / Ischemia-guided approach';
+}
+
+function wellsManagement(wells) {
+  const score = parseFloat(wells.display);
+  if (score > 4.0) return 'ส่ง CTA Pulmonary Angiogram ด่วน และพิจารณา Empiric Anticoagulation หากไม่มีข้อห้าม';
+  return 'ส่ง hs-D-dimer (ถ้าปกติ < 500 ng/mL หรือ age-adjusted → Rule out PE)';
+}
+
+function genevaManagement(geneva) {
+  const score = parseInt(geneva.display, 10) || 0;
+  if (score >= 11) return 'ส่ง CTA Pulmonary Angiogram ทันที';
+  if (score >= 4) return 'ส่ง D-dimer หรือ CTA Pulmonary Angiogram ตามความเหมาะสม';
+  return 'ส่ง D-dimer เพื่อ Rule out PE';
+}
+
+function percManagement(checks) {
+  const count = PERC_IDS.reduce((n, id) => n + (checks[id] ? 1 : 0), 0);
+  if (count === 8) return 'Rule out PE สำเร็จ (< 1.5%) ไม่ต้องส่ง D-dimer/CTA เพิ่ม';
+  return 'Rule out ไม่สำเร็จ — พิจารณาตรวจ D-dimer เพิ่มเติมในกลุ่ม Low risk';
+}
+
+export function buildSummaryRows({ choices, checks, aws, news2, mews, sirs, abcd2, heart, graceRes, wells, geneva, perc }) {
+  return [
+    { key: 'aws', tabKey: 'aws', name: 'AWS (CIWA-Ar)', display: aws.display, badgeClass: aws.badgeClass, badgeText: aws.badgeText, management: awsManagement(choices) },
+    { key: 'news2', tabKey: 'sepsis', subKey: 'news2', name: 'NEWS2', display: news2.display, badgeClass: news2.badgeClass, badgeText: news2.badgeText, management: news2Management(news2) },
+    { key: 'mews', tabKey: 'sepsis', subKey: 'mews', name: 'MEWS', display: mews.display, badgeClass: mews.badgeClass, badgeText: mews.badgeText, management: mewsManagement(choices) },
+    { key: 'sirs', tabKey: 'sepsis', subKey: 'sirs', name: 'SIRS', display: sirs.display, badgeClass: sirs.badgeClass, badgeText: sirs.badgeText, management: sirsManagement(checks) },
+    { key: 'abcd2', tabKey: 'abcd2', name: 'ABCD2 (TIA)', display: abcd2.display, badgeClass: abcd2.badgeClass, badgeText: abcd2.badgeText, management: abcd2Management(choices) },
+    { key: 'heart', tabKey: 'heart', name: 'HEART Score', display: heart.display, badgeClass: heart.badgeClass, badgeText: heart.badgeText, management: heartManagement(choices) },
+    { key: 'grace', tabKey: 'grace', name: 'GRACE Score', display: graceRes.display, badgeClass: graceRes.badgeClass, badgeText: graceRes.badgeText, management: graceManagement(graceRes) },
+    { key: 'wells', tabKey: 'pe', subKey: 'wells', name: 'Wells PE', display: wells.display, badgeClass: wells.badgeClass, badgeText: wells.badgeText, management: wellsManagement(wells) },
+    { key: 'geneva', tabKey: 'pe', subKey: 'geneva', name: 'Revised Geneva', display: geneva.display, badgeClass: geneva.badgeClass, badgeText: geneva.badgeText, management: genevaManagement(geneva) },
+    { key: 'perc', tabKey: 'pe', subKey: 'perc', name: 'PERC Rule', display: perc.display, badgeClass: perc.badgeClass, badgeText: perc.badgeText, management: percManagement(checks) },
+  ];
+}
+
+export function formatSummaryText(rows) {
+  const lines = ['Clinical Score & Risk Summary'];
+  rows.forEach((r) => {
+    lines.push(`- ${r.name}: ${r.display} [${r.badgeText}] — ${r.management}`);
+  });
+  return lines.join('\n');
+}

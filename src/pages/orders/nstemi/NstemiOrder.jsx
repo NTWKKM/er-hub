@@ -31,7 +31,7 @@ const VARIANT_CONFIG = {
   v1: {
     intAge: false,
     title: 'NSTEMI Standing Order — ED MNRH',
-    barTitle: 'NSTEMI Standing Order — MNRH-ED Guideline: ESC 2023 NSTEMI Guidelines \u00A0|\u00A0 Anticoag: 2025 ACC/AHA ACS \u00A0|\u00A0 eGFR: CKD-EPI 2021 \u00A0|\u00A0 Version 2.1.2',
+    barTitle: 'NSTEMI Standing Order — ESC 2023, ACC/AHA 2025, CKD-EPI 2021 | v2.1.2',
     patientHeading: '1. ข้อมูลผู้ป่วย',
     graceHeading: '2. GRACE Score Variables',
     accentColor: 'var(--clin-danger)',
@@ -44,7 +44,7 @@ const VARIANT_CONFIG = {
     intAge: true,
     title: 'NSTEMI Standing Order V2 — ED MNRH',
     barTitle: 'NSTEMI Standing Order V2 — ACC/AHA ACS 2025 \u00A0|\u00A0 Version 2.1.2',
-    patientHeading: '1. ข้อมูลผู้ป่วย (Patient Information)',
+    patientHeading: '1. ข้อมูลผู้ป่วย',
     graceHeading: '2. GRACE Variables',
     accentColor: 'var(--cardiac-primary)',
     subFontSize: 'var(--ns-fs-10-5, 10.5px)',
@@ -145,15 +145,15 @@ export function NstemiOrder({ variant, pageCss }) {
   let daptHint = null;
   if (isV2) {
     daptHint = risk === null ? null
-      : risk === 'very-high' ? <><strong>Very High Risk:</strong> แนะนำ Hold P2Y12 เพื่อทำ Emergency CAG &lt; 2h (ให้ ASA 300 mg อย่างเดียว)</>
-        : risk === 'high' ? <><strong>High Risk:</strong> Early Invasive &lt; 24h แนะนำ Hold P2Y12 ไปโหลดใน Cath Lab (ไม่แนะนำ routine pretreatment)</>
-          : <><strong>Standard ACS:</strong> ASA 300 mg + P2Y12 inhibitor ตามแผนการรักษา</>;
+      : risk === 'very-high' ? <><strong>Very High Risk:</strong> Hold P2Y12 (CAG &lt; 2h, ให้ ASA 300 mg)</>
+        : risk === 'high' ? <><strong>High Risk:</strong> Hold P2Y12 (Early Invasive &lt; 24h)</>
+          : <><strong>Standard ACS:</strong> ASA 300 mg + P2Y12</>;
   } else if (risk === 'very-high' || risk === 'high' || risk === 'non-high' || p2y12 === 'prasa60') {
     daptHint = (
       <>
-        {(risk === 'very-high' || risk === 'high') && <div style={{ color: 'var(--clin-danger)', fontWeight: 'bold', marginBottom: '4px' }}>ผู้ป่วยมีความเสี่ยงสูง (Early Invasive &lt; 24 ชม.) แนะนำ Hold P2Y12 ไปโหลดในห้องสวนหัวใจ (Cath Lab)</div>}
-        {risk === 'non-high' && <div style={{ color: 'var(--clin-ok)', fontWeight: 'bold', marginBottom: '4px' }}>Upstream Treatment (คิว Cath &gt; 24 ชม. หรือรักษาทางยา) แนะนำโหลด Ticagrelor 180 mg หรือ Clopidogrel 300-600 mg</div>}
-        {p2y12 === 'prasa60' && <div style={{ color: 'var(--clin-danger)', fontWeight: 'bold', marginTop: '4px', paddingTop: '4px', borderTop: '1px solid var(--clin-warn-edge)' }}>Prasugrel: ห้ามใช้เป็น Pre-treatment ใน ER และห้ามให้ในผู้ป่วยที่มีประวัติ Stroke/TIA (ให้เฉพาะใน Cath lab เท่านั้น)</div>}
+        {(risk === 'very-high' || risk === 'high') && <div style={{ color: 'var(--clin-danger)', fontWeight: 'bold', marginBottom: '4px' }}>Hold P2Y12 ไปโหลดใน Cath Lab (Early Invasive &lt; 24 ชม.)</div>}
+        {risk === 'non-high' && <div style={{ color: 'var(--clin-ok)', fontWeight: 'bold', marginBottom: '4px' }}>Upstream: Ticagrelor 180 mg หรือ Clopidogrel 300-600 mg</div>}
+        {p2y12 === 'prasa60' && <div style={{ color: 'var(--clin-danger)', fontWeight: 'bold', marginTop: '4px', paddingTop: '4px', borderTop: '1px solid var(--clin-warn-edge)' }}>Prasugrel: เฉพาะใน Cath Lab เท่านั้น (ห้ามประวัติ Stroke/TIA)</div>}
       </>
     );
   }
@@ -165,11 +165,11 @@ export function NstemiOrder({ variant, pageCss }) {
   const enox = CLINICAL_ENGINE.calcEnoxaparinACS({ weight: weight0, freq: f.enoxFreq || 'q12h' });
   const hintsKnown = ci.known && weight0 > 0;
   // Fondaparinux is a flat 2.5 mg SC OD dose independent of weight: show eGFR whenever known.
-  const fondaHint = <>(Preferred — eGFR {ci.known ? egfrText : '--'})<br /><span style={{ color: 'var(--clin-danger)' }}>(CI: eGFR &lt;{FONDA_MIN_EGFR} mL/min)<br />(— ถ้าทำ PCI ต้องเพิ่ม UFH bolus)</span></>;
+  const fondaHint = <>Preferred, eGFR {ci.known ? egfrText : '--'}<br /><span style={{ color: 'var(--clin-danger)' }}>CI: eGFR &lt;{FONDA_MIN_EGFR} mL/min</span><br />ถ้าทำ PCI เพิ่ม UFH bolus</>;
   const enoxText = hintsKnown ? `Enoxaparin ${enox.dose} mg SC` : 'Enoxaparin -- mg SC';
   const enoxHint = hintsKnown
-    ? <>({enox.mgPerKg} mg/kg = {enox.dose} mg — GFR &lt; {ENOX_OD_EGFR} → 1 mg/kg once daily)<br /><span style={{ color: 'var(--clin-danger)' }}>(CI: eGFR &lt;{ENOX_MIN_EGFR} mL/min)</span><br />(0.4 ml = 40 mg, 0.6 ml = 60 mg)</>
-    : <>(1 mg/kg q12h ทุกอายุ = -- mg — GFR &lt; {ENOX_OD_EGFR} → 1 mg/kg once daily)<br /><span style={{ color: 'var(--clin-danger)' }}>(CI: eGFR &lt;{ENOX_MIN_EGFR} mL/min)</span><br />(0.4 ml = 40 mg, 0.6 ml = 60 mg)</>;
+    ? <>{enox.mgPerKg} mg/kg = {enox.dose} mg (eGFR &lt; {ENOX_OD_EGFR}: OD)<br /><span style={{ color: 'var(--clin-danger)' }}>CI: eGFR &lt;{ENOX_MIN_EGFR} mL/min</span> (0.4 ml = 40 mg, 0.6 ml = 60 mg)</>
+    : <>1 mg/kg q12h (eGFR &lt; {ENOX_OD_EGFR}: OD)<br /><span style={{ color: 'var(--clin-danger)' }}>CI: eGFR &lt;{ENOX_MIN_EGFR} mL/min</span> (0.4 ml = 40 mg, 0.6 ml = 60 mg)</>;
   const acState = (drug, isCI, isRec, ciMsg) => {
     const checked = f.anticoag === drug;
     const pending = !!(f.pending && f.pending[drug]);
@@ -271,7 +271,7 @@ export function NstemiOrder({ variant, pageCss }) {
                 <label className="nstemi-use-time">
                   {' '}
                   <input type="checkbox" id="use-current-time" checked={f.useTime} onChange={set('useTime')} />
-                  {' '}บันทึกเวลาปัจจุบัน (Use Current Time){' '}
+                  {' '}บันทึกเวลาปัจจุบัน{' '}
                 </label>
               </div>
               <div className="patient-fields">
@@ -346,25 +346,23 @@ export function NstemiOrder({ variant, pageCss }) {
                     {' '}
                     <input type="checkbox" id="troponin-from-rphch" checked={f.fromRpc} onChange={set('fromRpc')} />
                     {' '}เจาะ Troponin จาก รพช. แล้ว{' '}
-                    <small style={{ color: 'var(--color-muted)' }}>(ไม่ต้องเจาะซ้ำ)</small>
-                    {' '}
                   </label>
                 </div>
                 <div className="troponin-inputs" style={isV2 ? undefined : { display: 'flex', gap: '12px', alignItems: 'center', flexWrap: 'nowrap' }}>
                   <div className="inline-input-group" style={isV2 ? undefined : { display: 'flex', alignItems: 'center', gap: '4px', flex: '1', minWidth: '0' }}>
-                    <label htmlFor="troponin-h0" style={isV2 ? undefined : { whiteSpace: 'nowrap' }}>H0 (แรกรับ):</label>
+                    <label htmlFor="troponin-h0" style={isV2 ? undefined : { whiteSpace: 'nowrap' }}>H0:</label>
                     {' '}
-                    <input type="number" id="troponin-h0" step="0.1" placeholder={isV2 ? 'ค่าเจาะ 0h' : 'ค่าที่เจาะ 0 hr'} style={isV2 ? undefined : { flex: '1', minWidth: '0' }} value={f.tropH0} onChange={set('tropH0')} />
+                    <input type="number" id="troponin-h0" step="0.1" style={isV2 ? undefined : { flex: '1', minWidth: '0' }} value={f.tropH0} onChange={set('tropH0')} />
                   </div>
                   <div className="inline-input-group" style={isV2 ? undefined : { display: 'flex', alignItems: 'center', gap: '4px', flex: '1', minWidth: '0' }}>
                     <label htmlFor="troponin-h1" style={isV2 ? undefined : { whiteSpace: 'nowrap' }}>H1 (+1h):</label>
                     {' '}
-                    <input type="number" id="troponin-h1" step="0.1" placeholder={isV2 ? 'ค่าเจาะ 1h' : 'ค่าที่เจาะ 1 hr'} style={isV2 ? undefined : { flex: '1', minWidth: '0' }} value={f.tropH1} onChange={set('tropH1')} />
+                    <input type="number" id="troponin-h1" step="0.1" style={isV2 ? undefined : { flex: '1', minWidth: '0' }} value={f.tropH1} onChange={set('tropH1')} />
                   </div>
                   <div className="inline-input-group" style={isV2 ? undefined : { display: 'flex', alignItems: 'center', gap: '4px', flex: '1', minWidth: '0' }}>
                     <label htmlFor="troponin-h3" style={isV2 ? undefined : { whiteSpace: 'nowrap' }}>H3 (+3h):</label>
                     {' '}
-                    <input type="number" id="troponin-h3" step="0.1" placeholder={isV2 ? 'ค่าเจาะ 3h' : 'ค่าที่เจาะ 3 hr'} style={isV2 ? undefined : { flex: '1', minWidth: '0' }} value={f.tropH3} onChange={set('tropH3')} />
+                    <input type="number" id="troponin-h3" step="0.1" style={isV2 ? undefined : { flex: '1', minWidth: '0' }} value={f.tropH3} onChange={set('tropH3')} />
                   </div>
                 </div>
               </div>
@@ -374,14 +372,13 @@ export function NstemiOrder({ variant, pageCss }) {
               {/* COLUMN 1 : GRACE Variables */}
               <div className="input-column">
                 <h3>{cfg.graceHeading}</h3>
-                <p className="nstemi-step-hint">ไม่บังคับก่อนพิมพ์ — กรอก HR / SBP เพื่อคำนวณคะแนน หรือติ๊กเกณฑ์ความเสี่ยงสูงด้านซ้าย</p>
                 <div className="inline-input-group grace-inline-row">
                   <label htmlFor="hr">
                     <span className="grace-label-full">Heart Rate (bpm):</span>
                     <span className="grace-label-short">HR:</span>
                   </label>
                   {' '}
-                  <input type="number" id="hr" min="20" max="300" placeholder="เช่น 88" value={f.hr} onChange={set('hr')} className={fieldClass(v.errors, 'hr')} />
+                  <input type="number" id="hr" min="20" max="300" placeholder="88" value={f.hr} onChange={set('hr')} className={fieldClass(v.errors, 'hr')} />
                   <FieldError message={v.errors.hr} />
                 </div>
                 <div className="inline-input-group grace-inline-row">
@@ -390,7 +387,7 @@ export function NstemiOrder({ variant, pageCss }) {
                     <span className="grace-label-short">SBP:</span>
                   </label>
                   {' '}
-                  <input type="number" id="sbp" min="40" max="300" placeholder="เช่น 130" value={f.sbp} onChange={set('sbp')} className={fieldClass(v.errors, 'sbp')} />
+                  <input type="number" id="sbp" min="40" max="300" placeholder="130" value={f.sbp} onChange={set('sbp')} className={fieldClass(v.errors, 'sbp')} />
                   <FieldError message={v.errors.sbp} />
                 </div>
                 <div className="inline-input-group grace-inline-row">
@@ -399,8 +396,7 @@ export function NstemiOrder({ variant, pageCss }) {
                     <span className="grace-label-short">Cr:</span>
                   </label>
                   {' '}
-                  <input type="number" id="grace-creatinine" step="0.01" min="0.1" max="20" placeholder="Cr" style={isV2 ? undefined : { width: '70px' }} value={f.creatinine} onChange={set('creatinine')} className={fieldClass(v.errors, 'creatinine')} />
-                  <small className="nstemi-sync-note">(ซิงก์กับ Cr ด้านบน)</small>
+                  <input type="number" id="grace-creatinine" step="0.01" min="0.1" max="20" placeholder="Cr" title="ซิงก์กับ Cr ด้านบน" style={isV2 ? undefined : { width: '70px' }} value={f.creatinine} onChange={set('creatinine')} className={fieldClass(v.errors, 'creatinine')} />
                 </div>
                 <div style={{ margin: '12px 0 10px' }}>
                   <label className="flag-label">
@@ -518,36 +514,6 @@ export function NstemiOrder({ variant, pageCss }) {
                 </label>
               </div>
             </div>
-            {/* Clinical Evidence & Guidelines Drawer */}
-            <div className="reference-card" style={{ marginTop: '16px', padding: '12px 16px', background: 'var(--color-paper)', border: '1px solid var(--color-rule)', borderRadius: '8px', fontSize: 'var(--ns-fs-12-5, 12.5px)', color: 'var(--color-muted)' }}>
-              <details>
-                <summary style={{ fontWeight: '700', cursor: 'pointer', color: 'var(--color-ink)', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                  <span>ข้อมูลอ้างอิงและแนวทางเวชปฏิบัติ (Clinical Guidelines & Evidence)</span>
-                  {' '}
-                  <span style={{ fontSize: 'var(--ns-fs-11, 11px)', color: 'var(--color-muted)' }}>2025 ACC/AHA / 2023 ESC ACS / Thai ACS CPG</span>
-                </summary>
-                <div style={{ marginTop: '10px', paddingTop: '8px', borderTop: '1px dashed var(--color-rule)', lineHeight: '1.6' }}>
-                  <ul style={{ margin: '0', paddingLeft: '18px' }}>
-                    <li>
-                      <strong>2023 ESC / 2025 ACC/AHA ACS Guidelines:</strong>
-                      {' '}Fondaparinux 2.5 mg SC OD is the preferred anticoagulant in non-immediate invasive strategy (Class I, Level A; OASIS-5 Trial) with lowest bleeding risk. Avoid if eGFR &lt; 30 mL/min/1.73m² (ESC 2023).
-                    </li>
-                    <li>
-                      <strong>Enoxaparin (LMWH):</strong>
-                      {' '}1 mg/kg SC q12h. In eGFR &lt; 30 mL/min: adjust to 1 mg/kg SC OD. No age adjustment in NSTE-ACS (the 0.75 mg/kg regimen at age ≥75y applies to STEMI only).
-                    </li>
-                    <li>
-                      <strong>GRACE Risk Model 2.0:</strong>
-                      {' '}Validated in-hospital mortality score predicting ischemia and urgency of coronary angiography (Low ≤108, Intermediate 109-140, High &gt;140).
-                    </li>
-                    <li>
-                      <strong>CKD-EPI 2021:</strong>
-                      {' '}Race-free serum creatinine formula (Inker LA et al. N Engl J Med. 2021;385:1737-1749).
-                    </li>
-                  </ul>
-                </div>
-              </details>
-            </div>
           </form>
         </div>
         {/* ══════════════ RESULTS ══════════════ */}
@@ -589,7 +555,7 @@ export function NstemiOrder({ variant, pageCss }) {
                     <td id="grace-pts-total" className="pts-pos"><strong>{bd ? graceScore : '--'}</strong></td>
                   </tr>
                   <tr id="grace-row-placeholder" style={{ display: bd ? 'none' : 'table-row' }}>
-                    <td colSpan="3" style={{ color: 'var(--color-muted)', textAlign: 'center' }}>กรอก HR, SBP, Cr เพื่อดู breakdown</td>
+                    <td colSpan="3" style={{ color: 'var(--color-muted)', textAlign: 'center' }}>กรอก HR, SBP, Cr</td>
                   </tr>
                 </tbody>
               </table>
@@ -602,7 +568,7 @@ export function NstemiOrder({ variant, pageCss }) {
               <div className={isV2 ? 'panel-header' : undefined} style={isV2 ? undefined : { display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
                 <strong style={isV2 ? undefined : { fontSize: 'var(--ns-fs-11, 11px)', color: 'var(--color-muted)', margin: '0' }}>Antiplatelet Loading (DAPT)</strong>
                 {' '}
-                <button type="button" id="reset-dapt-btn" style={{ fontSize: 'var(--ns-fs-10, 10px)', padding: isV2 ? '2px 8px' : '2px 6px', cursor: 'pointer', background: 'var(--clin-danger-tint)', border: '1px solid var(--clin-danger-edge)', borderRadius: '4px', color: 'var(--clin-danger-deep)', borderStyle: 'solid', fontWeight: 'bold' }} onClick={resetDapt}>ล้างตัวเลือก</button>
+                <button type="button" id="reset-dapt-btn" style={{ fontSize: 'var(--ns-fs-10, 10px)', padding: isV2 ? '2px 8px' : '2px 6px', cursor: 'pointer', background: 'var(--clin-danger-tint)', border: '1px solid var(--clin-danger-edge)', borderRadius: '4px', color: 'var(--clin-danger-deep)', borderStyle: 'solid', fontWeight: 'bold' }} onClick={resetDapt}>ล้าง</button>
               </div>
               <div style={{ fontSize: 'var(--ns-fs-12, 12px)', display: 'flex', flexDirection: 'column', gap: isV2 ? '6px' : '8px' }}>
                 <div style={{ paddingBottom: '6px', borderBottom: '1px solid var(--color-rule-soft)' }}>
@@ -625,11 +591,11 @@ export function NstemiOrder({ variant, pageCss }) {
                 </div>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
                   {[
-                    ['hold', <strong>ไม่โหลด P2Y12 / Hold to Cath Lab</strong>, '(แนะนำหาก Early Invasive < 24h)'],
-                    ['clopi300', <><strong>Clopidogrel 300 mg</strong> (75 mg x 4 tabs) stat</>, '(Conservative หรือ High bleeding risk)'],
-                    ['clopi600', <><strong>Clopidogrel 600 mg</strong> (75 mg x 8 tabs) stat</>, '(Standard PCI strategy)'],
-                    ['tiga180', <><strong>Ticagrelor 180 mg</strong> (90 mg x 2 tabs) stat</>, '(Preferred Upstream/Loading)'],
-                    ['prasa60', <><strong style={{ color: cfg.accentColor }}>Prasugrel 60 mg</strong> (10 mg x 6 tabs) stat</>, '— ให้ใน Cath Lab เท่านั้น'],
+                    ['hold', <strong>ไม่โหลด P2Y12 / Hold to Cath Lab</strong>, 'Early Invasive < 24h'],
+                    ['clopi300', <><strong>Clopidogrel 300 mg</strong> (75 mg x 4 tabs) stat</>, 'Conservative / High bleeding risk'],
+                    ['clopi600', <><strong>Clopidogrel 600 mg</strong> (75 mg x 8 tabs) stat</>, 'Standard PCI'],
+                    ['tiga180', <><strong>Ticagrelor 180 mg</strong> (90 mg x 2 tabs) stat</>, 'Preferred upstream'],
+                    ['prasa60', <><strong style={{ color: cfg.accentColor }}>Prasugrel 60 mg</strong> (10 mg x 6 tabs) stat</>, 'Cath Lab เท่านั้น'],
                   ].map(([val, title, sub], idx) => (
                     <div key={val} style={idx > 0 && !isV2 ? { borderTop: '1px solid var(--color-rule-soft)', paddingTop: '6px' } : undefined}>
                       <label className="ac-radio-label" style={{ margin: '0' }}>
@@ -652,7 +618,7 @@ export function NstemiOrder({ variant, pageCss }) {
                 <div className={isV2 ? 'panel-header' : undefined} style={isV2 ? undefined : { display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
                   <strong style={isV2 ? undefined : { fontSize: 'var(--ns-fs-11, 11px)', color: 'var(--color-muted)', margin: '0' }}>Anticoagulant Selection</strong>
                   {' '}
-                  <button type="button" id="reset-anticoag-btn" style={{ fontSize: 'var(--ns-fs-10, 10px)', padding: isV2 ? '2px 8px' : '2px 6px', cursor: 'pointer', background: 'var(--clin-danger-tint)', border: '1px solid var(--clin-danger-edge)', borderRadius: '4px', color: 'var(--clin-danger-deep)', borderStyle: 'solid', fontWeight: 'bold' }} onClick={resetAnticoag}>ล้างตัวเลือก</button>
+                  <button type="button" id="reset-anticoag-btn" style={{ fontSize: 'var(--ns-fs-10, 10px)', padding: isV2 ? '2px 8px' : '2px 6px', cursor: 'pointer', background: 'var(--clin-danger-tint)', border: '1px solid var(--clin-danger-edge)', borderRadius: '4px', color: 'var(--clin-danger-deep)', borderStyle: 'solid', fontWeight: 'bold' }} onClick={resetAnticoag}>ล้าง</button>
                 </div>
                 <div style={{ fontSize: 'var(--ns-fs-12, 12px)', display: 'flex', flexDirection: 'column', gap: isV2 ? '6px' : '8px' }}>
                   <div>
@@ -704,7 +670,7 @@ export function NstemiOrder({ variant, pageCss }) {
                         <strong style={{ color: cfg.accentColor }}>Heparin IV drip</strong>
                         {' '}
                         <span id="ac-badge-hep" className={ac.hep.badgeClass} style={{ display: ac.hep.badge ? 'inline-block' : 'none' }}>{ac.hep.badge}</span>
-                        <div style={{ fontSize: cfg.subFontSize, color: 'var(--color-muted)', marginTop: isV2 ? undefined : '2px' }} id="ac-hep-hint">{`(eGFR <${ENOX_MIN_EGFR} mL/min)`}</div>
+                        <div style={{ fontSize: cfg.subFontSize, color: 'var(--color-muted)', marginTop: isV2 ? undefined : '2px' }} id="ac-hep-hint">{`eGFR <${ENOX_MIN_EGFR} mL/min`}</div>
                       </div>
                     </label>
                   </div>
@@ -712,28 +678,28 @@ export function NstemiOrder({ variant, pageCss }) {
               </div>
               {isV2 ? (
                 <div style={{ padding: '10px 14px', background: 'var(--color-surface)', border: '1px solid var(--rule)', borderRadius: '6px', fontSize: 'var(--ns-fs-12, 12px)' }}>
-                  <strong>Calculated Recommendation:</strong>
+                  <strong>Anticoag:</strong>
                   {' '}
                   <span id="screen-anticoag" style={{ color: 'var(--cardiac-primary)', fontWeight: 'bold' }}>{NSTEMI_ANTICOAG.screenLabel(acOrder)}</span>
                 </div>
               ) : (
                 <div>
                   <div style={{ fontSize: 'var(--ns-fs-11, 11px)', fontWeight: 'bold', color: 'var(--color-muted)', marginBottom: '6px' }}>
-                    Calculated Recommendation:{' '}
+                    Anticoag:{' '}
                     <span id="screen-anticoag" style={{ color: 'var(--color-ink-2)' }}>{NSTEMI_ANTICOAG.screenLabel(acOrder)}</span>
                   </div>
                 </div>
               )}
             </div>
           </div>
-          <h3>3. ตรวจสอบและพิมพ์ใบสั่งยา</h3>
+          <h3>3. ใบสั่งยา A4</h3>
           <div className="nstemi-preview-bar no-print">
             <div className="nstemi-preview-pills">
               <span className="nstemi-preview-pill"><strong>HN:</strong> {f.hn.trim() || '--'}</span>
               <span className="nstemi-preview-pill"><strong>น้ำหนัก:</strong> {Number.isFinite(weight) ? `${weight.toFixed(1)} kg` : '--'}</span>
               <span className="nstemi-preview-pill"><strong>eGFR:</strong> {egfrText}</span>
               <span className="nstemi-preview-pill"><strong>Risk:</strong> {summaryRisk}</span>
-              <span className="nstemi-preview-pill"><strong>Anticoagulant:</strong> {summaryAnticoag}</span>
+              <span className="nstemi-preview-pill"><strong>Anticoag:</strong> {summaryAnticoag}</span>
             </div>
             <button
               id="nstemi-preview-toggle"
@@ -743,7 +709,7 @@ export function NstemiOrder({ variant, pageCss }) {
               aria-controls="print-area"
               onClick={() => setPreviewOpen((open) => !open)}
             >
-              {previewOpen ? 'ซ่อนตัวอย่างใบสั่งยา A4' : 'ดูตัวอย่างใบสั่งยา A4 (Live Preview)'}
+              {previewOpen ? 'ซ่อนตัวอย่าง A4' : 'ดูตัวอย่าง A4'}
             </button>
           </div>
           {/* ════════════ PRINT AREA ════════════ */}
@@ -919,6 +885,35 @@ export function NstemiOrder({ variant, pageCss }) {
             </div>
             <div id="print-sticker-container"><StickerBox hn={blank ? '....................' : hnText} /></div>
           </div>
+          </div>
+          {/* Clinical Evidence & Guidelines Drawer (foot of screen, hidden in print) */}
+          <div className="reference-card no-print" style={{ marginTop: '16px', padding: '12px 16px', background: 'var(--color-paper)', border: '1px solid var(--color-rule)', borderRadius: '8px', fontSize: 'var(--ns-fs-12-5, 12.5px)', color: 'var(--color-muted)' }}>
+            <details>
+              <summary style={{ fontWeight: '700', cursor: 'pointer', color: 'var(--color-ink)', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '12px' }}>
+                <span>แนวทางอ้างอิง (Guidelines)</span>
+                <span style={{ fontSize: 'var(--ns-fs-11, 11px)', color: 'var(--color-muted)' }}>2025 ACC/AHA, 2023 ESC ACS</span>
+              </summary>
+              <div style={{ marginTop: '10px', paddingTop: '8px', borderTop: '1px dashed var(--color-rule)', lineHeight: '1.6' }}>
+                <ul style={{ margin: '0', paddingLeft: '18px' }}>
+                  <li>
+                    <strong>2023 ESC / 2025 ACC/AHA ACS Guidelines:</strong>
+                    {' '}Fondaparinux 2.5 mg SC OD is the preferred anticoagulant in non-immediate invasive strategy (Class I, Level A; OASIS-5 Trial) with lowest bleeding risk. Avoid if eGFR &lt; 30 mL/min/1.73m² (ESC 2023).
+                  </li>
+                  <li>
+                    <strong>Enoxaparin (LMWH):</strong>
+                    {' '}1 mg/kg SC q12h. In eGFR &lt; 30 mL/min: adjust to 1 mg/kg SC OD. No age adjustment in NSTE-ACS (the 0.75 mg/kg regimen at age ≥75y applies to STEMI only).
+                  </li>
+                  <li>
+                    <strong>GRACE Risk Model 2.0:</strong>
+                    {' '}Validated in-hospital mortality score predicting ischemia and urgency of coronary angiography (Low ≤108, Intermediate 109-140, High &gt;140).
+                  </li>
+                  <li>
+                    <strong>CKD-EPI 2021:</strong>
+                    {' '}Race-free serum creatinine formula (Inker LA et al. N Engl J Med. 2021;385:1737-1749).
+                  </li>
+                </ul>
+              </div>
+            </details>
           </div>
         </div>
       </div>

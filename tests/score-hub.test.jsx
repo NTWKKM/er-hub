@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { test, describe, afterAll } from 'vitest';
 import assert from 'node:assert/strict';
+import { act } from 'react';
 import { load, unload, $, text, set, click } from './helpers/page.jsx';
 
 const choose = (w, field, val) => {
@@ -258,6 +259,58 @@ describe('Clinical Score Hub (tools/score-hub.html)', () => {
         click($(w, 'score-reset-all'));
         assert.equal(text(w, 'wells-score-val'), '0.0');
         assert.equal(text(w, 'aws-score-display'), '0 / 67');
+    });
+
+    test('15. Combined summary table lists all 10 scores with live management guidance', async () => {
+        const w = await load('tools/score-hub.html');
+        const rows = w.document.querySelectorAll('#score-summary-table tbody tr');
+        assert.equal(rows.length, 10);
+
+        // AWS severe tier updates summary table score and management
+        choose(w, 'aws-nausea', '7');
+        choose(w, 'aws-tremor', '7');
+        choose(w, 'aws-sweats', '7');
+        assert.equal(text(w, 'summary-val-aws'), '21 / 67');
+        assert.ok(text(w, 'summary-mgmt-aws').includes('Thiamine'));
+
+        // NEWS2 high risk updates summary table
+        choose(w, 'news-rr', '3');
+        choose(w, 'news-sbp', '3');
+        choose(w, 'news-hr', '2');
+        assert.equal(text(w, 'summary-val-news2'), '8');
+        assert.ok(text(w, 'summary-mgmt-news2').includes('ICU'));
+
+        // SIRS positive shows 1-hr bundle and SSC 2026 guidance
+        click($(w, 'sirs-temp'));
+        click($(w, 'sirs-hr'));
+        assert.equal(text(w, 'summary-val-sirs'), '2 / 4');
+        assert.ok(text(w, 'summary-mgmt-sirs').includes('1-hr Sepsis bundle'));
+
+        // Clicking a row name jumps to that score's tab and sub-tab
+        click(w.document.querySelector('#summary-row-news2 .score-summary-jump'));
+        assert.ok($(w, 'panel-sepsis').classList.contains('active'));
+        assert.equal($(w, 'sepsis-sub-news2').style.display, 'block');
+
+        // Reset All resets summary values back to defaults
+        click($(w, 'score-reset-all'));
+        assert.equal(text(w, 'summary-val-aws'), '0 / 67');
+        assert.equal(text(w, 'summary-val-news2'), '0');
+        assert.equal(text(w, 'summary-val-sirs'), '0 / 4');
+
+        // Copy button writes plain-text summary and shows inline confirmation
+        let copied = '';
+        Object.defineProperty(w.navigator, 'clipboard', {
+            configurable: true,
+            value: { writeText: async (s) => { copied = s; } },
+        });
+        await act(async () => {
+            click($(w, 'score-summary-copy'));
+            await Promise.resolve();
+        });
+        assert.equal(text(w, 'score-summary-copy'), 'คัดลอกแล้ว');
+        assert.ok(copied.includes('AWS (CIWA-Ar)'));
+        assert.ok(copied.includes('NEWS2'));
+        assert.ok(copied.includes('SIRS'));
     });
 });
 

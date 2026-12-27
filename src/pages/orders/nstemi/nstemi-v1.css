@@ -367,12 +367,6 @@
     display: inline-flex; align-items: center; gap: 6px; font-size: var(--ns-fs-12, 12px);
     font-weight: normal; color: var(--color-muted); cursor: pointer;
   }
-  .nstemi-step-hint {
-    margin: 0 0 10px; font-size: var(--text-sm); color: var(--color-muted); line-height: 1.4;
-  }
-  .nstemi-sync-note {
-    font-size: var(--text-xs); color: var(--color-muted); white-space: nowrap;
-  }
   .nstemi-preview-bar {
     display: flex; align-items: center; justify-content: space-between; gap: var(--space-sm); flex-wrap: wrap;
     padding: var(--space-sm) var(--space-md); margin-bottom: var(--space-md);
@@ -396,6 +390,7 @@
   .nstemi-preview-collapsed #print-area { display: none; }
 }
 @media print {
-  .nstemi-preview-bar { display: none !important; }
+  .nstemi-preview-bar,
+  .reference-card { display: none !important; }
   .nstemi-preview-collapsed #print-area { display: flex !important; }
 }

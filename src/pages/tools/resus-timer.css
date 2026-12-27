@@ -431,7 +431,7 @@
             flex: 1 1 8rem;
             min-width: 0;
             max-width: 100%;
-            background: var(--surface-card);
+            background-color: var(--surface-card);
             color: var(--ink);
             border: 1px solid var(--rule-dark);
             border-radius: var(--radius-sm);

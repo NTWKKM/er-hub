@@ -6,7 +6,7 @@ import pageCss from './score-hub.css?inline';
 import {
   SCORE_REGISTRY, INITIAL_CHOICES, INITIAL_CHECKS, INITIAL_GRACE, SEPSIS_ABX,
   evalAWS, evalSIRS, evalNEWS2, evalMEWS, evalABCD2, evalHEART, evalGRACE,
-  evalWells, evalGeneva, evalPERC,
+  evalWells, evalGeneva, evalPERC, buildSummaryRows, formatSummaryText,
 } from './scoreHubModel.js';
 
 const html = (s) => ({ __html: s });
@@ -21,8 +21,12 @@ export default function ScoreHub() {
   const [choices, setChoices] = useState(INITIAL_CHOICES);
   const [checks, setChecks] = useState(INITIAL_CHECKS);
   const [grace, setGrace] = useState(INITIAL_GRACE);
+  const [summaryCopied, setSummaryCopied] = useState(false);
   const searchWrapRef = useRef(null);
   const searchInputRef = useRef(null);
+  const copyTimerRef = useRef(null);
+
+  useEffect(() => () => { if (copyTimerRef.current) clearTimeout(copyTimerRef.current); }, []);
 
   useEffect(() => {
     const onDocClick = (e) => {
@@ -147,6 +151,23 @@ export default function ScoreHub() {
   const wells = evalWells(checks);
   const geneva = evalGeneva(choices, checks);
   const perc = evalPERC(checks);
+  const summaryRows = buildSummaryRows({ choices, checks, aws, news2, mews, sirs, abcd2, heart, graceRes, wells, geneva, perc });
+
+  const copySummary = () => {
+    const payload = formatSummaryText(summaryRows);
+    const markCopied = () => {
+      setSummaryCopied(true);
+      if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
+      copyTimerRef.current = setTimeout(() => setSummaryCopied(false), 1800);
+    };
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+      navigator.clipboard.writeText(payload)
+        .then(markCopied)
+        .catch(() => window.prompt?.('คัดลอกข้อความด้านล่าง:', payload));
+    } else {
+      window.prompt?.('คัดลอกข้อความด้านล่าง:', payload);
+    }
+  };
 
   const choiceProps = (id, val, band = val) => {
     const on = bands[id] !== undefined ? bands[id] === band : choices[id] === val;
@@ -1245,6 +1266,59 @@ export default function ScoreHub() {
               </div>
             </div>
           </div>
+          {/* Combined Live Score Summary & Management Table */}
+          <section className="score-summary-card" id="score-summary-card" aria-labelledby="score-summary-heading">
+            <div className="score-summary-head">
+              <div>
+                <h2 id="score-summary-heading" className="score-summary-title">ตารางสรุปคะแนนรวมและแนวทางดูแล</h2>
+              </div>
+              <div className="score-summary-actions no-print">
+                <button
+                  type="button"
+                  id="score-summary-copy"
+                  className="sub-btn score-summary-copy-btn"
+                  onClick={copySummary}
+                >
+                  {summaryCopied ? 'คัดลอกแล้ว' : 'คัดลอกสรุป'}
+                </button>
+              </div>
+            </div>
+            <div className="score-summary-table-wrap">
+              <table className="score-summary-table" id="score-summary-table">
+                <thead>
+                  <tr>
+                    <th scope="col">Score</th>
+                    <th scope="col">คะแนน</th>
+                    <th scope="col">ความเสี่ยง</th>
+                    <th scope="col">Management</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {summaryRows.map((row) => {
+                    const isActive = tab === row.tabKey && (row.tabKey === 'sepsis' ? sepsisSub === row.subKey : row.tabKey === 'pe' ? peSub === row.subKey : true);
+                    return (
+                      <tr key={row.key} id={`summary-row-${row.key}`} className={isActive ? 'is-active' : undefined}>
+                        <td className="score-summary-name">
+                          <button
+                            type="button"
+                            className="score-summary-jump"
+                            onClick={() => selectScoreItem({ tabKey: row.tabKey, subKey: row.subKey, title: row.name })}
+                          >
+                            {row.name}
+                          </button>
+                        </td>
+                        <td className="score-summary-val" id={`summary-val-${row.key}`}>{row.display}</td>
+                        <td className="score-summary-risk">
+                          <span className={row.badgeClass} id={`summary-badge-${row.key}`}>{row.badgeText}</span>
+                        </td>
+                        <td className="score-summary-mgmt" id={`summary-mgmt-${row.key}`}>{row.management}</td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          </section>
           {/* Clinical Evidence & Guidelines Drawer */}
           <div className="reference-card no-print" style={{ marginTop: "24px", padding: "14px 18px", background: "var(--color-paper)", border: "1px solid var(--color-rule)", borderRadius: "8px", fontSize: "var(--sh-fs-12-5, 12.5px)", color: "var(--color-muted)" }}>
             <details>
