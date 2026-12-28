@@ -2,6 +2,14 @@
 
 > **Paths (ADR-50, v4.0.0):** the app is now React. Shared CSS moved from `shared/` and `tools/screen/` to `src/styles/`, pages are under `src/pages/`, and the top bar, action bar and validation are React components and hooks. Historical notes below may still name the old static files.
 
+### Compact Minimal Typography & Spacing Pass (2026-12-28)
+
+Global screen-only compaction across the Portal, Orders, Tools, and ER NOTE while preserving 100% of `@media print` A4 output and touch-device ergonomics (`@media (pointer: coarse)` stays `44px` controls and `16px` input font):
+
+- **Core Tokens (`src/styles/ui/tokens.css`, `src/styles/screen/tokens.css`, `src/styles/er-note.css`):** stepped down `--text-sm` `0.8125 → 0.75rem` (12px), `--text-md` `0.9375 → 0.8125rem` (13px), `--text-lg` `1.075 → 0.9375rem` (15px), `--text-xl` `1.25 → 1.0625rem` (17px), `--text-2xl` `1.5 → 1.25rem` (20px), `--text-3xl` `1.8 → 1.5rem` (24px), `--text-xs` held at `0.6875rem` (11px); tightened spacing (`--space-xs: 6px`, `--space-sm: 8px`, `--space-md: 12px`, `--space-lg: 16px`, `--space-xl: 24px`, `--space-2xl: 36px`), radii (`--radius-card: 10px`, `--radius-input/sm: 6px`, `--radius-xs: 4px`), `--control-h: 36px`, `--bar-h: 48px`, and `screen/tokens.css` `--gutter: 16px`. Original `--space-3xs..lg` values are explicitly restored inside `@media print { :root { ... } }` so print spacing stays pixel-identical.
+- **Chrome & Base (`top-bar.css`, `action-bar.css`, `portal.css`, `base.css`, `ui/base.css`, `screen/base.css`, `tool-screen.css`, `er-note.css`):** reduced top bar height `58 → 48px` and logo `34/36 → 28px`, compacted action bar and `BottomTipBar` buttons (`36px` / `32px`), tightened Portal Bento tile heights (`--row-min: 100px`, featured `108px`, proto `84px`), and lowered running line-height to `1.45` (`1.4` on ER NOTE).
+- **Per-Page Screen Overrides (`drip-calculator.css`, `tb-calculator.css`, `electrolyte-hub.css`, `score-hub.css`, `home-medication.css`, `nihss-v1/v2.css`, `rtpa-v1/v2.css`, `nstemi-v1/v2.css`, `burn-manager.css`, `rsi-checklist.css`):** aligned `--*-fs-*` screen variables and compact pill/button heights with the new scale (`burn-manager.css` `.tbsa-big-num` `3.5rem → 2.5rem`).
+
 ### Hallmark Restraint & De-Slop Polish (2026-12-28)
 
 Follow-up `redesign: polish` pass keeping the Clinical Bento Grid, 1–2 primary cards, bottom `GuidelinesPopover`, all DOM IDs, clinical copy, tests, and `@media print` A4 output intact:

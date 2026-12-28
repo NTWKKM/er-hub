@@ -539,7 +539,7 @@
 
 /* ══ Clinical Density & Single-Card Consolidation, screen only; the print rules above are unchanged. ══ */
 @media screen {
-  :root { --rp-fs-11: 0.8125rem; --rp-fs-12-5: var(--text-md); }
+  :root { --rp-fs-11: var(--text-xs); --rp-fs-12-5: var(--text-sm); }
   /* Unified single card holding HN/Weight + Dose + Time + Live Dose */
   .form-container {
     background: var(--color-surface);
@@ -567,7 +567,7 @@
   .live-dose-val { font-size: var(--text-2xl); }
   .live-dose-val.total { padding: var(--space-3xs) var(--space-xs); }
   .live-dose-unit { font-size: var(--text-md); }
-  .micro-badge { font-size: 0.8125rem; }
+  .micro-badge { font-size: var(--text-xs); }
   .rescue-tips-src { font-size: var(--text-sm); }
   /* The picked dose is pale navy on a navy edge; solid navy is kept for Print order. */
   .dose-button.active { background-color: var(--color-accent-soft); color: var(--color-ink); border-color: var(--color-accent); }

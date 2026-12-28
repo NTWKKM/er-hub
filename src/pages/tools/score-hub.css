@@ -323,8 +323,8 @@
 
 /* ══ Clinical Density (2026-12-06), screen only; the print block above is unchanged. ══ */
 @media screen {
-  :root { --sh-fs-11: 0.8125rem; --sh-fs-12: var(--text-sm); --sh-fs-12-5: var(--text-sm); --sh-fs-13: var(--text-sm); }
-  .input-group label, .check-item label { font-size: var(--text-md); }
+  :root { --sh-fs-11: var(--text-xs); --sh-fs-12: var(--text-xs); --sh-fs-12-5: var(--text-sm); --sh-fs-13: var(--text-sm); }
+  .input-group label, .check-item label { font-size: var(--text-sm); }
   .tab-btn, .search-result-title { font-size: var(--text-sm); }
   .calc-card {
     background: var(--color-surface);
@@ -334,7 +334,7 @@
     padding: var(--space-lg);
   }
   .choice-btn {
-    font-size: var(--text-md);
+    font-size: var(--text-sm);
     font-weight: 400;
     background: var(--color-paper-2);
     border-color: var(--color-rule-soft);

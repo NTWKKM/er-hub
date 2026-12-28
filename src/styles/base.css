@@ -79,7 +79,7 @@
     /* Body horizontal/vertical padding — .top-nav's breakout math (below)
        reads this var so the nav stays flush regardless of how a page
        overrides body padding (see index.html, which sets this to 0). */
-    --page-pad: 20px;
+    --page-pad: 14px;
 }
 
 ::placeholder { color: var(--color-muted); opacity: 1; }
@@ -88,8 +88,8 @@
 html {
     overflow-x: clip;
     scrollbar-color: var(--color-rule) transparent;
-    scroll-padding-top: 72px;
-    scroll-padding-bottom: 80px;
+    scroll-padding-top: 58px;
+    scroll-padding-bottom: 64px;
     scroll-behavior: smooth;
 }
 
@@ -98,6 +98,8 @@ body {
     font-family: var(--font-ui);
     background-color: var(--bg-screen);
     color: var(--text-primary);
+    font-size: var(--text-md);
+    line-height: 1.45;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -129,7 +131,7 @@ body {
 
 h1 {
     margin: var(--space-xs) 0 var(--space-2xs) 0;
-    font-size: 1.5em;
+    font-size: var(--text-xl);
     font-weight: 700;
     text-wrap: balance;
 }
@@ -140,8 +142,8 @@ h1 {
 
 h3 {
     padding-bottom: var(--space-2xs);
-    margin-bottom: var(--space-md);
-    font-size: 1.2em;
+    margin-bottom: var(--space-sm);
+    font-size: var(--text-lg);
     font-weight: 700;
 }
 
@@ -698,8 +700,8 @@ textarea:not(.field-error, [aria-invalid="true"]):not(:disabled) {
 button, input, select, textarea { font-family: inherit; }
 @media screen {
     input, select, textarea, button, [id] {
-        scroll-margin-top: calc(var(--bar-h, 58px) + var(--space-md));
-        scroll-margin-bottom: 96px;
+        scroll-margin-top: calc(var(--bar-h, 48px) + var(--space-md));
+        scroll-margin-bottom: 68px;
     }
     select:not([multiple]):not([size]) {
         appearance: none;
@@ -756,7 +758,7 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--color-accent);
     box-shadow: var(--shadow-pop);
     color: var(--color-ink);
     font-size: var(--text-sm);
-    line-height: 1.55;
+    line-height: 1.45;
 }
 .tips-pop-head {
     display: flex;
@@ -820,7 +822,7 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--color-accent);
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    min-height: 40px;
+    min-height: 32px;
     padding: 0 var(--space-sm);
     border: var(--rule-hair) solid var(--color-rule-soft);
     border-radius: var(--radius-input);
@@ -834,7 +836,7 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--color-accent);
 .tool-tip-btn:hover { background: var(--color-accent-soft); border-color: var(--color-accent-edge); color: var(--color-accent-deep); }
 .tool-tip-btn:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
 @media screen {
-    body:has(.tool-tip-bar) { padding-bottom: calc(76px + env(safe-area-inset-bottom, 0px)); }
+    body:has(.tool-tip-bar) { padding-bottom: calc(58px + env(safe-area-inset-bottom, 0px)); }
 }
 @media print {
     .tips-pop, .tool-tip-bar { display: none !important; }

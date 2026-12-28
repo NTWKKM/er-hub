@@ -6,14 +6,14 @@
             background: var(--color-surface);
             border: 1px solid var(--color-rule-soft);
             border-radius: var(--radius-input);
-            padding: 15px;
-            margin-bottom: 20px;
+            padding: var(--space-md);
+            margin-bottom: var(--space-md);
             box-shadow: none;
         }
 
         .checklist-group { margin-bottom: 15px; }
         .checklist-group h4 { margin: 0 0 10px 0; color: var(--color-accent-mid); }
-        .checkbox-item { display: flex; align-items: flex-start; gap: var(--space-xs); margin-bottom: var(--space-xs); font-size: 14px; }
+        .checkbox-item { display: flex; align-items: flex-start; gap: var(--space-xs); margin-bottom: var(--space-xs); font-size: var(--text-sm); }
         .checkbox-item input[type="checkbox"] { margin-top: 3px; cursor: pointer; }
 
         .flex-row { display: flex; gap: 15px; flex-wrap: wrap; }
@@ -38,8 +38,8 @@
         }
         .drug-card.warning { background: var(--clin-warn-bg); border-color: var(--clin-warn-fill); }
 
-        .drug-title { font-size: 16px; font-weight: bold; margin-bottom: 5px; }
-        .drug-calc { font-size: 20px; font-weight: bold; color: var(--clin-ok); margin: 10px 0; }
+        .drug-title { font-size: var(--text-md); font-weight: bold; margin-bottom: 4px; }
+        .drug-calc { font-size: var(--text-xl); font-weight: bold; color: var(--clin-ok); margin: 6px 0; }
         .drug-card.warning .drug-calc { color: var(--clin-urgent); }
 
         .copy-btn {

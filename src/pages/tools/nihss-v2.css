@@ -295,11 +295,11 @@
 
 /* ══ Clinical Density (2026-12-06), screen only. ══ */
 @media screen {
-  :root { --nv-fs-11: 0.8125rem; --nv-fs-12: var(--text-sm); }
-  .cat-en { font-size: 0.8125rem; }
+  :root { --nv-fs-11: var(--text-xs); --nv-fs-12: var(--text-sm); }
+  .cat-en { font-size: var(--text-xs); }
   thead th, .sig-row th, .footer-note, .score-list div { font-size: var(--text-sm); }
   tbody tr:hover td { background: var(--color-paper); }
-  thead th { position: sticky; top: var(--bar-h, 58px); z-index: 5; box-shadow: 0 1px 0 var(--color-rule-soft); }
+  thead th { position: sticky; top: var(--bar-h, 48px); z-index: 5; box-shadow: 0 1px 0 var(--color-rule-soft); }
   select.cell, input.cell { min-height: var(--control-h); font-size: var(--text-md); }
   select.cell {
     padding-right: 1.5rem !important;

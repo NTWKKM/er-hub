@@ -374,7 +374,7 @@
 
 /* ══ Clinical Density & Bento Card Modules, screen only; print uses the rules above unchanged. ══ */
 @media screen {
-  :root { --dr-fs-11: 0.8125rem; --dr-fs-12: var(--text-sm); --dr-fs-13: var(--text-sm); --dr-fs-13-5: var(--text-md); --dr-fs-14: var(--text-md); --dr-fs-15: var(--text-md); }
+  :root { --dr-fs-11: var(--text-xs); --dr-fs-12: var(--text-xs); --dr-fs-13: var(--text-sm); --dr-fs-13-5: var(--text-md); --dr-fs-14: var(--text-md); --dr-fs-15: var(--text-md); }
   #calc-form {
     background: var(--color-surface);
     border-radius: var(--radius-card);
@@ -409,9 +409,9 @@
     box-shadow: none !important;
   }
   #prep-radio-container label { width: auto; max-width: 100%; white-space: normal !important; text-align: left; padding-right: 0; }
-  .drop-factor-btn { min-height: 32px; font-size: var(--text-sm); }
+  .drop-factor-btn { min-height: 28px; font-size: var(--text-xs); }
   @media (pointer: coarse) { .drop-factor-btn, .weight-preset-pill { min-height: 44px; } }
-  .unit-label-small { font-size: var(--text-sm); }
-  .near-max-badge { font-size: 0.8125rem; }
+  .unit-label-small { font-size: var(--text-xs); }
+  .near-max-badge { font-size: var(--text-xs); }
   h1, h2 { text-wrap: balance; }
 }

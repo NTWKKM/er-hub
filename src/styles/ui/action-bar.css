@@ -8,7 +8,7 @@
 /* Screen-only: the page's original action buttons are driven by the bar and hidden here */
 @media screen {
   .oab-source { display: none !important; }
-  body.has-action-bar { padding-bottom: calc(88px + env(safe-area-inset-bottom, 0px)); }
+  body.has-action-bar { padding-bottom: calc(64px + env(safe-area-inset-bottom, 0px)); }
 }
 
 .order-action-bar {
@@ -28,7 +28,7 @@
 
 .oab-btn {
   display: inline-flex; align-items: center; justify-content: center; gap: var(--space-xs);
-  min-height: 44px; padding: 0 var(--space-md); border-radius: var(--radius-input);
+  min-height: 36px; padding: 0 var(--space-md); border-radius: var(--radius-input);
   font: 700 var(--text-sm) / 1 var(--font-body); white-space: nowrap; cursor: pointer;
   transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out), box-shadow var(--dur-micro) var(--ease-out), transform var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
 }
@@ -49,7 +49,7 @@
 .oab-secondary:hover { background: var(--color-paper-2); border-color: var(--color-ink-2); }
 
 .oab-primary {
-  min-width: 168px; border: 0; background: var(--color-accent); color: var(--color-accent-ink); font-size: var(--text-md);
+  min-width: 136px; border: 0; background: var(--color-accent); color: var(--color-accent-ink); font-size: var(--text-sm);
   box-shadow: var(--shadow-btn-primary);
 }
 .oab-primary:hover { background: var(--color-accent-deep); box-shadow: var(--shadow-btn-primary-hover); }
@@ -59,7 +59,7 @@
 .is-ready .oab-primary:focus-visible { outline: 3px solid var(--color-focus); outline-offset: 3px; }
 
 @media (max-width: 56rem) {
-  body.has-action-bar { padding-bottom: calc(132px + env(safe-area-inset-bottom, 0px)); }
+  body.has-action-bar { padding-bottom: calc(104px + env(safe-area-inset-bottom, 0px)); }
   .oab-inner { flex-wrap: wrap; }
   .oab-status { order: -1; flex-basis: 100%; }
   .oab-status:empty { display: none; }
@@ -67,7 +67,7 @@
 }
 
 @media (max-width: 40rem) {
-  body.has-action-bar { padding-bottom: calc(156px + env(safe-area-inset-bottom, 0px)); }
+  body.has-action-bar { padding-bottom: calc(124px + env(safe-area-inset-bottom, 0px)); }
   .oab-inner { flex-wrap: wrap; padding: var(--space-xs) var(--space-md); }
   .oab-status { order: -1; flex-basis: 100%; }
   .oab-status:empty { display: none; }

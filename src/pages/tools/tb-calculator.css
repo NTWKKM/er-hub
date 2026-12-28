@@ -526,10 +526,10 @@
 
 /* ══ Clinical Density (2026-12-06), screen only; print uses the rules above unchanged. ══ */
 @media screen {
-  :root { --tb-fs-11: 0.8125rem; --tb-fs-12-5: var(--text-sm); }
-  .preset-pill { min-height: 32px; font-size: var(--text-sm); padding-inline: var(--space-sm); }
+  :root { --tb-fs-11: var(--text-xs); --tb-fs-12-5: var(--text-sm); }
+  .preset-pill { min-height: 28px; font-size: var(--text-xs); padding-inline: var(--space-sm); }
   @media (pointer: coarse) { .preset-pill { min-height: 44px; } }
   .meta-badge, .fdc-subtitle, .clinical-table th, .tablet-suggestion { font-size: var(--text-sm); }
-  .fdc-phase-tag, .drug-name-col small, .dose-range-tag { font-size: 0.8125rem; }
+  .fdc-phase-tag, .drug-name-col small, .dose-range-tag { font-size: var(--text-xs); }
   .note-preview { font-size: var(--text-sm); }
 }

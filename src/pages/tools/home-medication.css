@@ -211,18 +211,18 @@
   .reference-card { --hm-fs-12-5: var(--text-md); --hm-fs-11: var(--text-xs); }
   .med-card {
     --hm-fs-10: var(--text-xs);
-    --hm-fs-10-5: 0.8125rem;
-    --hm-fs-11: 0.8125rem;
+    --hm-fs-10-5: var(--text-xs);
+    --hm-fs-11: var(--text-xs);
     --hm-fs-11-5: var(--text-sm);
     --hm-fs-12: var(--text-sm);
     --hm-fs-12-5: var(--text-sm);
     --hm-fs-13-5: var(--text-md);
     --hm-fs-14: var(--text-md);
-    --hm-bw-w: 6rem;
+    --hm-bw-w: 5.5rem;
   }
 
   /* The table regrouped: a category heading bar, then Adult | Pediatric. */
-  .med-table { display: block; font-size: var(--text-md); line-height: 1.5; border: var(--rule-hair) solid var(--line-soft); border-radius: var(--radius-card); overflow: clip; }
+  .med-table { display: block; font-size: var(--text-md); line-height: 1.4; border: var(--rule-hair) solid var(--line-soft); border-radius: var(--radius-card); overflow: clip; }
   .med-table > thead, .med-table > tbody { display: block; }
   .med-table > thead > tr, .med-table > tbody > tr { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
   .med-table > thead > tr > th:first-child { display: none; }

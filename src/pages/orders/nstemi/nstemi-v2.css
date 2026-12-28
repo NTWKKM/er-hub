@@ -381,7 +381,7 @@
    Inline sizes in the screen part of the JSX read var(--ns-fs-*, <old size>); print never sets them. */
 @media screen {
   .form-container, .results-container {
-    --ns-fs-10: 0.8125rem; --ns-fs-10-5: 0.8125rem; --ns-fs-11: var(--text-sm); --ns-fs-12: var(--text-sm);
+    --ns-fs-10: var(--text-xs); --ns-fs-10-5: var(--text-xs); --ns-fs-11: var(--text-sm); --ns-fs-12: var(--text-sm);
     --ns-fs-12-5: var(--text-md); --ns-fs-13: var(--text-sm); --ns-fs-14: var(--text-md);
   }
   /* Card 1: unified Patient + Risk Assessment card with hairline divider */
@@ -431,7 +431,7 @@
 }
 
 @media screen {
-  .p-dx-head { font-size: 16px; }
+  .p-dx-head { font-size: var(--text-md); }
   .nstemi-patient-header {
     display: flex; align-items: center; justify-content: space-between; gap: var(--space-sm); flex-wrap: wrap;
   }
@@ -454,7 +454,7 @@
     font-size: var(--text-sm); color: var(--color-ink-2); font-variant-numeric: tabular-nums;
   }
   .nstemi-preview-toggle {
-    min-height: 44px; padding: 0 var(--space-md); border-radius: var(--radius-sm);
+    min-height: 36px; padding: 0 var(--space-md); border-radius: var(--radius-sm);
     border: var(--rule-hair) solid var(--color-rule); background: var(--color-surface);
     color: var(--color-ink); font-weight: 600; font-size: var(--text-sm); cursor: pointer;
     box-shadow: var(--shadow-btn-subtle, none);

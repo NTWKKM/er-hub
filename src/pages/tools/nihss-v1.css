@@ -313,17 +313,17 @@ html, body { overflow-x: clip; }
     @media screen {
       body { background: var(--color-paper); font-family: var(--font-body); }
       .sheet { background: var(--color-surface); border: 0; border-radius: var(--radius-card); box-shadow: var(--shadow-card); }
-      table { font-size: 15px; }
-      th, td { border: 0; border-bottom: 1px solid var(--color-rule-soft); padding: var(--space-sm); }
+      table { font-size: var(--text-md); }
+      th, td { border: 0; border-bottom: 1px solid var(--color-rule-soft); padding: var(--space-xs) var(--space-sm); }
       td + td, th + th { border-left: 1px solid var(--color-rule-soft); }
       tbody tr:hover td { background: var(--color-paper); }
-      thead th { background: var(--color-paper-2); color: var(--color-ink-2); font-size: var(--text-sm); vertical-align: bottom; position: sticky; top: var(--bar-h, 58px); z-index: 5; box-shadow: 0 1px 0 var(--color-rule-soft); }
+      thead th { background: var(--color-paper-2); color: var(--color-ink-2); font-size: var(--text-sm); vertical-align: bottom; position: sticky; top: var(--bar-h, 48px); z-index: 5; box-shadow: 0 1px 0 var(--color-rule-soft); }
       .cat-en { font-size: var(--text-xs); }
       .score-list div { margin: 2px 0; }
       input.cell {
         min-height: var(--control-h); padding: var(--space-2xs) var(--space-xs);
         border: 1px solid var(--color-muted); border-radius: var(--radius-sm); background: var(--color-field, var(--color-surface));
-        font-size: 16px; font-weight: 700; text-align: center; font-variant-numeric: tabular-nums;
+        font-size: var(--text-md); font-weight: 700; text-align: center; font-variant-numeric: tabular-nums;
         transition: border-color var(--dur-micro) var(--ease-out), background-color var(--dur-micro) var(--ease-out);
       }
       input.cell:hover { border-color: var(--color-ink-2); }
@@ -358,7 +358,7 @@ html, body { overflow-x: clip; }
 
 /* ══ Clinical Density (2026-12-06), screen only. ══ */
 @media screen {
-  .cat-en { font-size: 0.8125rem; }
+  .cat-en { font-size: var(--text-xs); }
   .sig-row th, .footer-note { font-size: var(--text-sm); }
 
   /* Phones: the five-column sheet keeps readable columns and scrolls inside .sheet, the item column pinned. */
