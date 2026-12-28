@@ -87,6 +87,7 @@
 /* ===== Base Styles ===== */
 html {
     overflow-x: clip;
+    scrollbar-color: var(--color-rule) transparent;
     scroll-padding-top: 72px;
     scroll-padding-bottom: 80px;
     scroll-behavior: smooth;
@@ -329,7 +330,7 @@ input[type="checkbox"] {
     justify-content: center;
     touch-action: manipulation;
 }
-.btn:active:not(:disabled) { transform: scale(0.99); }
+.btn:active:not(:disabled) { background-color: var(--color-accent-deep); }
 .btn:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
 
 .theme-stroke .btn-calculate { background-color: var(--stroke-primary); }
@@ -803,10 +804,8 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--color-accent);
     right: 0;
     bottom: 0;
     z-index: var(--z-sticky);
-    background: color-mix(in oklab, var(--color-surface) 92%, transparent);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
-    border-top: var(--rule-hair) solid var(--color-rule-soft);
+    background: var(--color-surface);
+    border-top: var(--rule-hair) solid var(--color-rule);
     box-shadow: var(--shadow-action-bar);
     padding-bottom: env(safe-area-inset-bottom, 0px);
 }

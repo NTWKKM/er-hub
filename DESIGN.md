@@ -2,6 +2,14 @@
 
 > **Paths (ADR-50, v4.0.0):** the app is now React. Shared CSS moved from `shared/` and `tools/screen/` to `src/styles/`, pages are under `src/pages/`, and the top bar, action bar and validation are React components and hooks. Historical notes below may still name the old static files.
 
+### Hallmark Restraint & De-Slop Polish (2026-12-28)
+
+Follow-up `redesign: polish` pass keeping the Clinical Bento Grid, 1–2 primary cards, bottom `GuidelinesPopover`, all DOM IDs, clinical copy, tests, and `@media print` A4 output intact:
+
+- **Flat Chrome & Zero Glow/Glass Haze (`src/styles/ui/tokens.css`, `src/styles/ui/top-bar.css`, `src/styles/ui/action-bar.css`, `src/styles/base.css`, `src/styles/screen/tool-screen.css`):** replaced top-bar vertical gradient sheens with solid `--bar-bg`, dropped CTA drop-shadow glows (`--shadow-btn-primary` / `--shadow-btn-primary-hover: none`), replaced frosted `backdrop-filter: blur(12px)` bottom bars (`ActionBar`, `.tool-tip-bar`) with crisp opaque `--color-surface` + `--color-rule` hairline borders, removed `transform: scale(...)` press wobble across chrome and button controls, and added `scrollbar-color: var(--color-rule) transparent` (`WARN F16` cleared).
+- **No Decorative Status Dots (Hallmark Gate 63):** removed `.bar-status::before` and `.nav-status::before` colored dots; `Online` renders as quiet muted text on the bar, while `Offline` retains its amber pill tint and border so state remains unmistakable.
+- **Unboxed Bento Card Metadata (`src/styles/ui/portal.css`):** stripped rounded tile boxes from `.row-icon` (now quiet inline `20px`/`22px` icons), removed pill chrome from `.row-code`, `.group-count`, and `.filter-count` (now plain tabular mono text), replaced `.hub-filters` inset shadow with a 1px hairline border, and calmed `.item.is-featured .row:hover` to `var(--shadow-card-hover)`.
+
 ### Clinical Bento Grid & Card Modules — Hallmark De-Slop Pass (2026-12-27)
 
 Upgraded the Portal Hub and Active clinical screens from flat rows/borderless columns into a restrained, Swiss-clinical **Bento Grid & Card** architecture (`0 FAIL` in Hallmark `sloplint.mjs`), stripping SaaS AI-slop tells (colored top accent stripes, gradient hero washes, hover-float `translateY` bounce, `"Open >"` glued link arrows, redundant `"Standing Order"` pill badges, and literal `oklch` shadows outside `:root`) while keeping 100% of `@media print`, DOM IDs, clinical copy, and test contracts untouched:

@@ -129,9 +129,9 @@ details.disclosure > .disclosure-body { padding: 0 var(--space-lg) var(--space-l
 .check { display: flex; align-items: center; gap: var(--space-xs); min-height: 32px; font-size: var(--text-sm); cursor: pointer; }
 
 /* ── Buttons ────────────────────────────────────────────────── */
-.tbtn { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-xs); min-height: 42px; padding: 0 var(--space-md); border-radius: var(--radius-input); border: var(--rule-hair) solid var(--color-rule); background: var(--color-paper-2); color: var(--color-ink); font-weight: 700; font-size: var(--text-sm); cursor: pointer; white-space: nowrap; text-decoration: none; box-shadow: var(--shadow-btn-subtle); transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out), transform var(--dur-micro) var(--ease-out); }
+.tbtn { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-xs); min-height: 42px; padding: 0 var(--space-md); border-radius: var(--radius-input); border: var(--rule-hair) solid var(--color-rule); background: var(--color-paper-2); color: var(--color-ink); font-weight: 700; font-size: var(--text-sm); cursor: pointer; white-space: nowrap; text-decoration: none; transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out); }
 .tbtn:hover { background: var(--color-paper-3); border-color: var(--color-ink-2); }
-.tbtn:active { transform: scale(0.98); }
+.tbtn:active { background: var(--color-paper-3); }
 .tbtn:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
 .tbtn:disabled, .tbtn[aria-disabled="true"] { opacity: 0.5; cursor: not-allowed; transform: none; }
 .tbtn.is-quiet { border-color: transparent; background: transparent; padding-inline: var(--space-xs); }
@@ -192,9 +192,8 @@ details.disclosure > .disclosure-body { padding: 0 var(--space-lg) var(--space-l
 
 .tool-tip-bar {
   position: fixed; left: 0; right: 0; bottom: 0; z-index: var(--z-sticky);
-  background: color-mix(in oklab, var(--color-surface) 92%, transparent);
-  backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
-  border-top: var(--rule-hair) solid var(--color-rule-soft);
+  background: var(--color-surface);
+  border-top: var(--rule-hair) solid var(--color-rule);
   padding-bottom: env(safe-area-inset-bottom, 0px);
 }
 .tool-tip-bar-inner {
