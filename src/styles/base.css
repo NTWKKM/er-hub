@@ -144,8 +144,6 @@ h3 {
     font-size: 1.2em;
     font-weight: 700;
 }
-.theme-stroke h3,
-.theme-cardiac h3 { border-bottom: var(--rule-hair) solid var(--color-rule-soft); }
 
 /* ===== Form Layout ===== */
 .input-layout {

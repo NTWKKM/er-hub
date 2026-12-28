@@ -185,8 +185,6 @@
             color: var(--ink);
             margin-top: 0;
             margin-bottom: var(--space-md);
-            padding-bottom: var(--space-xs);
-            border-bottom: 1.5px solid var(--rule);
             display: flex;
             align-items: center;
             justify-content: space-between;

@@ -6,10 +6,6 @@
             color: var(--clin-ok);
         }
 
-        .theme-neutral h3 {
-            border-bottom: 2px solid var(--clin-ok-fill);
-        }
-
         /* Two-column desktop workspace: inputs left, sticky result & double-check right */
         @media screen and (min-width: 64rem) {
             .drip-workspace {

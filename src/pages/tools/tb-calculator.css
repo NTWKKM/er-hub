@@ -75,8 +75,6 @@
             font-weight: 700;
             color: var(--brand-navy);
             margin-bottom: var(--space-md);
-            padding-bottom: var(--space-xs);
-            border-bottom: 1.5px solid var(--color-rule-soft);
             display: flex;
             align-items: center;
             justify-content: space-between;
@@ -293,8 +291,6 @@
             display: flex;
             align-items: center;
             justify-content: space-between;
-            padding-bottom: var(--space-sm);
-            border-bottom: 1.5px solid var(--color-rule-soft);
             margin-bottom: var(--space-md);
             flex-wrap: wrap;
             gap: var(--space-xs);
