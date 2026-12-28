@@ -4,6 +4,8 @@
 
 ### Compact Minimal Typography & Spacing Pass (2026-12-28)
 
+> **Portal Hub update (2026-12-28):** `Portal.jsx` and `src/styles/ui/portal.css` reverted from the 4-column Bento Grid back to the compact single-row register list (`--container: 960px`, `--row-min: 54px`, `grid-template-columns: 32px 3.2rem minmax(0, 1fr) auto`, right chevron on single-version rows, recessed `--color-paper-2` Prototype list).
+
 Global screen-only compaction across the Portal, Orders, Tools, and ER NOTE while preserving 100% of `@media print` A4 output and touch-device ergonomics (`@media (pointer: coarse)` stays `44px` controls and `16px` input font):
 
 - **Core Tokens (`src/styles/ui/tokens.css`, `src/styles/screen/tokens.css`, `src/styles/er-note.css`):** stepped down `--text-sm` `0.8125 → 0.75rem` (12px), `--text-md` `0.9375 → 0.8125rem` (13px), `--text-lg` `1.075 → 0.9375rem` (15px), `--text-xl` `1.25 → 1.0625rem` (17px), `--text-2xl` `1.5 → 1.25rem` (20px), `--text-3xl` `1.8 → 1.5rem` (24px), `--text-xs` held at `0.6875rem` (11px); tightened spacing (`--space-xs: 6px`, `--space-sm: 8px`, `--space-md: 12px`, `--space-lg: 16px`, `--space-xl: 24px`, `--space-2xl: 36px`), radii (`--radius-card: 10px`, `--radius-input/sm: 6px`, `--radius-xs: 4px`), `--control-h: 36px`, `--bar-h: 48px`, and `screen/tokens.css` `--gutter: 16px`. Original `--space-3xs..lg` values are explicitly restored inside `@media print { :root { ... } }` so print spacing stays pixel-identical.

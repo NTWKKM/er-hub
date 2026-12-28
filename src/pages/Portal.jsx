@@ -37,6 +37,12 @@ const HAY = Object.fromEntries(ALL_ITEMS.map((i) => [i.key, haystack(i)]));
 
 const isOrderItem = (item) => item.v1.startsWith('/orders/');
 
+const CHEVRON_RIGHT = (
+  <svg className="row-arrow" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false">
+    <path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+  </svg>
+);
+
 // Crisp 18x18 inline SVG domain icons (zero emoji, aria-hidden="true")
 function DomainIcon({ cat, isOrder }) {
   const c = (cat || '').toLowerCase();
@@ -330,26 +336,19 @@ export function Portal() {
               <ol className="list">
                 {g.items.map((item) => {
                   const isOrder = isOrderItem(item);
-                  const isFeatured = !g.proto && isOrder;
                   return (
-                    <li
-                      key={item.key}
-                      className={'item' + (isFeatured ? ' is-featured' : '') + (isOrder ? ' is-order-item' : '')}
-                      hidden={!visible[item.key]}
-                    >
+                    <li key={item.key} className="item" hidden={!visible[item.key]}>
                       <div className="row" data-key={item.key}>
-                        <div className="row-top">
-                          <span className={'row-icon' + (isOrder ? ' is-order' : '')} aria-hidden="true">
-                            <DomainIcon cat={item.cat} isOrder={isOrder} />
-                          </span>
-                          <span className="row-code">{item.code}</span>
-                        </div>
+                        <span className={'row-icon' + (isOrder ? ' is-order' : '')} aria-hidden="true">
+                          <DomainIcon cat={item.cat} isOrder={isOrder} />
+                        </span>
+                        <span className="row-code">{item.code}</span>
                         <div className="row-main">
                           <Link className="row-link" to={hrefOf(item)} onClick={() => remember(item.key)}>{item.title}</Link>
                           <span className="row-cat">{item.cat}</span>
                         </div>
-                        {item.v2 && (
-                          <div className="row-side">
+                        <div className="row-side">
+                          {item.v2 ? (
                             <span className="ver" role="group" aria-label={`${item.verLabel} version`}>
                               {['v1', 'v2'].map((ver) => (
                                 <button
@@ -366,8 +365,8 @@ export function Portal() {
                                 >{ver.toUpperCase()}</button>
                               ))}
                             </span>
-                          </div>
-                        )}
+                          ) : CHEVRON_RIGHT}
+                        </div>
                       </div>
                     </li>
                   );
