@@ -11,7 +11,12 @@
 :root {
   --color-surface: oklch(99.7% 0.002 252);
   --container: 960px;
-  --row-min: 54px;
+  --row-min: 64px;
+  --text-xs: 0.8125rem;
+  --text-sm: 0.875rem;
+  --text-md: 1rem;
+  --text-lg: 1.125rem;
+  --text-section: 1.125rem;
 }
 
 body { min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; }
