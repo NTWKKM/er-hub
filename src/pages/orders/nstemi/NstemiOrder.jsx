@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { PageShell } from '../../../components/PageShell.jsx';
 import { ActionBar } from '../../../components/ActionBar.jsx';
+import { GuidelinesPopover } from '../../../components/GuidelinesPopover.jsx';
 import { PrintHeader, StickerBox } from '../../../components/PrintParts.jsx';
 import { useFieldErrors, FieldError, fieldClass } from '../../../lib/useFieldErrors.jsx';
 import { CLINICAL_ENGINE } from '../../../engines/clinical-engine.js';
@@ -886,39 +887,35 @@ export function NstemiOrder({ variant, pageCss }) {
             <div id="print-sticker-container"><StickerBox hn={blank ? '....................' : hnText} /></div>
           </div>
           </div>
-          {/* Clinical Evidence & Guidelines Drawer (foot of screen, hidden in print) */}
-          <div className="reference-card no-print" style={{ marginTop: '16px', padding: '12px 16px', background: 'var(--color-paper)', border: '1px solid var(--color-rule)', borderRadius: '8px', fontSize: 'var(--ns-fs-12-5, 12.5px)', color: 'var(--color-muted)' }}>
-            <details>
-              <summary style={{ fontWeight: '700', cursor: 'pointer', color: 'var(--color-ink)', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '12px' }}>
-                <span>แนวทางอ้างอิง (Guidelines)</span>
-                <span style={{ fontSize: 'var(--ns-fs-11, 11px)', color: 'var(--color-muted)' }}>2025 ACC/AHA, 2023 ESC ACS</span>
-              </summary>
-              <div style={{ marginTop: '10px', paddingTop: '8px', borderTop: '1px dashed var(--color-rule)', lineHeight: '1.6' }}>
-                <ul style={{ margin: '0', paddingLeft: '18px' }}>
-                  <li>
-                    <strong>2023 ESC / 2025 ACC/AHA ACS Guidelines:</strong>
-                    {' '}Fondaparinux 2.5 mg SC OD is the preferred anticoagulant in non-immediate invasive strategy (Class I, Level A; OASIS-5 Trial) with lowest bleeding risk. Avoid if eGFR &lt; 30 mL/min/1.73m² (ESC 2023).
-                  </li>
-                  <li>
-                    <strong>Enoxaparin (LMWH):</strong>
-                    {' '}1 mg/kg SC q12h. In eGFR &lt; 30 mL/min: adjust to 1 mg/kg SC OD. No age adjustment in NSTE-ACS (the 0.75 mg/kg regimen at age ≥75y applies to STEMI only).
-                  </li>
-                  <li>
-                    <strong>GRACE Risk Model 2.0:</strong>
-                    {' '}Validated in-hospital mortality score predicting ischemia and urgency of coronary angiography (Low ≤108, Intermediate 109-140, High &gt;140).
-                  </li>
-                  <li>
-                    <strong>CKD-EPI 2021 formula:</strong>
-                    {' '}Race-free serum creatinine formula (Inker LA et al. N Engl J Med. 2021;385:1737-1749).
-                  </li>
-                </ul>
-              </div>
-            </details>
-          </div>
         </div>
       </div>
+      <GuidelinesPopover
+        id="nstemi-guidelines-pop"
+        title="แนวทางอ้างอิง (Guidelines)"
+        subtitle="2025 ACC/AHA, 2023 ESC ACS"
+      >
+        <ul>
+          <li>
+            <strong>2023 ESC / 2025 ACC/AHA ACS Guidelines:</strong>
+            {' '}Fondaparinux 2.5 mg SC OD is the preferred anticoagulant in non-immediate invasive strategy (Class I, Level A; OASIS-5 Trial) with lowest bleeding risk. Avoid if eGFR &lt; 30 mL/min/1.73m² (ESC 2023).
+          </li>
+          <li>
+            <strong>Enoxaparin (LMWH):</strong>
+            {' '}1 mg/kg SC q12h. In eGFR &lt; 30 mL/min: adjust to 1 mg/kg SC OD. No age adjustment in NSTE-ACS (the 0.75 mg/kg regimen at age ≥75y applies to STEMI only).
+          </li>
+          <li>
+            <strong>GRACE Risk Model 2.0:</strong>
+            {' '}Validated in-hospital mortality score predicting ischemia and urgency of coronary angiography (Low ≤108, Intermediate 109-140, High &gt;140).
+          </li>
+          <li>
+            <strong>CKD-EPI 2021 formula:</strong>
+            {' '}Race-free serum creatinine formula (Inker LA et al. N Engl J Med. 2021;385:1737-1749).
+          </li>
+        </ul>
+      </GuidelinesPopover>
       <ActionBar
         onClear={clear}
+        tips={[{ id: 'nstemi-guidelines-btn', label: 'Guidelines', popoverTarget: 'nstemi-guidelines-pop' }]}
         secondary={[{ id: 'print-blank-btn', label: 'Blank order', onClick: bp.printBlank }]}
         onPrint={createOrder}
         status={barStatus}

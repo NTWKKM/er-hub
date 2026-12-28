@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import { PageShell } from '../../components/PageShell.jsx';
+import { GuidelinesPopover, BottomTipBar } from '../../components/GuidelinesPopover.jsx';
 import { BASE_SHEETS } from './sheets.js';
 import pageCss from './score-hub.css?inline';
 import {
@@ -1351,42 +1352,37 @@ export default function ScoreHub() {
               </table>
             </div>
           </section>
-          {/* Clinical Evidence & Guidelines Drawer */}
-          <div className="reference-card no-print" style={{ marginTop: "24px", padding: "14px 18px", background: "var(--color-paper)", border: "1px solid var(--color-rule)", borderRadius: "8px", fontSize: "var(--sh-fs-12-5, 12.5px)", color: "var(--color-muted)" }}>
-            <details>
-              <summary style={{ fontWeight: "700", cursor: "pointer", color: "var(--color-ink)", display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-                <span>ข้อมูลอ้างอิงและแนวทางเวชปฏิบัติ (Clinical Scoring Evidence & SSC 2026)</span>
-                {' '}
-                <span style={{ fontSize: "var(--sh-fs-11, 11px)", color: "var(--color-muted)" }}>SSC 2026 / CIWA-Ar / HEART / Wells & PERC / ABCD2</span>
-              </summary>
-              <div style={{ marginTop: "10px", paddingTop: "8px", borderTop: "1px dashed var(--color-rule)", lineHeight: "1.6" }}>
-                <ul style={{ margin: "0", paddingLeft: "18px" }}>
-                  <li>
-                    <strong>Surviving Sepsis Campaign (SSC 2026):</strong>
-                    {' '}NEWS2/SIRS recommended for hospital screening; qSOFA is formally deprecated as single screen. Norepinephrine first-line vasopressor targeting MAP ≥ 65 mmHg (60-65 mmHg in age ≥ 65y). 1-hour resuscitation bundle with dynamic fluid responsiveness assessment.
-                  </li>
-                  <li>
-                    <strong>CIWA-Ar (Clinical Institute Withdrawal Assessment for Alcohol):</strong>
-                    {' '}Validated 10-item scale for symptom-triggered benzodiazepine therapy (Mild ≤9, Moderate 10-19, Severe ≥20).
-                  </li>
-                  <li>
-                    <strong>HEART Score for Chest Pain:</strong>
-                    {' '}{"History, ECG, Age, Risk factors, Troponin (Low risk 0-3: <1.7% MACE, safe for early discharge; Moderate 4-6; High 7-10)."}
-                  </li>
-                  <li>
-                    <strong>Wells PE Score & PERC Rule:</strong>
-                    {' '}{"2-tier (Unlikely ≤4.0, Likely >4.0). In low-risk/PE-unlikely patients, PERC Rule (all 8 criteria negative) safely excludes PE without D-dimer or imaging (Ann Emerg Med. 2008;52(4):377-383)."}
-                  </li>
-                  <li>
-                    <strong>ABCD2 Score for TIA:</strong>
-                    {' '}2-day stroke risk assessment (Age, BP, Clinical features, Duration, Diabetes). High score 6-7 predicts 8.1% 48-hour stroke risk requiring immediate dual antiplatelet therapy and neurovascular admission.
-                  </li>
-                </ul>
-              </div>
-            </details>
-          </div>
         </div>
       </div>
+      <GuidelinesPopover
+        id="score-guidelines-pop"
+        title="ข้อมูลอ้างอิงและแนวทางเวชปฏิบัติ (Clinical Scoring Evidence & SSC 2026)"
+        subtitle="SSC 2026 / CIWA-Ar / HEART / Wells & PERC / ABCD2"
+      >
+        <ul>
+          <li>
+            <strong>Surviving Sepsis Campaign (SSC 2026):</strong>
+            {' '}NEWS2/SIRS recommended for hospital screening; qSOFA is formally deprecated as single screen. Norepinephrine first-line vasopressor targeting MAP ≥ 65 mmHg (60-65 mmHg in age ≥ 65y). 1-hour resuscitation bundle with dynamic fluid responsiveness assessment.
+          </li>
+          <li>
+            <strong>CIWA-Ar (Clinical Institute Withdrawal Assessment for Alcohol):</strong>
+            {' '}Validated 10-item scale for symptom-triggered benzodiazepine therapy (Mild ≤9, Moderate 10-19, Severe ≥20).
+          </li>
+          <li>
+            <strong>HEART Score for Chest Pain:</strong>
+            {' '}{"History, ECG, Age, Risk factors, Troponin (Low risk 0-3: <1.7% MACE, safe for early discharge; Moderate 4-6; High 7-10)."}
+          </li>
+          <li>
+            <strong>Wells PE Score & PERC Rule:</strong>
+            {' '}{"2-tier (Unlikely ≤4.0, Likely >4.0). In low-risk/PE-unlikely patients, PERC Rule (all 8 criteria negative) safely excludes PE without D-dimer or imaging (Ann Emerg Med. 2008;52(4):377-383)."}
+          </li>
+          <li>
+            <strong>ABCD2 Score for TIA:</strong>
+            {' '}2-day stroke risk assessment (Age, BP, Clinical features, Duration, Diabetes). High score 6-7 predicts 8.1% 48-hour stroke risk requiring immediate dual antiplatelet therapy and neurovascular admission.
+          </li>
+        </ul>
+      </GuidelinesPopover>
+      <BottomTipBar targetId="score-guidelines-pop" buttonId="score-guidelines-btn" />
       {' '}
       {' '}
       {' '}

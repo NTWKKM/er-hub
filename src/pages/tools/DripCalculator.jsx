@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { PageShell } from '../../components/PageShell.jsx';
+import { GuidelinesPopover, BottomTipBar } from '../../components/GuidelinesPopover.jsx';
 import { BASE_SHEETS } from './sheets.js';
 import { EMERGENCY_DRUG_DATA } from '../../engines/drug-data.js';
 import { calcDripRate, calcDropRate, calcDropIntervalSeconds } from '../../engines/calc-engine.js';
@@ -319,20 +320,6 @@ export default function DripCalculator() {
                   <strong>ข้อควรระวังและความปลอดภัย (HAD Safety warnings):</strong>
                   <ul id="warning-list" style={{ margin: "6px 0 0 0", paddingLeft: "20px" }}>{drug && r ? drug.safetyWarnings.map((w) => <li key={w}>{w}</li>) : null}</ul>
                 </div>
-                {/* Guideline Reference Box */}
-                <div id="reference-box" className="drip-ref-box" style={{ display: r && !drug.guidelineSource ? 'none' : 'block' }}>
-                  <details className="drip-ref-details">
-                    <summary className="drip-ref-summary">แหล่งอ้างอิงและแนวทางเวชปฏิบัติ (Guideline Reference)</summary>
-                    <div className="drip-ref-body">
-                      <span id="ref-source" className="drip-ref-source">{r && drug.guidelineSource ? drug.guidelineSource : '--'}</span>
-                      <br />
-                      <span className="drip-ref-citation">
-                        Citation:{' '}
-                        <span id="ref-citation">{r && drug.guidelineSource ? (drug.citation || '--') : '--'}</span>
-                      </span>
-                    </div>
-                  </details>
-                </div>
                 {/* Double-Check Summary Card */}
                 <div id="verify-card" className="drip-verify-card no-print">
                   <h4 style={{ marginTop: "0", color: "var(--color-accent)" }}>Double-Check Summary (ตรวจสอบก่อนตั้งเครื่อง)</h4>
@@ -378,6 +365,21 @@ export default function DripCalculator() {
               </div>
             </div>
           </div>
+      <GuidelinesPopover
+        id="drip-guidelines-pop"
+        title="แหล่งอ้างอิงและแนวทางเวชปฏิบัติ (Guideline Reference)"
+        subtitle={r ? r.name : 'High-Alert IV Infusion Reference'}
+      >
+        <div id="reference-box" className="drip-ref-body">
+          <span id="ref-source" className="drip-ref-source">{r && drug.guidelineSource ? drug.guidelineSource : '--'}</span>
+          <br />
+          <span className="drip-ref-citation">
+            Citation:{' '}
+            <span id="ref-citation">{r && drug.guidelineSource ? (drug.citation || '--') : '--'}</span>
+          </span>
+        </div>
+      </GuidelinesPopover>
+      <BottomTipBar targetId="drip-guidelines-pop" buttonId="drip-guidelines-btn" />
     </PageShell>
   );
 }

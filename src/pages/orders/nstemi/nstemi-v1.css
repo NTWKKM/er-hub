@@ -356,16 +356,19 @@
   .patient-field label, .patient-field > span { font-size: var(--text-sm); }
   .patient-field input:not([type="checkbox"]):not([type="radio"]) { font-size: var(--text-md); }
   .flag-label, .ac-radio-label, .killip-group-vertical label { font-size: var(--text-md); }
-  /* Card 2: GRACE result + unified DAPT/Anticoag treatment card */
+  /* Card 2: unified GRACE result + DAPT/Anticoag treatment card */
   .grace-summary {
-    background: var(--color-surface); border: 0; box-shadow: var(--shadow-result);
-    border-radius: var(--radius-card); padding: var(--space-lg);
+    background: var(--color-paper-2); border: var(--rule-hair) solid var(--color-rule-soft);
+    border-bottom: 0; box-shadow: none;
+    border-radius: var(--radius-card) var(--radius-card) 0 0;
+    padding: var(--space-lg); margin: 0;
   }
   .grace-label, .grace-breakdown { font-size: var(--text-sm); }
   .ac-badge { font-size: var(--text-xs); }
   .dapt-anticoag-row {
-    background: var(--color-surface); border-radius: var(--radius-card);
+    background: var(--color-surface); border-radius: 0 0 var(--radius-card) var(--radius-card);
     box-shadow: var(--shadow-card); padding: var(--space-lg); gap: var(--space-lg);
+    margin: 0 0 var(--space-md) 0;
   }
   #dapt-panel, #anticoag-panel {
     background: transparent !important; border: 0 !important; box-shadow: none !important;

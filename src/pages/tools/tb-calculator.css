@@ -210,7 +210,7 @@
             margin-top: var(--space-md);
             border: 1px solid var(--color-rule-soft);
             border-radius: var(--radius-input);
-            background: var(--color-surface);
+            background: var(--color-paper-2);
             padding: var(--space-sm) var(--space-md);
         }
 
@@ -247,9 +247,13 @@
             outline: none;
         }
 
-        /* Results Area Layout - Borderless Minimal */
+        /* Card 2: unified Results & EMR Note card */
         .results-wrapper {
-            padding: var(--space-sm) var(--space-lg) var(--space-xl) var(--space-lg);
+            background: var(--color-surface);
+            border-radius: var(--radius-card);
+            box-shadow: var(--shadow-card);
+            padding: var(--space-lg);
+            margin: var(--space-md) var(--space-lg) var(--space-xl);
         }
 
         .clinical-warning-card {
@@ -313,9 +317,9 @@
         }
 
         .fdc-card {
-            background: var(--color-surface);
+            background: var(--color-paper-2);
             border: 1px solid var(--color-rule-soft);
-            box-shadow: var(--shadow-card);
+            box-shadow: none;
             border-radius: var(--radius-input);
             padding: var(--space-md);
             position: relative;

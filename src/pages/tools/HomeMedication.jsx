@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { PageShell } from '../../components/PageShell.jsx';
+import { GuidelinesPopover } from '../../components/GuidelinesPopover.jsx';
 import { useBlankPrint } from '../../lib/useBlankPrint.js';
 import { ER_NOTE_SHEETS } from './sheets.js';
 import pageCss from './home-medication.css?inline';
@@ -777,42 +778,41 @@ export default function HomeMedication() {
               <input aria-label="Prescribing physician" type="text" id="home-med-doctor" style={{ width: "200px", textAlign: "center" }} {...txt('home-med-doctor')} />
             </div>
           </div>
-          {/* Clinical Evidence & Guidelines Drawer */}
-          <div className="reference-card no-print" style={{ maxWidth: "850px", margin: "16px auto 0 auto", padding: "14px 18px", background: "var(--paper)", border: "1px solid var(--line)", borderRadius: "8px", fontSize: "var(--hm-fs-12-5, 12.5px)", color: "var(--muted)" }}>
-            <details>
-              <summary style={{ fontWeight: "700", cursor: "pointer", color: "var(--ink)", display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-                <span>ข้อมูลอ้างอิงและแนวทางเวชปฏิบัติ (Rabies & Tetanus PEP Guidelines)</span>
-                {' '}
-                <span style={{ fontSize: "var(--hm-fs-11, 11px)", color: "var(--muted)" }}>WHO 2024 / Thai DDC CPG / Queen Saovabha</span>
-              </summary>
-              <div style={{ marginTop: "10px", paddingTop: "8px", borderTop: "1px dashed var(--line)", lineHeight: "1.6" }}>
-                <ul style={{ margin: "0", paddingLeft: "18px" }}>
-                  <li>
-                    <strong>Rabies Exposure Categorization:</strong>
-                    {' '}Category I (intact skin touch/lick: no PEP), Category II (minor scratches without bleeding: vaccine alone), Category III (transdermal bites, scratches with blood, mucous membrane lick, bat exposure: Vaccine + RIG).
-                  </li>
-                  <li>
-                    <strong>Rabies Immunoglobulin (RIG):</strong>
-                    {' '}ERIG max 40 IU/kg or HRIG max 20 IU/kg infiltrated thoroughly around wound margins. Remaining volume injected IM in distant site (e.g. deltoid or thigh, never same limb as vaccine).
-                  </li>
-                  <li>
-                    <strong>Vaccine Regimens:</strong>
-                    {' '}{"Thai Red Cross ID 2-site (0.1 mL at 2 sites on Days 0, 3, 7, 28) or IM Essen 5-dose (Days 0, 3, 7, 14, 28). Previous complete PEP: Booster only (1 dose Day 0 if <6 months; 2 doses Days 0,3 if ≥6 months; no RIG needed)."}
-                  </li>
-                  <li>
-                    <strong>Tetanus Prophylaxis:</strong>
-                    {' '}{"dT/Tdap 0.5 mL IM booster if last dose >10 years (clean minor wound) or >5 years (contaminated wound). TIG 250–500 IU IM if high-risk dirty wound with unknown/incomplete (<3 doses) primary series."}
-                  </li>
-                </ul>
-              </div>
-            </details>
-          </div>
         </form>
       </main>
+      <GuidelinesPopover
+        id="hm-guidelines-pop"
+        className="reference-card no-print tips-pop"
+        title="ข้อมูลอ้างอิงและแนวทางเวชปฏิบัติ (Rabies & Tetanus PEP Guidelines)"
+        subtitle="WHO 2024 / Thai DDC CPG / Queen Saovabha"
+      >
+        <ul>
+          <li>
+            <strong>Rabies Exposure Categorization:</strong>
+            {' '}Category I (intact skin touch/lick: no PEP), Category II (minor scratches without bleeding: vaccine alone), Category III (transdermal bites, scratches with blood, mucous membrane lick, bat exposure: Vaccine + RIG).
+          </li>
+          <li>
+            <strong>Rabies Immunoglobulin (RIG):</strong>
+            {' '}ERIG max 40 IU/kg or HRIG max 20 IU/kg infiltrated thoroughly around wound margins. Remaining volume injected IM in distant site (e.g. deltoid or thigh, never same limb as vaccine).
+          </li>
+          <li>
+            <strong>Vaccine Regimens:</strong>
+            {' '}{"Thai Red Cross ID 2-site (0.1 mL at 2 sites on Days 0, 3, 7, 28) or IM Essen 5-dose (Days 0, 3, 7, 14, 28). Previous complete PEP: Booster only (1 dose Day 0 if <6 months; 2 doses Days 0,3 if ≥6 months; no RIG needed)."}
+          </li>
+          <li>
+            <strong>Tetanus Prophylaxis:</strong>
+            {' '}{"dT/Tdap 0.5 mL IM booster if last dose >10 years (clean minor wound) or >5 years (contaminated wound). TIG 250–500 IU IM if high-risk dirty wound with unknown/incomplete (<3 doses) primary series."}
+          </li>
+        </ul>
+      </GuidelinesPopover>
       <div className="action-bar">
         <span id="hm-selected-count" className="hm-selected-count no-print" aria-live="polite">
           เลือกแล้ว {checkedMedCount} รายการ
         </span>
+        <button type="button" id="hm-guidelines-btn" className="btn btn-secondary no-print" popoverTarget="hm-guidelines-pop" aria-haspopup="dialog">
+          Guidelines
+        </button>
+        {' '}
         <button type="button" className="btn btn-secondary" id="copy-btn" onClick={copyNote}>
           {copyState === 'ok' ? 'คัดลอกแล้ว ✓' : copyState === 'error' ? 'คัดลอกไม่สำเร็จ' : 'Copy Note'}
         </button>

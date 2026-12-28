@@ -3,11 +3,11 @@
 /* Hallmark · pre-emit critique: P4 H4 E4 S4 R4 V3 · weakest: V, the 2026-11-22 layout already led with the TBSA panel; this pass fixed the 375 overflow and the 12px helper text */
 /* Burn screen: page rules on the shared tool-screen system (tools/screen/tool-screen.css) */
         .burn-layout { display: grid; grid-template-columns: minmax(0, 21rem) minmax(0, 1fr); gap: var(--space-lg); align-items: start; }
-        .burn-summary { position: sticky; top: calc(64px + var(--space-md)); display: grid; gap: var(--space-md); }
-        .burn-modules { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-sm); min-width: 0; } /* an implicit auto track grew to its widest card and ran 102px past a 375 screen */
+        .burn-summary { position: sticky; top: calc(64px + var(--space-md)); display: grid; gap: var(--space-md); background: var(--color-surface); border-radius: var(--radius-card); box-shadow: var(--shadow-card); padding: var(--space-md); }
+        .burn-modules { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0; min-width: 0; } /* an implicit auto track grew to its widest card and ran 102px past a 375 screen */
 
-        /* Patient inputs */
-        .patient-strip { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--space-sm); background: var(--color-surface); border: 0; border-radius: var(--radius-card); box-shadow: var(--shadow-card); padding: var(--space-md); }
+        /* Patient inputs integrated inside Card 1 (.burn-summary) */
+        .patient-strip { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--space-sm); background: transparent; border: 0; border-radius: 0; box-shadow: none; padding: 0; }
         .patient-strip .input-group:last-child { grid-column: 1 / -1; }
         .input-group { display: grid; gap: var(--space-2xs); min-width: 0; align-content: start; }
         .input-group > label:first-child { font-size: var(--text-sm); font-weight: 600; color: var(--color-ink-2); }
@@ -38,12 +38,15 @@
         .tbsa-quick-link:hover { color: var(--color-deg1); }
         .tbsa-quick-link:focus-visible { outline: 2px solid var(--color-deg1); outline-offset: 2px; }
 
-        /* Module toolbar and accordions */
-        .module-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-xs); }
+        /* Module toolbar and unified Card 2 accordion group */
+        .module-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-xs); margin-bottom: var(--space-sm); }
         .module-toolbar-label { font-size: var(--text-sm); font-weight: 600; color: var(--color-muted); }
         .module-toolbar > div { display: flex; gap: var(--space-2xs); }
         .module-toolbar .tbtn { white-space: nowrap; }
-        .accordion-item { background: var(--color-surface); border: 0; border-radius: var(--radius-card); box-shadow: var(--shadow-card); overflow: clip; }
+        .accordion-item { background: var(--color-surface); border: var(--rule-hair) solid var(--color-rule-soft); border-radius: 0; box-shadow: none; overflow: clip; }
+        .accordion-item + .accordion-item { border-top: 0; }
+        .module-toolbar + .accordion-item { border-radius: var(--radius-card) var(--radius-card) 0 0; }
+        .accordion-item:has(+ .burn-action-row), .accordion-item:last-of-type { border-radius: 0 0 var(--radius-card) var(--radius-card); }
         .accordion-header { display: flex; align-items: center; justify-content: space-between; gap: var(--space-md); min-height: 44px; padding: var(--space-2xs) var(--space-md); cursor: pointer; font-weight: 700; font-size: var(--text-md); transition: background-color var(--dur-micro) var(--ease-out); }
         .accordion-header:hover { background: var(--color-paper-2); }
         .accordion-header:focus-visible { outline: 2px solid var(--color-focus); outline-offset: -2px; }

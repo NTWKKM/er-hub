@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import { PageShell } from '../../components/PageShell.jsx';
+import { GuidelinesPopover } from '../../components/GuidelinesPopover.jsx';
 import { BASE_PRINT_SHEETS } from './sheets.js';
 import pageCss from './electrolyte-hub.css?inline';
 import {
@@ -1678,38 +1679,33 @@ export default function ElectrolyteHub() {
           <button type="button" id="btn-print" className="btn btn-secondary" onClick={printWorksheet}>Print Worksheet</button>
           {' '}
           <button type="button" id="btn-reset" className="btn btn-secondary" onClick={resetAll}>↺ Reset</button>
-        </div>
-        {/* Clinical Evidence & Guidelines Drawer */}
-        <div className="reference-card no-print" style={{ marginTop: "16px", padding: "14px 18px", background: "var(--color-paper)", border: "1px solid var(--color-rule)", borderRadius: "8px", fontSize: "var(--el-fs-12-5, 12.5px)", color: "var(--color-muted)" }}>
-          <details>
-            <summary style={{ fontWeight: "700", cursor: "pointer", color: "var(--color-ink)", display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-              <span>ข้อมูลอ้างอิงและแนวทางเวชปฏิบัติ (Electrolyte & Acid-Base Evidence & KDIGO/IFCC 2026)</span>
-              {' '}
-              <span style={{ fontSize: "var(--el-fs-11, 11px)", color: "var(--color-muted)" }}>KDIGO 2024 / IFCC 2026 / BICAR-ICU / ADA 2024-2026</span>
-            </summary>
-            <div style={{ marginTop: "10px", paddingTop: "8px", borderTop: "1px dashed var(--color-rule)", lineHeight: "1.6" }}>
-              <ul style={{ margin: "0", paddingLeft: "18px" }}>
-                <li>
-                  <strong>Direct Ionized Calcium Gold Standard (IFCC/KDIGO 2026):</strong>
-                  {' '}Payne total calcium correction formula carries a 20-40% error rate in hypoalbuminemia and critical illness. Direct Ionized Calcium (iCa²⁺ via point-of-care blood gas) is the only reliable clinical standard.
-                </li>
-                <li>
-                  <strong>BICAR-ICU Trial Evidence:</strong>
-                  {' '}In severe metabolic acidemia (pH ≤ 7.20, HCO3- ≤ 20, PaCO2 ≤ 45) with AKI (AKIN 2-3), 4.2% Sodium Bicarbonate infusion reduces 28-day mortality and requirement for renal replacement therapy (Lancet. 2018;392:31-40).
-                </li>
-                <li>
-                  <strong>Sodium Bicarbonate Formulations:</strong>
-                  {' '}Thailand GPO 7.5% NaHCO3 (44.6 mEq / 50 mL ampule = 0.892 mEq/mL) vs International 8.4% (50 mEq / 50 mL = 1.0 mEq/mL).
-                </li>
-                <li>
-                  <strong>Hyponatremia Correction Limits:</strong>
-                  {' '}Maximum 6-8 mEq/L / 24 hours in chronic hyponatremia to prevent Osmotic Demyelination Syndrome (ODS). In acute symptomatic hyponatremia, give 3% NaCl 100-150 mL bolus over 10-20 min (repeat up to 3 times to raise Na by 4-6 mEq/L and abort herniation/seizure).
-                </li>
-              </ul>
-            </div>
-          </details>
+          <button type="button" id="el-guidelines-btn" className="btn btn-secondary no-print" popoverTarget="el-guidelines-pop" aria-haspopup="dialog">Guidelines</button>
         </div>
       </div>
+      <GuidelinesPopover
+        id="el-guidelines-pop"
+        title="ข้อมูลอ้างอิงและแนวทางเวชปฏิบัติ (Electrolyte & Acid-Base Evidence & KDIGO/IFCC 2026)"
+        subtitle="KDIGO 2024 / IFCC 2026 / BICAR-ICU / ADA 2024-2026"
+      >
+        <ul>
+          <li>
+            <strong>Direct Ionized Calcium Gold Standard (IFCC/KDIGO 2026):</strong>
+            {' '}Payne total calcium correction formula carries a 20-40% error rate in hypoalbuminemia and critical illness. Direct Ionized Calcium (iCa²⁺ via point-of-care blood gas) is the only reliable clinical standard.
+          </li>
+          <li>
+            <strong>BICAR-ICU Trial Evidence:</strong>
+            {' '}In severe metabolic acidemia (pH ≤ 7.20, HCO3- ≤ 20, PaCO2 ≤ 45) with AKI (AKIN 2-3), 4.2% Sodium Bicarbonate infusion reduces 28-day mortality and requirement for renal replacement therapy (Lancet. 2018;392:31-40).
+          </li>
+          <li>
+            <strong>Sodium Bicarbonate Formulations:</strong>
+            {' '}Thailand GPO 7.5% NaHCO3 (44.6 mEq / 50 mL ampule = 0.892 mEq/mL) vs International 8.4% (50 mEq / 50 mL = 1.0 mEq/mL).
+          </li>
+          <li>
+            <strong>Hyponatremia Correction Limits:</strong>
+            {' '}Maximum 6-8 mEq/L / 24 hours in chronic hyponatremia to prevent Osmotic Demyelination Syndrome (ODS). In acute symptomatic hyponatremia, give 3% NaCl 100-150 mL bolus over 10-20 min (repeat up to 3 times to raise Na by 4-6 mEq/L and abort herniation/seizure).
+          </li>
+        </ul>
+      </GuidelinesPopover>
       {/* Toast Notification Element */}
       <div id="toast-msg" style={{ display: toastMsg ? 'block' : 'none' }}>{toastMsg || '✓ Copied to Clipboard!'}</div>
       {/* ════════════════════════════════════════════════════════════

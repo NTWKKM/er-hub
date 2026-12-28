@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { PageShell } from '../../components/PageShell.jsx';
+import { GuidelinesPopover, BottomTipBar } from '../../components/GuidelinesPopover.jsx';
 import { BASE_SHEETS } from './sheets.js';
 import pageCss from './tb-calculator.css?inline';
 import { computeTB } from './tbCalculatorModel.js';
@@ -711,38 +712,33 @@ export default function TbCalculator() {
             </div>
             <div id="clinical-note-text" className="note-preview">{tb.rxNote}</div>
           </div>
-          {/* Clinical Evidence & Guidelines Drawer */}
-          <div className="reference-card no-print" style={{ marginTop: "20px", padding: "14px 18px", background: "var(--color-paper)", border: "1px solid var(--color-rule)", borderRadius: "8px", fontSize: "var(--tb-fs-12-5, 12.5px)", color: "var(--color-ink-2)" }}>
-            <details>
-              <summary style={{ fontWeight: "700", cursor: "pointer", color: "var(--color-ink)", display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-                <span>ข้อมูลอ้างอิงและแนวทางเวชปฏิบัติ (Thailand TB CPG 2018/2022 & WHO 2025/2026)</span>
-                {' '}
-                <span style={{ fontSize: "var(--tb-fs-11, 11px)", color: "var(--color-muted)" }}>Thailand CPG 2565 / WHO TB Consolidated Module 4</span>
-              </summary>
-              <div style={{ marginTop: "10px", paddingTop: "8px", borderTop: "1px dashed var(--color-rule)", lineHeight: "1.6" }}>
-                <ul style={{ margin: "0", paddingLeft: "18px" }}>
-                  <li>
-                    <strong>Thailand CPG for Tuberculosis 2565 (2022) & 2561 (2018):</strong>
-                    {' '}{"สำนักวัณโรค กรมควบคุมโรค กระทรวงสาธารณสุข — First-line 4-FDC weight bands (35-49 kg: 3 tabs, 50-69 kg: 4 tabs, ≥70 kg: single drugs). Pediatric dispersible FDC (RHZ 75/50/150 mg & RH 75/50 mg)."}
-                  </li>
-                  <li>
-                    <strong>MDR/RR-TB Regimens:</strong>
-                    {' '}WHO 2025/2026 6-month all-oral BPaL (Bedaquiline + Pretomanid + Linezolid) / BPaLM (+ Moxifloxacin) for pulmonary MDR/RR-TB without prior exposure. Shorter Bedaquiline (9-11 months) and Longer Individualized Regimens per CPG 2022 Tables 6.3–6.6.
-                  </li>
-                  <li>
-                    <strong>Hepatitis / DILI:</strong>
-                    {' '}{"Thailand NTP 2021 p. 62 — stop H, R, Z at AST/ALT > 3× ULN with symptoms or > 5× without; stop R only at total bilirubin > 3 mg/dL with AST/ALT ≤ 3× ULN; re-challenge once AST/ALT < 2× ULN and total bilirubin < 1.5 mg/dL, H → R → Z at full dose 1 week apart, never in fulminant hepatitis. WHO Treatment of Tuberculosis Guidelines 4th ed. (2010) sections 8.3–8.4 — interim non-hepatotoxic regimen, omit Z after jaundice, and alternatives by implicated drug: 2HRE/7HR (Z), 6-9 RZE (H), 2HES/10HE (R), 18-24 SE + FQ (H and R)."}
-                  </li>
-                  <li>
-                    <strong>TB Preventive Treatment (TPT):</strong>
-                    {' '}3HP (Rifapentine + INH once weekly for 12 weeks) / 1HP (daily for 1 month) per CPG 2022 Table 9.2.
-                  </li>
-                </ul>
-              </div>
-            </details>
-          </div>
         </div>
       </div>
+      <GuidelinesPopover
+        id="tb-guidelines-pop"
+        title="ข้อมูลอ้างอิงและแนวทางเวชปฏิบัติ (Thailand TB CPG 2018/2022 & WHO 2025/2026)"
+        subtitle="Thailand CPG 2565 / WHO TB Consolidated Module 4"
+      >
+        <ul>
+          <li>
+            <strong>Thailand CPG for Tuberculosis 2565 (2022) & 2561 (2018):</strong>
+            {' '}{"สำนักวัณโรค กรมควบคุมโรค กระทรวงสาธารณสุข — First-line 4-FDC weight bands (35-49 kg: 3 tabs, 50-69 kg: 4 tabs, ≥70 kg: single drugs). Pediatric dispersible FDC (RHZ 75/50/150 mg & RH 75/50 mg)."}
+          </li>
+          <li>
+            <strong>MDR/RR-TB Regimens:</strong>
+            {' '}WHO 2025/2026 6-month all-oral BPaL (Bedaquiline + Pretomanid + Linezolid) / BPaLM (+ Moxifloxacin) for pulmonary MDR/RR-TB without prior exposure. Shorter Bedaquiline (9-11 months) and Longer Individualized Regimens per CPG 2022 Tables 6.3–6.6.
+          </li>
+          <li>
+            <strong>Hepatitis / DILI:</strong>
+            {' '}{"Thailand NTP 2021 p. 62 — stop H, R, Z at AST/ALT > 3× ULN with symptoms or > 5× without; stop R only at total bilirubin > 3 mg/dL with AST/ALT ≤ 3× ULN; re-challenge once AST/ALT < 2× ULN and total bilirubin < 1.5 mg/dL, H → R → Z at full dose 1 week apart, never in fulminant hepatitis. WHO Treatment of Tuberculosis Guidelines 4th ed. (2010) sections 8.3–8.4 — interim non-hepatotoxic regimen, omit Z after jaundice, and alternatives by implicated drug: 2HRE/7HR (Z), 6-9 RZE (H), 2HES/10HE (R), 18-24 SE + FQ (H and R)."}
+          </li>
+          <li>
+            <strong>TB Preventive Treatment (TPT):</strong>
+            {' '}3HP (Rifapentine + INH once weekly for 12 weeks) / 1HP (daily for 1 month) per CPG 2022 Table 9.2.
+          </li>
+        </ul>
+      </GuidelinesPopover>
+      <BottomTipBar targetId="tb-guidelines-pop" buttonId="tb-guidelines-btn" />
       <div id="toast" className="toast-notify" role="status" aria-live="polite" style={{ display: toastMsg ? 'block' : 'none' }}>{toastMsg}</div>
       {' '}
       {' '}

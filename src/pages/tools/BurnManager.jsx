@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import { PageShell } from '../../components/PageShell.jsx';
+import { GuidelinesPopover, BottomTipBar } from '../../components/GuidelinesPopover.jsx';
 import { BurnEngine } from '../../engines/burn-engine.js';
 import { TOOL_SCREEN_SHEETS } from './sheets.js';
 import pageCss from './burn-manager.css?inline';
@@ -1212,43 +1213,38 @@ export default function BurnManager() {
             <div className="burn-copy-toast no-print" role="status" aria-live="polite">
               {copyStatus === 'ok' ? 'คัดลอกบันทึกเวชระเบียน (EMR Note) เรียบร้อยแล้ว' : ''}
             </div>
-            {/* Clinical Evidence & Guidelines Drawer */}
-            <div className="burn-reference no-print">
-              <details>
-                <summary style={{ fontWeight: "700", cursor: "pointer", color: "var(--color-ink)", display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-                  <span>ข้อมูลอ้างอิงและแนวทางเวชปฏิบัติ (Burn Resuscitation Guidelines & Evidence)</span>
-                  {' '}
-                  <span style={{ fontSize: "var(--bm-xs, var(--text-xs))", color: "var(--color-muted)" }}>ATLS 11th Edition (2025/2026) / ABA 2023 / ISBI</span>
-                </summary>
-                <div style={{ marginTop: "10px", paddingTop: "8px", borderTop: "1px dashed var(--color-rule)", lineHeight: "1.6" }}>
-                  <ul style={{ margin: "0", paddingLeft: "18px" }}>
-                    <li>
-                      <strong>ATLS 11th Edition (2025/2026) / ABA Consensus Formula:</strong>
-                      {' '}{"Modified Brooke formula is first-line (2 mL × kg × %TBSA for adults ≥13 years, 3 mL × kg × %TBSA for pediatrics <13 years, 4 mL × kg × %TBSA for electrical burns). 1st-degree erythema is"}{' '}
-                      <em>strictly excluded</em>
-                      {' '}from %TBSA calculation.
-                    </li>
-                    <li>
-                      <strong>Timing & Maintenance:</strong>
-                      {' '}Half of 24-hour resuscitation volume is infused over the first 8 hours calculated{' '}
-                      <em>from time of injury</em>
-                      {' '}{"(not ED arrival). For children ≤30 kg, add maintenance fluid (D5LR via 4-2-1 rule) to prevent hypoglycemia."}
-                    </li>
-                    <li>
-                      <strong>Urine Output Targets:</strong>
-                      {' '}{"Adults: 0.5 mL/kg/hr (30-50 mL/hr); Children < 14 yr: 1.0 mL/kg/hr; Electrical / Pigmenturia: Adult 100 mL/hr, Children (< 14 yr) 1.0–2.0 mL/kg/hr until pigment clears."}
-                    </li>
-                    <li>
-                      <strong>Cyanide Toxicity Antidote:</strong>
-                      {' '}Hydroxocobalamin (Cyanokit) 5 g IV over 15 min for adults (70 mg/kg up to 5 g for pediatrics) indicated in closed-space smoke inhalation with coma, cardiac arrest, hypotension, or lactate ≥ 8-10 mmol/L.
-                    </li>
-                  </ul>
-                </div>
-              </details>
-            </div>
           </div>
         </div>
       </main>
+      <GuidelinesPopover
+        id="burn-guidelines-pop"
+        title="ข้อมูลอ้างอิงและแนวทางเวชปฏิบัติ (Burn Resuscitation Guidelines & Evidence)"
+        subtitle="ATLS 11th Edition (2025/2026) / ABA 2023 / ISBI"
+      >
+        <ul>
+          <li>
+            <strong>ATLS 11th Edition (2025/2026) / ABA Consensus Formula:</strong>
+            {' '}{"Modified Brooke formula is first-line (2 mL × kg × %TBSA for adults ≥13 years, 3 mL × kg × %TBSA for pediatrics <13 years, 4 mL × kg × %TBSA for electrical burns). 1st-degree erythema is"}{' '}
+            <em>strictly excluded</em>
+            {' '}from %TBSA calculation.
+          </li>
+          <li>
+            <strong>Timing & Maintenance:</strong>
+            {' '}Half of 24-hour resuscitation volume is infused over the first 8 hours calculated{' '}
+            <em>from time of injury</em>
+            {' '}{"(not ED arrival). For children ≤30 kg, add maintenance fluid (D5LR via 4-2-1 rule) to prevent hypoglycemia."}
+          </li>
+          <li>
+            <strong>Urine Output Targets:</strong>
+            {' '}{"Adults: 0.5 mL/kg/hr (30-50 mL/hr); Children < 14 yr: 1.0 mL/kg/hr; Electrical / Pigmenturia: Adult 100 mL/hr, Children (< 14 yr) 1.0–2.0 mL/kg/hr until pigment clears."}
+          </li>
+          <li>
+            <strong>Cyanide Toxicity Antidote:</strong>
+            {' '}Hydroxocobalamin (Cyanokit) 5 g IV over 15 min for adults (70 mg/kg up to 5 g for pediatrics) indicated in closed-space smoke inhalation with coma, cardiac arrest, hypotension, or lactate ≥ 8-10 mmol/L.
+          </li>
+        </ul>
+      </GuidelinesPopover>
+      <BottomTipBar targetId="burn-guidelines-pop" buttonId="burn-guidelines-btn" />
       {' '}
       {' '}
       {' '}

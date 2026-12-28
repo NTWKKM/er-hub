@@ -423,6 +423,24 @@
         .tab-panel.active {
             display: block;
             animation: fadeIn 180ms ease-in-out;
+            background: var(--color-surface);
+            border-radius: var(--radius-card);
+            box-shadow: var(--shadow-card);
+            padding: var(--space-lg);
+        }
+        .tab-panel.active .card {
+            background: transparent;
+            border: 0 !important;
+            border-radius: 0;
+            box-shadow: none;
+            padding: var(--space-md) 0;
+            border-top: var(--rule-hair) solid var(--color-rule-soft) !important;
+        }
+        .tab-panel.active > .card:first-of-type,
+        .tab-panel.active .grid-2 > .card,
+        .tab-panel.active .grid-3 > .card {
+            border-top: 0 !important;
+            padding-top: 0;
         }
 
         @keyframes fadeIn {
