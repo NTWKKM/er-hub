@@ -4,6 +4,8 @@
 
 ### Compact Minimal Typography & Spacing Pass (2026-12-28)
 
+> **1200×780 balanced tuning (2026-12-28):** relaxed the shared screen scale slightly to a comfortable desktop sweet spot for `1200×780` viewports (`--text-xs: 11.5px`, `--text-sm: 13px`, `--text-md: 14px`, `--text-lg/section: 16px`, `--text-xl: 18px`, `--space-xs/sm/md/lg/xl/2xl: 8/12/16/24/36/56px`, `--control-h: 38px`, `--bar-h: 52px`, `--radius-input/sm: 7px`; ER NOTE body `13.5px`, `line-height: 1.45`), leaving `@media print` and `@media (pointer: coarse)` untouched.
+
 > **Portal Hub update (2026-12-28):** `Portal.jsx` and `src/styles/ui/portal.css` reverted from the 4-column Bento Grid back to the compact single-row register list (`--container: 960px`, `--row-min: 54px`, `grid-template-columns: 32px 3.2rem minmax(0, 1fr) auto`, right chevron on single-version rows, recessed `--color-paper-2` Prototype list).
 
 Global screen-only compaction across the Portal, Orders, Tools, and ER NOTE while preserving 100% of `@media print` A4 output and touch-device ergonomics (`@media (pointer: coarse)` stays `44px` controls and `16px` input font):

@@ -35,11 +35,11 @@
   --bar-bg:oklch(27% 0.088 264); --bar-bg-top:oklch(31% 0.090 264); --bar-hover:oklch(36% 0.088 263); --bar-active:oklch(42% 0.088 263); --bar-rule:oklch(44% 0.072 262);
   --bar-ink:oklch(99% 0.004 255); --bar-ink-2:oklch(93% 0.015 255); --bar-muted:oklch(84% 0.030 255); --bar-focus:oklch(88% 0.11 90);
   --bar-max:1048px; --font-outlier:"JetBrains Mono", ui-monospace, monospace;
-  --text-xs:0.6875rem; --text-sm:0.75rem; --text-md:0.8125rem; --text-lg:0.9375rem;
-  --radius-input:6px; --radius-pill:999px; --radius-xs:4px; --radius-sm:6px; --radius-card:10px; --rule-hair:1px; --z-dropdown:100; --dur-micro:150ms; --ease-out:cubic-bezier(0.16, 1, 0.3, 1);
+  --text-xs:0.71875rem; --text-sm:0.8125rem; --text-md:0.875rem; --text-lg:1rem;
+  --radius-input:7px; --radius-pill:999px; --radius-xs:5px; --radius-sm:7px; --radius-card:10px; --rule-hair:1px; --z-dropdown:100; --dur-micro:150ms; --ease-out:cubic-bezier(0.16, 1, 0.3, 1);
   --print-ink:#000;
   --print-paper:#fff;
-  --space-3xs:2px; --space-2xs:4px; --space-xs:6px; --space-sm:8px; --space-md:12px; --space-lg:16px; --space-xl:24px; --space-2xl:36px; --space-3xl:56px; --space-4xl:80px;
+  --space-3xs:2px; --space-2xs:4px; --space-xs:8px; --space-sm:12px; --space-md:16px; --space-lg:24px; --space-xl:36px; --space-2xl:56px; --space-3xl:80px; --space-4xl:120px;
   /* wound illustration: anatomical colours, not clinical signals */
   --anat-epidermis:#e8c4a0;
   --anat-epidermis-edge:#c9a47e;
@@ -81,8 +81,8 @@
 } }
 * { box-sizing:border-box; }
 ::placeholder { color:var(--muted); opacity:1; }
-html,body { margin:0; padding:0; overflow-x:clip; background:var(--paper); color:var(--ink); font-family:var(--font-ui); font-size:13px; line-height:1.4; }
-body { --page-pad:12px; padding:0; min-height:100vh; display:flex; flex-direction:column; }
+html,body { margin:0; padding:0; overflow-x:clip; background:var(--paper); color:var(--ink); font-family:var(--font-ui); font-size:13.5px; line-height:1.45; }
+body { --page-pad:16px; padding:0; min-height:100vh; display:flex; flex-direction:column; }
 a { color:var(--accent-2); text-decoration:none; }
 /* Top bar: same rules as shared/ui/top-bar.css, on ER NOTE's own tokens (Asset Isolation Rule) */
 .top-nav {
@@ -97,11 +97,11 @@ a { color:var(--accent-2); text-decoration:none; }
 }
 .nav-inner {
   box-sizing: border-box; max-width: calc(var(--bar-max) + (var(--bar-pad) * 2)); margin-inline: auto;
-  padding: var(--space-xs) var(--bar-pad); min-height: 48px;
+  padding: var(--space-xs) var(--bar-pad); min-height: 52px;
   display: flex; align-items: center; gap: var(--space-sm);
 }
 .nav-home {
-  display: inline-flex; align-items: center; gap: var(--space-xs); flex-shrink: 0; min-height: 36px;
+  display: inline-flex; align-items: center; gap: var(--space-xs); flex-shrink: 0; min-height: 38px;
   padding-right: var(--space-xs); margin-left: calc(var(--space-2xs) * -1);
   border-radius: var(--radius-input); color: var(--bar-ink-2); text-decoration: none;
   transition: background-color var(--dur-micro) var(--ease-out), transform var(--dur-micro) var(--ease-out);

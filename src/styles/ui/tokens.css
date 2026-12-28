@@ -2,9 +2,9 @@
  * Accessible high-contrast OKLCH surfaces, 44px touch ergonomics, crisp layered elevation, @media print preserved */
 :root {
   color-scheme: light;
-  --space-3xs: 2px; --space-2xs: 4px; --space-xs: 6px; --space-sm: 8px; --space-md: 12px; --space-lg: 16px; --space-xl: 24px; --space-2xl: 36px; --space-3xl: 56px; --space-4xl: 80px;
-  --text-xs: 0.6875rem; --text-sm: 0.75rem; --text-md: 0.8125rem; --text-lg: 0.9375rem; --text-xl: 1.0625rem; --text-2xl: 1.25rem; --text-3xl: 1.5rem;
-  --text-display-s: 1.0625rem; --text-display: 1.25rem; --text-section: 0.9375rem; --text-title: 0.84375rem; --text-lead: 0.8125rem;
+  --space-3xs: 2px; --space-2xs: 4px; --space-xs: 8px; --space-sm: 12px; --space-md: 16px; --space-lg: 24px; --space-xl: 36px; --space-2xl: 56px; --space-3xl: 80px; --space-4xl: 120px;
+  --text-xs: 0.71875rem; --text-sm: 0.8125rem; --text-md: 0.875rem; --text-lg: 1rem; --text-xl: 1.125rem; --text-2xl: 1.375rem; --text-3xl: 1.625rem;
+  --text-display-s: 1.125rem; --text-display: 1.375rem; --text-section: 1rem; --text-title: 0.90625rem; --text-lead: 0.875rem;
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1); --ease-in: cubic-bezier(0.7, 0, 0.84, 0); --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
   --dur-micro: 150ms; --dur-short: 220ms; --dur-long: 380ms;
   --color-error: oklch(52% 0.19 27); --color-success: oklch(50% 0.12 150);
@@ -35,8 +35,8 @@
   --light: oklch(99.4% 0.016 84); --glint: oklch(99.1% 0.005 252);
   --font-display: "Inter Tight", Sarabun, ui-sans-serif, sans-serif; --font-body: Sarabun, ui-sans-serif, sans-serif;
   --font-outlier: "JetBrains Mono", ui-monospace, monospace;
-  --radius-card: 10px; --radius-input: 6px; --radius-sm: 6px; --radius-xs: 4px; --radius-pill: 999px; --rule-hair: 1px;
-  --control-h: 36px; --control-h-touch: 44px; --bar-h: 48px; /* sticky top bar height + hairline */
+  --radius-card: 10px; --radius-input: 7px; --radius-sm: 7px; --radius-xs: 5px; --radius-pill: 999px; --rule-hair: 1px;
+  --control-h: 38px; --control-h-touch: 44px; --bar-h: 52px; /* sticky top bar height + hairline */
   /* Hallmark Swiss-clinical elevation: crisp hairline + whisper depth, zero SaaS hover-bounce */
   --shadow-card: 0 0 0 var(--rule-hair) var(--color-rule-soft), 0 1px 2px oklch(20% 0.03 260 / 0.05);
   --shadow-card-hover: 0 0 0 var(--rule-hair) var(--color-accent-edge), 0 2px 6px -2px oklch(27% 0.08 264 / 0.10);
