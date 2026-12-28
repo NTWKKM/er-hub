@@ -115,4 +115,15 @@ describe('Drip calculator', () => {
     assert.equal($(w, 'prep-radio-container').querySelectorAll('input[type="radio"]').length, 0);
     assert.match(text(w, 'prep-radio-container'), /50 mg in D5W 250 mL/);
   });
+
+  test('guidelines reference shows selected drug source and citation before weight entry', async () => {
+    const w = await load('tools/drip-calculator.html');
+    assert.equal($(w, 'weight-input').value, '');
+    assert.notEqual(text(w, 'ref-source'), '--');
+    assert.notEqual(text(w, 'ref-citation'), '--');
+    assert.match(text(w, 'drip-guidelines-pop'), /norepinephrine/i);
+    set(w, 'drug-select', '');
+    assert.equal(text(w, 'ref-source'), '--');
+    assert.equal(text(w, 'ref-citation'), '--');
+  });
 });

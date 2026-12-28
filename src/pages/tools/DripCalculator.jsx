@@ -368,14 +368,14 @@ export default function DripCalculator() {
       <GuidelinesPopover
         id="drip-guidelines-pop"
         title="แหล่งอ้างอิงและแนวทางเวชปฏิบัติ (Guideline Reference)"
-        subtitle={r ? r.name : 'High-Alert IV Infusion Reference'}
+        subtitle={drug ? (drug.displayName || drug.name) : 'High-Alert IV Infusion Reference'}
       >
         <div id="reference-box" className="drip-ref-body">
-          <span id="ref-source" className="drip-ref-source">{r && drug.guidelineSource ? drug.guidelineSource : '--'}</span>
+          <span id="ref-source" className="drip-ref-source">{drug && drug.guidelineSource ? drug.guidelineSource : '--'}</span>
           <br />
           <span className="drip-ref-citation">
             Citation:{' '}
-            <span id="ref-citation">{r && drug.guidelineSource ? (drug.citation || '--') : '--'}</span>
+            <span id="ref-citation">{drug && drug.guidelineSource ? (drug.citation || '--') : '--'}</span>
           </span>
         </div>
       </GuidelinesPopover>

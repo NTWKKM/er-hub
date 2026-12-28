@@ -61,6 +61,14 @@
 .is-ready .oab-primary:hover { background: var(--clin-urgent-deep); }
 .is-ready .oab-primary:focus-visible { outline: 3px solid var(--color-focus); outline-offset: 3px; }
 
+@media (max-width: 56rem) {
+  body.has-action-bar { padding-bottom: calc(132px + env(safe-area-inset-bottom, 0px)); }
+  .oab-inner { flex-wrap: wrap; }
+  .oab-status { order: -1; flex-basis: 100%; }
+  .oab-status:empty { display: none; }
+  .oab-primary { margin-left: auto; }
+}
+
 @media (max-width: 40rem) {
   body.has-action-bar { padding-bottom: calc(156px + env(safe-area-inset-bottom, 0px)); }
   .oab-inner { flex-wrap: wrap; padding: var(--space-xs) var(--space-md); }
