@@ -40,6 +40,14 @@
 .oab-clear { border: var(--rule-hair) solid transparent; background: transparent; color: var(--clin-danger-deep); text-decoration: none; }
 .oab-clear:hover { color: var(--clin-danger-dark); background: var(--clin-danger-bg); border-color: var(--clin-danger-edge); }
 
+.oab-tip {
+  padding: 0 var(--space-sm);
+  border: var(--rule-hair) solid var(--color-rule-soft);
+  background: var(--color-paper-2);
+  color: var(--color-ink-2);
+}
+.oab-tip:hover { background: var(--color-accent-soft); border-color: var(--color-accent-edge); color: var(--color-accent-deep); }
+
 .oab-secondary { border: var(--rule-hair) solid var(--color-rule); background: var(--color-surface); color: var(--color-ink); box-shadow: var(--shadow-btn-subtle); }
 .oab-secondary:hover { background: var(--color-paper-2); border-color: var(--color-ink-2); }
 
@@ -59,7 +67,7 @@
   .oab-status { order: -1; flex-basis: 100%; }
   .oab-status:empty { display: none; }
   .oab-primary { flex: 1 1 100%; order: 10; }
-  .oab-secondary { flex: 1; }
+  .oab-secondary, .oab-tip { flex: 1 1 auto; }
 }
 
 @media (prefers-reduced-motion: reduce) { .oab-btn { transition: none; } .oab-btn:active { transform: none; } }

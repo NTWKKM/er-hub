@@ -252,9 +252,8 @@ export default function RtpaV2() {
                   </span>
                 </div>
                 {/* Action Button Cluster */}
-                {/* Post-thrombolysis rescue tips (screen only; not part of the printed order) */}
+                {/* Popover dialogs triggered from the bottom ActionBar (screen only; not part of the printed order) */}
                 <div className="rescue-tips no-print">
-                  <button type="button" className="btn-rescue-tips" popoverTarget="rescue-tips-pop" aria-haspopup="dialog">Tips: sICH และ angioedema</button>
                   <div id="rescue-tips-pop" popover="" role="dialog" aria-labelledby="rescue-tips-title" className="rescue-tips-pop">
                     <div className="rescue-tips-head">
                       <h2 id="rescue-tips-title">Rescue หลังให้ยาละลายลิ่มเลือด</h2>
@@ -282,36 +281,31 @@ export default function RtpaV2() {
                       อ้างอิง: AHA/ASA AIS guideline (management of sICH and angioedema after IV thrombolysis); ตรวจสอบกับ protocol ของ รพ. ก่อนใช้
                     </p>
                   </div>
-                </div>
-                {/* Clinical Evidence & Guidelines Drawer */}
-                <div className="reference-card" style={{ marginTop: "16px", padding: "12px 16px", background: "var(--color-paper)", border: "1px solid var(--color-rule)", borderRadius: "8px", fontSize: "var(--rp-fs-12-5, 12.5px)", color: "var(--color-muted)" }}>
-                  <details>
-                    <summary style={{ fontWeight: "700", cursor: "pointer", color: "var(--color-ink)", display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-                      <span>ข้อมูลอ้างอิงและแนวทางเวชปฏิบัติ (Clinical Guidelines & Evidence)</span>
-                      {' '}
-                      <span style={{ fontSize: "var(--rp-fs-11, 11px)", color: "var(--color-muted)" }}>AHA/ASA 2026 / ESO 2023 / Thai Stroke Society</span>
-                    </summary>
-                    <div style={{ marginTop: "10px", paddingTop: "8px", borderTop: "1px dashed var(--color-rule)", lineHeight: "1.6" }}>
-                      <ul style={{ margin: "0", paddingLeft: "18px" }}>
-                        <li>
-                          <strong>AHA/ASA AIS 2026:</strong>
-                          {' '}2026 Guideline for the Early Management of Patients With Acute Ischemic Stroke (Stroke. 2026; doi:10.1161/STR.0000000000000513) — Class 1 recommendation for Alteplase 0.9 mg/kg (max 90 mg) or Tenecteplase 0.25 mg/kg single bolus (max 25 mg) within 4.5 hours of onset.
-                        </li>
-                        <li>
-                          <strong>BP Safety Thresholds:</strong>
-                          {' '}{"Keep SBP < 185 and DBP < 110 mmHg prior to thrombolysis; keep < 180/105 mmHg for ≥24h post-lysis. First-line IV Labetalol 10-20 mg or Nicardipine infusion 5-15 mg/hr."}
-                        </li>
-                        <li>
-                          <strong>Low-Dose Alteplase (ENCHANTED Trial):</strong>
-                          {' '}0.6 mg/kg (15% bolus, 85% drip over 1 hr, max 60 mg) did not meet non-inferiority for functional outcome but had less sICH (N Engl J Med. 2016;374:2313-2323). AHA/ASA 2026 recommends 0.9 mg/kg alteplase or tenecteplase, not 0.6 mg/kg; kept here as an institutional option for patients at high bleeding risk.
-                        </li>
-                        <li>
-                          <strong>Thai Stroke Society:</strong>
-                          {' '}แนวทางการรักษาโรคหลอดเลือดสมองตีบหรืออุดตันเฉียบพลันด้วยยาละลายลิ่มเลือด (2020).
-                        </li>
-                      </ul>
+                  <div id="rtpa-guidelines-pop" popover="" role="dialog" aria-labelledby="rtpa-guidelines-title" className="rescue-tips-pop">
+                    <div className="rescue-tips-head">
+                      <h2 id="rtpa-guidelines-title">ข้อมูลอ้างอิงและแนวทางเวชปฏิบัติ (Clinical Guidelines &amp; Evidence)</h2>
+                      <button type="button" className="btn-rescue-close" popoverTarget="rtpa-guidelines-pop" popoverTargetAction="hide">ปิด</button>
                     </div>
-                  </details>
+                    <p className="rescue-tips-src" style={{ marginTop: 0, marginBottom: 'var(--space-sm)' }}>AHA/ASA 2026 / ESO 2023 / Thai Stroke Society</p>
+                    <ul className="guidelines-pop-list">
+                      <li>
+                        <strong>AHA/ASA AIS 2026:</strong>
+                        {' '}2026 Guideline for the Early Management of Patients With Acute Ischemic Stroke (Stroke. 2026; doi:10.1161/STR.0000000000000513) — Class 1 recommendation for Alteplase 0.9 mg/kg (max 90 mg) or Tenecteplase 0.25 mg/kg single bolus (max 25 mg) within 4.5 hours of onset.
+                      </li>
+                      <li>
+                        <strong>BP Safety Thresholds:</strong>
+                        {' '}{"Keep SBP < 185 and DBP < 110 mmHg prior to thrombolysis; keep < 180/105 mmHg for ≥24h post-lysis. First-line IV Labetalol 10-20 mg or Nicardipine infusion 5-15 mg/hr."}
+                      </li>
+                      <li>
+                        <strong>Low-Dose Alteplase (ENCHANTED Trial):</strong>
+                        {' '}0.6 mg/kg (15% bolus, 85% drip over 1 hr, max 60 mg) did not meet non-inferiority for functional outcome but had less sICH (N Engl J Med. 2016;374:2313-2323). AHA/ASA 2026 recommends 0.9 mg/kg alteplase or tenecteplase, not 0.6 mg/kg; kept here as an institutional option for patients at high bleeding risk.
+                      </li>
+                      <li>
+                        <strong>Thai Stroke Society:</strong>
+                        {' '}แนวทางการรักษาโรคหลอดเลือดสมองตีบหรืออุดตันเฉียบพลันด้วยยาละลายลิ่มเลือด (2020).
+                      </li>
+                    </ul>
+                  </div>
                 </div>
               </form>
             </div>
@@ -584,6 +578,10 @@ export default function RtpaV2() {
       <WeightConfirmDialog o={o} />
       <ActionBar
         onClear={() => o.clear()}
+        tips={[
+          { label: 'Tips: sICH / Angioedema', className: 'btn-rescue-tips', popoverTarget: 'rescue-tips-pop' },
+          { id: 'rtpa-guidelines-btn', label: 'Guidelines', popoverTarget: 'rtpa-guidelines-pop' },
+        ]}
         secondary={[
           { id: 'print-blank-btn', label: 'Blank order', onClick: o.printBlank },
           { id: 'print-nihss-blank-btn', label: 'Blank NIHSS', onClick: () => { if (openBlankNihss('/tools/nihss-v2', () => { const msg = 'เบราว์เซอร์บล็อกหน้าต่างป๊อปอัป — กรุณาอนุญาตป๊อปอัปหรือเปิด NIHSS Score Sheet จากหน้าหลัก'; o.setNotice(msg); o.announce(msg, 0, 'notice'); })) { o.setNotice(''); o.clearAnnouncement('notice'); } } },

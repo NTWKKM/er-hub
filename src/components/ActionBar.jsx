@@ -12,13 +12,14 @@ const PRINT_ICON = (
  * Clear, the page's blank-form buttons, and Print order, always in the same place.
  * @param {object} p
  * @param {() => void} [p.onClear]
+ * @param {Array<{label:string, onClick?:() => void, id?:string, className?:string, popoverTarget?:string}>} [p.tips]
  * @param {Array<{label:string, onClick:() => void, id?:string}>} [p.secondary]
  * @param {() => void} p.onPrint
  * @param {boolean} [p.printDisabled]
  * @param {string} [p.status]
  * @param {boolean} [p.ready] a held print waits for a second press
  */
-export function ActionBar({ onClear, secondary = [], onPrint, printDisabled = false, status = '', ready = false }) {
+export function ActionBar({ onClear, tips = [], secondary = [], onPrint, printDisabled = false, status = '', ready = false }) {
   useLayoutEffect(() => {
     document.body.classList.add('has-action-bar');
     return () => document.body.classList.remove('has-action-bar');
@@ -35,9 +36,20 @@ export function ActionBar({ onClear, secondary = [], onPrint, printDisabled = fa
   }, []);
 
   return (
-    <div id="order-action-bar" className={'order-action-bar' + (ready ? ' is-ready' : '')} role="region" aria-label="Order actions">
+    <div id="order-action-bar" className={'order-action-bar no-print' + (ready ? ' is-ready' : '')} role="region" aria-label="Order actions">
       <div className="oab-inner">
         {onClear && <button type="button" id="oab-clear" className="oab-btn oab-clear" onClick={onClear}>Clear</button>}
+        {tips.map((t) => (
+          <button
+            key={t.label}
+            type="button"
+            id={t.id}
+            className={'oab-btn oab-tip' + (t.className ? ' ' + t.className : '')}
+            popoverTarget={t.popoverTarget}
+            aria-haspopup={t.popoverTarget ? 'dialog' : undefined}
+            onClick={t.onClick}
+          >{t.label}</button>
+        ))}
         <p className="oab-status" id="oab-status" aria-live="polite">{status}</p>
         {secondary.map((s) => (
           <button key={s.label} type="button" id={s.id} className="oab-btn oab-secondary" onClick={s.onClick}>{s.label}</button>
