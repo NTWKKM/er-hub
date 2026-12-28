@@ -188,28 +188,18 @@ describe('Clinical Score Hub (tools/score-hub.html)', () => {
         assert.ok(html.includes('เป้าหมาย MAP 60-65 mmHg ในผู้ใหญ่ ≥ 65 ปี'), 'Should include MAP 60-65 mmHg target in elderly');
     });
 
-    test('12. Instant Score Search filter and instant tab jump', async () => {
+    test('12. Score search box is removed and quick chips jump directly to tabs', async () => {
         const w = await load('tools/score-hub.html');
-        const dropdown = $(w, 'search-results-dropdown');
+        assert.equal($(w, 'score-search'), null, 'Search input should be removed');
 
-        // Typing 'heart' filters and shows matching item
-        set(w, 'score-search', 'heart');
-
-        assert.equal(dropdown.style.display, 'block');
-        const items = dropdown.querySelectorAll('.search-result-item');
-        assert.ok(items.length >= 1, 'Should find at least 1 match for "heart"');
-
-        // Click first item -> activates HEART tab
-        click(items[0]);
+        const chips = [...w.document.querySelectorAll('.score-quick-chips .score-chip-btn:not(#score-reset-all)')];
+        // Click HEART chip -> activates HEART tab
+        click(chips.find((b) => b.textContent === 'HEART'));
         assert.ok($(w, 'tab-btn-heart').classList.contains('active'), 'HEART tab button should be active');
         assert.ok($(w, 'panel-heart').classList.contains('active'), 'HEART panel should be active');
-        assert.equal(dropdown.style.display, 'none');
 
-        // Typing 'wells' -> jumps to PE tab and activates Wells sub-tab
-        set(w, 'score-search', 'wells');
-        const peItems = dropdown.querySelectorAll('.search-result-item');
-        assert.ok(peItems.length >= 1);
-        click(peItems[0]);
+        // Click Wells PE chip -> jumps to PE tab and activates Wells sub-tab
+        click(chips.find((b) => b.textContent === 'Wells PE'));
         assert.ok($(w, 'tab-btn-pe').classList.contains('active'), 'PE tab button should be active');
         assert.ok($(w, 'panel-pe').classList.contains('active'), 'PE panel should be active');
         assert.equal($(w, 'pe-sub-wells').style.display, 'block');
@@ -242,14 +232,10 @@ describe('Clinical Score Hub (tools/score-hub.html)', () => {
         assert.equal($(w, 'grace-age').value, '');
     });
 
-    test('14. Phase 3 UI/UX: quick chips, / shortcut focuses search, and Reset All clears all calculators', async () => {
+    test('14. Phase 3 UI/UX: quick chips and Reset All clear all calculators', async () => {
         const w = await load('tools/score-hub.html');
         const chips = [...w.document.querySelectorAll('.score-quick-chips .score-chip-btn:not(#score-reset-all)')];
         assert.equal(chips.length, 8);
-
-        // / shortcut focuses search input
-        w.document.dispatchEvent(new w.KeyboardEvent('keydown', { key: '/', bubbles: true }));
-        assert.equal(w.document.activeElement, $(w, 'score-search'));
 
         // Quick chip switches directly to Wells PE
         const wellsChip = chips.find((b) => b.textContent === 'Wells PE');
@@ -303,11 +289,10 @@ describe('Clinical Score Hub (tools/score-hub.html)', () => {
         assert.ok(text(w, 'sepsis-guidance').includes('Probable/Definite sepsis'));
         assert.ok(text(w, 'sepsis-guidance').includes('1-hr Sepsis bundle'));
 
-        // Clicking a row name jumps to that score's tab and sub-tab and populates the registry title
+        // Clicking a row name jumps to that score's tab and sub-tab
         click(w.document.querySelector('#summary-row-news2 .score-summary-jump'));
         assert.ok($(w, 'panel-sepsis').classList.contains('active'));
         assert.equal($(w, 'sepsis-sub-news2').style.display, 'block');
-        assert.equal($(w, 'score-search').value, 'Sepsis: NEWS2 Score');
 
         // Reset All resets summary values back to defaults
         click($(w, 'score-reset-all'));

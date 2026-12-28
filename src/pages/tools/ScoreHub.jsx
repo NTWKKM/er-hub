@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import { PageShell } from '../../components/PageShell.jsx';
 import { GuidelinesPopover, BottomTipBar } from '../../components/GuidelinesPopover.jsx';
@@ -17,38 +17,13 @@ export default function ScoreHub() {
   const [tab, setTab] = useState('aws');
   const [sepsisSub, setSepsisSub] = useState('news2');
   const [peSub, setPeSub] = useState('wells');
-  const [query, setQuery] = useState('');
-  const [dropdownOpen, setDropdownOpen] = useState(false);
   const [choices, setChoices] = useState(INITIAL_CHOICES);
   const [checks, setChecks] = useState(INITIAL_CHECKS);
   const [grace, setGrace] = useState(INITIAL_GRACE);
   const [summaryCopied, setSummaryCopied] = useState(false);
-  const searchWrapRef = useRef(null);
-  const searchInputRef = useRef(null);
   const copyTimerRef = useRef(null);
 
   useEffect(() => () => { if (copyTimerRef.current) clearTimeout(copyTimerRef.current); }, []);
-
-  useEffect(() => {
-    const onDocClick = (e) => {
-      if (searchWrapRef.current && !searchWrapRef.current.contains(e.target)) {
-        setDropdownOpen(false);
-      }
-    };
-    const onDocKeyDown = (e) => {
-      if (e.key !== '/' || e.metaKey || e.ctrlKey || e.altKey) return;
-      const t = e.target;
-      if (t && (t.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(t.tagName))) return;
-      e.preventDefault();
-      searchInputRef.current?.focus();
-    };
-    document.addEventListener('click', onDocClick);
-    document.addEventListener('keydown', onDocKeyDown);
-    return () => {
-      document.removeEventListener('click', onDocClick);
-      document.removeEventListener('keydown', onDocKeyDown);
-    };
-  }, []);
 
   // Two bands can carry the same points (NEWS2 RR ≤ 8 and ≥ 25 both +3): the highlight follows
   // the band pressed, as the legacy page's event.target did, not every button worth that score.
@@ -96,16 +71,6 @@ export default function ScoreHub() {
     if (clearSpo2Scale) setSpo2Scale('1');
   };
 
-  const trimmedQuery = query.trim().toLowerCase();
-  const matches = useMemo(() => {
-    if (!trimmedQuery) return [];
-    return SCORE_REGISTRY.filter((item) =>
-      item.title.toLowerCase().includes(trimmedQuery)
-      || item.desc.toLowerCase().includes(trimmedQuery)
-      || item.keywords.some((k) => k.toLowerCase().includes(trimmedQuery)),
-    );
-  }, [trimmedQuery]);
-
   const resetAllScores = () => {
     setChoices({ ...INITIAL_CHOICES });
     setChecks({ ...INITIAL_CHECKS });
@@ -132,8 +97,6 @@ export default function ScoreHub() {
       setTab(item.tabKey);
       if (item.tabKey === 'sepsis' && item.subKey) setSepsisSub(item.subKey);
       else if (item.tabKey === 'pe' && item.subKey) setPeSub(item.subKey);
-      setQuery(item.title);
-      setDropdownOpen(false);
     });
     const targetPanel = document.getElementById('panel-' + item.tabKey);
     if (targetPanel && typeof targetPanel.scrollIntoView === 'function') {
@@ -192,85 +155,30 @@ export default function ScoreHub() {
     >
       <div className="container">
         <div className="form-container">
-          {/* Instant Score Search Bar */}
-          <div className="search-container" role="search" ref={searchWrapRef}>
-            <div className="search-input-wrap">
-              <span className="search-icon" aria-hidden="true">
-                <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false">
-                  <circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" strokeWidth="2"></circle>
-                  <path d="M15.5 15.5 21 21" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"></path>
-                </svg>
-              </span>
-              {' '}
-              <input
-                ref={searchInputRef}
-                type="text"
-                id="score-search"
-                placeholder="ค้นหาคะแนนประเมิน (เช่น AWS, Sepsis, NEWS2, MEWS, SIRS, ABCD2, HEART, GRACE, PE, Wells, Geneva, PERC, Abx)..."
-                aria-label="ค้นหาคะแนนประเมินทางการแพทย์"
-                autoComplete="off"
-                value={query}
-                onChange={(e) => { setQuery(e.target.value); setDropdownOpen(Boolean(e.target.value.trim())); }}
-                onFocus={() => { if (query.trim()) setDropdownOpen(true); }}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter') {
-                    e.preventDefault();
-                    if (matches.length > 0) selectScoreItem(matches[0]);
-                  } else if (e.key === 'Escape') {
-                    setDropdownOpen(false);
-                  }
-                }}
-              />
-              {' '}
-              <button
-                type="button"
-                id="score-search-clear"
-                style={{ display: trimmedQuery ? 'inline-block' : 'none' }}
-                aria-label="Clear search"
-                onClick={() => { setQuery(''); setDropdownOpen(false); searchInputRef.current?.focus(); }}
-              >✕</button>
-            </div>
-            <div id="search-results-dropdown" className="search-results-dropdown" role="listbox" aria-label="ผลการค้นหาคะแนน" style={{ display: dropdownOpen && trimmedQuery ? 'block' : 'none' }}>
-              {dropdownOpen && trimmedQuery && (
-                matches.length === 0
-                  ? <div style={{ padding: '12px', color: 'var(--color-muted)', fontSize: '13px', textAlign: 'center' }}>ไม่พบคะแนนที่ตรงกับคำค้นหา</div>
-                  : matches.map((item, idx) => (
-                    <div
-                      key={item.tabKey + (item.subKey || '')}
-                      className={'search-result-item' + (idx === 0 ? ' highlighted' : '')}
-                      onClick={() => selectScoreItem(item)}
-                    >
-                      <div className="search-result-title">{item.title}</div>
-                      <div className="search-result-desc">{item.desc}</div>
-                    </div>
-                  ))
-              )}
-            </div>
-            <div className="score-quick-chips no-print" role="group" aria-label="ทางลัดคะแนนที่ใช้บ่อย">
-              {QUICK_CHIPS.map((c) => {
-                const target = SCORE_REGISTRY.find((r) => r.tabKey === c.tabKey && (c.subKey ? r.subKey === c.subKey : !r.subKey));
-                const active = tab === c.tabKey && (c.tabKey === 'sepsis' ? sepsisSub === c.subKey : c.tabKey === 'pe' ? peSub === c.subKey : true);
-                return (
-                  <button
-                    key={c.label}
-                    type="button"
-                    className={'score-chip-btn' + (active ? ' active' : '')}
-                    onClick={() => selectScoreItem(target || { tabKey: c.tabKey, subKey: c.subKey, title: c.label })}
-                  >
-                    {c.label}
-                  </button>
-                );
-              })}
-              <button
-                type="button"
-                id="score-reset-all"
-                className="score-chip-btn score-reset-all-btn"
-                aria-label="ล้างคะแนนทั้งหมด"
-                onClick={resetAllScores}
-              >
-                ล้างทั้งหมด
-              </button>
-            </div>
+          <div className="score-quick-chips no-print" role="group" aria-label="ทางลัดคะแนนที่ใช้บ่อย">
+            {QUICK_CHIPS.map((c) => {
+              const target = SCORE_REGISTRY.find((r) => r.tabKey === c.tabKey && (c.subKey ? r.subKey === c.subKey : !r.subKey));
+              const active = tab === c.tabKey && (c.tabKey === 'sepsis' ? sepsisSub === c.subKey : c.tabKey === 'pe' ? peSub === c.subKey : true);
+              return (
+                <button
+                  key={c.label}
+                  type="button"
+                  className={'score-chip-btn' + (active ? ' active' : '')}
+                  onClick={() => selectScoreItem(target || { tabKey: c.tabKey, subKey: c.subKey, title: c.label })}
+                >
+                  {c.label}
+                </button>
+              );
+            })}
+            <button
+              type="button"
+              id="score-reset-all"
+              className="score-chip-btn score-reset-all-btn"
+              aria-label="ล้างคะแนนทั้งหมด"
+              onClick={resetAllScores}
+            >
+              ล้างทั้งหมด
+            </button>
           </div>
           {/* Navigation Tabs */}
           <div className="tab-bar" role="tablist">

@@ -22,93 +22,6 @@
             border-radius: var(--radius-input);
         }
 
-        /* Search Bar & Instant Filter */
-        .search-container {
-            margin-bottom: 20px;
-            position: relative;
-        }
-        .search-input-wrap {
-            position: relative;
-            display: flex;
-            align-items: center;
-        }
-        .search-icon {
-            position: absolute;
-            left: 14px;
-            display: flex;
-            font-size: 15px;
-            color: var(--graphite);
-            pointer-events: none;
-        }
-        #score-search {
-            width: 100%;
-            padding: var(--space-sm) 36px var(--space-sm) 40px;
-            font-size: 14px;
-            font-family: var(--font-ui), 'Sarabun', sans-serif;
-            border: 1.5px solid var(--rule);
-            border-radius: var(--radius-input);
-            background: var(--color-surface);
-            color: var(--ink);
-            box-shadow: none;
-            outline: none;
-            transition: color 180ms ease, background-color 180ms ease, border-color 180ms ease, box-shadow 180ms ease, transform 180ms ease, opacity 180ms ease;
-        }
-        #score-search:focus {
-            border-color: var(--color-accent);
-            box-shadow: 0 0 0 3px color-mix(in oklab, var(--color-accent) 20%, transparent);
-        }
-        #score-search-clear {
-            position: absolute;
-            right: var(--space-xs);
-            border: none;
-            background: transparent;
-            font-size: 15px;
-            color: var(--graphite);
-            cursor: pointer;
-            padding: var(--space-2xs) var(--space-xs);
-            border-radius: var(--radius-xs);
-        }
-        #score-search-clear:hover {
-            color: var(--ink);
-            background: var(--paper);
-        }
-        .search-results-dropdown {
-            position: absolute;
-            top: calc(100% + 4px);
-            left: 0;
-            right: 0;
-            background: var(--color-surface);
-            border: 1.5px solid var(--rule);
-            border-radius: var(--radius-input);
-            box-shadow: var(--shadow-pop);
-            z-index: 100;
-            max-height: 280px;
-            overflow-y: auto;
-            display: none;
-        }
-        .search-result-item {
-            padding: var(--space-sm) var(--space-md);
-            border-bottom: 1px solid var(--rule-light, var(--color-paper-2));
-            cursor: pointer;
-            transition: background 120ms ease;
-        }
-        .search-result-item:last-child {
-            border-bottom: none;
-        }
-        .search-result-item:hover, .search-result-item.highlighted {
-            background: var(--clin-warn-bg);
-        }
-        .search-result-title {
-            font-weight: 700;
-            font-size: 13.5px;
-            color: var(--ink);
-        }
-        .search-result-desc {
-            font-size: 12px;
-            color: var(--graphite);
-            margin-top: var(--space-3xs);
-        }
-
         /* Navigation Tabs (Mobile Horizontally Scrollable & Desktop Clean Pills) */
         .tab-bar {
             display: flex;
@@ -495,7 +408,7 @@
     display: flex;
     flex-wrap: wrap;
     gap: var(--space-xs);
-    margin-top: var(--space-sm);
+    margin-bottom: var(--space-md);
     align-items: center;
   }
   .score-chip-btn {

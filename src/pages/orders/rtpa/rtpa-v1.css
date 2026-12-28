@@ -555,10 +555,6 @@
     padding: 0;
     margin-bottom: var(--space-md);
   }
-  .form-section-time {
-    padding-top: var(--space-sm);
-    border-top: var(--rule-hair) solid var(--color-rule-soft);
-  }
   /* Live dose summary band integrated inside the single card */
   .live-dose-line {
     gap: var(--space-sm) var(--space-lg); padding: var(--space-md) var(--space-lg); margin-bottom: 0;
