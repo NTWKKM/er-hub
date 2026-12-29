@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router';
 import { PageShell } from '../../components/PageShell.jsx';
+import { GuidelinesPopover, InfoPopoverTrigger } from '../../components/GuidelinesPopover.jsx';
 import { useBlankPrint } from '../../lib/useBlankPrint.js';
 import { usePrintBlankDirect } from '../../lib/usePrintBlankDirect.js';
 import { BASE_SHEETS } from './sheets.js';
@@ -40,6 +41,11 @@ export default function NihssV2() {
               <button onClick={printBlank}>Print blank NIHSS</button>
               {' '}
               <button onClick={clearAll}>Clear all</button>
+              <InfoPopoverTrigger
+                targetId="nihss-v2-guidelines-pop"
+                ariaLabel="NIHSS Stroke Severity & Protocol Guidelines"
+                title="ข้อมูลอ้างอิงและเกณฑ์ประเมิน (AHA/ASA 2026)"
+              />
             </div>
           </div>
           <div className="sheet">
@@ -704,29 +710,23 @@ export default function NihssV2() {
             <div className="footer-note">
               แบบประเมิน NIHSS V2 สำหรับใช้งานทางคลินิก — ศูนย์โรคหลอดเลือดสมอง โรงพยาบาลมหาราชนครราชสีมา (AHA/ASA 2026 Stroke Guidelines)
             </div>
-            {/* Clinical Evidence & Guidelines Drawer */}
-            <div className="reference-card no-print" style={{ marginTop: "16px", padding: "12px 16px", background: "var(--color-paper)", border: "1px solid var(--color-rule)", borderRadius: "8px", fontSize: "var(--nv-fs-12, 12px)", color: "var(--color-muted)" }}>
-              <details>
-                <summary style={{ fontWeight: "700", cursor: "pointer", color: "var(--color-ink)", display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-                  <span>ข้อมูลอ้างอิงและเกณฑ์ประเมิน (AHA/ASA 2026 NIHSS Stroke Severity)</span>
-                  {' '}
-                  <span style={{ fontSize: "var(--nv-fs-11, 11px)", color: "var(--color-muted)" }}>Stroke 2026 / 15-domain scale</span>
-                </summary>
-                <div style={{ marginTop: "8px", paddingTop: "8px", borderTop: "1px dashed var(--color-rule)", lineHeight: "1.5" }}>
-                  <ul style={{ margin: "0", paddingLeft: "18px" }}>
-                    <li>
-                      <strong>NIHSS Severity Stratification:</strong>
-                      {' '}0 = No stroke, 1–4 = Minor stroke, 5–15 = Moderate stroke, 16–20 = Moderate-to-severe stroke, 21–42 = Severe stroke.
-                    </li>
-                    <li>
-                      <strong>Serial Assessment Protocol:</strong>
-                      {' '}Score prior to thrombolysis, at 2 hours post-infusion, 24 hours post-infusion, and on discharge. An increase of ≥4 points indicates acute neurological deterioration requiring urgent repeat CT Brain.
-                    </li>
-                  </ul>
-                </div>
-              </details>
-            </div>
           </div>
+          <GuidelinesPopover
+            id="nihss-v2-guidelines-pop"
+            title="ข้อมูลอ้างอิงและเกณฑ์ประเมิน (AHA/ASA 2026 NIHSS Stroke Severity)"
+            subtitle="Stroke 2026 / 15-domain scale"
+          >
+            <ul>
+              <li>
+                <strong>NIHSS Severity Stratification:</strong>
+                {' '}0 = No stroke, 1–4 = Minor stroke, 5–15 = Moderate stroke, 16–20 = Moderate-to-severe stroke, 21–42 = Severe stroke.
+              </li>
+              <li>
+                <strong>Serial Assessment Protocol:</strong>
+                {' '}Score prior to thrombolysis, at 2 hours post-infusion, 24 hours post-infusion, and on discharge. An increase of ≥4 points indicates acute neurological deterioration requiring urgent repeat CT Brain.
+              </li>
+            </ul>
+          </GuidelinesPopover>
           {' '}
           {' '}
     </PageShell>

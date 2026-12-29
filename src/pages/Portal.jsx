@@ -141,7 +141,7 @@ export function Portal() {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState('');
   const [filter, setFilter] = useState('all'); // 'all' | 'orders' | 'tools'
-  const [hideProto, setHideProto] = useState(false);
+  const [showProto, setShowProto] = useState(false);
   const inputRef = useRef(null);
   const searchBtnRef = useRef(null);
 
@@ -154,18 +154,22 @@ export function Portal() {
   };
 
   const words = query.toLowerCase().trim().split(/\s+/).filter(Boolean);
+  const isSearching = words.length > 0;
+  const protoVisible = showProto || isSearching;
   const visible = useMemo(() => {
     const w = query.toLowerCase().trim().split(/\s+/).filter(Boolean);
+    const includeProto = showProto || w.length > 0;
     return Object.fromEntries(ALL_ITEMS.map((i) => {
-      const matchesProto = !hideProto || !PROTO_KEYS.has(i.key);
+      const matchesProto = includeProto || !PROTO_KEYS.has(i.key);
       const matchesFilter = filter === 'all' || (filter === 'orders' ? isOrderItem(i) : !isOrderItem(i));
       const matchesQuery = w.every((x) => HAY[i.key].includes(x));
       return [i.key, matchesProto && matchesFilter && matchesQuery];
     }));
-  }, [query, filter, hideProto]);
+  }, [query, filter, showProto]);
   const shownCount = ALL_ITEMS.filter((i) => visible[i.key]).length;
   const orderCount = ALL_ITEMS.filter(isOrderItem).length;
   const toolCount = ALL_ITEMS.length - orderCount;
+  const protoTotal = ALL_ITEMS.filter((i) => PROTO_KEYS.has(i.key) && (filter === 'all' || (filter === 'orders' ? isOrderItem(i) : !isOrderItem(i)))).length;
   const isFiltered = filter !== 'all' || query.trim() !== '';
 
   const resetFilters = () => {
@@ -296,13 +300,6 @@ export function Portal() {
               hidden={!isFiltered}
               onClick={resetFilters}
             >Show all</button>
-            <button
-              type="button"
-              id="hub-hide-proto"
-              className="hub-toggle-pill"
-              aria-pressed={hideProto ? 'true' : 'false'}
-              onClick={() => setHideProto((v) => !v)}
-            >Hide prototypes</button>
           </div>
         </div>
 
@@ -327,56 +324,80 @@ export function Portal() {
         {PORTAL_GROUPS.map((g) => {
           const n = g.items.filter((i) => visible[i.key]).length;
           return (
-            <section key={g.id} className={'group' + (g.proto ? ' group--proto' : '')} aria-labelledby={g.id} hidden={n === 0}>
-              <div className="group-head">
-                <h2 id={g.id}>{g.title}</h2>
-                <span className="group-count">{n}</span>
-                {g.note && <p className="group-note">{g.note}</p>}
-              </div>
-              <ol className="list">
-                {g.items.map((item) => {
-                  const isOrder = isOrderItem(item);
-                  return (
-                    <li key={item.key} className="item" hidden={!visible[item.key]}>
-                      <div className="row" data-key={item.key}>
-                        <span className={'row-icon' + (isOrder ? ' is-order' : '')} aria-hidden="true">
-                          <DomainIcon cat={item.cat} isOrder={isOrder} />
-                        </span>
-                        <span className="row-code">{item.code}</span>
-                        <div className="row-main">
-                          <Link className="row-link" to={hrefOf(item)} onClick={() => remember(item.key)}>{item.title}</Link>
-                          <span className="row-cat">{item.cat}</span>
+            <div key={g.id} className={g.proto ? 'proto-wrap' : undefined}>
+              {g.proto && (
+                <div className="proto-disclosure" hidden={isSearching || protoTotal === 0}>
+                  <button
+                    type="button"
+                    id="hub-hide-proto"
+                    className="proto-disclosure-btn"
+                    aria-expanded={showProto ? 'true' : 'false'}
+                    aria-controls="proto-group-section"
+                    onClick={() => setShowProto((v) => !v)}
+                  >
+                    <span>{showProto ? 'Hide prototypes' : `Show prototypes (${protoTotal})`}</span>
+                    <svg className="proto-disclosure-chevron" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" focusable="false">
+                      <path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+                    </svg>
+                  </button>
+                </div>
+              )}
+              <section
+                id={g.proto ? 'proto-group-section' : undefined}
+                className={'group' + (g.proto ? ' group--proto' : '')}
+                aria-labelledby={g.id}
+                hidden={g.proto ? (!protoVisible || n === 0) : n === 0}
+              >
+                <div className="group-head">
+                  <h2 id={g.id}>{g.title}</h2>
+                  <span className="group-count">{n}</span>
+                  {g.note && <p className="group-note">{g.note}</p>}
+                </div>
+                <ol className="list">
+                  {g.items.map((item) => {
+                    const isOrder = isOrderItem(item);
+                    return (
+                      <li key={item.key} className="item" hidden={!visible[item.key]}>
+                        <div className="row" data-key={item.key}>
+                          <span className={'row-icon' + (isOrder ? ' is-order' : '')} aria-hidden="true">
+                            <DomainIcon cat={item.cat} isOrder={isOrder} />
+                          </span>
+                          <span className="row-code">{item.code}</span>
+                          <div className="row-main">
+                            <Link className="row-link" to={hrefOf(item)} onClick={() => remember(item.key)}>{item.title}</Link>
+                            <span className="row-cat">{item.cat}</span>
+                          </div>
+                          <div className="row-side">
+                            {item.v2 ? (
+                              <span className="ver" role="group" aria-label={`${item.verLabel} version`}>
+                                {['v1', 'v2'].map((ver) => (
+                                  <button
+                                    key={ver}
+                                    className="ver-btn"
+                                    type="button"
+                                    data-ver={ver}
+                                    aria-label={`${item.title} ${ver.toUpperCase()}`}
+                                    aria-pressed={versions[item.key] === ver ? 'true' : 'false'}
+                                    onClick={() => {
+                                      store.set(VER_PREFIX + item.key, ver);
+                                      setVersions((v) => ({ ...v, [item.key]: ver }));
+                                    }}
+                                  >{ver.toUpperCase()}</button>
+                                ))}
+                              </span>
+                            ) : CHEVRON_RIGHT}
+                          </div>
                         </div>
-                        <div className="row-side">
-                          {item.v2 ? (
-                            <span className="ver" role="group" aria-label={`${item.verLabel} version`}>
-                              {['v1', 'v2'].map((ver) => (
-                                <button
-                                  key={ver}
-                                  className="ver-btn"
-                                  type="button"
-                                  data-ver={ver}
-                                  aria-label={`${item.title} ${ver.toUpperCase()}`}
-                                  aria-pressed={versions[item.key] === ver ? 'true' : 'false'}
-                                  onClick={() => {
-                                    store.set(VER_PREFIX + item.key, ver);
-                                    setVersions((v) => ({ ...v, [item.key]: ver }));
-                                  }}
-                                >{ver.toUpperCase()}</button>
-                              ))}
-                            </span>
-                          ) : CHEVRON_RIGHT}
-                        </div>
-                      </div>
-                    </li>
-                  );
-                })}
-              </ol>
-            </section>
+                      </li>
+                    );
+                  })}
+                </ol>
+              </section>
+            </div>
           );
         })}
 
-        <div className="empty" id="hub-empty" role="status" hidden={!(shownCount === 0 && (words.length > 0 || filter !== 'all' || hideProto))}>
+        <div className="empty" id="hub-empty" role="status" hidden={!(shownCount === 0 && (words.length > 0 || filter !== 'all'))}>
           <p>No matching order or tool</p>
           <p>Try a drug, a condition or a code such as T3</p>
           <button type="button" className="hub-reset-btn hub-empty-reset" onClick={resetFilters}>Show all</button>

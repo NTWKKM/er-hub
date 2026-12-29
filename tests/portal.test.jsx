@@ -18,11 +18,16 @@ const hrefOf = (w, k) => '#' + key(w, k).querySelector('.row-link').getAttribute
 const press = (w, el, k) => act(() => { el.dispatchEvent(new w.KeyboardEvent('keydown', { key: k, bubbles: true, cancelable: true })); });
 
 describe('Portal', () => {
-  test('every page is reachable from the register: active list first, prototypes apart at the foot', async () => {
+  test('every page is reachable from the register: active list first, prototypes collapsed behind disclosure at the foot', async () => {
     const w = await load('/');
     const groups = [...w.document.querySelectorAll('.group')];
     assert.equal(groups.length, 2);
     assert.ok(groups[1].classList.contains('group--proto'));
+    assert.equal(groups[1].hidden, true, 'prototypes collapsed by default at rest');
+    assert.equal($(w, 'hub-hide-proto').getAttribute('aria-expanded'), 'false');
+    assert.match($(w, 'hub-hide-proto').textContent, /Show prototypes \(10\)/);
+    click($(w, 'hub-hide-proto'));
+    assert.equal(groups[1].hidden, false, 'disclosure expands prototypes');
     assert.match(groups[1].textContent, /Check against the source guideline/);
     const reachable = new Set();
     rows(w).forEach((r) => {
@@ -73,7 +78,7 @@ describe('Portal', () => {
     setValue($(w, 'hub-search'), 'zzzz');
     assert.equal($(w, 'hub-empty').hidden, false);
     setValue($(w, 'hub-search'), '');
-    assert.equal(shown().length, 20);
+    assert.equal(shown().length, 10, 'collapses back to active 10 when search clears');
     press(w, $(w, 'hub-search'), 'Escape');
     assert.equal($(w, 'hub-find').hidden, true);
   });
@@ -97,16 +102,18 @@ describe('Portal', () => {
     assert.equal($(w, 'hub-search').value, '');
   });
 
-  test('category filter pills filter orders and tools while keeping prototype section separated', async () => {
+  test('category filter pills filter orders and tools while keeping prototype section collapsed until expanded', async () => {
     const w = await load('/');
     const pills = [...w.document.querySelectorAll('.filter-pill')];
     assert.equal(pills.length, 3);
     assert.equal(pills[0].getAttribute('aria-pressed'), 'true');
     const shown = () => rows(w).filter((r) => !r.closest('.item').hidden).map((r) => r.dataset.key);
 
-    // Standing Orders only (8 orders: 2 active + 6 prototype)
+    // Collapsed by default: only active items visible, disclosure count tracks active filter
     click(pills[1]);
-    assert.equal(pills[1].getAttribute('aria-pressed'), 'true');
+    assert.equal(shown().length, 2);
+    assert.match($(w, 'hub-hide-proto').textContent, /Show prototypes \(6\)/);
+    click($(w, 'hub-hide-proto'));
     assert.equal(shown().length, 8);
     assert.deepEqual(
       [...w.document.querySelectorAll('.group')].map((g) => g.querySelector('.group-count').textContent),
@@ -127,23 +134,25 @@ describe('Portal', () => {
     assert.equal(shown().length, 20);
   });
 
-  test('hide prototypes toggle hides prototype group and reset clears active filter and query', async () => {
+  test('prototype disclosure toggles collapsed by default and reset clears active filter and query', async () => {
     const w = await load('/');
     const protoGroup = w.document.querySelector('.group--proto');
-    const hideBtn = $(w, 'hub-hide-proto');
+    const protoBtn = $(w, 'hub-hide-proto');
     const resetBtn = $(w, 'hub-reset-filter');
 
-    // Default: prototypes visible, reset hidden
-    assert.equal(hideBtn.getAttribute('aria-pressed'), 'false');
-    assert.equal(protoGroup.hidden, false);
+    // Default: prototypes collapsed, reset hidden
+    assert.equal(protoBtn.getAttribute('aria-expanded'), 'false');
+    assert.equal(protoGroup.hidden, true);
     assert.equal(resetBtn.hidden, true);
 
-    // Toggle Hide prototypes
-    click(hideBtn);
-    assert.equal(hideBtn.getAttribute('aria-pressed'), 'true');
-    assert.equal(protoGroup.hidden, true);
-    click(hideBtn);
+    // Toggle Show/Hide prototypes
+    click(protoBtn);
+    assert.equal(protoBtn.getAttribute('aria-expanded'), 'true');
     assert.equal(protoGroup.hidden, false);
+    assert.match(protoBtn.textContent, /Hide prototypes/);
+    click(protoBtn);
+    assert.equal(protoGroup.hidden, true);
+    assert.match(protoBtn.textContent, /Show prototypes \(10\)/);
 
     // Filter + query shows reset button, clicking resets both
     const pills = [...w.document.querySelectorAll('.filter-pill')];
@@ -157,16 +166,12 @@ describe('Portal', () => {
     assert.equal(resetBtn.hidden, true);
   });
 
-  test('Enter skips hidden prototype matches when hideProto is active and navigates when shown', async () => {
+  test('search still finds and navigates to prototypes while collapsed by default', async () => {
     const w = await load('/');
-    click($(w, 'hub-hide-proto'));
+    assert.equal(w.document.querySelector('.group--proto').hidden, true);
     click($(w, 'hub-search-btn'));
     setValue($(w, 'hub-search'), 'anaphylaxis');
-    press(w, $(w, 'hub-search'), 'Enter');
-    assert.equal(w.localStorage.getItem('er-hub-recent'), null, 'hidden prototype must not be navigated via Enter');
-    assert.equal($(w, 'hub-empty').hidden, false, 'empty state shown when only hidden prototypes match');
-
-    click($(w, 'hub-hide-proto'));
+    assert.equal(w.document.querySelector('.group--proto').hidden, false);
     assert.equal($(w, 'hub-empty').hidden, true);
     press(w, $(w, 'hub-search'), 'Enter');
     assert.deepEqual(JSON.parse(w.localStorage.getItem('er-hub-recent')), ['anaphylaxis']);

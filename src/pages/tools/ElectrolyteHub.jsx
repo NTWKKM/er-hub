@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import { PageShell } from '../../components/PageShell.jsx';
-import { GuidelinesPopover } from '../../components/GuidelinesPopover.jsx';
+import { GuidelinesPopover, InfoPopoverTrigger } from '../../components/GuidelinesPopover.jsx';
 import { BASE_PRINT_SHEETS } from './sheets.js';
 import pageCss from './electrolyte-hub.css?inline';
 import {
@@ -182,6 +182,8 @@ export default function ElectrolyteHub() {
       sheets={[...BASE_PRINT_SHEETS, pageCss]}
     >
       <div className="container">
+        <div className="el-workbench">
+          <div className="el-wb-main">
         {/* ══ Unified Patient & Quick Lab Command Board ══ */}
         <div className="patient-card">
           {/* Top Patient Demographics Row */}
@@ -667,15 +669,16 @@ export default function ElectrolyteHub() {
                 </div>
               </div>
             </div>
-            <div className="alert-box alert-info u-mt10">
+            <div className="el-inline-ceiling">
               <span>
-                <strong>Safe Correction Ceiling:</strong>
-                {' '}Decrease serum Na⁺ by{' '}
-                <strong>≤ 10 mEq/L in 24 hours</strong>
-                {' '}(approx. 0.5 mEq/L/hr) to prevent cerebral edema. Initial D5W infusion:{' '}
+                <strong>Safe Ceiling:</strong> ≤ 10 mEq/L/24h, Initial D5W:{' '}
                 <strong id="disp-fwd-d5w-rate">{v.fwdD5wRateText}</strong>
-                {' '}(+ replace ongoing water losses). Enteral water via NG tube is preferred if gut is functional.
               </span>
+              <InfoPopoverTrigger
+                targetId="el-hyperna-pop"
+                ariaLabel="Hypernatremia correction ceiling details"
+                title="Safe Correction Ceiling & Enteral Water"
+              />
             </div>
           </div>
         </div>
@@ -703,15 +706,12 @@ export default function ElectrolyteHub() {
           <div className="card" style={{ borderLeft: "4px solid var(--signal-red)", marginBottom: "16px" }}>
             <h3 className="card-header u-red">
               <span>1. Emergency Hyperkalemia Protocol ("C-BIG-K-Drop") — K⁺ ≥ 6.5 or ECG Changes</span>
+              <InfoPopoverTrigger
+                targetId="el-k-stoneheart-pop"
+                ariaLabel="IV Calcium safety note (Digoxin)"
+                title="2026 Toxicology Recheck: Stone Heart Debunked"
+              />
             </h3>
-            <div className="alert-box alert-info">
-              <span>
-                <strong>2026 Toxicology Recheck ("Stone Heart" Debunked):</strong>
-                {' '}IV Calcium Gluconate is{' '}
-                <strong>SAFE</strong>
-                {' '}and must NOT be withheld in hyperkalemic cardiac instability even if the patient is on Digoxin.
-              </span>
-            </div>
             <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 280px), 1fr))", gap: "12px", marginTop: "10px" }}>
               {/* Step 1 */}
               <div className="card-sub u-edge-danger">
@@ -1673,15 +1673,94 @@ export default function ElectrolyteHub() {
           </div>
           <textarea aria-label="Generated HIS note text" id="his-note-text" value={hisNote} readOnly></textarea>
         </div>
-        <div className="action-bar">
-          <button type="button" id="btn-gen-note" className="btn btn-primary" onClick={generateHisNote}>Generate HIS Note</button>
-          {' '}
-          <button type="button" id="btn-print" className="btn btn-secondary" onClick={printWorksheet}>Print Worksheet</button>
-          {' '}
-          <button type="button" id="btn-reset" className="btn btn-secondary" onClick={resetAll}>↺ Reset</button>
-          <button type="button" id="el-guidelines-btn" className="btn btn-secondary no-print" popoverTarget="el-guidelines-pop" aria-haspopup="dialog">Guidelines</button>
+          </div>
+          <aside className="el-wb-aside no-print" aria-label="Live telemetry and active alerts">
+            <div className="el-live-card">
+              <div className="el-live-head">
+                <span className="el-live-title">Live Summary</span>
+                <InfoPopoverTrigger
+                  targetId="el-guidelines-pop"
+                  ariaLabel="Electrolyte & Acid-Base Evidence & Guidelines"
+                  title="Clinical Evidence & KDIGO/IFCC 2026"
+                />
+              </div>
+              <div className="el-live-kpis">
+                <div className="el-live-kpi is-accent">
+                  <span className="el-live-kpi-label">Corrected Na⁺</span>
+                  <strong className="el-live-kpi-val">{v.corrNaHillier}</strong>
+                </div>
+                <div className="el-live-kpi">
+                  <span className="el-live-kpi-label">Free Water Def.</span>
+                  <strong className="el-live-kpi-val">{v.fwdLitersText}</strong>
+                </div>
+                <div className="el-live-kpi">
+                  <span className="el-live-kpi-label">Anion Gap (Corr)</span>
+                  <strong className="el-live-kpi-val">{v.gapCorrText}</strong>
+                </div>
+                <div className="el-live-kpi">
+                  <span className="el-live-kpi-label">Osmolar Gap</span>
+                  <strong className="el-live-kpi-val">{v.osmGapText}</strong>
+                </div>
+              </div>
+              <div className="el-live-rows">
+                <div className="el-live-row">
+                  <span>TBW</span>
+                  <strong>{v.tbwText}</strong>
+                </div>
+                <div className="el-live-row">
+                  <span>Renal Tier</span>
+                  <strong style={{ color: v.renalTierColor }}>{v.renalTierText}</strong>
+                </div>
+                <div className="el-live-row">
+                  <span>Albumin</span>
+                  <strong style={{ color: v.albStatusColor }}>{v.albStatusText}</strong>
+                </div>
+                <div className="el-live-row">
+                  <span>HCO₃⁻ Deficit</span>
+                  <strong>{v.bicarbTotalText}</strong>
+                </div>
+              </div>
+              {v.naContraShow && (
+                <div className="el-live-alert" role="alert">
+                  <strong>Sodium Alert:</strong> {v.isPseudoHyponatremia ? 'Pseudohyponatremia / hyperglycemia shift' : 'Sodium correction / 3% saline for hyponatremia contraindicated'}
+                </div>
+              )}
+              {v.kHypoContraShow && (
+                <div className="el-live-alert" role="alert">
+                  <strong>Potassium Alert:</strong> K⁺ {'<'} 3.5 mEq/L — insulin/salbutamol contraindicated
+                </div>
+              )}
+              <div className="el-live-actions">
+                <button type="button" id="btn-gen-note" className="btn btn-primary" onClick={generateHisNote}>Generate HIS Note</button>
+                <button type="button" id="btn-print" className="btn btn-secondary" onClick={printWorksheet}>Print</button>
+                <button type="button" id="btn-reset" className="btn btn-secondary" onClick={resetAll}>↺ Reset</button>
+                <button type="button" id="el-guidelines-btn" className="btn btn-secondary no-print" popoverTarget="el-guidelines-pop" aria-haspopup="dialog" style={{ gridColumn: '1 / -1' }}>Guidelines</button>
+              </div>
+            </div>
+          </aside>
         </div>
       </div>
+      <GuidelinesPopover
+        id="el-hyperna-pop"
+        title="Hypernatremia Safe Correction Ceiling"
+        subtitle="Free Water Deficit & Enteral Water"
+        className="info-popover-panel no-print"
+      >
+        <p style={{ margin: 0 }}>
+          Decrease serum Na⁺ by <strong>≤ 10 mEq/L in 24 hours</strong> (approx. 0.5 mEq/L/hr) to prevent cerebral edema.
+          The calculated D5W infusion rate covers Free Water Deficit replacement only; ongoing free water losses require additional replacement. Enteral water via NG tube is preferred if the gut is functional.
+        </p>
+      </GuidelinesPopover>
+      <GuidelinesPopover
+        id="el-k-stoneheart-pop"
+        title="IV Calcium in Hyperkalemia (Digoxin Safety)"
+        subtitle="2026 Toxicology Recheck"
+        className="info-popover-panel no-print"
+      >
+        <p style={{ margin: 0 }}>
+          <strong>“Stone Heart” Debunked:</strong> IV Calcium Gluconate is <strong>SAFE</strong> and must NOT be withheld in hyperkalemic cardiac instability even if the patient is on Digoxin.
+        </p>
+      </GuidelinesPopover>
       <GuidelinesPopover
         id="el-guidelines-pop"
         title="ข้อมูลอ้างอิงและแนวทางเวชปฏิบัติ (Electrolyte & Acid-Base Evidence & KDIGO/IFCC 2026)"
