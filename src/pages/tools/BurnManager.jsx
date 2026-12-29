@@ -231,7 +231,6 @@ export default function BurnManager() {
           <p className="source">ATLS 11th edition, ABA 2023, Tintinalli 9th</p>
         </div>
         <div className="burn-layout">
-          <div className="burn-main-col">
             {/* 1. Patient Parameter Input Card (Flat Hairline) */}
             <div className="burn-patient-card">
               <div className="patient-strip">
@@ -279,6 +278,91 @@ export default function BurnManager() {
                 </div>
               </div>
             </div>
+          <aside className="burn-summary" aria-label="TBSA and live fluid summary">
+            {/* Prominent TBSA Summary Banner */}
+            <div className={`tbsa-banner ${v.severityClass}`} id="tbsa-banner">
+              <div style={{ display: "flex", flexDirection: "column", gap: "6px" }}>
+                <div className="tbsa-score-group">
+                  <span className="tbsa-big-num" id="val-resuscitative-tbsa">{v.resuscitativeTbsa.toFixed(1)}</span>
+                  {' '}
+                  <span className="tbsa-unit">% TBSA</span>
+                </div>
+                <div className="tbsa-subtext">Resuscitative TBSA (2nd & 3rd Degree Only)</div>
+              </div>
+              <div style={{ background: "var(--color-paper-2)", padding: "6px 12px", borderRadius: "8px", border: "1.5px solid var(--burn-border)", display: "flex", alignItems: "center", gap: "10px" }}>
+                <div>
+                  <label htmlFor="input-direct-tbsa" style={{ fontSize: "var(--bm-xs, var(--text-xs))", fontWeight: "700", color: "var(--color-warn)", display: "block" }}>Direct % TBSA Entry:</label>
+                  {' '}
+                  <span style={{ fontSize: "var(--bm-xs, var(--text-xs))", color: "var(--color-warn)" }}>(ป้อน % แผลไหม้โดยตรง)</span>
+                </div>
+                <div style={{ display: "flex", alignItems: "center", gap: "4px" }}>
+                  <input type="number" id="input-direct-tbsa" className="input-control" value={displayedDirectTbsa} onFocus={() => setIsDirectFocused(true)} onBlur={() => setIsDirectFocused(false)} onChange={(e) => { setIsDirectMode(true); setDirectTbsa(e.target.value); }} min="0" max="100" step="0.5" style={{ width: "75px", textAlign: "center", fontSize: "1.15rem", fontWeight: "700", color: "var(--burn-primary-dark)", padding: "4px 6px" }} />
+                  {' '}
+                  <span style={{ fontWeight: "700", fontSize: "var(--text-sm)", color: "var(--color-warn)" }}>%</span>
+                </div>
+              </div>
+              <div style={{ display: "flex", flexDirection: "column", gap: "6px", alignItems: "flex-end" }}>
+                <div className="tbsa-breakdown-tags">
+                  <span className="tbsa-tag tag-deg2" id="val-deg2-badge">{v.deg2Badge}</span>
+                  {' '}
+                  <span className="tbsa-tag tag-deg3" id="val-deg3-badge" style={{ display: v.showDeg31 ? undefined : 'none' }}>{v.deg3Badge}</span>
+                  {' '}
+                  <span className="tbsa-tag tag-deg1" id="val-deg1-badge" style={{ display: v.showDeg31 ? undefined : 'none' }}>{v.deg1Badge}</span>
+                </div>
+                <a className="tbsa-quick-link" id="link-to-painter" href="#body-painter-section" onClick={jumpToPainter}>{' '}ไปยัง Body Painter{' '}</a>
+              </div>
+            </div>
+            {/* Live Fluid Rate & Active Safety Alerts */}
+            <div className="burn-live-panel no-print">
+              <div className="burn-live-head">
+                <span className="burn-live-title">Fluid Resuscitation Summary</span>
+                <span className="badge-atls">{v.guidelineCoeff}</span>
+              </div>
+              <div className="burn-live-rates">
+                <div className="burn-live-rate is-primary">
+                  <span className="burn-live-rate-label">{`Modified Brooke (${v.lblFirst8hRate})`}</span>
+                  <strong className="burn-live-rate-val">{v.first8hRate}</strong>
+                  {v.first8hOverLimit && (
+                    <span className="burn-live-rate-label" role="alert" style={{ color: 'var(--color-error)' }}>
+                      {`ค่าประมาณตามสูตร ไม่ใช่อัตราที่สั่ง (เกิน${v.limitLabel})`}
+                    </span>
+                  )}
+                </div>
+                <div className="burn-live-rate">
+                  <span className="burn-live-rate-label">{`Parkland (${v.lblFirst8hRate})`}</span>
+                  <strong className="burn-live-rate-val">{v.parklandFirst8hRate}</strong>
+                  {v.parklandOverLimit && (
+                    <span className="burn-live-rate-label" role="alert" style={{ color: 'var(--color-error)' }}>
+                      {`ค่าประมาณตามสูตร ไม่ใช่อัตราที่สั่ง (เกิน${v.limitLabel})`}
+                    </span>
+                  )}
+                </div>
+              </div>
+              <div className="burn-live-meta">
+                <span>Next 16h (Mod. Brooke)</span>
+                <strong>{v.next16hRate}</strong>
+              </div>
+              <div className="burn-live-meta">
+                <span>Target Urine Output</span>
+                <strong>{v.targetUoText}</strong>
+              </div>
+              {v.isHypo && (
+                <div className="burn-live-alert is-danger" role="alert">
+                  <strong>Shock / Hypotension:</strong> Bolus {v.shockBolusVol} Warmed LR IV over 15–30 min
+                </div>
+              )}
+              {v.fluid.requiresMaintenanceDextrose && (
+                <div className="burn-live-alert">
+                  <strong>Pediatric Maintenance (≤30 kg):</strong> D5LR / D5 0.45% NaCl at {v.pedsRate}
+                </div>
+              )}
+              {v.abaCount > 0 && (
+                <div className="burn-live-alert is-danger">
+                  <strong>ABA Burn Center Referral:</strong> {v.abaCount}/10 criteria met
+                </div>
+              )}
+            </div>
+          </aside>
             <div className="burn-modules">
             {/* Global Section Expand / Collapse Control Toolbar */}
             {' '}
@@ -482,6 +566,9 @@ export default function BurnManager() {
                     title="ETT Size & Succinylcholine Safety Pearls"
                   />
                 </div>
+                <div className="print-only" style={{ fontSize: 'var(--bm-xs, var(--text-xs))', marginBottom: '6px' }}>
+                  <strong>ขนาด ETT ผู้ใหญ่:</strong> ≥ 7.5–8.0 mm · <strong>ห้ามใช้ Succinylcholine เกิน 24 ชั่วโมง</strong>หลังเกิดเหตุ (Lethal Hyperkalemia)
+                </div>
                 <div className="check-grid">
                   <label className="check-card critical">
                     {' '}
@@ -622,6 +709,9 @@ export default function BurnManager() {
                     ariaLabel="CO & Cyanide Toxicology Pearls"
                     title="CO Half-life & Cyanide Antidote Pearls"
                   />
+                </div>
+                <div className="print-only" style={{ fontSize: 'var(--bm-xs, var(--text-xs))', marginBottom: '6px' }}>
+                  <strong>CO T½:</strong> Room Air ~4–5 ชม., 100% O₂ 40–80 นาที, HBO (3 ATA) 20–30 นาที · SpO₂ ทั่วไปแยก COHb ไม่ออก ต้องตรวจ Co-oximetry · Hydroxocobalamin อาจทำให้ผิว/ปัสสาวะแดงและรบกวนผลแล็บชั่วคราว · <strong>ห้ามให้ Sodium Nitrite</strong> ในผู้ป่วยไฟไหม้ควัน
                 </div>
                 <div className="burn-toxico-grid">
                   {/* Carbon Monoxide */}
@@ -1080,6 +1170,9 @@ export default function BurnManager() {
                     title="Lund & Browder Reference"
                   />
                 </div>
+                <div className="print-only" style={{ fontSize: 'var(--bm-xs, var(--text-xs))', marginTop: '6px' }}>
+                  <strong>{`Lund & Browder (${v.colName} Bracket):`}</strong> Head {v.refHead}, Thighs {v.refThigh}, Legs {v.refLeg}, Trunk 26% (หน้า 13%, หลัง 13%), Upper Limbs 19% (ข้างละ 9.5%), Genitalia 1%
+                </div>
               </div>
             </div>
             {/* Action Bar */}
@@ -1094,92 +1187,6 @@ export default function BurnManager() {
               {copyStatus === 'ok' ? 'คัดลอกบันทึกเวชระเบียน (EMR Note) เรียบร้อยแล้ว' : ''}
             </div>
           </div>
-          </div>
-          <aside className="burn-summary" aria-label="TBSA and live fluid summary">
-            {/* Prominent TBSA Summary Banner */}
-            <div className={`tbsa-banner ${v.severityClass}`} id="tbsa-banner">
-              <div style={{ display: "flex", flexDirection: "column", gap: "6px" }}>
-                <div className="tbsa-score-group">
-                  <span className="tbsa-big-num" id="val-resuscitative-tbsa">{v.resuscitativeTbsa.toFixed(1)}</span>
-                  {' '}
-                  <span className="tbsa-unit">% TBSA</span>
-                </div>
-                <div className="tbsa-subtext">Resuscitative TBSA (2nd & 3rd Degree Only)</div>
-              </div>
-              <div style={{ background: "var(--color-paper-2)", padding: "6px 12px", borderRadius: "8px", border: "1.5px solid var(--burn-border)", display: "flex", alignItems: "center", gap: "10px" }}>
-                <div>
-                  <label htmlFor="input-direct-tbsa" style={{ fontSize: "var(--bm-xs, var(--text-xs))", fontWeight: "700", color: "var(--color-warn)", display: "block" }}>Direct % TBSA Entry:</label>
-                  {' '}
-                  <span style={{ fontSize: "var(--bm-xs, var(--text-xs))", color: "var(--color-warn)" }}>(ป้อน % แผลไหม้โดยตรง)</span>
-                </div>
-                <div style={{ display: "flex", alignItems: "center", gap: "4px" }}>
-                  <input type="number" id="input-direct-tbsa" className="input-control" value={displayedDirectTbsa} onFocus={() => setIsDirectFocused(true)} onBlur={() => setIsDirectFocused(false)} onChange={(e) => { setIsDirectMode(true); setDirectTbsa(e.target.value); }} min="0" max="100" step="0.5" style={{ width: "75px", textAlign: "center", fontSize: "1.15rem", fontWeight: "700", color: "var(--burn-primary-dark)", padding: "4px 6px" }} />
-                  {' '}
-                  <span style={{ fontWeight: "700", fontSize: "var(--text-sm)", color: "var(--color-warn)" }}>%</span>
-                </div>
-              </div>
-              <div style={{ display: "flex", flexDirection: "column", gap: "6px", alignItems: "flex-end" }}>
-                <div className="tbsa-breakdown-tags">
-                  <span className="tbsa-tag tag-deg2" id="val-deg2-badge">{v.deg2Badge}</span>
-                  {' '}
-                  <span className="tbsa-tag tag-deg3" id="val-deg3-badge" style={{ display: v.showDeg31 ? undefined : 'none' }}>{v.deg3Badge}</span>
-                  {' '}
-                  <span className="tbsa-tag tag-deg1" id="val-deg1-badge" style={{ display: v.showDeg31 ? undefined : 'none' }}>{v.deg1Badge}</span>
-                </div>
-                <a className="tbsa-quick-link" id="link-to-painter" href="#body-painter-section" onClick={jumpToPainter}>{' '}ไปยัง Body Painter{' '}</a>
-              </div>
-            </div>
-            {/* Live Fluid Rate & Active Safety Alerts */}
-            <div className="burn-live-panel no-print">
-              <div className="burn-live-head">
-                <span className="burn-live-title">Fluid Resuscitation Summary</span>
-                <span className="badge-atls">{v.guidelineCoeff}</span>
-              </div>
-              <div className="burn-live-rates">
-                <div className="burn-live-rate is-primary">
-                  <span className="burn-live-rate-label">{`Modified Brooke (${v.lblFirst8hRate})`}</span>
-                  <strong className="burn-live-rate-val">{v.first8hRate}</strong>
-                  {v.fluid.first8hHourlyRate > 5000 && (
-                    <span className="burn-live-rate-label" role="alert" style={{ color: 'var(--color-error)' }}>
-                      ค่าประมาณตามสูตร ไม่ใช่อัตราที่สั่ง (เกิน 5,000 mL/hr)
-                    </span>
-                  )}
-                </div>
-                <div className="burn-live-rate">
-                  <span className="burn-live-rate-label">{`Parkland (${v.lblFirst8hRate})`}</span>
-                  <strong className="burn-live-rate-val">{v.parklandFirst8hRate}</strong>
-                  {v.fluid.parklandFirst8hHourlyRate > 5000 && (
-                    <span className="burn-live-rate-label" role="alert" style={{ color: 'var(--color-error)' }}>
-                      ค่าประมาณตามสูตร ไม่ใช่อัตราที่สั่ง (เกิน 5,000 mL/hr)
-                    </span>
-                  )}
-                </div>
-              </div>
-              <div className="burn-live-meta">
-                <span>Next 16h (Mod. Brooke)</span>
-                <strong>{v.next16hRate}</strong>
-              </div>
-              <div className="burn-live-meta">
-                <span>Target Urine Output</span>
-                <strong>{v.targetUoText}</strong>
-              </div>
-              {v.isHypo && (
-                <div className="burn-live-alert is-danger" role="alert">
-                  <strong>Shock / Hypotension:</strong> Bolus {v.shockBolusVol} Warmed LR IV over 15–30 min
-                </div>
-              )}
-              {v.fluid.requiresMaintenanceDextrose && (
-                <div className="burn-live-alert">
-                  <strong>Pediatric Maintenance (≤30 kg):</strong> D5LR / D5 0.45% NaCl at {v.pedsRate}
-                </div>
-              )}
-              {v.abaCount > 0 && (
-                <div className="burn-live-alert is-danger">
-                  <strong>ABA Burn Center Referral:</strong> {v.abaCount}/10 criteria met
-                </div>
-              )}
-            </div>
-          </aside>
         </div>
       </main>
       <GuidelinesPopover

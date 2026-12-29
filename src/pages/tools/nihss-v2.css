@@ -340,7 +340,15 @@
     background: var(--color-surface); color: var(--color-ink); font-weight: 700; cursor: pointer; flex-shrink: 0;
   }
   .tips-pop-close:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
-  @media (pointer: coarse) { select.cell, input.cell { min-height: var(--control-h-touch); } .toolbar .info-popover-btn { width: 36px; height: 36px; min-width: 36px; min-height: 36px; } }
+  @media (pointer: coarse) {
+    select.cell, input.cell, .toolbar button, .tips-pop-close { min-height: var(--control-h-touch); }
+    .toolbar .info-popover-btn {
+      width: var(--control-h-touch);
+      height: var(--control-h-touch);
+      min-width: var(--control-h-touch);
+      min-height: var(--control-h-touch);
+    }
+  }
 
   @media (min-width: 40.01rem) {
     .sheet { border: var(--rule-hair) solid var(--color-rule-soft); box-shadow: none; border-radius: var(--radius-card); }

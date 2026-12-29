@@ -5,18 +5,22 @@
         .burn-layout {
             display: grid;
             grid-template-columns: minmax(0, 1fr) minmax(320px, 400px);
-            gap: var(--space-lg);
+            grid-template-areas:
+                "patient summary"
+                "modules summary";
+            gap: var(--space-md) var(--space-lg);
             align-items: start;
         }
-        .burn-main-col { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-md); min-width: 0; }
+        .burn-patient-card { grid-area: patient; }
         .burn-summary {
+            grid-area: summary;
             position: sticky;
             top: calc(var(--bar-h, 48px) + var(--space-md));
             display: grid;
             gap: var(--space-sm);
             min-width: 0;
         }
-        .burn-modules { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0; min-width: 0; }
+        .burn-modules { grid-area: modules; display: grid; grid-template-columns: minmax(0, 1fr); gap: 0; min-width: 0; }
 
         /* Patient inputs card (flat hairline surface in left column) */
         .burn-patient-card {
@@ -242,8 +246,14 @@
         .burn-reference summary { cursor: pointer; min-height: 32px; display: flex; align-items: center; }
 
         @media (max-width: 63.99rem) {
-            .burn-layout { grid-template-columns: minmax(0, 1fr); }
-            .burn-summary { position: static; order: -1; }
+            .burn-layout {
+                grid-template-columns: minmax(0, 1fr);
+                grid-template-areas:
+                    "patient"
+                    "summary"
+                    "modules";
+            }
+            .burn-summary { position: static; }
         }
         @media (max-width: 48rem) {
             .burn-toxico-grid,

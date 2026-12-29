@@ -1748,7 +1748,7 @@ export default function ElectrolyteHub() {
       >
         <p style={{ margin: 0 }}>
           Decrease serum Na⁺ by <strong>≤ 10 mEq/L in 24 hours</strong> (approx. 0.5 mEq/L/hr) to prevent cerebral edema.
-          Initial D5W infusion rate is calculated from Free Water Deficit plus ongoing free water losses. Enteral water via NG tube is preferred if the gut is functional.
+          The calculated D5W infusion rate covers Free Water Deficit replacement only; ongoing free water losses require additional replacement. Enteral water via NG tube is preferred if the gut is functional.
         </p>
       </GuidelinesPopover>
       <GuidelinesPopover

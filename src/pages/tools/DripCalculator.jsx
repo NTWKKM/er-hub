@@ -364,6 +364,22 @@ export default function DripCalculator() {
                     </div>
                   </div>
                 </div>
+                {drug && r && (
+                  <div className="print-only" style={{ marginTop: 'var(--space-sm)', fontSize: 'var(--dr-fs-13, 13px)', lineHeight: 1.5 }}>
+                    <div className="guide-box">
+                      <strong>{`แนวทางการบริหารยา (${r.name}):`}</strong>
+                      <div style={{ marginTop: '4px' }}>{r.guide}</div>
+                    </div>
+                    {drug.safetyWarnings && drug.safetyWarnings.length > 0 && (
+                      <div className="warning-box" style={{ marginTop: 'var(--space-xs)' }}>
+                        <strong>ข้อควรระวังและความปลอดภัย (HAD Safety warnings):</strong>
+                        <ul style={{ margin: '6px 0 0 0', paddingLeft: '20px' }}>
+                          {drug.safetyWarnings.map((w) => <li key={w}>{w}</li>)}
+                        </ul>
+                      </div>
+                    )}
+                  </div>
+                )}
               </div>
               </div>
             </div>

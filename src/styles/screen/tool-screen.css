@@ -270,8 +270,14 @@ details.disclosure > .disclosure-body { padding: 0 var(--space-lg) var(--space-l
   outline-offset: 2px;
 }
 @media screen and (pointer: coarse) {
-  .info-popover-btn { width: 36px; height: 36px; min-width: 36px; min-height: 36px; }
+  .info-popover-btn {
+    width: var(--control-h-touch, 44px);
+    height: var(--control-h-touch, 44px);
+    min-width: var(--control-h-touch, 44px);
+    min-height: var(--control-h-touch, 44px);
+  }
 }
+@media screen { .print-only { display: none !important; } }
 .info-popover-panel {
   width: calc(100% - 32px);
   max-width: 520px;

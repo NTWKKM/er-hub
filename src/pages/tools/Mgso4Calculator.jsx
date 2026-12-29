@@ -199,6 +199,13 @@ export default function Mgso4Calculator() {
                     <p className="callout-title">สงสัยพิษ MgSO4 — หยุดยา / พิจารณา Antidote</p>
                     <p>DTR หาย, RR &lt; 14/min หรือ urine &lt; 25 mL/h: ให้ <strong>{cg.name} {cg.dose}</strong></p>
                   </div>
+                  <div className="print-only" style={{ marginTop: "var(--space-sm)" }}>
+                    <div className="callout is-danger small">
+                      <p className="callout-title">ห้ามใช้ในครรภ์</p>
+                      <p>ACE inhibitors, ARBs, direct renin inhibitors, sodium nitroprusside (fetal renal failure, oligohydramnios)</p>
+                    </div>
+                    <p className="small muted" style={{ marginTop: "var(--space-xs)" }}>{SERUM_MG_NOTE}</p>
+                  </div>
                 </section>
               </div>
             </div>

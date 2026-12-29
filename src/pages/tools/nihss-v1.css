@@ -372,7 +372,13 @@ html, body { overflow-x: clip; }
     }
     @media screen and (min-width: 40.01rem) { .sheet { overflow: clip; } }
     @media screen and (pointer: coarse) {
-      input.cell, .toolbar button { min-height: var(--control-h-touch); }
+      input.cell, .toolbar button, .tips-pop-close { min-height: var(--control-h-touch); }
+      .toolbar .info-popover-btn {
+        width: var(--control-h-touch);
+        height: var(--control-h-touch);
+        min-width: var(--control-h-touch);
+        min-height: var(--control-h-touch);
+      }
     }
     @media (prefers-reduced-motion: reduce) {
       input.cell, .toolbar button { transition: none; }
