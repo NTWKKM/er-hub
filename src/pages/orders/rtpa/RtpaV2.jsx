@@ -96,7 +96,7 @@ export default function RtpaV2() {
   return (
     <PageShell
       title="rt-PA Stroke FAST TRACK V2 — ED MNRH"
-      barTitle={'rt-PA Stroke FAST TRACK V2 — MNRH-ED Guideline: AHA/ASA 2026, Thai Stroke Society  |  Version 2.0'}
+      barTitle="rt-PA Stroke FAST TRACK V2"
       bodyClass="theme-stroke"
       sheets={[...ORDER_SHEETS, rtpaOrderCss, pageCss]}
       versions={{ key: 'rtpa', current: 'v2', v1: '/orders/rtpa', v2: '/orders/rtpa-v2' }}
@@ -111,7 +111,7 @@ export default function RtpaV2() {
                     <div className="input-item inline-input-group">
                       <label htmlFor="hn">HN:</label>
                       <div className="field-control-stack">
-                        <input type="text" id="hn" name="hn" maxLength={STROKE_ENGINE.HN_MAX_LENGTH} required autoComplete="off" autoCapitalize="off" autoCorrect="off" spellCheck="false" enterKeyHint="next" data-error="hn-error" placeholder="กรอก HN ผู้ป่วย (เช่น 6700999)" ref={o.hnRef} value={o.hn} onChange={(e) => o.setHn(e.target.value)} onBlur={o.onHnBlur} onKeyDown={o.onHnKeyDown} {...fieldAria(o.hnInvalid, 'hn-error')} />
+                        <input type="text" id="hn" name="hn" maxLength={STROKE_ENGINE.HN_MAX_LENGTH} required autoComplete="off" autoCapitalize="off" autoCorrect="off" spellCheck="false" enterKeyHint="next" data-error="hn-error" placeholder="เช่น 6700999" ref={o.hnRef} value={o.hn} onChange={(e) => o.setHn(e.target.value)} onBlur={o.onHnBlur} onKeyDown={o.onHnKeyDown} {...fieldAria(o.hnInvalid, 'hn-error')} />
                         {' '}
                         <span id="hn-error" className="error-msg">{HN_ERROR_MESSAGE}</span>
                       </div>
@@ -119,7 +119,7 @@ export default function RtpaV2() {
                     <div className="input-item inline-input-group">
                       <label htmlFor="weight">Weight (kg):</label>
                       <div className="field-control-stack">
-                        <input type="number" id="weight" name="weight" step="0.01" min="10" max="250" required inputMode="decimal" enterKeyHint="done" data-error="weight-error" placeholder="10 – 250 kg (เช่น 75.58)" ref={o.weightRef} value={o.weight} onChange={(e) => o.setWeight(e.target.value, Boolean(e.target.validity && e.target.validity.badInput))} onBlur={o.onWeightBlur} onKeyDown={o.onWeightKeyDown} {...fieldAria(o.weightInvalid, 'weight-error')} />
+                        <input type="number" id="weight" name="weight" step="0.01" min="10" max="250" required inputMode="decimal" enterKeyHint="done" data-error="weight-error" placeholder="10–250 kg" ref={o.weightRef} value={o.weight} onChange={(e) => o.setWeight(e.target.value, Boolean(e.target.validity && e.target.validity.badInput))} onBlur={o.onWeightBlur} onKeyDown={o.onWeightKeyDown} {...fieldAria(o.weightInvalid, 'weight-error')} />
                         {' '}
                         <span id="weight-error" className="error-msg">กรุณากรอกน้ำหนักให้ถูกต้อง (ระหว่าง 10 ถึง 250 kg)</span>
                       </div>
@@ -145,11 +145,7 @@ export default function RtpaV2() {
                     {' '}
                     <span className="title">Standard Dose (0.9 mg/kg)</span>
                     {' '}
-                    <span className="subtitle">
-                      มาตรฐานสากล: Max 90 mg
-                      <br />
-                      (10% IV push + 90% IV drip 60m)
-                    </span>
+                    <span className="subtitle">Max 90 mg, 10% push + 90% drip</span>
                     {' '}
                   </label>
                   {' '}
@@ -159,11 +155,7 @@ export default function RtpaV2() {
                     {' '}
                     <span className="title">Alternative Low Dose (0.6 mg/kg)</span>
                     {' '}
-                    <span className="subtitle">
-                      Asian Regimen: Max 60 mg
-                      <br />
-                      (15% IV push + 85% IV drip 60m)
-                    </span>
+                    <span className="subtitle">Max 60 mg, 15% push + 85% drip</span>
                     {' '}
                   </label>
                   {' '}
@@ -173,11 +165,7 @@ export default function RtpaV2() {
                     {' '}
                     <span className="title">Tenecteplase / TNK (0.25 mg/kg)</span>
                     {' '}
-                    <span className="subtitle">
-                      AHA/ASA 2026 weight bands: Max 25 mg
-                      <br />
-                      (Single IV Bolus in 5–10s, No Drip)
-                    </span>
+                    <span className="subtitle">Max 25 mg, single bolus (5–10s)</span>
                     {' '}
                   </label>
                   {' '}

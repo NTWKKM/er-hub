@@ -32,7 +32,7 @@ const VARIANT_CONFIG = {
   v1: {
     intAge: false,
     title: 'NSTEMI Standing Order — ED MNRH',
-    barTitle: 'NSTEMI Standing Order — ESC 2023, ACC/AHA 2025, CKD-EPI 2021 | v2.1.2',
+    barTitle: 'NSTEMI Standing Order',
     patientHeading: '1. ข้อมูลผู้ป่วย',
     graceHeading: '2. GRACE Score Variables',
     accentColor: 'var(--clin-danger)',
@@ -44,7 +44,7 @@ const VARIANT_CONFIG = {
   v2: {
     intAge: true,
     title: 'NSTEMI Standing Order V2 — ED MNRH',
-    barTitle: 'NSTEMI Standing Order V2 — ACC/AHA ACS 2025 \u00A0|\u00A0 Version 2.1.2',
+    barTitle: 'NSTEMI Standing Order V2',
     patientHeading: '1. ข้อมูลผู้ป่วย',
     graceHeading: '2. GRACE Variables',
     accentColor: 'var(--cardiac-primary)',
@@ -678,7 +678,7 @@ export function NstemiOrder({ variant, pageCss }) {
                 </div>
               </div>
               {isV2 ? (
-                <div style={{ padding: '10px 14px', background: 'var(--color-surface)', border: '1px solid var(--rule)', borderRadius: '6px', fontSize: 'var(--ns-fs-12, 12px)' }}>
+                <div style={{ padding: '10px 14px', background: 'var(--color-paper-2)', border: '1px solid var(--color-rule-soft)', borderRadius: '6px', fontSize: 'var(--ns-fs-12, 12px)' }}>
                   <strong>Anticoag:</strong>
                   {' '}
                   <span id="screen-anticoag" style={{ color: 'var(--cardiac-primary)', fontWeight: 'bold' }}>{NSTEMI_ANTICOAG.screenLabel(acOrder)}</span>

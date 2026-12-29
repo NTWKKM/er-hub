@@ -1,6 +1,6 @@
 /**
  * Shared popover dialog for Clinical Guidelines & Evidence (screen only, hidden in print).
- * Triggered by a button with popoverTarget={id} in ActionBar or BottomTipBar.
+ * Triggered by a button with popoverTarget={id} in ActionBar, BottomTipBar, or InfoPopoverTrigger.
  */
 export function GuidelinesPopover({ id, title, subtitle, className = 'tips-pop no-print', children }) {
   return (
@@ -16,19 +16,39 @@ export function GuidelinesPopover({ id, title, subtitle, className = 'tips-pop n
 }
 
 /**
+ * Compact circular `?` icon trigger for inline clinical evidence popovers.
+ */
+export function InfoPopoverTrigger({ targetId, label = '?', ariaLabel = 'Clinical evidence & guidelines', title, buttonId, className = '' }) {
+  return (
+    <button
+      type="button"
+      id={buttonId}
+      className={`info-popover-btn no-print${className ? ` ${className}` : ''}`}
+      popoverTarget={targetId}
+      aria-haspopup="dialog"
+      aria-label={ariaLabel}
+      title={title || ariaLabel}
+    >{label}</button>
+  );
+}
+
+/**
  * Compact bottom tip bar for tool pages that do not use the standing-order ActionBar.
  */
-export function BottomTipBar({ targetId, label = 'Guidelines', buttonId }) {
+export function BottomTipBar({ targetId, label = 'Guidelines', buttonId, variant = 'text', ariaLabel, title }) {
+  const isIcon = variant === 'icon';
   return (
     <div className="tool-tip-bar no-print" role="region" aria-label="Clinical reference">
       <div className="tool-tip-bar-inner">
         <button
           type="button"
           id={buttonId}
-          className="tool-tip-btn"
+          className={isIcon ? 'info-popover-btn' : 'tool-tip-btn'}
           popoverTarget={targetId}
           aria-haspopup="dialog"
-        >{label}</button>
+          aria-label={ariaLabel || (isIcon ? label : undefined)}
+          title={title}
+        >{isIcon ? '?' : label}</button>
       </div>
     </div>
   );

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { PageShell } from '../../components/PageShell.jsx';
-import { GuidelinesPopover, BottomTipBar } from '../../components/GuidelinesPopover.jsx';
+import { GuidelinesPopover, BottomTipBar, InfoPopoverTrigger } from '../../components/GuidelinesPopover.jsx';
 import { BASE_SHEETS } from './sheets.js';
 import pageCss from './tb-calculator.css?inline';
 import { computeTB } from './tbCalculatorModel.js';
@@ -108,13 +108,20 @@ export default function TbCalculator() {
       sheets={[...BASE_SHEETS, pageCss]}
     >
       <div className="container">
-        <div className="form-container">
+        <div className="tb-workbench workbench-split">
+        <div className="form-container workbench-inputs">
           <form id="calc-form" onSubmit={(e) => e.preventDefault()}>
             <div className="section-grid">
               {/* Column 1: Patient Profile */}
               <div className="section-card">
                 <div className="section-card-title">
-                  <span>1. ข้อมูลผู้ป่วย (Patient Profile)</span>
+                  <span>1. Patient Profile</span>
+                  <InfoPopoverTrigger
+                    targetId="tb-guidelines-pop"
+                    buttonId="tb-guidelines-inline-btn"
+                    ariaLabel="TB CPG 2022 & WHO guidelines"
+                    title="TB CPG 2022 & WHO guidelines"
+                  />
                 </div>
                 <div className="input-group-row">
                   <label htmlFor="tb-weight">น้ำหนักตัว (Weight):</label>
@@ -185,7 +192,7 @@ export default function TbCalculator() {
             </div>
           </form>
         </div>
-        <div id="result-container" className="results-wrapper">
+        <div id="result-container" className="results-wrapper workbench-result">
           {/* Warning Box for Renal/Liver */}
           <div id="clinical-warning" className="clinical-warning-card" style={{ display: tb.warningHtml ? 'block' : 'none' }} dangerouslySetInnerHTML={html(tb.warningHtml)} />
           {/* Adult Result Box */}
@@ -671,9 +678,10 @@ export default function TbCalculator() {
             </div>
             <div id="hep-regimen-summary" style={{ padding: "8px 12px", fontWeight: "600", marginBottom: "12px", borderRadius: "6px", background: "var(--color-paper-2)", color: "var(--color-ink-2)" }}>{tb.hep.summary}</div>
             <div id="hep-dose-output" dangerouslySetInnerHTML={html(tb.hep.doseHtml)} />
-            <h3 style={{ fontSize: "0.95rem", fontWeight: "700", color: "var(--color-ink-2)", margin: "24px 0 8px 0" }}>การเริ่มยาใหม่ทีละตัว (Sequential Re-challenge)</h3>
-            <div id="hep-rechallenge-scope" style={{ display: tb.hep.scope ? undefined : 'none', padding: "8px 12px", marginBottom: "8px", borderRadius: "6px", background: "var(--clin-warn-bg)", color: "var(--clin-urgent-deep)", fontSize: "0.9em", lineHeight: "1.5" }}>{tb.hep.scope}</div>
-            <ol id="hep-rechallenge-steps" style={{ display: tb.hep.hideSteps ? 'none' : undefined, margin: "0 0 8px 0", paddingLeft: "20px", lineHeight: "1.6", fontSize: "0.92em" }}>
+            <details className="tb-breakdown-details" style={{ marginTop: "var(--space-md)" }}>
+              <summary className="tb-breakdown-summary">Sequential Re-challenge (NTP 2021 / WHO 2010)</summary>
+              <div id="hep-rechallenge-scope" style={{ display: tb.hep.scope ? undefined : 'none', padding: "8px 12px", margin: "8px 0", borderRadius: "6px", background: "var(--clin-warn-bg)", color: "var(--clin-urgent-deep)", fontSize: "0.9em", lineHeight: "1.5" }}>{tb.hep.scope}</div>
+              <ol id="hep-rechallenge-steps" style={{ display: tb.hep.hideSteps ? 'none' : undefined, margin: "8px 0 0 0", paddingLeft: "20px", lineHeight: "1.6", fontSize: "0.92em" }}>
               <li>
                 {"รอจน AST/ALT < 2 เท่าของค่าปกติ, total bilirubin < 1.5 mg/dL และอาการหายไป (ระหว่างนี้ให้สูตรชั่วคราวถ้า TB รุนแรง) — ถ้าเป็น"}{' '}
                 <strong>fulminant hepatitis ห้าม re-challenge</strong>
@@ -697,10 +705,8 @@ export default function TbCalculator() {
               <li>
                 AST/ALT หรือ total bilirubin กลับสูงตามเกณฑ์หลังเพิ่มยาตัวใด → หยุดยาตัวนั้นและห้ามใช้อีก แล้วเลือกสูตรตามยาที่เป็นสาเหตุด้านบน
               </li>
-            </ol>
-            <p style={{ margin: "8px 0 0 0", fontSize: "0.85em", color: "var(--color-muted)", lineHeight: "1.5" }}>
-              โรคตับเรื้อรังที่มีอยู่เดิม: ยิ่งโรคตับรุนแรงหรือไม่คงที่ ยิ่งใช้ยาทำลายตับน้อยตัว (2 ตัว: 2HRE/7HR หรือ 6-9 RZE → 1 ตัว: 2HES/10HE → ไม่มี: 18-24 SE + Lfx) และตรวจ LFT เป็นระยะ
-            </p>
+              </ol>
+            </details>
           </div>
           {/* EMR Note */}
           <div className="emr-section">
@@ -712,6 +718,7 @@ export default function TbCalculator() {
             </div>
             <div id="clinical-note-text" className="note-preview">{tb.rxNote}</div>
           </div>
+        </div>
         </div>
       </div>
       <GuidelinesPopover
@@ -731,6 +738,10 @@ export default function TbCalculator() {
           <li>
             <strong>Hepatitis / DILI:</strong>
             {' '}{"Thailand NTP 2021 p. 62 — stop H, R, Z at AST/ALT > 3× ULN with symptoms or > 5× without; stop R only at total bilirubin > 3 mg/dL with AST/ALT ≤ 3× ULN; re-challenge once AST/ALT < 2× ULN and total bilirubin < 1.5 mg/dL, H → R → Z at full dose 1 week apart, never in fulminant hepatitis. WHO Treatment of Tuberculosis Guidelines 4th ed. (2010) sections 8.3–8.4 — interim non-hepatotoxic regimen, omit Z after jaundice, and alternatives by implicated drug: 2HRE/7HR (Z), 6-9 RZE (H), 2HES/10HE (R), 18-24 SE + FQ (H and R)."}
+          </li>
+          <li>
+            <strong>Chronic Liver Disease:</strong>
+            {' '}โรคตับเรื้อรังที่มีอยู่เดิม: ยิ่งโรคตับรุนแรงหรือไม่คงที่ ยิ่งใช้ยาทำลายตับน้อยตัว (2 ตัว: 2HRE/7HR หรือ 6-9 RZE → 1 ตัว: 2HES/10HE → ไม่มี: 18-24 SE + Lfx) และตรวจ LFT เป็นระยะ
           </li>
           <li>
             <strong>TB Preventive Treatment (TPT):</strong>

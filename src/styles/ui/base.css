@@ -1,3 +1,4 @@
+/* Hallmark · component: base · genre: modern-minimal · theme: Dose, accent navy (DESIGN.md locked) · contrast: pass · v2.0.0 */
 *, *::before, *::after { box-sizing: border-box; }
 html, body { overflow-x: clip; }
 html { scrollbar-color: var(--color-muted) var(--color-paper); scroll-padding-top: var(--space-3xl); }
@@ -26,6 +27,7 @@ button, input, select, textarea { font: inherit; }
   *:not(.keep-motion), *:not(.keep-motion)::before, *:not(.keep-motion)::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
 }

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { PageShell } from '../../components/PageShell.jsx';
-import { GuidelinesPopover, BottomTipBar } from '../../components/GuidelinesPopover.jsx';
+import { GuidelinesPopover, BottomTipBar, InfoPopoverTrigger } from '../../components/GuidelinesPopover.jsx';
 import { BASE_SHEETS } from './sheets.js';
 import { EMERGENCY_DRUG_DATA } from '../../engines/drug-data.js';
 import { calcDripRate, calcDropRate, calcDropIntervalSeconds } from '../../engines/calc-engine.js';
@@ -148,22 +148,32 @@ export default function DripCalculator() {
   return (
     <PageShell
       title="IV Infusion Drip Calculator — ED MNRH"
-      barTitle={'IV Infusion Drip Calculator — MNRH-ED Clinical Tool  |  Version 1.3'}
+      barTitle="IV Infusion Drip Calculator"
+      shortTitle="Drip Calc"
       bodyClass="theme-neutral"
       sheets={[...BASE_SHEETS, pageCss]}
     >
           <div className="container">
-            <div className="form-container drip-workspace">
+            <div className="form-container drip-workspace workbench-split">
+              <div className="workbench-inputs">
               <form id="calc-form" onSubmit={(e) => e.preventDefault()}>
                 <div className="input-layout">
                   {/* Column 1: Drug & Formula */}
                   <div className="input-column">
                     <div className="inline-input-group">
-                      <label htmlFor="drug-select">Select IV Drug:</label>
+                      <div className="drip-label-row">
+                        <label htmlFor="drug-select">IV drug:</label>
+                        <InfoPopoverTrigger
+                          targetId="drip-safety-pop"
+                          buttonId="drip-safety-btn"
+                          ariaLabel="Titration guide & HAD safety warnings"
+                          title="Titration guide & HAD safety warnings"
+                        />
+                      </div>
                       <select id="drug-select" required value={drugId} onChange={(e) => chooseDrug(e.target.value)}><option value="">-- Select High-Alert Drug --</option>{EMERGENCY_DRUG_DATA.map((d) => <option key={d.id} value={d.id}>{d.displayName || d.name}</option>)}</select>
                     </div>
                     <div className="inline-input-group" style={{ display: "flex", flexDirection: "column", alignItems: "flex-start", gap: "6px" }}>
-                      <label style={{ width: "auto", textAlign: "left", paddingRight: "0" }}>Medication Formula:</label>
+                      <label style={{ width: "auto", textAlign: "left", paddingRight: "0" }}>Formula:</label>
                       <div id="prep-radio-container" className="drip-formula-well" style={{ display: "flex", flexDirection: "column", gap: "4px" }}>
                         {!drug ? (
                           <span style={{ color: 'var(--color-muted)', fontSize: '14px', padding: '4px 0', display: 'inline-block' }}>-- Please select a drug first --</span>
@@ -248,10 +258,12 @@ export default function DripCalculator() {
                   </div>
                 </div>
               </form>
+              </div>
+              <div className="workbench-result">
               {/* Calm empty-state prompt when weight-based drug awaits weight */}
               {drug && drug.isWeightBased && weight === '' && !weightTouched && (
                 <div id="drip-empty-prompt" className="drip-empty-prompt no-print" role="status">
-                  ใส่น้ำหนักผู้ป่วย (30–250 kg) หรือแตะน้ำหนักด่วนด้านบน เพื่อแสดงอัตรา Infusion Pump (mL/hr)
+                  ใส่น้ำหนักผู้ป่วย (30–250 kg) เพื่อแสดงอัตรา mL/hr
                 </div>
               )}
               {/* Calculation Result */}
@@ -260,12 +272,10 @@ export default function DripCalculator() {
                   <div>
                     <strong style={{ fontSize: "var(--dr-fs-15, 15px)", color: "var(--color-ink-2)" }}>
                       <span id="res-drug-name">{r ? r.name : null}</span>
-                      {' '}อัตราการบริหารยาทาง Infusion Pump:
                     </strong>
                     <div style={{ fontSize: "var(--dr-fs-12, 12px)", color: "var(--color-muted)", marginTop: "4px" }}>
-                      คำนวณสำหรับน้ำหนัก{' '}
                       <span id="res-weight">{r ? r.weightText : '--'}</span>
-                      {' '}kg | ขนาดที่ต้องการ{' '}
+                      {' '}kg,{' '}
                       <span id="res-target">{r ? r.target : '--'}</span>
                     </div>
                     <div id="near-max-badge" className="near-max-badge" style={{ display: r && r.safety.cls === 'red' ? 'inline-block' : 'none' }}>
@@ -279,51 +289,43 @@ export default function DripCalculator() {
                 </div>
                 {/* Interactive Dual-Rate Visualizer (gtt/min vs cc/hr) */}
                 <div className="dual-rate-card">
-                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "8px", marginBottom: "10px" }}>
-                    <strong style={{ fontSize: "var(--dr-fs-14, 14px)", color: "var(--color-ink-2)" }}>คำนวณอัตราหยด IV Infusion (Drop Rate Conversion):</strong>
+                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "8px", marginBottom: "8px" }}>
+                    <strong style={{ fontSize: "var(--dr-fs-13, 13px)", color: "var(--color-ink-2)" }}>Drop Rate</strong>
                     <div className="drop-factor-btn-group" role="group" aria-label="IV Set Drop Factor">
-                      <button type="button" id="factor-btn-60" data-factor="60" className={'drop-factor-btn' + (dropFactor === 60 ? ' active' : '')} onClick={() => setDropFactor(60)}>Micro (60 gtt/mL)</button>
+                      <button type="button" id="factor-btn-60" data-factor="60" className={'drop-factor-btn' + (dropFactor === 60 ? ' active' : '')} onClick={() => setDropFactor(60)}>60 gtt/mL</button>
                       {' '}
-                      <button type="button" id="factor-btn-20" data-factor="20" className={'drop-factor-btn' + (dropFactor === 20 ? ' active' : '')} onClick={() => setDropFactor(20)}>Macro (20 gtt/mL)</button>
+                      <button type="button" id="factor-btn-20" data-factor="20" className={'drop-factor-btn' + (dropFactor === 20 ? ' active' : '')} onClick={() => setDropFactor(20)}>20 gtt/mL</button>
                       {' '}
-                      <button type="button" id="factor-btn-15" data-factor="15" className={'drop-factor-btn' + (dropFactor === 15 ? ' active' : '')} onClick={() => setDropFactor(15)}>Blood (15 gtt/mL)</button>
+                      <button type="button" id="factor-btn-15" data-factor="15" className={'drop-factor-btn' + (dropFactor === 15 ? ' active' : '')} onClick={() => setDropFactor(15)}>15 gtt/mL</button>
                     </div>
                   </div>
                   <div className="drop-rate-well">
                     <div style={{ display: "flex", alignItems: "baseline", gap: "8px" }}>
-                      <span id="res-drop-rate" style={{ fontSize: "2em", fontWeight: "800", fontFamily: "var(--font-outlier)", color: "var(--color-accent)" }}>{r ? r.dropRateText : '--'}</span>
+                      <span id="res-drop-rate" style={{ fontSize: "1.75em", fontWeight: "800", fontFamily: "var(--font-outlier)", color: "var(--color-accent)" }}>{r ? r.dropRateText : '--'}</span>
                       {' '}
-                      <span style={{ fontSize: "var(--dr-fs-14, 14px)", fontWeight: "700", color: "var(--color-accent)" }}>gtt/min (หยด/นาที)</span>
+                      <span style={{ fontSize: "var(--dr-fs-13, 13px)", fontWeight: "700", color: "var(--color-accent)" }}>gtt/min</span>
                     </div>
                     <div id="drop-interval-wrap" style={{ fontSize: "var(--dr-fs-13, 13px)", fontWeight: "600", color: "var(--color-muted)", display: "flex", alignItems: "center", gap: "8px" }}>
                       <span className="drip-pulse-dot" id="drip-pulse-indicator" style={r && r.dropInterval > 0 ? { animationDuration: `${Math.min(6, Math.max(0.25, r.dropInterval)).toFixed(2)}s`, display: 'inline-block' } : { display: 'none' }}></span>
                       {' '}
                       <span>
-                        อัตราจังหวะ:{' '}
                         <strong id="res-drop-interval" style={{ color: "var(--color-ink)", fontSize: "var(--dr-fs-14, 14px)" }}>{r && r.dropInterval > 0 ? r.dropInterval.toFixed(1) : '--'}</strong>
-                        {' '}วินาที / 1 หยด
+                        {' '}s / drop
                       </span>
                     </div>
                   </div>
                 </div>
-                {/* Recommend Guide */}
-                <div id="guide-container" className="guide-box">
-                  <strong style={{ fontSize: "var(--dr-fs-15, 15px)", color: "var(--color-ink-2)", display: "block", marginBottom: "6px" }}>
-                    {' '}แนวทางการบริหารยา{' '}
-                    <span id="guide-drug-name">{r ? '(' + r.name + ')' : null}</span>
-                    :
-                  </strong>
-                  <div id="guide-text" style={{ margin: "0", fontSize: "var(--dr-fs-14, 14px)", fontWeight: "500", color: "var(--color-ink-2)", lineHeight: "1.5" }}>{r ? r.guide : null}</div>
-                </div>
-                {/* Safety Warnings */}
-                <div id="warning-container" className="warning-box">
-                  <strong>ข้อควรระวังและความปลอดภัย (HAD Safety warnings):</strong>
-                  <ul id="warning-list" style={{ margin: "6px 0 0 0", paddingLeft: "20px" }}>{drug && r ? drug.safetyWarnings.map((w) => <li key={w}>{w}</li>) : null}</ul>
-                </div>
                 {/* Double-Check Summary Card */}
                 <div id="verify-card" className="drip-verify-card no-print">
-                  <h4 style={{ marginTop: "0", color: "var(--color-accent)" }}>Double-Check Summary (ตรวจสอบก่อนตั้งเครื่อง)</h4>
-                  <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "10px", fontSize: "var(--dr-fs-14, 14px)" }}>
+                  <div className="drip-label-row" style={{ marginBottom: "8px" }}>
+                    <h4 style={{ margin: "0", color: "var(--color-accent)", fontSize: "var(--dr-fs-14, 14px)" }}>Double-Check</h4>
+                    <InfoPopoverTrigger
+                      targetId="drip-safety-pop"
+                      ariaLabel="HAD safety warnings & titration guide"
+                      title="HAD safety warnings & titration guide"
+                    />
+                  </div>
+                  <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "8px 12px", fontSize: "var(--dr-fs-13, 13px)" }}>
                     <div>
                       <strong>Drug:</strong>
                       {' '}
@@ -336,22 +338,22 @@ export default function DripCalculator() {
                       {' '}kg
                     </div>
                     <div>
-                      <strong>Target Dose:</strong>
+                      <strong>Target:</strong>
                       {' '}
                       <span id="verify-target">{r ? r.target : null}</span>
                     </div>
                     <div>
-                      <strong>Calculated Rate:</strong>
-                      {' '}
-                      <span id="verify-rate">{r ? `${r.rate.toFixed(1)} mL/hr (${r.dropRate > 0 ? r.dropRate.toFixed(1) : '0.0'} gtt/min @ ${dropFactor} gtt/mL)` : null}</span>
-                    </div>
-                    <div style={{ gridColumn: "span 2" }}>
-                      <strong>Concentration:</strong>
+                      <strong>Conc:</strong>
                       {' '}
                       <span id="verify-conc">{r ? concText : null}</span>
                     </div>
                     <div style={{ gridColumn: "span 2" }}>
-                      <strong>Safety Status:</strong>
+                      <strong>Rate:</strong>
+                      {' '}
+                      <span id="verify-rate">{r ? `${r.rate.toFixed(1)} mL/hr (${r.dropRate > 0 ? r.dropRate.toFixed(1) : '0.0'} gtt/min @ ${dropFactor} gtt/mL)` : null}</span>
+                    </div>
+                    <div style={{ gridColumn: "span 2" }}>
+                      <strong>Status:</strong>
                       {' '}
                       <span id="verify-status" style={r ? { color: r.safety.color, fontWeight: 'bold' } : undefined}>{r ? r.safety.status : null}</span>
                     </div>
@@ -363,8 +365,26 @@ export default function DripCalculator() {
                   </div>
                 </div>
               </div>
+              </div>
             </div>
           </div>
+      <GuidelinesPopover
+        id="drip-safety-pop"
+        title="แนวทางการบริหารยาและข้อควรระวัง (HAD Safety)"
+        subtitle={drug ? (drug.displayName || drug.name) : 'Select a drug to view guidance'}
+      >
+        <div id="guide-container" className="guide-box">
+          <strong style={{ fontSize: "var(--dr-fs-14, 14px)", color: "var(--color-ink-2)", display: "block", marginBottom: "6px" }}>
+            แนวทางการบริหารยา{' '}
+            <span id="guide-drug-name">{r ? '(' + r.name + ')' : null}</span>:
+          </strong>
+          <div id="guide-text" style={{ margin: "0", fontSize: "var(--dr-fs-14, 14px)", fontWeight: "500", color: "var(--color-ink-2)", lineHeight: "1.5" }}>{r ? r.guide : (drug ? (drug.titrationGuide || '--') : '--')}</div>
+        </div>
+        <div id="warning-container" className="warning-box">
+          <strong>ข้อควรระวังและความปลอดภัย (HAD Safety warnings):</strong>
+          <ul id="warning-list" style={{ margin: "6px 0 0 0", paddingLeft: "20px" }}>{drug ? drug.safetyWarnings.map((w) => <li key={w}>{w}</li>) : null}</ul>
+        </div>
+      </GuidelinesPopover>
       <GuidelinesPopover
         id="drip-guidelines-pop"
         title="แหล่งอ้างอิงและแนวทางเวชปฏิบัติ (Guideline Reference)"

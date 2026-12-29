@@ -10,24 +10,24 @@
   --color-error: oklch(52% 0.19 27); --color-success: oklch(50% 0.12 150);
   --container: 1440px; --gutter: 64px; --gap-columns: 32px; --section-gap-s: 120px; --section-gap: 144px; --section-gap-l: 176px;
   --z-base: 1; --z-raised: 10; --z-dropdown: 100; --z-sticky: 200; --z-sticky-nav: 300; --z-modal: 400; --z-toast: 500; --z-tooltip: 600;
-  --color-paper: oklch(93.6% 0.012 252); --color-paper-2: oklch(95.8% 0.009 252); --color-paper-3: oklch(88.5% 0.016 252);
+  --color-paper: oklch(97.0% 0.004 252); --color-paper-2: oklch(94.8% 0.006 252); --color-paper-3: oklch(91.5% 0.009 252);
   --color-ink: oklch(19.5% 0.030 258); --color-ink-2: oklch(30% 0.028 258); --color-muted: oklch(40.5% 0.026 256);
-  --color-rule: oklch(74% 0.022 252); --color-rule-soft: oklch(84% 0.016 252); /* inner dividers and bento card hairlines */
-  /* top bar: deep clinical navy with subtle vertical sheen */
-  --bar-bg: oklch(27% 0.088 264); --bar-bg-top: oklch(31% 0.090 264); --bar-hover: oklch(36% 0.088 263); --bar-active: oklch(42% 0.088 263); --bar-rule: oklch(44% 0.072 262);
-  --bar-ink: oklch(99% 0.004 255); --bar-ink-2: oklch(93% 0.015 255); --bar-muted: oklch(84% 0.030 255); --bar-focus: oklch(88% 0.11 90);
-  --bar-search-bg: oklch(99% 0.005 255 / 0.06); --bar-pill-bg: oklch(99% 0.005 255 / 0.08); --bar-pill-border: oklch(99% 0.005 255 / 0.14);
-  --bar-switch-bg: oklch(21% 0.075 264 / 0.55); --bar-kbd-bg: oklch(99% 0.005 255 / 0.12);
-  --bar-dot-online: oklch(76% 0.15 152); --bar-offline-bg: oklch(54% 0.16 45 / 0.28); --bar-offline-border: oklch(76% 0.12 55 / 0.6); --bar-dot-offline: oklch(82% 0.16 65);
-  --surface-hover-tint: oklch(99% 0.005 252 / 0.55);
-  --shadow-pill: 0 1px 2px oklch(20% 0.03 260 / 0.08), 0 0 0 1px var(--color-rule-soft);
-  --shadow-ver-active: 0 1px 2px oklch(20% 0.03 260 / 0.1);
-  --shadow-btn-subtle: 0 1px 2px oklch(20% 0.03 260 / 0.04);
-  --shadow-action-bar: 0 -1px 0 var(--color-rule);
+  --color-rule: oklch(78.5% 0.014 252); --color-rule-soft: oklch(87.5% 0.010 252); /* inner dividers and card hairlines */
+  /* top bar: crisp Swiss clinical light minimal surface */
+  --bar-bg: oklch(99.8% 0.001 252); --bar-bg-top: var(--bar-bg); --bar-hover: var(--color-paper-2); --bar-active: var(--color-paper-3); --bar-rule: var(--color-rule-soft);
+  --bar-ink: var(--color-ink); --bar-ink-2: var(--color-ink-2); --bar-muted: var(--color-muted); --bar-focus: var(--color-focus);
+  --bar-search-bg: var(--color-paper-2); --bar-pill-bg: var(--color-paper-2); --bar-pill-border: var(--color-rule-soft);
+  --bar-switch-bg: var(--color-paper-2); --bar-kbd-bg: var(--color-surface);
+  --bar-offline-bg: var(--clin-warn-bg); --bar-offline-border: var(--clin-warn-edge);
+  --surface-hover-tint: oklch(99.8% 0.001 252 / 0.72);
+  --shadow-pill: 0 0 0 var(--rule-hair) var(--color-rule-soft);
+  --shadow-ver-active: none;
+  --shadow-btn-subtle: none;
+  --shadow-action-bar: none;
   --shadow-btn-primary: none;
   --shadow-btn-primary-hover: none;
   --shadow-focus-ring: 0 0 0 3px oklch(42% 0.135 262 / 0.16);
-  --color-accent: oklch(36% 0.105 262); --color-accent-deep: oklch(28% 0.088 264); --color-accent-soft: oklch(91.5% 0.048 256); --color-accent-ink: oklch(99% 0.004 255);
+  --color-accent: oklch(34% 0.105 262); --color-accent-deep: oklch(26% 0.088 264); --color-accent-soft: oklch(91.5% 0.048 256); --color-accent-ink: oklch(99% 0.004 255);
   --color-focus: oklch(42% 0.135 262);
   --color-ver1: oklch(88% 0.060 245); --color-ver2: oklch(88% 0.060 322); /* selected V1 / V2, no clinical meaning */
   --p-mon: oklch(85% 0.052 22); --p-tue: oklch(87.5% 0.058 64); --p-wed: oklch(91.5% 0.064 98); --p-thu: oklch(86.5% 0.075 160);
@@ -36,11 +36,11 @@
   --font-display: "Inter Tight", Sarabun, ui-sans-serif, sans-serif; --font-body: Sarabun, ui-sans-serif, sans-serif;
   --font-outlier: "JetBrains Mono", ui-monospace, monospace;
   --radius-card: 10px; --radius-input: 7px; --radius-sm: 7px; --radius-xs: 5px; --radius-pill: 999px; --rule-hair: 1px;
-  --control-h: 38px; --control-h-touch: 44px; --bar-h: 52px; /* sticky top bar height + hairline */
-  /* Hallmark Swiss-clinical elevation: crisp hairline + whisper depth, zero SaaS hover-bounce */
-  --shadow-card: 0 0 0 var(--rule-hair) var(--color-rule-soft), 0 1px 2px oklch(20% 0.03 260 / 0.05);
-  --shadow-card-hover: 0 0 0 var(--rule-hair) var(--color-accent-edge), 0 2px 6px -2px oklch(27% 0.08 264 / 0.10);
-  --shadow-result: 0 0 0 1.5px var(--color-accent-edge), 0 2px 8px -2px oklch(27% 0.08 264 / 0.10);
+  --control-h: 38px; --control-h-touch: 44px; --bar-h: 48px; /* sticky top bar height + hairline */
+  /* Swiss clinical flat elevation: crisp hairline resting cards, zero drop shadow */
+  --shadow-card: 0 0 0 var(--rule-hair) var(--color-rule-soft);
+  --shadow-card-hover: 0 0 0 var(--rule-hair) var(--color-accent-edge);
+  --shadow-result: 0 0 0 1.5px var(--color-accent-edge);
   --shadow-bar: 0 1px 0 var(--bar-rule);
   --shadow-pop: 0 1px 3px oklch(25% 0.04 262 / 0.12), 0 14px 34px -12px oklch(25% 0.07 262 / 0.28);
   --shadow-lift: var(--shadow-pop);
@@ -54,8 +54,8 @@
  * Steps by lightness: bg 97, tint 93, edge 75, fill (vivid), base 52, deep 40, dark 30.
  * base and deep pass 4.5:1 on paper and surface; fill carries on-fill text only when dark enough. */
 :root {
-  --color-surface: oklch(99.6% 0.003 252);
-  --color-field: oklch(99.8% 0.002 252);
+  --color-surface: oklch(99.8% 0.001 252);
+  --color-field: oklch(99.8% 0.001 252);
   --color-on-fill: oklch(99% 0.004 255);
   --color-accent-mid: oklch(49% 0.12 260);
   --color-accent-edge: oklch(64% 0.09 258);

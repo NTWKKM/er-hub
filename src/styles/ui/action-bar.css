@@ -14,8 +14,8 @@
 .order-action-bar {
   position: fixed; left: 0; right: 0; bottom: 0; z-index: var(--z-toast);
   background: var(--color-surface);
-  border-top: var(--rule-hair) solid var(--color-rule);
-  box-shadow: var(--shadow-action-bar);
+  border-top: var(--rule-hair) solid var(--color-rule-soft);
+  box-shadow: none;
   padding-bottom: env(safe-area-inset-bottom, 0px);
   font-family: var(--font-body); color: var(--color-ink);
 }
@@ -28,9 +28,9 @@
 
 .oab-btn {
   display: inline-flex; align-items: center; justify-content: center; gap: var(--space-xs);
-  min-height: 38px; padding: 0 var(--space-md); border-radius: var(--radius-input);
+  min-height: 36px; padding: 0 var(--space-md); border-radius: var(--radius-input);
   font: 700 var(--text-sm) / 1 var(--font-body); white-space: nowrap; cursor: pointer;
-  transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out), box-shadow var(--dur-micro) var(--ease-out), transform var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+  transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out), box-shadow var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
 }
 .oab-btn:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
 

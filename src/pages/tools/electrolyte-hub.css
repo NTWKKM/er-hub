@@ -33,14 +33,153 @@
 
         .container {
             width: 100%;
-            max-width: 1160px;
-            background: transparent; /* flat: the frame is not a card */
+            max-width: 1320px;
+            background: transparent;
             border: 0;
             box-shadow: none;
             border-radius: var(--radius-card);
-            padding: 20px var(--space-lg);
+            padding: 16px var(--space-lg);
             box-sizing: border-box;
             margin-bottom: var(--space-lg);
+        }
+
+        /* ══ 1-Screen Split Workbench (>= 64rem) ══ */
+        .el-workbench {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) minmax(300px, 360px);
+            gap: var(--space-lg);
+            align-items: start;
+        }
+        .el-wb-main {
+            min-width: 0;
+            display: grid;
+            grid-template-columns: minmax(0, 1fr);
+            gap: var(--space-md);
+        }
+        .el-wb-aside {
+            position: sticky;
+            top: calc(var(--bar-h, 48px) + var(--space-md));
+            display: grid;
+            gap: var(--space-sm);
+            min-width: 0;
+        }
+        .el-live-card {
+            background: var(--color-surface);
+            border: var(--rule-hair) solid var(--color-rule-soft);
+            border-radius: var(--radius-card);
+            padding: var(--space-md);
+            display: grid;
+            gap: var(--space-sm);
+        }
+        .el-live-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: var(--space-xs);
+            padding-bottom: var(--space-xs);
+            border-bottom: var(--rule-hair) solid var(--color-rule-soft);
+        }
+        .el-live-title {
+            font-size: var(--text-xs);
+            font-weight: 700;
+            color: var(--color-muted);
+        }
+        .el-live-kpis {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+            gap: var(--space-xs);
+        }
+        .el-live-kpi {
+            padding: var(--space-xs) var(--space-sm);
+            background: var(--color-paper);
+            border-radius: var(--radius-sm);
+            border-top: 2px solid var(--color-rule-soft);
+            display: grid;
+            gap: var(--space-3xs);
+            min-width: 0;
+        }
+        .el-live-kpi.is-accent {
+            background: var(--color-accent-soft);
+            border-top-color: var(--color-accent);
+        }
+        .el-live-kpi-label {
+            font-size: var(--text-xs);
+            font-weight: 600;
+            color: var(--color-muted);
+        }
+        .el-live-kpi-val {
+            font-family: var(--font-display);
+            font-size: var(--text-xl);
+            font-weight: 700;
+            font-variant-numeric: tabular-nums;
+            color: var(--color-ink);
+            line-height: 1.15;
+            overflow-wrap: anywhere;
+        }
+        .el-live-rows {
+            display: grid;
+            gap: var(--space-2xs);
+            padding-top: var(--space-xs);
+            border-top: var(--rule-hair) solid var(--color-rule-soft);
+        }
+        .el-live-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            gap: var(--space-xs);
+            font-size: var(--text-xs);
+            color: var(--color-ink-2);
+        }
+        .el-live-row strong {
+            font-variant-numeric: tabular-nums;
+            color: var(--color-ink);
+        }
+        .el-live-alert {
+            padding: var(--space-xs) var(--space-sm);
+            border-radius: var(--radius-sm);
+            border-left: 3px solid var(--clin-danger);
+            background: var(--clin-danger-bg);
+            color: var(--clin-danger-deep);
+            font-size: var(--text-xs);
+            line-height: 1.4;
+        }
+        .el-live-actions {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+            gap: var(--space-xs);
+            padding-top: var(--space-xs);
+            border-top: var(--rule-hair) solid var(--color-rule-soft);
+        }
+        .el-live-actions .btn-primary {
+            grid-column: 1 / -1;
+            justify-content: center;
+        }
+        .el-live-actions .btn {
+            justify-content: center;
+            min-height: 36px;
+            padding: var(--space-2xs) var(--space-xs);
+            font-size: var(--text-xs);
+        }
+        .el-inline-ceiling {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: var(--space-xs);
+            padding: var(--space-xs) var(--space-sm);
+            margin-top: var(--space-sm);
+            border-top: var(--rule-hair) solid var(--color-rule-soft);
+            font-size: var(--text-xs);
+            color: var(--color-ink-2);
+        }
+        .el-inline-ceiling strong { color: var(--color-ink); font-variant-numeric: tabular-nums; }
+        @media (max-width: 63.99rem) {
+            .el-workbench {
+                grid-template-columns: minmax(0, 1fr);
+            }
+            .el-wb-aside {
+                position: static;
+                order: -1;
+            }
         }
 
         /* ══ Integrated Patient & Quick Lab Command Board ══ */
@@ -417,12 +556,14 @@
             display: none;
         }
 
+        /* Flatten nested cards inside active tab panels to crisp hairline sections */
         .tab-panel.active {
             display: block;
             animation: fadeIn 180ms ease-in-out;
             background: var(--color-surface);
+            border: var(--rule-hair) solid var(--color-rule-soft);
             border-radius: var(--radius-card);
-            box-shadow: var(--shadow-card);
+            box-shadow: none;
             padding: var(--space-lg);
         }
         .tab-panel.active .card {
@@ -438,6 +579,11 @@
         .tab-panel.active .grid-3 > .card {
             border-top: 0 !important;
             padding-top: 0;
+        }
+        .tab-panel.active .card-sub {
+            border: 0;
+            box-shadow: none;
+            background: var(--color-paper);
         }
 
         @keyframes fadeIn {

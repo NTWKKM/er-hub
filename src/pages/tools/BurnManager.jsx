@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import { PageShell } from '../../components/PageShell.jsx';
-import { GuidelinesPopover, BottomTipBar } from '../../components/GuidelinesPopover.jsx';
+import { GuidelinesPopover, BottomTipBar, InfoPopoverTrigger } from '../../components/GuidelinesPopover.jsx';
 import { BurnEngine } from '../../engines/burn-engine.js';
 import { TOOL_SCREEN_SHEETS } from './sheets.js';
 import pageCss from './burn-manager.css?inline';
@@ -231,97 +231,55 @@ export default function BurnManager() {
           <p className="source">ATLS 11th edition, ABA 2023, Tintinalli 9th</p>
         </div>
         <div className="burn-layout">
-          <aside className="burn-summary" aria-label="Patient and TBSA summary">
-            {/* ═══════════════════════════════════════════════ */}
-            {' '}
-            {/* 1. Patient Parameter Input Strip */}
-            {' '}
-            {/* ═══════════════════════════════════════════════ */}
-            <div className="patient-strip">
-              <p className="burn-workflow-cue">1) กรอกอายุ/น้ำหนัก/เวลาหลังไหม้ → 2) กรอกหรือวาด %TBSA → 3) ตรวจอัตราสารน้ำและ UO</p>
-              <div className="input-group">
-                <label htmlFor="input-age">Age (Years)</label>
-                {' '}
-                <input type="number" id="input-age" className="input-control" value={age} placeholder="เช่น 35" onChange={(e) => setAge(e.target.value)} min="0" max="120" step="0.5" />
-                {' '}
-                <span id="lund-column-badge" style={{ fontSize: "var(--bm-xs, var(--text-xs))", fontWeight: "700", color: "var(--burn-primary-dark)", marginTop: "2px" }}>{v.lundBadge}</span>
-              </div>
-              <div className="input-group">
-                <label htmlFor="input-weight">Weight (kg)</label>
-                {' '}
-                <input type="number" id="input-weight" className="input-control" value={weight} placeholder="เช่น 65" onChange={(e) => setWeight(e.target.value)} min="1" max="250" step="0.5" />
-                <div className="slider-row" style={{ marginTop: "4px" }}>
-                  <input aria-label="Body weight (kg) slider" type="range" id="slider-weight" className={'slider-control' + (weight === '' ? ' is-unset' : '')} min="2" max="150" value={weight === '' ? '2' : weight} onChange={(e) => setWeight(e.target.value)} step="1" />
-                </div>
-              </div>
-              <div className="input-group">
-                <label htmlFor="input-elapsed">Time Post-Burn (Hours)</label>
-                {' '}
-                <input type="number" id="input-elapsed" className="input-control" value={elapsed} placeholder="เช่น 1" onChange={(e) => setElapsed(e.target.value)} min="0" max="24" step="0.5" />
-                <div className="slider-row" style={{ marginTop: "4px" }}>
-                  <input aria-label="Hours elapsed since burn slider" type="range" id="slider-elapsed" className={'slider-control' + (elapsed === '' ? ' is-unset' : '')} min="0" max="16" value={elapsed === '' ? '0' : elapsed} onChange={(e) => setElapsed(e.target.value)} step="0.5" />
-                </div>
-              </div>
-              <div className="input-group">
-                <label htmlFor="input-prehospital">Prehospital Fluids (mL)</label>
-                {' '}
-                <input type="number" id="input-prehospital" className="input-control" value={prehospital} placeholder="0" onChange={(e) => setPrehospital(e.target.value)} min="0" max="10000" step="50" />
-              </div>
-              <div className="input-group">
-                <label htmlFor="select-mechanism">Burn Mechanism</label>
-                <select ref={mechRef} id="select-mechanism" className="input-control" value={mechanism} onChange={(e) => setMechanism(e.target.value)}>
-                  <option value="thermal">Thermal / Flame / Scald</option>
-                  <option value="electrical">High-Voltage Electrical Burn</option>
-                  <option value="chemical">Chemical Burn</option>
-                </select>
-                <label style={{ marginTop: "6px", fontSize: "var(--bm-xs, var(--text-xs))", display: "flex", alignItems: "center", gap: "4px", cursor: "pointer" }}>
+          <div className="burn-main-col">
+            {/* 1. Patient Parameter Input Card (Flat Hairline) */}
+            <div className="burn-patient-card">
+              <div className="patient-strip">
+                <p className="burn-workflow-cue">1) กรอกอายุ/น้ำหนัก/เวลาหลังไหม้ → 2) กรอกหรือวาด %TBSA → 3) ตรวจอัตราสารน้ำและ UO</p>
+                <div className="input-group">
+                  <label htmlFor="input-age">Age (Years)</label>
                   {' '}
-                  <input type="checkbox" id="check-pigmenturia" checked={pigmenturia} onChange={(e) => setPigmenturia(e.target.checked)} style={{ accentColor: "var(--burn-primary)" }} />
-                  {' '}Dark / Pigmented Urine (Pigmenturia / Myoglobin){' '}
-                </label>
+                  <input type="number" id="input-age" className="input-control" value={age} placeholder="เช่น 35" onChange={(e) => setAge(e.target.value)} min="0" max="120" step="0.5" />
+                  {' '}
+                  <span id="lund-column-badge" style={{ fontSize: "var(--bm-xs, var(--text-xs))", fontWeight: "700", color: "var(--burn-primary-dark)", marginTop: "2px" }}>{v.lundBadge}</span>
+                </div>
+                <div className="input-group">
+                  <label htmlFor="input-weight">Weight (kg)</label>
+                  {' '}
+                  <input type="number" id="input-weight" className="input-control" value={weight} placeholder="เช่น 65" onChange={(e) => setWeight(e.target.value)} min="1" max="250" step="0.5" />
+                  <div className="slider-row" style={{ marginTop: "4px" }}>
+                    <input aria-label="Body weight (kg) slider" type="range" id="slider-weight" className={'slider-control' + (weight === '' ? ' is-unset' : '')} min="2" max="150" value={weight === '' ? '2' : weight} onChange={(e) => setWeight(e.target.value)} step="1" />
+                  </div>
+                </div>
+                <div className="input-group">
+                  <label htmlFor="input-elapsed">Time Post-Burn (Hours)</label>
+                  {' '}
+                  <input type="number" id="input-elapsed" className="input-control" value={elapsed} placeholder="เช่น 1" onChange={(e) => setElapsed(e.target.value)} min="0" max="24" step="0.5" />
+                  <div className="slider-row" style={{ marginTop: "4px" }}>
+                    <input aria-label="Hours elapsed since burn slider" type="range" id="slider-elapsed" className={'slider-control' + (elapsed === '' ? ' is-unset' : '')} min="0" max="16" value={elapsed === '' ? '0' : elapsed} onChange={(e) => setElapsed(e.target.value)} step="0.5" />
+                  </div>
+                </div>
+                <div className="input-group">
+                  <label htmlFor="input-prehospital">Prehospital Fluids (mL)</label>
+                  {' '}
+                  <input type="number" id="input-prehospital" className="input-control" value={prehospital} placeholder="0" onChange={(e) => setPrehospital(e.target.value)} min="0" max="10000" step="50" />
+                </div>
+                <div className="input-group">
+                  <label htmlFor="select-mechanism">Burn Mechanism</label>
+                  <select ref={mechRef} id="select-mechanism" className="input-control" value={mechanism} onChange={(e) => setMechanism(e.target.value)}>
+                    <option value="thermal">Thermal / Flame / Scald</option>
+                    <option value="electrical">High-Voltage Electrical Burn</option>
+                    <option value="chemical">Chemical Burn</option>
+                  </select>
+                  <label style={{ marginTop: "6px", fontSize: "var(--bm-xs, var(--text-xs))", display: "flex", alignItems: "center", gap: "4px", cursor: "pointer" }}>
+                    {' '}
+                    <input type="checkbox" id="check-pigmenturia" checked={pigmenturia} onChange={(e) => setPigmenturia(e.target.checked)} style={{ accentColor: "var(--burn-primary)" }} />
+                    {' '}Dark / Pigmented Urine (Pigmenturia / Myoglobin){' '}
+                  </label>
+                </div>
               </div>
             </div>
-            {/* ═══════════════════════════════════════════════ */}
-            {' '}
-            {/* 2. TBSA Summary Banner (Full-Width, Severity) */}
-            {' '}
-            {/* ═══════════════════════════════════════════════ */}
-            <div className={`tbsa-banner ${v.severityClass}`} id="tbsa-banner">
-              <div style={{ display: "flex", flexDirection: "column", gap: "6px" }}>
-                <div className="tbsa-score-group">
-                  <span className="tbsa-big-num" id="val-resuscitative-tbsa">{v.resuscitativeTbsa.toFixed(1)}</span>
-                  {' '}
-                  <span className="tbsa-unit">% TBSA</span>
-                </div>
-                <div className="tbsa-subtext">Resuscitative TBSA (2nd & 3rd Degree Only)</div>
-              </div>
-              {/* Direct % TBSA Input Box */}
-              <div style={{ background: "var(--color-paper-2)", padding: "6px 12px", borderRadius: "8px", border: "1.5px solid var(--burn-border)", display: "flex", alignItems: "center", gap: "10px" }}>
-                <div>
-                  <label htmlFor="input-direct-tbsa" style={{ fontSize: "var(--bm-xs, var(--text-xs))", fontWeight: "700", color: "var(--color-warn)", display: "block" }}>Direct % TBSA Entry:</label>
-                  {' '}
-                  <span style={{ fontSize: "var(--bm-xs, var(--text-xs))", color: "var(--color-warn)" }}>(ป้อน % แผลไหม้โดยตรง)</span>
-                </div>
-                <div style={{ display: "flex", alignItems: "center", gap: "4px" }}>
-                  <input type="number" id="input-direct-tbsa" className="input-control" value={displayedDirectTbsa} onFocus={() => setIsDirectFocused(true)} onBlur={() => setIsDirectFocused(false)} onChange={(e) => { setIsDirectMode(true); setDirectTbsa(e.target.value); }} min="0" max="100" step="0.5" style={{ width: "75px", textAlign: "center", fontSize: "1.15rem", fontWeight: "700", color: "var(--burn-primary-dark)", padding: "4px 6px" }} />
-                  {' '}
-                  <span style={{ fontWeight: "700", fontSize: "var(--text-sm)", color: "var(--color-warn)" }}>%</span>
-                </div>
-              </div>
-              <div style={{ display: "flex", flexDirection: "column", gap: "6px", alignItems: "flex-end" }}>
-                <div className="tbsa-breakdown-tags">
-                  <span className="tbsa-tag tag-deg2" id="val-deg2-badge">{v.deg2Badge}</span>
-                  {' '}
-                  <span className="tbsa-tag tag-deg3" id="val-deg3-badge" style={{ display: v.showDeg31 ? undefined : 'none' }}>{v.deg3Badge}</span>
-                  {' '}
-                  <span className="tbsa-tag tag-deg1" id="val-deg1-badge" style={{ display: v.showDeg31 ? undefined : 'none' }}>{v.deg1Badge}</span>
-                </div>
-                <a className="tbsa-quick-link" id="link-to-painter" href="#body-painter-section" onClick={jumpToPainter}>{' '}ไปยัง Body Painter{' '}</a>
-              </div>
-            </div>
-            {/* ═══════════════════════════════════════════════ */}
-          </aside>
-          <div className="burn-modules">
+            <div className="burn-modules">
             {/* Global Section Expand / Collapse Control Toolbar */}
             {' '}
             {/* ═══════════════════════════════════════════════ */}
@@ -514,32 +472,15 @@ export default function BurnManager() {
                 </div>
               </div>
               <div className="accordion-content">
-                <div style={{ background: "var(--color-paper-3)", border: "1.5px solid var(--color-rule-2)", borderRadius: "6px", padding: "8px 12px", marginBottom: "10px", fontSize: "var(--bm-xs, var(--text-xs))", lineHeight: "1.45" }}>
-                  <div style={{ display: "flex", gap: "6px", alignItems: "flex-start" }}>
-                    <span style={{ fontSize: "var(--text-sm)" }}></span>
-                    <div>
-                      <strong style={{ color: "var(--color-ink)" }}>Airway & Drug Safety Pearls (ATLS 11th & Tintinalli):</strong>
-                      <ul style={{ margin: "3px 0 0 0", paddingLeft: "16px", color: "var(--color-ink)" }}>
-                        <li>
-                          <strong>ขนาด ETT ผู้ใหญ่:</strong>
-                          {' '}ควรใช้ ETT ขนาดใหญ่ (เบอร์ ≥{' '}
-                          <strong>7.5-8.0 mm</strong>
-                          ) เพื่อให้สามารถส่องกล้อง Fiberoptic Bronchoscopy และดูดเสมหะเขม่าเหนียวได้
-                        </li>
-                        <li>
-                          <strong>ข้อห้ามใช้ Succinylcholine:</strong>
-                          {' '}
-                          <strong>ห้ามใช้ Succinylcholine หลังเกิดเหตุเกิน 24 ชั่วโมง</strong>
-                          {' '}เนื่องจากเสี่ยงต่อภาวะ Lethal Hyperkalemia รุนแรงถึงแก่ชีวิตจาก Upregulation ของ Acetylcholine Receptors
-                        </li>
-                      </ul>
-                    </div>
-                  </div>
-                </div>
-                <div style={{ fontSize: "var(--bm-xs, var(--text-xs))", color: "var(--color-ink-2)", marginBottom: "8px" }}>
-                  ประเมินสัญญาณเตือนทางเดินหายใจอุดกั้นและพิษจากควันไฟตามแนวทาง{' '}
-                  <strong>ATLS 11th Edition</strong>
-                  :
+                <div className="burn-info-row">
+                  <span>
+                    ประเมินสัญญาณเตือนทางเดินหายใจอุดกั้น (<strong>ATLS 11th</strong>)
+                  </span>
+                  <InfoPopoverTrigger
+                    targetId="burn-airway-pearls-pop"
+                    ariaLabel="Airway & Drug Safety Pearls"
+                    title="ETT Size & Succinylcholine Safety Pearls"
+                  />
                 </div>
                 <div className="check-grid">
                   <label className="check-card critical">
@@ -674,20 +615,23 @@ export default function BurnManager() {
                 </div>
               </div>
               <div className="accordion-content">
-                <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "16px" }}>
+                <div className="burn-info-row">
+                  <span>ประเมิน COHb และ Cyanide (ห้ามใช้ Sodium Nitrite ในไฟไหม้ควัน)</span>
+                  <InfoPopoverTrigger
+                    targetId="burn-toxico-pearls-pop"
+                    ariaLabel="CO & Cyanide Toxicology Pearls"
+                    title="CO Half-life & Cyanide Antidote Pearls"
+                  />
+                </div>
+                <div className="burn-toxico-grid">
                   {/* Carbon Monoxide */}
-                  <div style={{ background: "var(--color-paper-2)", border: "1px solid var(--color-rule)", borderRadius: "8px", padding: "14px", display: "flex", flexDirection: "column", gap: "10px" }}>
+                  <div className="burn-toxico-col">
                     <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
                       <strong style={{ color: "var(--color-ink)", fontSize: "var(--text-sm)" }}>1. Carbon Monoxide (CO) Poisoning</strong>
                       {' '}
                       <span id="co-severity-badge" style={{ fontSize: "var(--bm-xs, var(--text-xs))", fontWeight: "700", padding: "2px 8px", borderRadius: "4px", background: v.coBadge.bg, color: v.coBadge.color }}>{v.coBadge.text}</span>
                     </div>
-                    <div style={{ background: "var(--color-error-soft)", border: "1px solid var(--color-error-line)", color: "var(--color-error)", padding: "8px 10px", borderRadius: "6px", fontSize: "var(--bm-xs, var(--text-xs))", lineHeight: "1.4" }}>
-                      <strong>Pulse Oximeter ลวง:</strong>
-                      {' '}SpO2 ทั่วไปจะอ่านได้ 98-100% เสมอเพราะแยก Carboxyhemoglobin ไม่ออก: ต้องตรวจ{' '}
-                      <strong>COHb จาก Co-oximetry (ABG/VBG)</strong>
-                    </div>
-                    <div style={{ display: "flex", gap: "10px", alignItems: "center", background: "var(--color-paper-2)", padding: "8px 10px", borderRadius: "6px", border: "1px solid var(--color-rule)", flexWrap: "wrap" }}>
+                    <div style={{ display: "flex", gap: "10px", alignItems: "center", background: "var(--color-paper)", padding: "8px 10px", borderRadius: "6px", flexWrap: "wrap" }}>
                       <label style={{ fontSize: "var(--bm-xs, var(--text-xs))", fontWeight: "600", color: "var(--color-ink-2)" }}>Carboxyhemoglobin (% COHb):</label>
                       {' '}
                       <input aria-label="Carboxyhemoglobin (% COHb):" type="number" id="input-cohb" className="input-control" value={cohb} onChange={(e) => setCohb(e.target.value)} min="0" max="100" style={{ width: "70px", padding: "4px 8px", textAlign: "center", fontWeight: "700" }} />
@@ -697,21 +641,6 @@ export default function BurnManager() {
                         <input type="checkbox" id="check-pregnant" checked={pregnant} onChange={(e) => setPregnant(e.target.checked)} style={{ accentColor: "var(--color-accent)" }} />
                         {' '}หญิงตั้งครรภ์{' '}
                       </label>
-                    </div>
-                    {/* Half-life Comparison & Dynamic Estimator */}
-                    <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: "6px", fontSize: "var(--bm-xs, var(--text-xs))", textAlign: "center" }}>
-                      <div style={{ background: "var(--color-paper-2)", border: "1px solid var(--color-rule)", borderRadius: "5px", padding: "6px 4px" }}>
-                        <div style={{ color: "var(--color-muted)", fontSize: "var(--bm-xs, var(--text-xs))" }}>Room Air T½</div>
-                        <strong style={{ color: "var(--color-ink)", fontSize: "var(--bm-xs, var(--text-xs))" }}>~4-5 ชม.</strong>
-                      </div>
-                      <div style={{ background: "var(--color-paper-3)", border: "1px solid var(--color-rule-2)", borderRadius: "5px", padding: "6px 4px" }}>
-                        <div style={{ color: "var(--color-ink)", fontSize: "var(--bm-xs, var(--text-xs))" }}>100% O2 T½</div>
-                        <strong style={{ color: "var(--color-ink)", fontSize: "var(--bm-xs, var(--text-xs))" }}>40-80 นาที</strong>
-                      </div>
-                      <div style={{ background: "var(--color-paper-3)", border: "1px solid var(--color-rule-2)", borderRadius: "5px", padding: "6px 4px" }}>
-                        <div style={{ color: "var(--color-ink-2)", fontSize: "var(--bm-xs, var(--text-xs))" }}>HBO T½</div>
-                        <strong style={{ color: "var(--color-ink-2)", fontSize: "var(--bm-xs, var(--text-xs))" }}>20-30 นาที</strong>
-                      </div>
                     </div>
                     {/* Dynamic Clearance Estimator */}
                     <div style={{ background: "var(--color-success-soft)", border: "1px solid var(--color-success-line)", borderRadius: "6px", padding: "8px 10px", fontSize: "var(--bm-xs, var(--text-xs))" }}>
@@ -788,7 +717,7 @@ export default function BurnManager() {
                     <div id="co-assessment-result" style={{ fontSize: "var(--bm-xs, var(--text-xs))", color: "var(--color-ink-2)" }} dangerouslySetInnerHTML={html(v.coResultHtml)} />
                   </div>
                   {/* Cyanide Poisoning & Hydroxocobalamin */}
-                  <div style={{ background: "var(--color-paper-2)", border: "1px solid var(--color-rule)", borderRadius: "8px", padding: "14px", display: "flex", flexDirection: "column", gap: "10px" }}>
+                  <div className="burn-toxico-col">
                     <strong style={{ color: "var(--color-ink)", fontSize: "var(--text-sm)" }}>2. Cyanide (CN) Poisoning & Antidotes</strong>
                     <div style={{ display: "flex", gap: "8px", alignItems: "center", background: "var(--color-paper-2)", padding: "8px 10px", borderRadius: "6px", border: "1px solid var(--color-rule)" }}>
                       <label htmlFor="input-lactate" style={{ fontSize: "var(--bm-xs, var(--text-xs))", fontWeight: "600", color: "var(--color-ink-2)" }}>Serum Lactate (mmol/L):</label>
@@ -827,18 +756,6 @@ export default function BurnManager() {
                       </div>
                       <div style={{ fontSize: "var(--bm-xs, var(--text-xs))", color: "var(--color-muted)", marginTop: "2px" }}>ขนาดเด็ก: 412.5 mg/kg (1.65 mL/kg ของสารละลาย 25%) สูงสุด 12.5 g (50 mL)</div>
                     </div>
-                    {/* Clinical Warnings Box */}
-                    <div style={{ background: "var(--color-warn-soft)", border: "1px solid var(--color-warn-line)", borderRadius: "6px", padding: "8px 10px", fontSize: "var(--bm-xs, var(--text-xs))", color: "var(--color-warn)", lineHeight: "1.45" }}>
-                      <strong>ข้อควรระวังสำคัญ (Toxicology Pearls):</strong>
-                      <ul style={{ margin: "4px 0 0 0", paddingLeft: "16px" }}>
-                        <li>ผิวหนัง เยื่อบุ และปัสสาวะจะเปลี่ยนเป็นสีแดงเข้ม (Dark Red/Purple) ชั่วคราว 24-72 ชม.</li>
-                        <li>อาจรบกวนผลแล็บ Co-oximetry (COHb), Total Bilirubin, Creatinine ชั่วคราว</li>
-                        <li>
-                          <strong>ห้ามให้ Sodium Nitrite</strong>
-                          {' '}ในผู้ป่วยไฟไหม้ควัน เพราะก่อ Methemoglobinemia ซ้ำเติมกับ CO
-                        </li>
-                      </ul>
-                    </div>
                   </div>
                 </div>
               </div>
@@ -858,8 +775,8 @@ export default function BurnManager() {
                 </div>
               </div>
               <div className="accordion-content">
-                <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "16px" }}>
-                  <div>
+                <div className="burn-eschar-grid">
+                  <div className="burn-eschar-col">
                     <strong style={{ color: "var(--color-ink)", fontSize: "var(--text-sm)" }}>สัญญาณเตือน Compartment Syndrome & ข้อบ่งชี้ Escharotomy:</strong>
                     <ul style={{ margin: "6px 0", paddingLeft: "18px", fontSize: "var(--bm-xs, var(--text-xs))", color: "var(--color-ink-2)" }}>
                       <li>แผลไหม้ระดับลึกรอบแขนขา (Circumferential full-thickness extremity burn)</li>
@@ -891,7 +808,7 @@ export default function BurnManager() {
                       </div>
                     </div>
                   </div>
-                  <div>
+                  <div className="burn-eschar-col">
                     <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "6px" }}>
                       <strong style={{ color: "var(--color-ink)", fontSize: "var(--text-sm)" }}>เกณฑ์ส่งต่อศูนย์รักษาแผลไหม้ (ABA 2023 Referral Criteria):</strong>
                       {' '}
@@ -1154,51 +1071,14 @@ export default function BurnManager() {
                     </svg>
                   </div>
                 </div>
-                {/* Instructions & Lund-Browder Quick Reference */}
-                <div style={{ display: "flex", gap: "8px", alignItems: "center", justifyContent: "space-between", fontSize: "var(--bm-xs, var(--text-xs))", color: "var(--color-muted)", marginBottom: "8px" }}>
-                  <span>คลิกหรือลากระบายสีบนร่างกายเพื่อกำหนดระดับความลึกของแผล: คำนวณ % ตามสัดส่วน Lund & Browder อัตโนมัติ</span>
-                </div>
-                <div style={{ background: "var(--color-paper-2)", border: "1px solid var(--color-rule)", borderRadius: "6px", padding: "8px 10px", fontSize: "var(--bm-xs, var(--text-xs))", color: "var(--color-ink-2)" }}>
-                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                    <strong style={{ color: "var(--color-ink)" }}>Lund & Browder Age Proportions Reference:</strong>
-                    {' '}
-                    <span id="lund-ref-active-tag" style={{ fontWeight: "700", color: "var(--burn-primary-dark)" }}>{`${v.colName} Bracket`}</span>
-                  </div>
-                  <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(130px, 1fr))", gap: "4px", marginTop: "6px", fontSize: "var(--bm-xs, var(--text-xs))" }}>
-                    <div>
-                      •{' '}
-                      <strong>ศีรษะ (Head):</strong>
-                      {' '}
-                      <span id="ref-val-head">{v.refHead}</span>
-                    </div>
-                    <div>
-                      •{' '}
-                      <strong>ต้นขา (Thighs):</strong>
-                      {' '}
-                      <span id="ref-val-thigh">{v.refThigh}</span>
-                    </div>
-                    <div>
-                      •{' '}
-                      <strong>หน้าแข้ง (Legs):</strong>
-                      {' '}
-                      <span id="ref-val-leg">{v.refLeg}</span>
-                    </div>
-                    <div>
-                      •{' '}
-                      <strong>ลำตัว (Trunk):</strong>
-                      {' '}26% (หน้า 13%, หลัง 13%)
-                    </div>
-                    <div>
-                      •{' '}
-                      <strong>แขน (Upper Limbs):</strong>
-                      {' '}19% (Lund & Browder: ข้างละ 9.5%; Rule of Nines: 18%)
-                    </div>
-                    <div>
-                      •{' '}
-                      <strong>อวัยวะเพศ (Genitalia):</strong>
-                      {' '}1%
-                    </div>
-                  </div>
+                {/* Instructions & Lund-Browder Reference Popover Trigger */}
+                <div className="burn-info-row">
+                  <span>คลิกหรือลากระบายสีบนร่างกาย เพื่อคำนวณ % ตามสัดส่วน Lund & Browder อัตโนมัติ</span>
+                  <InfoPopoverTrigger
+                    targetId="burn-lund-ref-pop"
+                    ariaLabel="Lund & Browder Age Proportions Reference"
+                    title="Lund & Browder Reference"
+                  />
                 </div>
               </div>
             </div>
@@ -1214,8 +1094,139 @@ export default function BurnManager() {
               {copyStatus === 'ok' ? 'คัดลอกบันทึกเวชระเบียน (EMR Note) เรียบร้อยแล้ว' : ''}
             </div>
           </div>
+          </div>
+          <aside className="burn-summary" aria-label="TBSA and live fluid summary">
+            {/* Prominent TBSA Summary Banner */}
+            <div className={`tbsa-banner ${v.severityClass}`} id="tbsa-banner">
+              <div style={{ display: "flex", flexDirection: "column", gap: "6px" }}>
+                <div className="tbsa-score-group">
+                  <span className="tbsa-big-num" id="val-resuscitative-tbsa">{v.resuscitativeTbsa.toFixed(1)}</span>
+                  {' '}
+                  <span className="tbsa-unit">% TBSA</span>
+                </div>
+                <div className="tbsa-subtext">Resuscitative TBSA (2nd & 3rd Degree Only)</div>
+              </div>
+              <div style={{ background: "var(--color-paper-2)", padding: "6px 12px", borderRadius: "8px", border: "1.5px solid var(--burn-border)", display: "flex", alignItems: "center", gap: "10px" }}>
+                <div>
+                  <label htmlFor="input-direct-tbsa" style={{ fontSize: "var(--bm-xs, var(--text-xs))", fontWeight: "700", color: "var(--color-warn)", display: "block" }}>Direct % TBSA Entry:</label>
+                  {' '}
+                  <span style={{ fontSize: "var(--bm-xs, var(--text-xs))", color: "var(--color-warn)" }}>(ป้อน % แผลไหม้โดยตรง)</span>
+                </div>
+                <div style={{ display: "flex", alignItems: "center", gap: "4px" }}>
+                  <input type="number" id="input-direct-tbsa" className="input-control" value={displayedDirectTbsa} onFocus={() => setIsDirectFocused(true)} onBlur={() => setIsDirectFocused(false)} onChange={(e) => { setIsDirectMode(true); setDirectTbsa(e.target.value); }} min="0" max="100" step="0.5" style={{ width: "75px", textAlign: "center", fontSize: "1.15rem", fontWeight: "700", color: "var(--burn-primary-dark)", padding: "4px 6px" }} />
+                  {' '}
+                  <span style={{ fontWeight: "700", fontSize: "var(--text-sm)", color: "var(--color-warn)" }}>%</span>
+                </div>
+              </div>
+              <div style={{ display: "flex", flexDirection: "column", gap: "6px", alignItems: "flex-end" }}>
+                <div className="tbsa-breakdown-tags">
+                  <span className="tbsa-tag tag-deg2" id="val-deg2-badge">{v.deg2Badge}</span>
+                  {' '}
+                  <span className="tbsa-tag tag-deg3" id="val-deg3-badge" style={{ display: v.showDeg31 ? undefined : 'none' }}>{v.deg3Badge}</span>
+                  {' '}
+                  <span className="tbsa-tag tag-deg1" id="val-deg1-badge" style={{ display: v.showDeg31 ? undefined : 'none' }}>{v.deg1Badge}</span>
+                </div>
+                <a className="tbsa-quick-link" id="link-to-painter" href="#body-painter-section" onClick={jumpToPainter}>{' '}ไปยัง Body Painter{' '}</a>
+              </div>
+            </div>
+            {/* Live Fluid Rate & Active Safety Alerts */}
+            <div className="burn-live-panel no-print">
+              <div className="burn-live-head">
+                <span className="burn-live-title">Fluid Resuscitation Summary</span>
+                <span className="badge-atls">{v.guidelineCoeff}</span>
+              </div>
+              <div className="burn-live-rates">
+                <div className="burn-live-rate is-primary">
+                  <span className="burn-live-rate-label">{`Modified Brooke (${v.lblFirst8hRate})`}</span>
+                  <strong className="burn-live-rate-val">{v.first8hRate}</strong>
+                  {v.fluid.first8hHourlyRate > 5000 && (
+                    <span className="burn-live-rate-label" role="alert" style={{ color: 'var(--color-error)' }}>
+                      ค่าประมาณตามสูตร ไม่ใช่อัตราที่สั่ง (เกิน 5,000 mL/hr)
+                    </span>
+                  )}
+                </div>
+                <div className="burn-live-rate">
+                  <span className="burn-live-rate-label">{`Parkland (${v.lblFirst8hRate})`}</span>
+                  <strong className="burn-live-rate-val">{v.parklandFirst8hRate}</strong>
+                  {v.fluid.parklandFirst8hHourlyRate > 5000 && (
+                    <span className="burn-live-rate-label" role="alert" style={{ color: 'var(--color-error)' }}>
+                      ค่าประมาณตามสูตร ไม่ใช่อัตราที่สั่ง (เกิน 5,000 mL/hr)
+                    </span>
+                  )}
+                </div>
+              </div>
+              <div className="burn-live-meta">
+                <span>Next 16h (Mod. Brooke)</span>
+                <strong>{v.next16hRate}</strong>
+              </div>
+              <div className="burn-live-meta">
+                <span>Target Urine Output</span>
+                <strong>{v.targetUoText}</strong>
+              </div>
+              {v.isHypo && (
+                <div className="burn-live-alert is-danger" role="alert">
+                  <strong>Shock / Hypotension:</strong> Bolus {v.shockBolusVol} Warmed LR IV over 15–30 min
+                </div>
+              )}
+              {v.fluid.requiresMaintenanceDextrose && (
+                <div className="burn-live-alert">
+                  <strong>Pediatric Maintenance (≤30 kg):</strong> D5LR / D5 0.45% NaCl at {v.pedsRate}
+                </div>
+              )}
+              {v.abaCount > 0 && (
+                <div className="burn-live-alert is-danger">
+                  <strong>ABA Burn Center Referral:</strong> {v.abaCount}/10 criteria met
+                </div>
+              )}
+            </div>
+          </aside>
         </div>
       </main>
+      <GuidelinesPopover
+        id="burn-airway-pearls-pop"
+        title="Airway & Drug Safety Pearls"
+        subtitle="ATLS 11th Edition & Tintinalli 9th"
+        className="info-popover-panel no-print"
+      >
+        <ul>
+          <li>
+            <strong>ขนาด ETT ผู้ใหญ่:</strong> ควรใช้ ETT ขนาดใหญ่ (เบอร์ ≥ <strong>7.5–8.0 mm</strong>) เพื่อให้สามารถส่องกล้อง Fiberoptic Bronchoscopy และดูดเสมหะเขม่าเหนียวได้
+          </li>
+          <li>
+            <strong>ข้อห้ามใช้ Succinylcholine:</strong> <strong>ห้ามใช้ Succinylcholine หลังเกิดเหตุเกิน 24 ชั่วโมง</strong> เนื่องจากเสี่ยงต่อภาวะ Lethal Hyperkalemia รุนแรงถึงแก่ชีวิตจาก Upregulation ของ Acetylcholine Receptors
+          </li>
+        </ul>
+      </GuidelinesPopover>
+      <GuidelinesPopover
+        id="burn-toxico-pearls-pop"
+        title="Smoke Inhalation Toxicology Pearls"
+        subtitle="CO Half-life & Cyanide Antidote Precautions"
+        className="info-popover-panel no-print"
+      >
+        <ul>
+          <li><strong>CO Elimination T½:</strong> Room Air ~4–5 ชม., 100% O₂ 40–80 นาที, HBO (3 ATA) 20–30 นาที</li>
+          <li><strong>Pulse Oximeter ลวง:</strong> SpO₂ ทั่วไปแยก Carboxyhemoglobin ไม่ออก ต้องตรวจ COHb จาก Co-oximetry (ABG/VBG)</li>
+          <li>ผิวหนัง เยื่อบุ และปัสสาวะจะเปลี่ยนเป็นสีแดงเข้มชั่วคราว 24–72 ชม. หลัง Hydroxocobalamin</li>
+          <li>อาจรบกวนผลแล็บ Co-oximetry (COHb), Total Bilirubin, Creatinine ชั่วคราว</li>
+          <li><strong>ห้ามให้ Sodium Nitrite</strong> ในผู้ป่วยไฟไหม้ควัน เพราะก่อ Methemoglobinemia ซ้ำเติมกับ CO</li>
+        </ul>
+      </GuidelinesPopover>
+      <GuidelinesPopover
+        id="burn-lund-ref-pop"
+        title="Lund & Browder Age Proportions Reference"
+        subtitle={`${v.colName} Bracket`}
+        className="info-popover-panel no-print"
+      >
+        <div style={{ display: 'grid', gap: '6px' }}>
+          <div><strong>Bracket:</strong> <span id="lund-ref-active-tag">{`${v.colName} Bracket`}</span></div>
+          <div><strong>ศีรษะ (Head):</strong> <span id="ref-val-head">{v.refHead}</span></div>
+          <div><strong>ต้นขา (Thighs):</strong> <span id="ref-val-thigh">{v.refThigh}</span></div>
+          <div><strong>หน้าแข้ง (Legs):</strong> <span id="ref-val-leg">{v.refLeg}</span></div>
+          <div><strong>ลำตัว (Trunk):</strong> 26% (หน้า 13%, หลัง 13%)</div>
+          <div><strong>แขน (Upper Limbs):</strong> 19% (ข้างละ 9.5%; Rule of Nines: 18%)</div>
+          <div><strong>อวัยวะเพศ (Genitalia):</strong> 1%</div>
+        </div>
+      </GuidelinesPopover>
       <GuidelinesPopover
         id="burn-guidelines-pop"
         title="ข้อมูลอ้างอิงและแนวทางเวชปฏิบัติ (Burn Resuscitation Guidelines & Evidence)"

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import { PageShell } from '../../components/PageShell.jsx';
-import { GuidelinesPopover, BottomTipBar } from '../../components/GuidelinesPopover.jsx';
+import { GuidelinesPopover, BottomTipBar, InfoPopoverTrigger } from '../../components/GuidelinesPopover.jsx';
 import { BASE_SHEETS } from './sheets.js';
 import pageCss from './score-hub.css?inline';
 import {
@@ -179,6 +179,11 @@ export default function ScoreHub() {
             >
               ล้างทั้งหมด
             </button>
+            <InfoPopoverTrigger
+              targetId="score-guidelines-pop"
+              ariaLabel="Clinical Scoring Evidence & Guidelines"
+              title="ข้อมูลอ้างอิงและแนวทางเวชปฏิบัติ"
+            />
           </div>
           {/* Navigation Tabs */}
           <div className="tab-bar" role="tablist">
@@ -196,11 +201,13 @@ export default function ScoreHub() {
           </div>
           {/* TAB 1: AWS / CIWA-Ar Score */}
           <div className={'tab-panel' + (tab === 'aws' ? ' active' : '')} id="panel-aws">
+            <div className="workbench-split">
+              <div className="workbench-inputs">
             <div className="calc-card">
               <div className="calc-card-title">
                 <span>Clinical Institute Withdrawal Assessment for Alcohol (CIWA-Ar)</span>
                 {' '}
-                <span style={{ fontSize: "var(--sh-fs-12, 12px)", fontWeight: "normal", color: "var(--graphite)" }}>คะแนนรวมเต็ม 67</span>
+                <span className="calc-card-meta">คะแนนรวมเต็ม 67</span>
               </div>
               <div className="item-grid">
                 <div className="input-group">
@@ -347,14 +354,16 @@ export default function ScoreHub() {
                 </div>
               </div>
             </div>
+              </div>
+              <div className="workbench-result">
             {/* AWS Result Banner */}
             <div className="result-banner" id="aws-result-box">
               <div className="result-header-row">
                 <div>
-                  <span style={{ fontWeight: "700", color: "var(--graphite)" }}>CIWA-Ar Total Score:</span>
+                  <span className="result-label">CIWA-Ar Total Score:</span>
                   <div className="score-val-large" id="aws-score-display">{aws.display}</div>
                 </div>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                <div className="result-actions">
                   <span className={aws.badgeClass} id="aws-risk-badge">{aws.badgeText}</span>
                   <button type="button" className="sub-btn" id="reset-aws" aria-label="Reset AWS score" onClick={() => resetKeys('aws-')}>Reset</button>
                 </div>
@@ -362,6 +371,8 @@ export default function ScoreHub() {
               <div className="clinical-guidance-box" id="aws-guidance">
                 <h5>แนวทางการรักษา (Symptom-Triggered Benzodiazepine Protocol):</h5>
                 <div id="aws-treatment-text" dangerouslySetInnerHTML={html(aws.html)} />
+              </div>
+            </div>
               </div>
             </div>
           </div>
@@ -378,6 +389,8 @@ export default function ScoreHub() {
             </div>
             {/* Sub panel: SIRS Criteria */}
             <div id="sepsis-sub-sirs" style={{ display: sepsisSub === 'sirs' ? 'block' : 'none' }}>
+              <div className="workbench-split">
+                <div className="workbench-inputs">
               <div className="calc-card">
                 <div className="calc-card-title">SIRS Criteria (Systemic Inflammatory Response Syndrome)</div>
                 <div style={{ display: "flex", flexDirection: "column", gap: "10px" }}>
@@ -415,14 +428,16 @@ export default function ScoreHub() {
                   </div>
                 </div>
               </div>
+                </div>
+                <div className="workbench-result">
               <div className="result-banner">
                 <div className="result-header-row">
                   <div>
-                    <span style={{ fontWeight: "700", color: "var(--graphite)" }}>SIRS Score Total:</span>
+                    <span className="result-label">SIRS Score Total:</span>
                     {' '}
-                    <span id="sirs-score" style={{ fontSize: "1.5em", fontWeight: "700" }}>{sirs.display}</span>
+                    <span id="sirs-score" className="score-val-large">{sirs.display}</span>
                   </div>
-                  <div id="sepsis-status-badge" style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                  <div id="sepsis-status-badge" className="result-actions">
                     <span className={sirs.badgeClass}>{sirs.badgeText}</span>
                     <button type="button" className="sub-btn" id="reset-sirs" aria-label="Reset SIRS score" onClick={() => resetKeys('sirs-')}>Reset</button>
                   </div>
@@ -460,9 +475,13 @@ export default function ScoreHub() {
                   </ul>
                 </div>
               </div>
+                </div>
+              </div>
             </div>
             {/* Sub panel: MEWS */}
             <div id="sepsis-sub-mews" style={{ display: sepsisSub === 'mews' ? 'block' : 'none' }}>
+              <div className="workbench-split">
+                <div className="workbench-inputs">
               <div className="calc-card">
                 <div className="calc-card-title">MEWS (Modified Early Warning Score)</div>
                 <div className="item-grid">
@@ -544,22 +563,28 @@ export default function ScoreHub() {
                   </div>
                 </div>
               </div>
+                </div>
+                <div className="workbench-result">
               <div className="result-banner">
                 <div className="result-header-row">
                   <div>
-                    <span style={{ fontWeight: "700", color: "var(--graphite)" }}>MEWS Score Total:</span>
+                    <span className="result-label">MEWS Score Total:</span>
                     <div className="score-val-large" id="mews-score-val">{mews.display}</div>
                   </div>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                  <div className="result-actions">
                     <span className={mews.badgeClass} id="mews-risk-badge">{mews.badgeText}</span>
                     <button type="button" className="sub-btn" id="reset-mews" aria-label="Reset MEWS score" onClick={() => resetKeys('mews-')}>Reset</button>
                   </div>
                 </div>
                 <div className="clinical-guidance-box" id="mews-guidance" dangerouslySetInnerHTML={html(mews.html)} />
               </div>
+                </div>
+              </div>
             </div>
             {/* Sub panel: NEWS2 */}
             <div id="sepsis-sub-news2" style={{ display: sepsisSub === 'news2' ? 'block' : 'none' }}>
+              <div className="workbench-split">
+                <div className="workbench-inputs">
               <div className="calc-card">
                 <div className="calc-card-title">NEWS2 (National Early Warning Score 2)</div>
                 <div className="item-grid">
@@ -692,25 +717,31 @@ export default function ScoreHub() {
                   </div>
                 </div>
               </div>
+                </div>
+                <div className="workbench-result">
               <div className="result-banner">
                 <div className="result-header-row">
                   <div>
-                    <span style={{ fontWeight: "700", color: "var(--graphite)" }}>NEWS2 Score Total:</span>
+                    <span className="result-label">NEWS2 Score Total:</span>
                     <div className="score-val-large" id="news2-score-val">{news2.display}</div>
                   </div>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                  <div className="result-actions">
                     <span className={news2.badgeClass} id="news2-risk-badge">{news2.badgeText}</span>
                     <button type="button" className="sub-btn" id="reset-news2" aria-label="Reset NEWS2 score" onClick={() => resetKeys('news-', { clearSpo2Scale: true })}>Reset</button>
                   </div>
                 </div>
                 <div className="clinical-guidance-box" id="news2-guidance" dangerouslySetInnerHTML={html(news2.html)} />
               </div>
+                </div>
+              </div>
             </div>
             {/* Sub panel: Antibiotics */}
             <div id="sepsis-sub-abx" style={{ display: sepsisSub === 'abx' ? 'block' : 'none' }}>
+              <div className="workbench-split">
+                <div className="workbench-inputs">
               <div className="calc-card">
                 <div className="calc-card-title">Initial Empiric Antibiotics Selection by Infection Source</div>
-                <div className="input-group" style={{ marginBottom: "16px" }}>
+                <div className="input-group">
                   <label>เลือกตำแหน่งหรือจุดกำเนิดการติดเชื้อ (Source of Infection):</label>
                   {' '}
                   <input type="hidden" id="sepsis-source-select" value={choices['sepsis-source-select']} readOnly />
@@ -728,15 +759,23 @@ export default function ScoreHub() {
                     <button type="button" {...choiceProps('sepsis-source-select', 'cns')}><span className="choice-text">6. Central Nervous System (Acute Bacterial Meningitis)</span></button>
                   </div>
                 </div>
-                <div className="clinical-guidance-box" id="abx-recommendation-box" style={{ borderLeftColor: "var(--signal-orange)" }}>
-                  <h4 style={{ margin: "0 0 8px 0", color: "var(--ink)" }} id="abx-title">{abx.title}</h4>
-                  <div id="abx-detail-text" dangerouslySetInnerHTML={html(abx.html)} />
+              </div>
+                </div>
+                <div className="workbench-result">
+                  <div className="result-banner">
+                    <div className="clinical-guidance-box" id="abx-recommendation-box">
+                      <h4 className="abx-rec-title" id="abx-title">{abx.title}</h4>
+                      <div id="abx-detail-text" dangerouslySetInnerHTML={html(abx.html)} />
+                    </div>
+                  </div>
                 </div>
               </div>
             </div>
           </div>
           {/* TAB 3: ABCD2 Score */}
           <div className={'tab-panel' + (tab === 'abcd2' ? ' active' : '')} id="panel-abcd2">
+            <div className="workbench-split">
+              <div className="workbench-inputs">
             <div className="calc-card">
               <div className="calc-card-title">ABCD2 Score for TIA Stroke Risk Stratification</div>
               <div className="item-grid">
@@ -796,22 +835,28 @@ export default function ScoreHub() {
                 </div>
               </div>
             </div>
+              </div>
+              <div className="workbench-result">
             <div className="result-banner">
               <div className="result-header-row">
                 <div>
-                  <span style={{ fontWeight: "700", color: "var(--graphite)" }}>ABCD2 Total Score:</span>
+                  <span className="result-label">ABCD2 Total Score:</span>
                   <div className="score-val-large" id="abcd2-score-val">{abcd2.display}</div>
                 </div>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                <div className="result-actions">
                   <span className={abcd2.badgeClass} id="abcd2-risk-badge">{abcd2.badgeText}</span>
                   <button type="button" className="sub-btn" id="reset-abcd2" aria-label="Reset ABCD2 score" onClick={() => resetKeys('abcd2-')}>Reset</button>
                 </div>
               </div>
               <div className="clinical-guidance-box" id="abcd2-guidance" dangerouslySetInnerHTML={html(abcd2.html)} />
             </div>
+              </div>
+            </div>
           </div>
           {/* TAB 4: HEART Score */}
           <div className={'tab-panel' + (tab === 'heart' ? ' active' : '')} id="panel-heart">
+            <div className="workbench-split">
+              <div className="workbench-inputs">
             <div className="calc-card">
               <div className="calc-card-title">HEART Score for ED Chest Pain Evaluation</div>
               <div className="item-grid">
@@ -877,22 +922,28 @@ export default function ScoreHub() {
                 </div>
               </div>
             </div>
+              </div>
+              <div className="workbench-result">
             <div className="result-banner">
               <div className="result-header-row">
                 <div>
-                  <span style={{ fontWeight: "700", color: "var(--graphite)" }}>HEART Score Total:</span>
+                  <span className="result-label">HEART Score Total:</span>
                   <div className="score-val-large" id="heart-score-val">{heart.display}</div>
                 </div>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                <div className="result-actions">
                   <span className={heart.badgeClass} id="heart-risk-badge">{heart.badgeText}</span>
                   <button type="button" className="sub-btn" id="reset-heart" aria-label="Reset HEART score" onClick={() => resetKeys('heart-')}>Reset</button>
                 </div>
               </div>
               <div className="clinical-guidance-box" id="heart-guidance" dangerouslySetInnerHTML={html(heart.html)} />
             </div>
+              </div>
+            </div>
           </div>
           {/* TAB 5: GRACE Score */}
           <div className={'tab-panel' + (tab === 'grace' ? ' active' : '')} id="panel-grace">
+            <div className="workbench-split">
+              <div className="workbench-inputs">
             <div className="calc-card">
               <div className="calc-card-title">GRACE Risk Score (Global Registry of Acute Coronary Events)</div>
               <div className="item-grid">
@@ -949,18 +1000,22 @@ export default function ScoreHub() {
                 </div>
               </div>
             </div>
+              </div>
+              <div className="workbench-result">
             <div className="result-banner">
               <div className="result-header-row">
                 <div>
-                  <span style={{ fontWeight: "700", color: "var(--graphite)" }}>GRACE Score:</span>
+                  <span className="result-label">GRACE Score:</span>
                   <div className="score-val-large" id="grace-score-val">{graceRes.display}</div>
                 </div>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                <div className="result-actions">
                   <span className={graceRes.badgeClass} id="grace-risk-badge">{graceRes.badgeText}</span>
                   <button type="button" className="sub-btn" id="reset-grace" aria-label="Reset GRACE score" onClick={() => resetKeys('grace-', { clearGrace: true })}>Reset</button>
                 </div>
               </div>
               <div className="clinical-guidance-box" id="grace-guidance" dangerouslySetInnerHTML={html(graceRes.html)} />
+            </div>
+              </div>
             </div>
           </div>
           {/* TAB 6: PE Risk & Probability */}
@@ -974,6 +1029,8 @@ export default function ScoreHub() {
             </div>
             {/* Wells Criteria */}
             <div id="pe-sub-wells" style={{ display: peSub === 'wells' ? 'block' : 'none' }}>
+              <div className="workbench-split">
+                <div className="workbench-inputs">
               <div className="calc-card">
                 <div className="calc-card-title">Wells' Criteria for Pulmonary Embolism</div>
                 <div style={{ display: "flex", flexDirection: "column", gap: "10px" }}>
@@ -1033,7 +1090,7 @@ export default function ScoreHub() {
                       <strong>[+1.0]</strong>
                     </label>
                   </div>
-                  <div className="check-item" style={{ marginTop: '6px', paddingTop: '10px', borderTop: '1px dashed var(--color-rule)' }}>
+                  <div className="check-item check-item--confirm">
                     <input type="checkbox" id="wells-assessed" checked={checks['wells-assessed']} onChange={toggleCheck('wells-assessed')} />
                     {' '}
                     <label htmlFor="wells-assessed">
@@ -1042,22 +1099,28 @@ export default function ScoreHub() {
                   </div>
                 </div>
               </div>
+                </div>
+                <div className="workbench-result">
               <div className="result-banner">
                 <div className="result-header-row">
                   <div>
-                    <span style={{ fontWeight: "700", color: "var(--graphite)" }}>Wells' PE Score:</span>
+                    <span className="result-label">Wells' PE Score:</span>
                     <div className="score-val-large" id="wells-score-val">{wells.display}</div>
                   </div>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                  <div className="result-actions">
                     <span className={wells.badgeClass} id="wells-risk-badge">{wells.badgeText}</span>
                     <button type="button" className="sub-btn" id="reset-wells" aria-label="Reset Wells PE score" onClick={() => resetKeys('wells-')}>Reset</button>
                   </div>
                 </div>
                 <div className="clinical-guidance-box" id="wells-guidance" dangerouslySetInnerHTML={html(wells.html)} />
               </div>
+                </div>
+              </div>
             </div>
             {/* Geneva Score */}
             <div id="pe-sub-geneva" style={{ display: peSub === 'geneva' ? 'block' : 'none' }}>
+              <div className="workbench-split">
+                <div className="workbench-inputs">
               <div className="calc-card">
                 <div className="calc-card-title">Revised Geneva Score for PE</div>
                 <div className="item-grid">
@@ -1115,7 +1178,7 @@ export default function ScoreHub() {
                     {' '}
                     <label htmlFor="geneva-palp">Pain on deep vein palpation & unilateral edema (+4)</label>
                   </div>
-                  <div className="check-item" style={{ marginTop: '6px', paddingTop: '10px', borderTop: '1px dashed var(--color-rule)' }}>
+                  <div className="check-item check-item--confirm">
                     <input type="checkbox" id="geneva-assessed" checked={checks['geneva-assessed']} onChange={toggleCheck('geneva-assessed')} />
                     {' '}
                     <label htmlFor="geneva-assessed">
@@ -1124,29 +1187,35 @@ export default function ScoreHub() {
                   </div>
                 </div>
               </div>
+                </div>
+                <div className="workbench-result">
               <div className="result-banner">
                 <div className="result-header-row">
                   <div>
-                    <span style={{ fontWeight: "700", color: "var(--graphite)" }}>Geneva Score Total:</span>
+                    <span className="result-label">Geneva Score Total:</span>
                     <div className="score-val-large" id="geneva-score-val">{geneva.display}</div>
                   </div>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                  <div className="result-actions">
                     <span className={geneva.badgeClass} id="geneva-risk-badge">{geneva.badgeText}</span>
                     <button type="button" className="sub-btn" id="reset-geneva" aria-label="Reset Geneva PE score" onClick={() => resetKeys('geneva-')}>Reset</button>
                   </div>
                 </div>
                 <div className="clinical-guidance-box" id="geneva-guidance" dangerouslySetInnerHTML={html(geneva.html)} />
               </div>
+                </div>
+              </div>
             </div>
             {/* PERC Rule */}
             <div id="pe-sub-perc" style={{ display: peSub === 'perc' ? 'block' : 'none' }}>
+              <div className="workbench-split">
+                <div className="workbench-inputs">
               <div className="calc-card">
-                <div className="calc-card-title">Pulmonary Embolism Rule-out Criteria (PERC Rule)</div>
-                <p style={{ fontSize: "var(--sh-fs-13, 13px)", color: "var(--ink)", marginTop: "-8px", marginBottom: "8px", fontWeight: 700 }}>
+                <div className="calc-card-title">
+                  <span>Pulmonary Embolism Rule-out Criteria (PERC Rule)</span>
+                  <InfoPopoverTrigger targetId="score-guidelines-pop" ariaLabel="PERC Rule eligibility details" title="รายละเอียดเกณฑ์ PERC Rule" />
+                </div>
+                <p className="calc-cue">
                   เกณฑ์คัดออก (Rule-out): ติ๊กข้อที่ผู้ป่วย &apos;ปลอดภัย / ไม่มีปัจจัยเสี่ยง&apos; — ต้องครบทั้ง 8 ข้อจึงเป็น PERC Negative
-                </p>
-                <p style={{ fontSize: "var(--sh-fs-13, 13px)", color: "var(--graphite)", marginTop: "0", marginBottom: "14px" }}>
-                  ใช้ในผู้ป่วยที่มีความเสี่ยงต่อ PE ต่ำ (Low risk / PE unlikely) หากเข้าเกณฑ์ครบทั้ง 8 ข้อ สามารถ Rule out PE ได้โดยไม่ต้องส่ง D-dimer หรือ CTA
                 </p>
                 <div style={{ display: "flex", flexDirection: "column", gap: "10px" }}>
                   <div className="check-item">
@@ -1191,18 +1260,22 @@ export default function ScoreHub() {
                   </div>
                 </div>
               </div>
+                </div>
+                <div className="workbench-result">
               <div className="result-banner">
                 <div className="result-header-row">
                   <div>
-                    <span style={{ fontWeight: "700", color: "var(--graphite)" }}>PERC Criteria Met:</span>
+                    <span className="result-label">PERC Criteria Met:</span>
                     <div className="score-val-large" id="perc-score-val">{perc.display}</div>
                   </div>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                  <div className="result-actions">
                     <span className={perc.badgeClass} id="perc-risk-badge">{perc.badgeText}</span>
                     <button type="button" className="sub-btn" id="reset-perc" aria-label="Reset PERC rule" onClick={() => resetKeys('perc-')}>Reset</button>
                   </div>
                 </div>
                 <div className="clinical-guidance-box" id="perc-guidance" dangerouslySetInnerHTML={html(perc.html)} />
+              </div>
+                </div>
               </div>
             </div>
           </div>
