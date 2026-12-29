@@ -549,7 +549,12 @@
     outline-offset: 2px;
   }
   @media (pointer: coarse) {
-    .info-popover-btn { width: 36px; height: 36px; min-width: 36px; min-height: 36px; }
+    .info-popover-btn {
+      width: var(--control-h-touch, 44px);
+      height: var(--control-h-touch, 44px);
+      min-width: var(--control-h-touch, 44px);
+      min-height: var(--control-h-touch, 44px);
+    }
   }
 }
 
