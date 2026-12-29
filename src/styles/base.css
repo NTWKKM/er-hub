@@ -920,6 +920,7 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--color-accent);
 }
 @media screen {
     body:has(.tool-tip-bar) { padding-bottom: calc(58px + env(safe-area-inset-bottom, 0px)); }
+    .print-only { display: none !important; }
 }
 @media print {
     .tips-pop, .info-popover-panel, .tool-tip-bar { display: none !important; }
