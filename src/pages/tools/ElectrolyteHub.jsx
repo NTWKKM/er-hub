@@ -183,7 +183,6 @@ export default function ElectrolyteHub() {
     >
       <div className="container">
         <div className="el-workbench">
-          <div className="el-wb-main">
         {/* ══ Unified Patient & Quick Lab Command Board ══ */}
         <div className="patient-card">
           {/* Top Patient Demographics Row */}
@@ -429,6 +428,71 @@ export default function ElectrolyteHub() {
             </div>
           </div>
         </div>
+        {/* ══ Compact Live KPI & Quick Copy Strip ══ */}
+        <aside className="el-wb-aside no-print" aria-label="Live telemetry and active alerts">
+          <div className="el-live-card">
+            <div className="el-live-head">
+              <span className="el-live-title">Live Summary</span>
+              <InfoPopoverTrigger
+                targetId="el-guidelines-pop"
+                ariaLabel="Electrolyte & Acid-Base Evidence & Guidelines"
+                title="Clinical Evidence & KDIGO/IFCC 2026"
+              />
+            </div>
+            <div className="el-live-kpis">
+              <div className="el-live-kpi is-accent">
+                <span className="el-live-kpi-label">Corrected Na⁺</span>
+                <strong className="el-live-kpi-val">{v.corrNaHillier}</strong>
+              </div>
+              <div className="el-live-kpi">
+                <span className="el-live-kpi-label">Free Water Def.</span>
+                <strong className="el-live-kpi-val">{v.fwdLitersText}</strong>
+              </div>
+              <div className="el-live-kpi">
+                <span className="el-live-kpi-label">Anion Gap (Corr)</span>
+                <strong className="el-live-kpi-val">{v.gapCorrText}</strong>
+              </div>
+              <div className="el-live-kpi">
+                <span className="el-live-kpi-label">Osmolar Gap</span>
+                <strong className="el-live-kpi-val">{v.osmGapText}</strong>
+              </div>
+            </div>
+            <div className="el-live-rows">
+              <div className="el-live-row">
+                <span>TBW</span>
+                <strong>{v.tbwText}</strong>
+              </div>
+              <div className="el-live-row">
+                <span>Renal Tier</span>
+                <strong style={{ color: v.renalTierColor }}>{v.renalTierText}</strong>
+              </div>
+              <div className="el-live-row">
+                <span>Albumin</span>
+                <strong style={{ color: v.albStatusColor }}>{v.albStatusText}</strong>
+              </div>
+              <div className="el-live-row">
+                <span>HCO₃⁻ Deficit</span>
+                <strong>{v.bicarbTotalText}</strong>
+              </div>
+            </div>
+            {v.naContraShow && (
+              <div className="el-live-alert" role="alert">
+                <strong>Sodium Alert:</strong> {v.isPseudoHyponatremia ? 'Pseudohyponatremia / hyperglycemia shift' : 'Sodium correction / 3% saline for hyponatremia contraindicated'}
+              </div>
+            )}
+            {v.kHypoContraShow && (
+              <div className="el-live-alert" role="alert">
+                <strong>Potassium Alert:</strong> K⁺ {'<'} 3.5 mEq/L — insulin/salbutamol contraindicated
+              </div>
+            )}
+            <div className="el-live-actions">
+              <button type="button" id="btn-gen-note" className="btn btn-primary" onClick={generateHisNote}>Generate HIS Note</button>
+              <button type="button" id="btn-print" className="btn btn-secondary" onClick={printWorksheet}>Print</button>
+              <button type="button" id="btn-reset" className="btn btn-secondary" onClick={resetAll}>↺ Reset</button>
+              <button type="button" id="el-guidelines-btn" className="btn btn-secondary no-print" popoverTarget="el-guidelines-pop" aria-haspopup="dialog">Guidelines</button>
+            </div>
+          </div>
+        </aside>
         {/* ══ Accessible Navigation Tabs (Segmented Control) ══ */}
         <div className="tab-bar-container">
           <div className="tab-bar" role="tablist" aria-label="Electrolyte and Acid-Base Disorder Modules">
@@ -1673,71 +1737,6 @@ export default function ElectrolyteHub() {
           </div>
           <textarea aria-label="Generated HIS note text" id="his-note-text" value={hisNote} readOnly></textarea>
         </div>
-          </div>
-          <aside className="el-wb-aside no-print" aria-label="Live telemetry and active alerts">
-            <div className="el-live-card">
-              <div className="el-live-head">
-                <span className="el-live-title">Live Summary</span>
-                <InfoPopoverTrigger
-                  targetId="el-guidelines-pop"
-                  ariaLabel="Electrolyte & Acid-Base Evidence & Guidelines"
-                  title="Clinical Evidence & KDIGO/IFCC 2026"
-                />
-              </div>
-              <div className="el-live-kpis">
-                <div className="el-live-kpi is-accent">
-                  <span className="el-live-kpi-label">Corrected Na⁺</span>
-                  <strong className="el-live-kpi-val">{v.corrNaHillier}</strong>
-                </div>
-                <div className="el-live-kpi">
-                  <span className="el-live-kpi-label">Free Water Def.</span>
-                  <strong className="el-live-kpi-val">{v.fwdLitersText}</strong>
-                </div>
-                <div className="el-live-kpi">
-                  <span className="el-live-kpi-label">Anion Gap (Corr)</span>
-                  <strong className="el-live-kpi-val">{v.gapCorrText}</strong>
-                </div>
-                <div className="el-live-kpi">
-                  <span className="el-live-kpi-label">Osmolar Gap</span>
-                  <strong className="el-live-kpi-val">{v.osmGapText}</strong>
-                </div>
-              </div>
-              <div className="el-live-rows">
-                <div className="el-live-row">
-                  <span>TBW</span>
-                  <strong>{v.tbwText}</strong>
-                </div>
-                <div className="el-live-row">
-                  <span>Renal Tier</span>
-                  <strong style={{ color: v.renalTierColor }}>{v.renalTierText}</strong>
-                </div>
-                <div className="el-live-row">
-                  <span>Albumin</span>
-                  <strong style={{ color: v.albStatusColor }}>{v.albStatusText}</strong>
-                </div>
-                <div className="el-live-row">
-                  <span>HCO₃⁻ Deficit</span>
-                  <strong>{v.bicarbTotalText}</strong>
-                </div>
-              </div>
-              {v.naContraShow && (
-                <div className="el-live-alert" role="alert">
-                  <strong>Sodium Alert:</strong> {v.isPseudoHyponatremia ? 'Pseudohyponatremia / hyperglycemia shift' : 'Sodium correction / 3% saline for hyponatremia contraindicated'}
-                </div>
-              )}
-              {v.kHypoContraShow && (
-                <div className="el-live-alert" role="alert">
-                  <strong>Potassium Alert:</strong> K⁺ {'<'} 3.5 mEq/L — insulin/salbutamol contraindicated
-                </div>
-              )}
-              <div className="el-live-actions">
-                <button type="button" id="btn-gen-note" className="btn btn-primary" onClick={generateHisNote}>Generate HIS Note</button>
-                <button type="button" id="btn-print" className="btn btn-secondary" onClick={printWorksheet}>Print</button>
-                <button type="button" id="btn-reset" className="btn btn-secondary" onClick={resetAll}>↺ Reset</button>
-                <button type="button" id="el-guidelines-btn" className="btn btn-secondary no-print" popoverTarget="el-guidelines-pop" aria-haspopup="dialog" style={{ gridColumn: '1 / -1' }}>Guidelines</button>
-              </div>
-            </div>
-          </aside>
         </div>
       </div>
       <GuidelinesPopover

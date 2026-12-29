@@ -1,22 +1,28 @@
 /* Hallmark · checked: 2026-12-27 · genre: modern-minimal · shape: app screen · redesign: full · copy: verbatim · system: DESIGN.md Clinical Density · v2.0.0
- * screen: left-input / right-sticky-result balance from 64rem; calm quiet controls so the double-check result panel leads; drop-factor and preset buttons 32px (44px on touch) */
+ * screen: single-column vertical flow (max-width: 960px centered); calm quiet controls so the double-check result panel leads directly below inputs; drop-factor and preset buttons 32px (44px on touch) */
 
 /* Neutral Green theme variables local override */
         .theme-neutral h1 {
             color: var(--clin-ok);
         }
 
-        /* Split workbench overrides for Drip Calculator */
+        /* Single-column vertical workbench for Drip Calculator */
         .drip-workspace {
             display: grid;
-            grid-template-columns: minmax(0, 1fr) minmax(320px, 420px);
+            grid-template-columns: minmax(0, 1fr);
             gap: var(--space-lg);
             align-items: start;
+            width: 100%;
+            max-width: 960px;
+            margin-inline: auto;
         }
         .drip-workspace > *,
         .drip-workspace .workbench-inputs,
         .drip-workspace .workbench-result {
             min-width: 0;
+        }
+        .drip-workspace .workbench-result {
+            position: static;
         }
         .drip-workspace #calc-form .input-layout {
             display: flex;
@@ -26,6 +32,16 @@
         }
         .drip-workspace #calc-form .input-column {
             min-width: 0;
+        }
+        .drip-workspace #calc-form .inline-input-group:has(.drip-label-row) {
+            flex-direction: column;
+            align-items: stretch;
+            gap: var(--space-2xs);
+        }
+        .drip-workspace #calc-form .drip-label-row label {
+            width: auto;
+            text-align: left;
+            padding-right: 0;
         }
         .drip-workspace #calc-form .inline-input-group > div,
         .drip-workspace #calc-form .inline-input-group input[type="number"],
@@ -44,11 +60,6 @@
             justify-content: space-between;
             gap: var(--space-xs);
             width: 100%;
-        }
-        @media (max-width: 63.99rem) {
-            .drip-workspace {
-                grid-template-columns: minmax(0, 1fr);
-            }
         }
 
         /* Flat hairline surface for formula options & recessed well for gravity drop-rate sub-panel */

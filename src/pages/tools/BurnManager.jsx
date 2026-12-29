@@ -338,13 +338,15 @@ export default function BurnManager() {
                   )}
                 </div>
               </div>
-              <div className="burn-live-meta">
-                <span>Next 16h (Mod. Brooke)</span>
-                <strong>{v.next16hRate}</strong>
-              </div>
-              <div className="burn-live-meta">
-                <span>Target Urine Output</span>
-                <strong>{v.targetUoText}</strong>
+              <div className="burn-live-meta-grid">
+                <div className="burn-live-meta">
+                  <span>Next 16h (Mod. Brooke)</span>
+                  <strong>{v.next16hRate}</strong>
+                </div>
+                <div className="burn-live-meta">
+                  <span>Target Urine Output</span>
+                  <strong>{v.targetUoText}</strong>
+                </div>
               </div>
               {v.isHypo && (
                 <div className="burn-live-alert is-danger" role="alert">

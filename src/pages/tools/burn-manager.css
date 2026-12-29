@@ -1,26 +1,30 @@
 /* Hallmark · checked: 2026-12-06 · genre: modern-minimal · shape: app screen · redesign: full · copy: verbatim · system: DESIGN.md Clinical Density · v2.0.0
  * screen: the sticky summary aside (patient, TBSA panel) beside the modules from 60rem; helper and unit lines 14px on screen (inline sizes read var(--bm-xs, var(--text-xs)), so print keeps 12px); modules stack in one shrinkable track */
 /* Hallmark · pre-emit critique: P4 H4 E4 S4 R4 V3 · weakest: V, the 2026-11-22 layout already led with the TBSA panel; this pass fixed the 375 overflow and the 12px helper text */
-/* Burn screen: 1-Screen Split Workbench on shared tool-screen system */
+/* Burn screen: Single-column 960px vertical flow on shared tool-screen system */
+        @media screen {
+            body.tool-screen:has(.burn-container) { --bar-max: 960px; }
+            .burn-container { max-width: 960px; }
+        }
         .burn-layout {
             display: grid;
-            grid-template-columns: minmax(0, 1fr) minmax(320px, 400px);
-            grid-template-areas:
-                "patient summary"
-                "modules summary";
-            gap: var(--space-md) var(--space-lg);
+            grid-template-columns: minmax(0, 1fr);
+            gap: var(--space-md);
             align-items: start;
         }
-        .burn-patient-card { grid-area: patient; }
         .burn-summary {
-            grid-area: summary;
-            position: sticky;
-            top: calc(var(--bar-h, 48px) + var(--space-md));
             display: grid;
-            gap: var(--space-sm);
+            grid-template-columns: minmax(0, 1fr);
+            gap: var(--space-md);
+            align-items: stretch;
             min-width: 0;
         }
-        .burn-modules { grid-area: modules; display: grid; grid-template-columns: minmax(0, 1fr); gap: 0; min-width: 0; }
+        @media screen {
+            .burn-summary {
+                grid-template-columns: minmax(290px, 340px) minmax(0, 1fr);
+            }
+        }
+        .burn-modules { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0; min-width: 0; }
 
         /* Patient inputs card (flat hairline surface in left column) */
         .burn-patient-card {
@@ -32,14 +36,16 @@
         .patient-strip { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: var(--space-sm); background: transparent; border: 0; border-radius: 0; box-shadow: none; padding: 0; }
         .patient-strip .input-group:last-child { grid-column: 1 / -1; }
 
-        /* Live Fluid & Alert Summary Card in sticky right workbench column */
+        /* Live Fluid & Alert Summary Card in horizontal summary strip */
         .burn-live-panel {
             background: var(--color-surface);
             border: var(--rule-hair) solid var(--color-rule-soft);
             border-radius: var(--radius-card);
             padding: var(--space-md);
             display: grid;
+            align-content: start;
             gap: var(--space-sm);
+            min-width: 0;
         }
         .burn-live-head {
             display: flex;
@@ -63,15 +69,21 @@
         .burn-live-rate-label { font-size: var(--text-xs); font-weight: 600; color: var(--color-muted); }
         .burn-live-rate.is-primary .burn-live-rate-label { color: var(--color-accent-deep); }
         .burn-live-rate-val { font-family: var(--font-display); font-size: var(--text-xl); font-weight: 700; font-variant-numeric: tabular-nums; color: var(--color-ink); line-height: 1.15; }
+        .burn-live-meta-grid {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+            gap: var(--space-xs) var(--space-md);
+            padding-top: var(--space-xs);
+            border-top: var(--rule-hair) solid var(--color-rule-soft);
+        }
         .burn-live-meta {
             display: flex;
             justify-content: space-between;
             align-items: baseline;
             gap: var(--space-xs);
-            padding-top: var(--space-xs);
-            border-top: var(--rule-hair) solid var(--color-rule-soft);
             font-size: var(--text-xs);
             color: var(--color-ink-2);
+            min-width: 0;
         }
         .burn-live-meta strong { font-variant-numeric: tabular-nums; color: var(--color-ink); }
         .burn-live-alert {
@@ -121,7 +133,7 @@
         .slider-control { width: 100%; }
 
         /* Signature: the TBSA panel */
-        .tbsa-banner { display: grid; gap: var(--space-sm); background: var(--color-panel); color: var(--color-panel-ink); border-radius: var(--radius-card); padding: var(--space-md); border-top: 4px solid var(--color-deg1); }
+        .tbsa-banner { display: grid; align-content: space-between; gap: var(--space-sm); background: var(--color-panel); color: var(--color-panel-ink); border-radius: var(--radius-card); padding: var(--space-md); border-top: 4px solid var(--color-deg1); min-width: 0; }
         .tbsa-banner.severity-moderate { border-top-color: var(--color-deg2); }
         .tbsa-banner.severity-major, .tbsa-banner.severity-critical { border-top-color: var(--color-deg3); }
         .tbsa-score-group { display: flex; align-items: baseline; gap: var(--space-2xs); }
@@ -245,24 +257,20 @@
         .burn-reference { margin-top: var(--space-sm); padding: var(--space-sm) var(--space-md); border: 0; border-radius: var(--radius-sm); background: var(--color-paper-2); font-size: var(--text-sm); color: var(--color-ink-2); }
         .burn-reference summary { cursor: pointer; min-height: 32px; display: flex; align-items: center; }
 
-        @media (max-width: 63.99rem) {
-            .burn-layout {
-                grid-template-columns: minmax(0, 1fr);
-                grid-template-areas:
-                    "patient"
-                    "summary"
-                    "modules";
-            }
-            .burn-summary { position: static; }
-        }
         @media (max-width: 48rem) {
+            .burn-summary,
+            .burn-live-rates,
+            .burn-live-meta-grid,
+            .fluid-comparison-grid,
+            .check-grid,
             .burn-toxico-grid,
-            .burn-eschar-grid { grid-template-columns: minmax(0, 1fr); gap: var(--space-md); }
+            .burn-eschar-grid { grid-template-columns: minmax(0, 1fr); }
+            .burn-toxico-grid,
+            .burn-eschar-grid { gap: var(--space-md); }
             .burn-toxico-col + .burn-toxico-col,
             .burn-eschar-col + .burn-eschar-col { padding-left: 0; padding-top: var(--space-md); border-left: 0; border-top: var(--rule-hair) solid var(--color-rule-soft); }
         }
         @media (max-width: 40rem) {
-            .fluid-comparison-grid { grid-template-columns: minmax(0, 1fr); }
             .accordion-content > div[style*="grid-template-columns: 1fr 1fr"] { grid-template-columns: minmax(0, 1fr) !important; }
             .patient-strip { grid-template-columns: minmax(0, 1fr); }
         }
