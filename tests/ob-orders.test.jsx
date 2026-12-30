@@ -222,10 +222,12 @@ describe('PretermLabor standing order', () => {
     assert.equal($(wSev, 'print-area').classList.contains('ob-print-blocked'), false);
     click($(wSev, 'oab-print'));
     await flush(10);
-    assert.ok(wSev.document.querySelector('.form-container > .clinical-warning[role="alert"]'));
+    const dynWarnBefore = wSev.document.querySelector('.form-container > .clinical-warning:not(.ob-alert)');
+    assert.ok(dynWarnBefore);
+    assert.match(dynWarnBefore.textContent, /กด Print order อีกครั้งเพื่อยืนยันการพิมพ์/);
     setValue($(wSev, 'rls-rate'), '25');
     await flush(10);
-    const warnings = [...wSev.document.querySelectorAll('.form-container > .clinical-warning')];
-    assert.equal(warnings.length, 1);
+    assert.equal(wSev.document.querySelector('.form-container > .clinical-warning:not(.ob-alert)'), null);
+    assert.doesNotMatch(wSev.document.body.textContent, /กด Print order อีกครั้งเพื่อยืนยันการพิมพ์/);
   });
 });
