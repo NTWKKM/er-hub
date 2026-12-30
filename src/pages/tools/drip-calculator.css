@@ -98,10 +98,10 @@
             width: 100%;
         }
 
-        /* Flat hairline surface for formula options & recessed well for gravity drop-rate sub-panel */
+        /* Crisp bordered recessed wells for formula options & gravity drop-rate sub-panel */
         .drip-formula-well {
             background: var(--color-paper-2);
-            border: 0;
+            border: 1px solid var(--color-rule-soft);
             box-shadow: none;
             border-radius: var(--radius-input);
             padding: var(--space-xs) var(--space-md);
@@ -116,14 +116,15 @@
             flex-wrap: wrap;
             gap: var(--space-sm);
             background: var(--color-paper-2);
-            border: 0;
+            border: 1px solid var(--color-rule-soft);
             padding: var(--space-sm) var(--space-md);
             border-radius: var(--radius-sm);
         }
 
         .result-box {
             background: var(--clin-ok-bg);
-            border: var(--rule-hair) solid var(--clin-ok-fill);
+            border: var(--rule-hair) solid var(--clin-ok-edge);
+            border-left: 4px solid var(--clin-ok);
             border-radius: var(--radius-card);
             box-shadow: none;
             padding: var(--space-md) var(--space-lg);
@@ -213,29 +214,32 @@
         /* Color states for result box */
         .result-box.safe {
             background: var(--clin-ok-bg);
-            border-color: var(--clin-ok-fill);
+            border-color: var(--clin-ok-edge);
+            border-left: 4px solid var(--clin-ok);
         }
 
         .result-box.safe .rate-large {
-            color: var(--clin-ok);
+            color: var(--clin-ok-deep);
         }
 
         .result-box.amber {
             background: var(--clin-warn-bg);
-            border-color: var(--clin-warn-fill);
+            border-color: var(--clin-warn-edge);
+            border-left: 4px solid var(--clin-warn);
         }
 
         .result-box.amber .rate-large {
-            color: var(--clin-urgent);
+            color: var(--clin-urgent-deep);
         }
 
         .result-box.red {
-            background: var(--clin-danger-tint);
-            border-color: var(--clin-danger-fill);
+            background: var(--clin-danger-bg);
+            border-color: var(--clin-danger-edge);
+            border-left: 4px solid var(--clin-danger);
         }
 
         .result-box.red .rate-large {
-            color: var(--clin-danger);
+            color: var(--clin-danger-deep);
         }
 
         .near-max-badge {
@@ -342,9 +346,9 @@
         }
 
         .weight-preset-pill.active {
-            background: var(--color-accent-soft);
-            border-color: var(--color-accent-edge);
-            color: var(--color-accent-deep);
+            background: var(--color-accent);
+            border-color: var(--color-accent-deep);
+            color: var(--color-accent-ink);
         }
 
         .weight-preset-pill:disabled {
@@ -446,8 +450,31 @@
   }
   #calc-form .drip-formula-well {
     background: var(--color-paper-2);
-    border: 0;
+    border: 1px solid var(--color-rule);
     box-shadow: none;
+  }
+  #prep-radio-container label {
+    width: auto;
+    max-width: 100%;
+    white-space: normal !important;
+    text-align: left;
+    padding: var(--space-2xs) var(--space-xs) !important;
+    border: 1px solid transparent;
+    border-radius: var(--radius-xs);
+    transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease;
+  }
+  #prep-radio-container label:hover {
+    background: var(--color-surface);
+    border-color: var(--color-rule-soft);
+  }
+  #prep-radio-container label:has(input[type="radio"]:checked) {
+    background: var(--color-accent-soft);
+    border-color: var(--color-accent-edge);
+    color: var(--color-accent-deep);
+    font-weight: 600 !important;
+  }
+  #prep-radio-container input[type="radio"] {
+    accent-color: var(--color-accent);
   }
   /* Unified Result + Double-Check section inside the single card */
   #result-container {
@@ -468,15 +495,31 @@
   }
   #result-container .drip-verify-card {
     background: var(--color-paper-2);
-    border: 0;
+    border: 1px solid var(--color-rule-soft);
+    border-left: 4px solid var(--color-rule);
     border-radius: var(--radius-input);
     box-shadow: none;
+    transition: background-color 0.2s ease, border-color 0.2s ease;
+  }
+  #result-container .drip-verify-card.safe {
+    background: var(--clin-ok-bg);
+    border-color: var(--clin-ok-edge);
+    border-left-color: var(--clin-ok);
+  }
+  #result-container .drip-verify-card.amber {
+    background: var(--clin-warn-bg);
+    border-color: var(--clin-warn-edge);
+    border-left-color: var(--clin-warn);
+  }
+  #result-container .drip-verify-card.red {
+    background: var(--clin-danger-bg);
+    border-color: var(--clin-danger-edge);
+    border-left-color: var(--clin-danger);
   }
   .drip-ref-box {
     background: var(--color-paper-2) !important;
     box-shadow: none !important;
   }
-  #prep-radio-container label { width: auto; max-width: 100%; white-space: normal !important; text-align: left; padding-right: 0; }
   .drop-factor-btn { min-height: 28px; font-size: var(--text-xs); }
   @media (pointer: coarse) { .drop-factor-btn, .weight-preset-pill { min-height: 44px; } }
   .unit-label-small { font-size: var(--text-xs); }

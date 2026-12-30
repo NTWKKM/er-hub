@@ -62,6 +62,7 @@
         .el-live-card {
             background: var(--color-surface);
             border: var(--rule-hair) solid var(--color-rule-soft);
+            border-top: 3px solid var(--dom-nephro-fg);
             border-radius: var(--radius-card);
             padding: var(--space-md);
             display: grid;
@@ -87,16 +88,40 @@
         }
         .el-live-kpi {
             padding: var(--space-xs) var(--space-sm);
-            background: var(--color-paper);
+            background: var(--color-paper-2);
+            border: var(--rule-hair) solid var(--color-rule-soft);
             border-radius: var(--radius-sm);
-            border-top: 2px solid var(--color-rule-soft);
+            border-top: 3px solid var(--dom-nephro-edge);
             display: grid;
             gap: var(--space-3xs);
             min-width: 0;
         }
         .el-live-kpi.is-accent {
-            background: var(--color-accent-soft);
-            border-top-color: var(--color-accent);
+            background: var(--dom-nephro-bg);
+            border-color: var(--dom-nephro-edge);
+            border-top-color: var(--dom-nephro-fg);
+        }
+        .el-live-kpi.is-accent .el-live-kpi-label,
+        .el-live-kpi.is-accent .el-live-kpi-val {
+            color: var(--dom-nephro-fg);
+        }
+        .el-live-kpi.is-warn {
+            background: var(--clin-warn-bg);
+            border-color: var(--clin-warn-edge);
+            border-top-color: var(--clin-warn);
+        }
+        .el-live-kpi.is-warn .el-live-kpi-label,
+        .el-live-kpi.is-warn .el-live-kpi-val {
+            color: var(--clin-warn-dark);
+        }
+        .el-live-kpi.is-danger {
+            background: var(--clin-danger-bg);
+            border-color: var(--clin-danger-edge);
+            border-top-color: var(--clin-danger);
+        }
+        .el-live-kpi.is-danger .el-live-kpi-label,
+        .el-live-kpi.is-danger .el-live-kpi-val {
+            color: var(--clin-danger-deep);
         }
         .el-live-kpi-label {
             font-size: var(--text-xs);
@@ -555,8 +580,10 @@
         }
 
         .tab-btn.active {
-            color: var(--color-accent);
-            border-bottom-color: var(--color-accent);
+            color: var(--dom-nephro-fg);
+            background: var(--dom-nephro-bg);
+            border-bottom-color: var(--dom-nephro-fg);
+            border-radius: var(--radius-xs) var(--radius-xs) 0 0;
         }
 
         .tab-panel {
@@ -611,15 +638,16 @@
         }
 
         .partition-hypo {
-            background: var(--color-paper-2);
-            color: var(--color-focus);
-            border: 0;
+            background: var(--dom-nephro-bg);
+            color: var(--dom-nephro-fg);
+            border: var(--rule-hair) solid var(--dom-nephro-edge);
+            box-shadow: inset 3px 0 0 var(--dom-nephro-fg);
         }
 
         .partition-hyper {
             background: var(--clin-danger-bg);
             color: var(--clin-danger-deep);
-            border: 0;
+            border: var(--rule-hair) solid var(--clin-danger-edge);
             box-shadow: inset 3px 0 0 var(--clin-danger);
         }
 

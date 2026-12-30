@@ -315,7 +315,7 @@ export default function DripCalculator() {
                   </div>
                 </div>
                 {/* Double-Check Summary Card */}
-                <div id="verify-card" className="drip-verify-card no-print">
+                <div id="verify-card" className={'drip-verify-card no-print' + (r ? ' ' + r.safety.cls : '')}>
                   <div className="drip-label-row" style={{ marginBottom: "8px" }}>
                     <h4 style={{ margin: "0", color: "var(--color-accent)", fontSize: "var(--dr-fs-14, 14px)" }}>Double-Check</h4>
                     <InfoPopoverTrigger

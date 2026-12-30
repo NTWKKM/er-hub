@@ -25,6 +25,18 @@ const PAGE_CSS = `
 .mgso4-pop-section { display: grid; gap: var(--space-xs); padding-top: var(--space-sm); border-top: var(--rule-hair) solid var(--color-rule-soft); }
 .mgso4-pop-section:first-child { border-top: 0; padding-top: 0; }
 .mgso4-pop-section h3 { font-size: var(--text-md); margin: 0; color: var(--color-ink); }
+@media screen {
+  main[data-screen="ob"] .panel { border-top: 3px solid var(--dom-ob-fg); }
+  main[data-screen="ob"] #safety-alert-container { background: var(--clin-danger-bg); border: var(--rule-hair) solid var(--clin-danger-edge); border-left: 4px solid var(--clin-danger); }
+  main[data-screen="ob"] .load-figure { background: var(--dom-ob-bg); border: var(--rule-hair) solid var(--dom-ob-edge); border-left: 4px solid var(--dom-ob-fg); border-radius: var(--radius-input); padding: var(--space-sm) var(--space-md); }
+  main[data-screen="ob"] .load-figure .figure-big { color: var(--dom-ob-fg); }
+  main[data-screen="ob"] #rate-2g.is-active { background: var(--dom-ob-bg); border-color: var(--dom-ob-edge); border-left: 4px solid var(--dom-ob-fg); color: var(--dom-ob-fg); }
+  main[data-screen="ob"] #rate-2g.is-active .figure-mid { color: var(--dom-ob-fg); }
+  main[data-screen="ob"] #rate-1g.is-active { background: var(--clin-warn-bg); border-color: var(--clin-warn-edge); border-left: 4px solid var(--clin-warn); color: var(--clin-warn-dark); }
+  main[data-screen="ob"] #rate-1g.is-active .figure-mid { color: var(--clin-warn-dark); }
+  main[data-screen="ob"] #antidote-banner-body { background: var(--clin-warn-bg); border: var(--rule-hair) solid var(--clin-warn-edge); border-left: 4px solid var(--clin-warn); }
+  main[data-screen="ob"] #antidote-banner-body .callout-title { color: var(--clin-warn-dark); }
+}
 @media (prefers-reduced-motion: reduce) { .rate-option { transition: none; } }
 `;
 const CRIT_IDS = ['crit-bmi', 'crit-cr', 'crit-uo'];
@@ -82,7 +94,7 @@ export default function Mgso4Calculator() {
       bodyClass="tool-screen"
       sheets={[...TOOL_SCREEN_SHEETS, PAGE_CSS]}
     >
-          <main className="screen">
+          <main className="screen" data-screen="ob">
             {/* Print only: on screen the top bar carries the name and source */}
             <div className="screen-head">
               <h2>Severe preeclampsia: MgSO4 and BP orders</h2>

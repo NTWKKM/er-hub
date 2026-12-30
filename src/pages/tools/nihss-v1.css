@@ -325,11 +325,12 @@ html, body { overflow-x: clip; }
         font-size: var(--text-md); font-weight: 700; text-align: center; font-variant-numeric: tabular-nums;
         transition: border-color var(--dur-micro) var(--ease-out), background-color var(--dur-micro) var(--ease-out);
       }
-      input.cell:hover { border-color: var(--color-ink-2); }
-      input.cell:focus { outline: none; border-color: var(--color-accent); background: var(--color-surface); }
-      input.cell:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 1px; box-shadow: var(--shadow-focus-ring, none); }
+      input.cell:hover { border-color: var(--dom-neuro-edge); }
+      input.cell:focus { outline: none; border-color: var(--dom-neuro-fg); background: var(--dom-neuro-bg); color: var(--dom-neuro-fg); }
+      input.cell:not(:placeholder-shown) { background: var(--dom-neuro-bg); border-color: var(--dom-neuro-edge); color: var(--dom-neuro-fg); }
+      input.cell:focus-visible { outline: 2px solid var(--dom-neuro-fg); outline-offset: 1px; box-shadow: var(--shadow-focus-ring, none); }
       input.x-reason { width: 100%; font-size: var(--text-xs, 12px); margin-top: 2px; }
-      tr.total td { background: var(--color-paper-2); border-top: var(--rule-hair) solid var(--color-rule); font-size: var(--text-lg); font-variant-numeric: tabular-nums; }
+      tr.total td { background: var(--dom-neuro-bg); color: var(--dom-neuro-fg); border-top: 2px solid var(--dom-neuro-edge); font-size: var(--text-lg); font-variant-numeric: tabular-nums; font-weight: 700; }
       .footer-note { border-top: var(--rule-hair) solid var(--color-rule-soft); color: var(--color-muted); font-size: var(--text-xs); }
 
       .toolbar-right { gap: var(--space-xs); align-items: center; }
