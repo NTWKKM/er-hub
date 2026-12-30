@@ -352,17 +352,42 @@
     background: transparent; border: 0; box-shadow: none;
     border-radius: 0; padding: 0; margin-bottom: 0;
   }
-  .form-container h3, .results-container > h3 { font-size: var(--text-lg); }
+  .form-container h3, .results-container > h3 {
+    font-size: var(--text-lg);
+    color: var(--dom-cardiac-fg);
+    border-left: 3px solid var(--dom-cardiac-fg);
+    padding-left: var(--space-xs);
+  }
+  .egfr-badge-box {
+    padding: 6px 8px; font-weight: 700; font-size: var(--ns-fs-14, 14px);
+    border-radius: var(--radius-xs); border: 1px solid var(--color-rule-soft);
+    background: var(--color-paper-2); color: var(--color-muted); text-align: center;
+    font-variant-numeric: tabular-nums;
+  }
+  .egfr-badge-box.egfr-tier-ok { background: var(--clin-ok-bg); border-color: var(--clin-ok-edge); color: var(--clin-ok-dark); }
+  .egfr-badge-box.egfr-tier-warn { background: var(--clin-warn-bg); border-color: var(--clin-warn-edge); color: var(--clin-warn-dark); }
+  .egfr-badge-box.egfr-tier-danger { background: var(--clin-danger-bg); border-color: var(--clin-danger-edge); color: var(--clin-danger-dark); }
   .patient-field label, .patient-field > span { font-size: var(--text-sm); }
   .patient-field input:not([type="checkbox"]):not([type="radio"]) { font-size: var(--text-md); }
   .flag-label, .ac-radio-label, .killip-group-vertical label { font-size: var(--text-md); }
+  .ac-radio-label:has(input:checked) {
+    background: var(--dom-cardiac-bg);
+    border-color: var(--dom-cardiac-edge);
+    box-shadow: inset 3px 0 0 var(--dom-cardiac-fg);
+    border-radius: var(--radius-xs);
+  }
   /* Card 2: unified GRACE result + DAPT/Anticoag treatment card */
   .grace-summary {
     background: var(--color-paper-2); border: var(--rule-hair) solid var(--color-rule-soft);
+    border-left: 4px solid var(--dom-cardiac-edge);
     border-bottom: 0; box-shadow: none;
     border-radius: var(--radius-card) var(--radius-card) 0 0;
     padding: var(--space-lg); margin: 0;
   }
+  .grace-summary.grace-tier-low { background: var(--clin-ok-bg); border-color: var(--clin-ok-edge); border-left: 4px solid var(--clin-ok); }
+  .grace-summary.grace-tier-intermediate { background: var(--clin-warn-bg); border-color: var(--clin-warn-edge); border-left: 4px solid var(--clin-warn); }
+  .grace-summary.grace-tier-high { background: var(--clin-urgent-bg); border-color: var(--clin-urgent-edge); border-left: 4px solid var(--clin-urgent); }
+  .grace-summary.grace-tier-very-high { background: var(--clin-danger-bg); border-color: var(--clin-danger-edge); border-left: 4px solid var(--clin-danger); }
   .grace-label, .grace-breakdown { font-size: var(--text-sm); }
   .ac-badge { font-size: var(--text-xs); }
   .dapt-anticoag-row {
@@ -374,6 +399,13 @@
   #dapt-panel, #anticoag-panel {
     background: transparent !important; border: 0 !important; box-shadow: none !important;
     border-radius: 0 !important; padding: 0 !important;
+  }
+  #dapt-panel > div:first-child, #anticoag-panel > div:first-child {
+    background: var(--dom-cardiac-bg); border: var(--rule-hair) solid var(--dom-cardiac-edge);
+    border-radius: var(--radius-xs); padding: var(--space-2xs) var(--space-xs);
+  }
+  #dapt-panel > div:first-child > strong, #anticoag-panel > div:first-child > strong {
+    color: var(--dom-cardiac-fg) !important;
   }
   /* The per-panel reset was a 19px chip; now a 32px control with a 44px reach on touch. */
   #reset-dapt-btn, #reset-anticoag-btn {

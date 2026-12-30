@@ -654,8 +654,9 @@
   /* Live dose summary band integrated inside the single card */
   .live-dose-line {
     gap: var(--space-sm) var(--space-lg); padding: var(--space-md) var(--space-lg); margin-bottom: 0;
-    background: var(--color-paper-2);
-    border: var(--rule-hair) solid var(--color-accent-edge);
+    background: var(--dom-neuro-bg);
+    border: var(--rule-hair) solid var(--dom-neuro-edge);
+    border-left: 4px solid var(--dom-neuro-fg);
     border-radius: var(--radius-input);
     box-shadow: none;
     font-size: var(--text-md);
@@ -665,9 +666,14 @@
   .live-dose-unit { font-size: var(--text-md); }
   .micro-badge { font-size: var(--text-xs); }
   .rescue-tips-src { font-size: var(--text-sm); }
-  /* The picked regimen is pale navy on a navy edge; solid navy is kept for Print order. */
-  .regimen-card.active { background: var(--color-accent-soft); border-color: var(--color-accent); }
-  .regimen-card.active .title { color: var(--color-ink); }
+  /* Neuro/Stroke semantic accent on selected regimen card; solid navy is kept for Print order. */
+  .regimen-card.active {
+    background: var(--dom-neuro-bg);
+    border-color: var(--dom-neuro-edge);
+    box-shadow: inset 3px 0 0 var(--dom-neuro-fg);
+  }
+  .regimen-card.active:hover { border-color: var(--dom-neuro-fg); }
+  .regimen-card.active .title { color: var(--dom-neuro-fg); }
   .regimen-card.active .subtitle { color: var(--color-ink-2); }
   .regimen-card .subtitle { font-size: var(--text-sm); }
   #preview-toggle-btn { white-space: nowrap; }
