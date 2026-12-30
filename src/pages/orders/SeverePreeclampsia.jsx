@@ -12,13 +12,25 @@ import { ORDER_SHEETS } from './sheets.js';
 const PAGE_CSS = `
 .ob-alert { padding: 10px 12px; border-radius: 6px; margin-bottom: 12px; font-size: 13.5px; line-height: 1.45; }
 .ob-alert--danger { background: var(--clin-danger-bg); border: 1px solid var(--clin-danger-edge); color: var(--clin-danger); }
-.ob-alert--warn { background: var(--clin-warn-tint); border: 1px solid var(--clin-warn-edge); color: var(--clin-warn, #7c4a03); }
+.ob-alert--warn { background: var(--clin-warn-tint); border: 1px solid var(--clin-warn-edge); color: var(--clin-warn-dark); }
 .ob-alert a { color: inherit; font-weight: 700; text-decoration: underline; }
-.ob-hint { font-size: 12.5px; color: var(--color-muted, #475569); margin: 4px 0 8px; line-height: 1.4; }
-.ob-chk-line { display: flex; align-items: flex-start; gap: 6px; margin: 5px 0; font-size: 13.5px; cursor: pointer; }
-.ob-chk-line input { margin-top: 3px; flex-shrink: 0; }
-.ob-badge-rate { display: inline-block; padding: 2px 8px; border-radius: 4px; font-weight: 700; font-size: 13px; background: #e0f2fe; color: #0c4a6e; border: 1px solid #7dd3fc; margin-top: 4px; }
-.ob-badge-rate--reduced { background: #fef3c7; color: #92400e; border-color: #fcd34d; }
+.ob-hint { font-size: 12.5px; color: var(--color-muted); margin: 4px 0 8px; line-height: 1.4; }
+.ob-chk-line { display: flex; align-items: flex-start; gap: 6px; margin: 5px 0; font-size: 13.5px; cursor: pointer; padding: 2px 6px; border: 1px solid transparent; border-radius: 4px; transition: background-color 120ms ease, border-color 120ms ease; }
+.ob-chk-line input { margin-top: 3px; flex-shrink: 0; accent-color: var(--dom-ob-fg); }
+.ob-badge-rate { display: inline-block; padding: 4px 10px; border-radius: 4px; font-weight: 700; font-size: 13px; background: var(--dom-ob-bg); color: var(--dom-ob-fg); border: 1px solid var(--dom-ob-edge); margin-top: 4px; }
+.ob-badge-rate--reduced { background: var(--clin-warn-bg); color: var(--clin-warn-dark); border-color: var(--clin-warn-edge); }
+.ob-badge-uo { display: inline-block; padding: 2px 8px; border-radius: 4px; font-weight: 700; font-size: 12.5px; background: var(--clin-ok-bg); color: var(--clin-ok-dark); border: 1px solid var(--clin-ok-edge); font-variant-numeric: tabular-nums; }
+@media screen {
+  .form-container { border-top: 3px solid var(--dom-ob-fg); }
+  .input-column { min-width: 0; }
+  .input-column h3 { color: var(--dom-ob-fg); background: var(--dom-ob-bg); border-left: 3px solid var(--dom-ob-fg); padding: 4px 8px; border-radius: 4px; }
+  .inline-input-group { gap: 8px; min-width: 0; }
+  .inline-input-group label { width: auto; min-width: 0; max-width: 116px; flex: 0 0 auto; padding-right: 0; text-align: left; }
+  .inline-input-group input[type="text"],
+  .inline-input-group input[type="number"],
+  .inline-input-group select { flex: 1 1 0%; min-width: 0; max-width: 100%; width: 0; box-sizing: border-box; }
+  .ob-chk-line:has(input:checked) { background: var(--dom-ob-bg); border-color: var(--dom-ob-edge); box-shadow: inset 3px 0 0 var(--dom-ob-fg); }
+}
 .ob-so-table { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 11px; line-height: 1.38; margin-top: 6px; }
 .ob-so-table th, .ob-so-table td { border: 1px solid #000; padding: 5px 7px; vertical-align: top; word-wrap: break-word; overflow-wrap: anywhere; }
 .ob-so-table th { background: #f1f5f9; font-size: 11px; text-align: center; font-weight: 700; }
@@ -188,7 +200,7 @@ export default function SeverePreeclampsia() {
                 <FieldError message={v.errors.weight} />
                 <div className="ob-hint">
                   {uo
-                    ? <>เกณฑ์ Urine output q 4 h: <strong>&lt; {fmtNum(uo.per4h)} mL</strong> ({fmtNum(uo.perHour)} mL/h = 0.5 mL/kg/h)</>
+                    ? <span className="ob-badge-uo">เกณฑ์ Urine output q 4 h: <strong>&lt; {fmtNum(uo.per4h)} mL</strong> ({fmtNum(uo.perHour)} mL/h = 0.5 mL/kg/h)</span>
                     : 'กรอกน้ำหนัก 30–200 kg เพื่อคำนวณเกณฑ์ Urine output q 4 h (0.5 mL/kg/h)'}
                 </div>
                 <label className="ob-chk-line">

@@ -12,15 +12,29 @@ import { ORDER_SHEETS } from './sheets.js';
 const PAGE_CSS = `
 .ob-alert { padding: 10px 12px; border-radius: 6px; margin-bottom: 10px; font-size: 13px; line-height: 1.45; }
 .ob-alert--danger { background: var(--clin-danger-bg); border: 1px solid var(--clin-danger-edge); color: var(--clin-danger); }
-.ob-alert--warn { background: var(--clin-warn-tint); border: 1px solid var(--clin-warn-edge); color: var(--clin-warn, #7c4a03); }
-.ob-hint { font-size: 12.5px; color: var(--color-muted, #475569); margin: 3px 0 6px; line-height: 1.38; }
-.ob-chk-line { display: flex; align-items: flex-start; gap: 6px; margin: 4px 0; font-size: 13px; cursor: pointer; line-height: 1.35; }
-.ob-chk-line input { margin-top: 3px; flex-shrink: 0; }
+.ob-alert--warn { background: var(--clin-warn-tint); border: 1px solid var(--clin-warn-edge); color: var(--clin-warn-dark); }
+.ob-hint { font-size: 12.5px; color: var(--color-muted); margin: 3px 0 6px; line-height: 1.38; }
+.ob-chk-line { display: flex; align-items: flex-start; gap: 6px; margin: 4px 0; font-size: 13px; cursor: pointer; line-height: 1.35; padding: 2px 6px; border: 1px solid transparent; border-radius: 4px; transition: background-color 120ms ease, border-color 120ms ease; }
+.ob-chk-line input { margin-top: 3px; flex-shrink: 0; accent-color: var(--dom-ob-fg); }
 .ob-sub-fields { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 6px 22px; align-items: center; font-size: 12.5px; }
 .ob-sub-fields input { width: 96px; padding: 3px 6px; }
-.ob-sec-box { margin-top: 10px; padding-top: 8px; border-top: 1px dashed #cbd5e1; }
+.ob-sec-box { margin-top: 10px; padding-top: 8px; border-top: 1px dashed var(--color-rule-soft); }
 .ob-sec-box:first-child { margin-top: 0; padding-top: 0; border-top: none; }
-.ob-sec-label { font-weight: 700; font-size: 13px; margin-bottom: 4px; color: var(--color-ink, #0f172a); }
+.ob-sec-label { font-weight: 700; font-size: 13px; margin-bottom: 4px; color: var(--color-ink); }
+.ob-badge-vanco { display: inline-block; padding: 1px 6px; border-radius: 4px; font-weight: 700; background: var(--color-paper-2); color: var(--color-muted); border: 1px solid var(--color-rule-soft); font-variant-numeric: tabular-nums; }
+.ob-badge-vanco--ready { background: var(--dom-ob-bg); color: var(--dom-ob-fg); border-color: var(--dom-ob-edge); }
+@media screen {
+  .form-container { border-top: 3px solid var(--dom-ob-fg); }
+  .input-column { min-width: 0; }
+  .input-column h3 { color: var(--dom-ob-fg); background: var(--dom-ob-bg); border-left: 3px solid var(--dom-ob-fg); padding: 4px 8px; border-radius: 4px; }
+  .inline-input-group { gap: 8px; min-width: 0; }
+  .inline-input-group label { width: auto; min-width: 0; max-width: 116px; flex: 0 0 auto; padding-right: 0; text-align: left; }
+  .inline-input-group input[type="text"],
+  .inline-input-group input[type="number"],
+  .inline-input-group select { flex: 1 1 0%; min-width: 0; max-width: 100%; width: 0; box-sizing: border-box; }
+  .ob-sec-label { color: var(--dom-ob-fg); }
+  .ob-chk-line:has(input:checked) { background: var(--dom-ob-bg); border-color: var(--dom-ob-edge); box-shadow: inset 3px 0 0 var(--dom-ob-fg); }
+}
 .pt-so-table { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 10px; line-height: 1.28; margin-top: 5px; }
 .pt-so-table th, .pt-so-table td { border: 1px solid #000; padding: 4px 5px; vertical-align: top; word-wrap: break-word; overflow-wrap: anywhere; }
 .pt-so-table th { background: #f1f5f9; font-size: 10.5px; text-align: center; font-weight: 700; }
@@ -355,7 +369,7 @@ export default function PretermLabor() {
                   <label className="ob-chk-line"><input type="checkbox" id="gbs-cli" checked={f.clindaGbs} onChange={edit('clindaGbs')} /><span>Clindamycin 900 mg IV q 8 hr</span></label>
                   <label className="ob-chk-line">
                     <input type="checkbox" id="gbs-van" checked={f.vancoGbs} onChange={edit('vancoGbs')} />
-                    <span>Vancomycin <strong>{vanco ? `${fmtInt(vanco.doseMg)} mg` : '___ mg'}</strong> (20 mg/kg) IV q 8 hr (max 2 g)</span>
+                    <span>Vancomycin <span className={'ob-badge-vanco' + (vanco ? ' ob-badge-vanco--ready' : '')}>{vanco ? `${fmtInt(vanco.doseMg)} mg` : '___ mg'}</span> (20 mg/kg) IV q 8 hr (max 2 g)</span>
                   </label>
                 </div>
 

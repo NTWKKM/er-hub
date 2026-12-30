@@ -2,6 +2,15 @@
 
 > **Paths (ADR-50, v4.0.0):** the app is now React. Shared CSS moved from `shared/` and `tools/screen/` to `src/styles/`, pages are under `src/pages/`, and the top bar, action bar and validation are React components and hooks. Historical notes below may still name the old static files.
 
+### Clinical Color Restoration, Portal Top-Nav Filters & Score Hub 5 Tabs (2026-12-30)
+
+Restored clinical semantic color hierarchy, streamlined Portal navigation, and consolidated Score Hub into 5 clinical-system tabs while preserving 100% of `@media print` A4 rules and leaving all Prototype screens untouched:
+
+- **Deep Clinical Navy TopBar, Cool Slate Canvas & Domain Tokens (`src/styles/ui/tokens.css`, `src/styles/ui/top-bar.css`, `src/styles/screen/tokens.css`, `src/styles/screen/tool-screen.css`, `src/styles/ui/action-bar.css`, `src/styles/base.css`):** restored Deep Clinical Navy TopBar (`--bar-bg: oklch(26.5% 0.088 264)`), Cool Slate Canvas (`--color-paper: oklch(94.2% 0.012 252)`), subtle elevation, and 9 semantic clinical domain tokens (`--dom-*`).
+- **Portal Hub (`src/pages/Portal.jsx`, `src/styles/ui/portal.css`):** removed the `Recent` section completely, moved category filters (`All / Orders / Tools`) into the sticky navy Top Nav (wrapping cleanly to a 2nd sub-row at `<= 48rem`), and added colored `34x34px` clinical domain icon badges on every row.
+- **Score Hub (`src/pages/tools/ScoreHub.jsx`, `src/pages/tools/score-hub.css`, `src/pages/tools/scoreHubModel.js`):** removed the redundant 9-button `.score-quick-chips` strip; reorganized into 5 clinical system tabs (`sepsis` default, `cardiac` combining HEART + GRACE, `pe`, `abcd2`, `aws`) inside `.score-nav-bar` with right-aligned `ล้างทั้งหมด` + `?` popover trigger; added dynamic semantic tinted `.result-banner--{ok,warn,urgent,danger,info}` cards.
+- **Active Tools & Orders (`@media screen` only):** restored semantic clinical colors and dynamic risk-tier cards across `DripCalculator`, `ElectrolyteHub`, `Mgso4Calculator`, `burn-manager.css`, `home-medication.css`, `nihss-v1/v2.css`, `tb-calculator.css`, `PretermLabor`, `SeverePreeclampsia`, `NstemiOrder`, `nstemi-v1/v2.css`, `rtpa-v1/v2.css`, and `rtpa-order.css`. Zero `@media print` rules or Prototype files modified.
+
 ### Single-Column 960px Tools Redesign (2026-12-30)
 
 Converted the 6 active split-workbench calculators (`DripCalculator`, `TbCalculator`, `Mgso4Calculator`, `BurnManager`, `ElectrolyteHub`, `ScoreHub`) from PR #40's 2-column sticky-aside layout into a calm, centered **single-column vertical flow (`max-width: 960px`)** while keeping PR #40's Swiss Clinical Light Minimal aesthetic (48px light `TopBar`, flat 1px hairlines, `?` `GuidelinesPopover`, zero drop shadows, Hallmark Floor tokens, and 100% untouched `@media print` and Prototype files):

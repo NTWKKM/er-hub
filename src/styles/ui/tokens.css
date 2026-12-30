@@ -10,22 +10,39 @@
   --color-error: oklch(52% 0.19 27); --color-success: oklch(50% 0.12 150);
   --container: 1440px; --gutter: 64px; --gap-columns: 32px; --section-gap-s: 120px; --section-gap: 144px; --section-gap-l: 176px;
   --z-base: 1; --z-raised: 10; --z-dropdown: 100; --z-sticky: 200; --z-sticky-nav: 300; --z-modal: 400; --z-toast: 500; --z-tooltip: 600;
-  --color-paper: oklch(97.0% 0.004 252); --color-paper-2: oklch(94.8% 0.006 252); --color-paper-3: oklch(91.5% 0.009 252);
+  --color-paper: oklch(94.2% 0.012 252); --color-paper-2: oklch(96.2% 0.009 252); --color-paper-3: oklch(90.5% 0.014 252);
   --color-ink: oklch(19.5% 0.030 258); --color-ink-2: oklch(30% 0.028 258); --color-muted: oklch(40.5% 0.026 256);
   --color-rule: oklch(78.5% 0.014 252); --color-rule-soft: oklch(87.5% 0.010 252); /* inner dividers and card hairlines */
-  /* top bar: crisp Swiss clinical light minimal surface */
-  --bar-bg: oklch(99.8% 0.001 252); --bar-bg-top: var(--bar-bg); --bar-hover: var(--color-paper-2); --bar-active: var(--color-paper-3); --bar-rule: var(--color-rule-soft);
-  --bar-ink: var(--color-ink); --bar-ink-2: var(--color-ink-2); --bar-muted: var(--color-muted); --bar-focus: var(--color-focus);
-  --bar-search-bg: var(--color-paper-2); --bar-pill-bg: var(--color-paper-2); --bar-pill-border: var(--color-rule-soft);
-  --bar-switch-bg: var(--color-paper-2); --bar-kbd-bg: var(--color-surface);
-  --bar-offline-bg: var(--clin-warn-bg); --bar-offline-border: var(--clin-warn-edge);
-  --surface-hover-tint: oklch(99.8% 0.001 252 / 0.72);
+  /* top bar: Deep Clinical Navy surface */
+  --bar-bg: oklch(26.5% 0.088 264);
+  --bar-bg-top: oklch(30.5% 0.090 264);
+  --bar-hover: oklch(35% 0.088 263);
+  --bar-active: oklch(41% 0.088 263);
+  --bar-rule: oklch(38% 0.075 263);
+  --bar-ink: oklch(99% 0.004 255);
+  --bar-ink-2: oklch(92.5% 0.016 255);
+  --bar-muted: oklch(83% 0.028 255);
+  --bar-focus: oklch(88% 0.11 90);
+  --bar-search-bg: oklch(99% 0.005 255 / 0.10);
+  --bar-pill-bg: oklch(19.5% 0.072 264 / 0.55);
+  --bar-pill-border: oklch(99% 0.005 255 / 0.16);
+  --bar-pill-active-bg: oklch(99% 0.004 255);
+  --bar-pill-active-ink: oklch(24% 0.088 264);
+  --bar-switch-bg: oklch(19.5% 0.075 264 / 0.60);
+  --bar-kbd-bg: oklch(99% 0.005 255 / 0.14);
+  --bar-online-bg: oklch(66% 0.15 152 / 0.18);
+  --bar-online-border: oklch(76% 0.14 152 / 0.42);
+  --bar-online-ink: oklch(92% 0.08 154);
+  --bar-offline-bg: oklch(54% 0.16 45 / 0.32);
+  --bar-offline-border: oklch(78% 0.14 60 / 0.65);
+  --bar-offline-ink: oklch(95% 0.08 75);
+  --surface-hover-tint: oklch(99.8% 0.002 252 / 0.72);
   --shadow-pill: 0 0 0 var(--rule-hair) var(--color-rule-soft);
   --shadow-ver-active: none;
   --shadow-btn-subtle: none;
-  --shadow-action-bar: none;
-  --shadow-btn-primary: none;
-  --shadow-btn-primary-hover: none;
+  --shadow-action-bar: 0 -1px 0 var(--color-rule-soft), 0 -4px 16px -6px oklch(22% 0.05 262 / 0.10);
+  --shadow-btn-primary: 0 1px 2px oklch(22% 0.08 262 / 0.22), inset 0 1px 0 oklch(99% 0.004 255 / 0.12);
+  --shadow-btn-primary-hover: 0 2px 6px -1px oklch(22% 0.08 262 / 0.28), inset 0 1px 0 oklch(99% 0.004 255 / 0.16);
   --shadow-focus-ring: 0 0 0 3px oklch(42% 0.135 262 / 0.16);
   --color-accent: oklch(34% 0.105 262); --color-accent-deep: oklch(26% 0.088 264); --color-accent-soft: oklch(91.5% 0.048 256); --color-accent-ink: oklch(99% 0.004 255);
   --color-focus: oklch(42% 0.135 262);
@@ -37,11 +54,11 @@
   --font-outlier: "JetBrains Mono", ui-monospace, monospace;
   --radius-card: 10px; --radius-input: 7px; --radius-sm: 7px; --radius-xs: 5px; --radius-pill: 999px; --rule-hair: 1px;
   --control-h: 38px; --control-h-touch: 44px; --bar-h: 48px; /* sticky top bar height + hairline */
-  /* Swiss clinical flat elevation: crisp hairline resting cards, zero drop shadow */
-  --shadow-card: 0 0 0 var(--rule-hair) var(--color-rule-soft);
-  --shadow-card-hover: 0 0 0 var(--rule-hair) var(--color-accent-edge);
-  --shadow-result: 0 0 0 1.5px var(--color-accent-edge);
-  --shadow-bar: 0 1px 0 var(--bar-rule);
+  /* Subtle clinical card elevation: hairline ring with whisper depth */
+  --shadow-card: 0 0 0 var(--rule-hair) var(--color-rule-soft), 0 1px 2px oklch(22% 0.04 262 / 0.05), 0 2px 6px -2px oklch(22% 0.05 262 / 0.06);
+  --shadow-card-hover: 0 0 0 var(--rule-hair) var(--color-accent-edge), 0 2px 6px -1px oklch(22% 0.05 262 / 0.08), 0 6px 16px -6px oklch(22% 0.07 262 / 0.14);
+  --shadow-result: 0 0 0 1.5px var(--color-accent-edge), 0 2px 8px -2px oklch(26% 0.08 262 / 0.10);
+  --shadow-bar: 0 1px 0 var(--bar-rule), 0 2px 10px -4px oklch(16% 0.06 264 / 0.35);
   --shadow-pop: 0 1px 3px oklch(25% 0.04 262 / 0.12), 0 14px 34px -12px oklch(25% 0.07 262 / 0.28);
   --shadow-lift: var(--shadow-pop);
   --tracking-display: -0.025em; --display-weight: 700;
@@ -54,8 +71,8 @@
  * Steps by lightness: bg 97, tint 93, edge 75, fill (vivid), base 52, deep 40, dark 30.
  * base and deep pass 4.5:1 on paper and surface; fill carries on-fill text only when dark enough. */
 :root {
-  --color-surface: oklch(99.8% 0.001 252);
-  --color-field: oklch(99.8% 0.001 252);
+  --color-surface: oklch(99.7% 0.002 252);
+  --color-field: oklch(99.8% 0.002 252);
   --color-on-fill: oklch(99% 0.004 255);
   --color-accent-mid: oklch(49% 0.12 260);
   --color-accent-edge: oklch(64% 0.09 258);
@@ -79,6 +96,17 @@
   --clin-neuro-fill: oklch(60% 0.17 303); --clin-neuro: oklch(50% 0.17 303); --clin-neuro-deep: oklch(41% 0.14 303); --clin-neuro-dark: oklch(31% 0.1 303);
 
   --clin-highlight: oklch(93% 0.09 95);
+
+  /* Clinical domain semantic palette (>= 4.5:1 fg on bg) */
+  --dom-neuro-bg: oklch(94.5% 0.034 298); --dom-neuro-edge: oklch(76% 0.095 298); --dom-neuro-fg: oklch(39% 0.145 298);
+  --dom-cardiac-bg: oklch(94.5% 0.036 22); --dom-cardiac-edge: oklch(76% 0.110 22); --dom-cardiac-fg: oklch(41% 0.165 24);
+  --dom-pulm-bg: oklch(94.5% 0.036 225); --dom-pulm-edge: oklch(75% 0.095 225); --dom-pulm-fg: oklch(39% 0.125 230);
+  --dom-resus-bg: oklch(95.0% 0.042 72); --dom-resus-edge: oklch(77% 0.120 68); --dom-resus-fg: oklch(41% 0.125 55);
+  --dom-burn-bg: oklch(94.8% 0.040 48); --dom-burn-edge: oklch(76% 0.118 46); --dom-burn-fg: oklch(42% 0.148 42);
+  --dom-nephro-bg: oklch(94.5% 0.038 172); --dom-nephro-edge: oklch(75% 0.098 172); --dom-nephro-fg: oklch(38% 0.110 174);
+  --dom-ob-bg: oklch(94.5% 0.035 342); --dom-ob-edge: oklch(76% 0.105 342); --dom-ob-fg: oklch(41% 0.150 344);
+  --dom-tox-bg: oklch(95.0% 0.042 135); --dom-tox-edge: oklch(75% 0.105 140); --dom-tox-fg: oklch(39% 0.115 142);
+  --dom-doc-bg: oklch(94.2% 0.032 258); --dom-doc-edge: oklch(75% 0.085 258); --dom-doc-fg: oklch(36% 0.110 262);
 }
 
 /* Print keeps the lighter values and a paper bar: the A4 output does not follow the screen's contrast. */

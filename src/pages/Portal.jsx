@@ -9,10 +9,7 @@ import { VERSION_LABEL } from '../lib/version.js';
 import { LOGO_TOP_BAR } from '../lib/assets.js';
 
 const VER_PREFIX = 'er-hub-ver-';
-const RECENT_KEY = 'er-hub-recent';
-const RECENT_MAX = 4;
 const ALL_ITEMS = PORTAL_GROUPS.flatMap((g) => g.items);
-const BY_KEY = Object.fromEntries(ALL_ITEMS.map((i) => [i.key, i]));
 const PROTO_KEYS = new Set(PORTAL_GROUPS.filter((g) => g.proto).flatMap((g) => g.items.map((i) => i.key)));
 
 function readVersions() {
@@ -24,18 +21,25 @@ function readVersions() {
   return out;
 }
 
-function readRecent() {
-  try {
-    const list = JSON.parse(store.get(RECENT_KEY) || '[]');
-    return Array.isArray(list) ? list.filter((k) => typeof k === 'string' && Object.hasOwn(BY_KEY, k)).slice(0, RECENT_MAX) : [];
-  } catch { return []; }
-}
-
 // Every word must match the title, category, code or keywords.
 const haystack = (i) => `${i.title} ${i.cat} ${i.code} ${i.k || ''}`.toLowerCase();
 const HAY = Object.fromEntries(ALL_ITEMS.map((i) => [i.key, haystack(i)]));
 
 const isOrderItem = (item) => item.v1.startsWith('/orders/');
+
+function domainOf(cat, isOrder) {
+  const c = (cat || '').toLowerCase();
+  if (c.includes('neuro')) return 'neuro';
+  if (c.includes('cardiac') || c.includes('anticoag')) return 'cardiac';
+  if (c.includes('pulm')) return 'pulm';
+  if (c.includes('resus') || c.includes('procedural')) return 'resus';
+  if (c.includes('burn') || c.includes('trauma')) return 'burn';
+  if (c.includes('nephro') || c.includes('renal') || c.includes('antimicrobial')) return 'nephro';
+  if (c.includes('obstetric')) return 'ob';
+  if (c.includes('allergy') || c.includes('tox')) return 'tox';
+  if (c.includes('doc')) return 'doc';
+  return isOrder ? 'cardiac' : 'doc';
+}
 
 const CHEVRON_RIGHT = (
   <svg className="row-arrow" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false">
@@ -137,7 +141,6 @@ export function Portal() {
   const online = useOnline();
   const navigate = useNavigate();
   const [versions, setVersions] = useState(readVersions);
-  const [recent, setRecent] = useState(readRecent);
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState('');
   const [filter, setFilter] = useState('all'); // 'all' | 'orders' | 'tools'
@@ -146,12 +149,6 @@ export function Portal() {
   const searchBtnRef = useRef(null);
 
   const hrefOf = (item) => (item.v2 && versions[item.key] === 'v2' ? item.v2 : item.v1);
-
-  const remember = (key) => {
-    const list = [key, ...readRecent().filter((k) => k !== key)].slice(0, RECENT_MAX);
-    store.set(RECENT_KEY, JSON.stringify(list));
-    setRecent(list);
-  };
 
   const words = query.toLowerCase().trim().split(/\s+/).filter(Boolean);
   const isSearching = words.length > 0;
@@ -213,8 +210,29 @@ export function Portal() {
     <>
       <header className={'bar' + (open ? ' is-searching' : '')}>
         <div className="bar-inner">
-          <img className="bar-logo" src={LOGO_TOP_BAR} alt="MNRH Logo" width="27" height="36" />
-          <span className="bar-name">MNRH-ED Hub</span>
+          <div className="bar-brand">
+            <img className="bar-logo" src={LOGO_TOP_BAR} alt="MNRH Logo" width="27" height="36" />
+            <span className="bar-name">MNRH-ED Hub</span>
+          </div>
+          <div className="hub-filters" role="group" aria-label="Filter by category" hidden={open}>
+            {[
+              { id: 'all', label: 'All', ariaLabel: 'All orders and tools', count: ALL_ITEMS.length },
+              { id: 'orders', label: 'Orders', ariaLabel: 'Standing Orders', count: orderCount },
+              { id: 'tools', label: 'Tools', ariaLabel: 'Clinical Tools', count: toolCount },
+            ].map((f) => (
+              <button
+                key={f.id}
+                type="button"
+                className="filter-pill"
+                aria-label={f.ariaLabel}
+                aria-pressed={filter === f.id ? 'true' : 'false'}
+                onClick={() => setFilter(f.id)}
+              >
+                <span>{f.label}</span>
+                <span className="filter-count">{f.count}</span>
+              </button>
+            ))}
+          </div>
           <div className="find" id="hub-find" role="search" hidden={!open}>
             <label className="visually-hidden" htmlFor="hub-search">Search orders and tools</label>
             <input
@@ -232,7 +250,6 @@ export function Portal() {
                 if (e.key === 'Enter') {
                   if (firstMatch && query.trim()) {
                     e.preventDefault();
-                    remember(firstMatch.key);
                     navigate(hrefOf(firstMatch));
                   }
                 } else if (e.key === 'Escape') {
@@ -272,54 +289,15 @@ export function Portal() {
       <main className="hub">
         <h1 className="visually-hidden">Standing orders and ER tools</h1>
 
-        <div className="hub-controls">
-          <div className="hub-filters" role="group" aria-label="Filter by category">
-            {[
-              { id: 'all', label: 'All', count: ALL_ITEMS.length },
-              { id: 'orders', label: 'Standing Orders', count: orderCount },
-              { id: 'tools', label: 'Clinical Tools', count: toolCount },
-            ].map((f) => (
-              <button
-                key={f.id}
-                type="button"
-                className="filter-pill"
-                aria-pressed={filter === f.id ? 'true' : 'false'}
-                onClick={() => setFilter(f.id)}
-              >
-                <span>{f.label}</span>
-                <span className="filter-count">{f.count}</span>
-              </button>
-            ))}
-          </div>
-
-          <div className="hub-control-actions">
-            <button
-              type="button"
-              id="hub-reset-filter"
-              className="hub-reset-btn"
-              hidden={!isFiltered}
-              onClick={resetFilters}
-            >Show all</button>
-          </div>
+        <div className="hub-reset-bar" hidden={!isFiltered}>
+          <button
+            type="button"
+            id="hub-reset-filter"
+            className="hub-reset-btn"
+            hidden={!isFiltered}
+            onClick={resetFilters}
+          >Show all</button>
         </div>
-
-        <nav className="recent" id="recent" aria-label="Recently used" hidden={recent.length === 0}>
-          <span className="recent-label" aria-hidden="true">
-            <svg viewBox="0 0 24 24" width="14" height="14" focusable="false">
-              <circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" strokeWidth="2" />
-              <path d="M12 7v5l3 2" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-            </svg>
-            Recent
-          </span>
-          {recent.map((key) => {
-            const item = BY_KEY[key];
-            return (
-              <Link key={key} className="recent-link" to={hrefOf(item)} data-key={key} onClick={() => remember(key)}>
-                {item.title + (item.v2 ? ' ' + versions[key].toUpperCase() : '')}
-              </Link>
-            );
-          })}
-        </nav>
 
         {PORTAL_GROUPS.map((g) => {
           const n = g.items.filter((i) => visible[i.key]).length;
@@ -356,15 +334,16 @@ export function Portal() {
                 <ol className="list">
                   {g.items.map((item) => {
                     const isOrder = isOrderItem(item);
+                    const domain = domainOf(item.cat, isOrder);
                     return (
                       <li key={item.key} className="item" hidden={!visible[item.key]}>
-                        <div className="row" data-key={item.key}>
-                          <span className={'row-icon' + (isOrder ? ' is-order' : '')} aria-hidden="true">
+                        <div className="row" data-key={item.key} data-domain={domain}>
+                          <span className={'row-icon' + (isOrder ? ' is-order' : '')} data-domain={domain} aria-hidden="true">
                             <DomainIcon cat={item.cat} isOrder={isOrder} />
                           </span>
                           <span className="row-code">{item.code}</span>
                           <div className="row-main">
-                            <Link className="row-link" to={hrefOf(item)} onClick={() => remember(item.key)}>{item.title}</Link>
+                            <Link className="row-link" to={hrefOf(item)}>{item.title}</Link>
                             <span className="row-cat">{item.cat}</span>
                           </div>
                           <div className="row-side">

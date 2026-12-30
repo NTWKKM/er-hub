@@ -5,7 +5,7 @@ import { GuidelinesPopover, BottomTipBar, InfoPopoverTrigger } from '../../compo
 import { BASE_SHEETS } from './sheets.js';
 import pageCss from './score-hub.css?inline';
 import {
-  SCORE_REGISTRY, INITIAL_CHOICES, INITIAL_CHECKS, INITIAL_GRACE, SEPSIS_ABX,
+  INITIAL_CHOICES, INITIAL_CHECKS, INITIAL_GRACE, SEPSIS_ABX,
   AWS_WETTERLING_SOMATIC, AWS_WETTERLING_MENTAL, SCORE_CHEAT_SHEETS,
   evalAWS, evalAWSWetterling, evalSIRS, evalNEWS2, evalMEWS, evalABCD2, evalHEART, evalGRACE,
   evalWells, evalGeneva, evalPERC, evalPEResults, getActiveCheatSheetKey, formatCheatSheetText,
@@ -13,11 +13,20 @@ import {
 
 const html = (s) => ({ __html: s });
 
-// Clinical score and risk hub: CIWA-Ar, sepsis screens, ABCD2, HEART, GRACE, PE scores (React state).
+function resultBannerClass(badgeClass = '') {
+  if (/\brisk-(vhigh|danger)\b|\bdanger\b/.test(badgeClass)) return 'result-banner result-banner--danger';
+  if (/\brisk-high\b/.test(badgeClass)) return 'result-banner result-banner--urgent';
+  if (/\brisk-(mod|warn)\b/.test(badgeClass)) return 'result-banner result-banner--warn';
+  if (/\brisk-low\b|\bsafe\b/.test(badgeClass)) return 'result-banner result-banner--ok';
+  return 'result-banner result-banner--info';
+}
+
+// Clinical score and risk hub: Sepsis, Cardiac/ACS, PE, TIA (ABCD2), Alcohol/AWS (React state).
 export default function ScoreHub() {
-  const [tab, setTab] = useState('aws');
+  const [tab, setTab] = useState('sepsis');
   const [awsSub, setAwsSub] = useState('ciwa');
   const [sepsisSub, setSepsisSub] = useState('news2');
+  const [cardiacSub, setCardiacSub] = useState('heart');
   const [peSub, setPeSub] = useState('wells');
   const [choices, setChoices] = useState(INITIAL_CHOICES);
   const [checks, setChecks] = useState(INITIAL_CHECKS);
@@ -89,33 +98,6 @@ export default function ScoreHub() {
     setSpo2Scale('1');
   };
 
-  const QUICK_CHIPS = [
-    { label: 'NEWS2', tabKey: 'sepsis', subKey: 'news2' },
-    { label: 'SIRS', tabKey: 'sepsis', subKey: 'sirs' },
-    { label: 'HEART', tabKey: 'heart' },
-    { label: 'GRACE', tabKey: 'grace' },
-    { label: 'Wells PE', tabKey: 'pe', subKey: 'wells' },
-    { label: 'PERC', tabKey: 'pe', subKey: 'perc' },
-    { label: 'ABCD2', tabKey: 'abcd2' },
-    { label: 'AWS (Wetterling)', tabKey: 'aws', subKey: 'aws-wetterling' },
-    { label: 'CIWA-Ar', tabKey: 'aws', subKey: 'ciwa' },
-  ];
-
-  const selectScoreItem = (item) => {
-    if (!item) return;
-    // Commit first: the chosen panel is hidden until its tab is active, and a hidden panel cannot be scrolled to.
-    flushSync(() => {
-      setTab(item.tabKey);
-      if (item.tabKey === 'aws' && item.subKey) setAwsSub(item.subKey);
-      else if (item.tabKey === 'sepsis' && item.subKey) setSepsisSub(item.subKey);
-      else if (item.tabKey === 'pe' && item.subKey) setPeSub(item.subKey);
-    });
-    const targetPanel = document.getElementById('panel-' + item.tabKey);
-    if (targetPanel && typeof targetPanel.scrollIntoView === 'function') {
-      targetPanel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-    }
-  };
-
   const aws = evalAWS(choices);
   const awsW = evalAWSWetterling(choices);
   const sirs = evalSIRS(checks);
@@ -131,7 +113,7 @@ export default function ScoreHub() {
     geneva: evalGeneva(choices, checks),
     perc: evalPERC(checks),
   });
-  const activeCheatKey = getActiveCheatSheetKey(tab, { awsSub, sepsisSub, peSub });
+  const activeCheatKey = getActiveCheatSheetKey(tab, { awsSub, sepsisSub, cardiacSub, peSub });
   const activeCheat = SCORE_CHEAT_SHEETS[activeCheatKey] || SCORE_CHEAT_SHEETS.ciwa;
 
   const copyCheatSheet = () => {
@@ -191,49 +173,31 @@ export default function ScoreHub() {
     >
       <div className="container">
         <div className={'form-container' + (printingCheat ? ' is-printing-cheat-sheet' : '')}>
-          <div className="score-quick-chips no-print" role="group" aria-label="ทางลัดคะแนนที่ใช้บ่อย">
-            {QUICK_CHIPS.map((c) => {
-              const target = SCORE_REGISTRY.find((r) => r.tabKey === c.tabKey && (c.subKey ? r.subKey === c.subKey : !r.subKey));
-              const active = tab === c.tabKey && (c.tabKey === 'aws' ? awsSub === c.subKey : c.tabKey === 'sepsis' ? sepsisSub === c.subKey : c.tabKey === 'pe' ? peSub === c.subKey : true);
-              return (
-                <button
-                  key={c.label}
-                  type="button"
-                  className={'score-chip-btn' + (active ? ' active' : '')}
-                  onClick={() => selectScoreItem(target || { tabKey: c.tabKey, subKey: c.subKey, title: c.label })}
-                >
-                  {c.label}
-                </button>
-              );
-            })}
-            <button
-              type="button"
-              id="score-reset-all"
-              className="score-chip-btn score-reset-all-btn"
-              aria-label="ล้างคะแนนทั้งหมด"
-              onClick={resetAllScores}
-            >
-              ล้างทั้งหมด
-            </button>
-            <InfoPopoverTrigger
-              targetId="score-guidelines-pop"
-              ariaLabel="Clinical Scoring Evidence & Guidelines"
-              title="ข้อมูลอ้างอิงและแนวทางเวชปฏิบัติ"
-            />
-          </div>
-          {/* Navigation Tabs */}
-          <div className="tab-bar" role="tablist">
-            <button className={'tab-btn' + (tab === 'aws' ? ' active' : '')} onClick={() => setTab('aws')} id="tab-btn-aws" role="tab" aria-selected={tab === 'aws' ? 'true' : 'false'}>AWS Score (CIWA-Ar)</button>
-            {' '}
-            <button className={'tab-btn' + (tab === 'sepsis' ? ' active' : '')} onClick={() => setTab('sepsis')} id="tab-btn-sepsis" role="tab" aria-selected={tab === 'sepsis' ? 'true' : 'false'}>Sepsis Screening</button>
-            {' '}
-            <button className={'tab-btn' + (tab === 'abcd2' ? ' active' : '')} onClick={() => setTab('abcd2')} id="tab-btn-abcd2" role="tab" aria-selected={tab === 'abcd2' ? 'true' : 'false'}>ABCD2 Score (TIA)</button>
-            {' '}
-            <button className={'tab-btn' + (tab === 'heart' ? ' active' : '')} onClick={() => setTab('heart')} id="tab-btn-heart" role="tab" aria-selected={tab === 'heart' ? 'true' : 'false'}>HEART Score</button>
-            {' '}
-            <button className={'tab-btn' + (tab === 'grace' ? ' active' : '')} onClick={() => setTab('grace')} id="tab-btn-grace" role="tab" aria-selected={tab === 'grace' ? 'true' : 'false'}>GRACE Score</button>
-            {' '}
-            <button className={'tab-btn' + (tab === 'pe' ? ' active' : '')} onClick={() => setTab('pe')} id="tab-btn-pe" role="tab" aria-selected={tab === 'pe' ? 'true' : 'false'}>PE Risk & Probability</button>
+          {/* Unified 5-System Clinical Navigation Bar */}
+          <div className="score-nav-bar no-print">
+            <div className="tab-bar" role="tablist" aria-label="หมวดหมู่คะแนนทางคลินิก">
+              <button type="button" className={'tab-btn' + (tab === 'sepsis' ? ' active' : '')} onClick={() => setTab('sepsis')} id="tab-btn-sepsis" role="tab" aria-selected={tab === 'sepsis' ? 'true' : 'false'}>Sepsis</button>
+              <button type="button" className={'tab-btn' + (tab === 'cardiac' ? ' active' : '')} onClick={() => setTab('cardiac')} id="tab-btn-cardiac" role="tab" aria-selected={tab === 'cardiac' ? 'true' : 'false'}>Cardiac / ACS</button>
+              <button type="button" className={'tab-btn' + (tab === 'pe' ? ' active' : '')} onClick={() => setTab('pe')} id="tab-btn-pe" role="tab" aria-selected={tab === 'pe' ? 'true' : 'false'}>PE Risk</button>
+              <button type="button" className={'tab-btn' + (tab === 'abcd2' ? ' active' : '')} onClick={() => setTab('abcd2')} id="tab-btn-abcd2" role="tab" aria-selected={tab === 'abcd2' ? 'true' : 'false'}>TIA (ABCD2)</button>
+              <button type="button" className={'tab-btn' + (tab === 'aws' ? ' active' : '')} onClick={() => setTab('aws')} id="tab-btn-aws" role="tab" aria-selected={tab === 'aws' ? 'true' : 'false'}>Alcohol / AWS</button>
+            </div>
+            <div className="score-nav-actions">
+              <button
+                type="button"
+                id="score-reset-all"
+                className="score-reset-all-btn"
+                aria-label="ล้างคะแนนทั้งหมด"
+                onClick={resetAllScores}
+              >
+                ล้างทั้งหมด
+              </button>
+              <InfoPopoverTrigger
+                targetId="score-guidelines-pop"
+                ariaLabel="Clinical Scoring Evidence & Guidelines"
+                title="ข้อมูลอ้างอิงและแนวทางเวชปฏิบัติ"
+              />
+            </div>
           </div>
           {/* TAB 1: AWS (Wetterling 1997 / CIWA-Ar) Score */}
           <div className={'tab-panel' + (tab === 'aws' ? ' active' : '')} id="panel-aws">
@@ -312,7 +276,7 @@ export default function ScoreHub() {
                   </div>
                 </div>
                 <div className="workbench-result">
-                  <div className="result-banner" id="awsw-result-box">
+                  <div className={resultBannerClass(awsW.badgeClass)} id="awsw-result-box">
                     <div className="result-header-row">
                       <div>
                         <span className="result-label">AWS (Wetterling 1997) Total (T = S + M):</span>
@@ -493,7 +457,7 @@ export default function ScoreHub() {
               </div>
               <div className="workbench-result">
             {/* AWS Result Banner */}
-            <div className="result-banner" id="aws-result-box">
+            <div className={resultBannerClass(aws.badgeClass)} id="aws-result-box">
               <div className="result-header-row">
                 <div>
                   <span className="result-label">CIWA-Ar Total Score:</span>
@@ -515,17 +479,17 @@ export default function ScoreHub() {
           </div>
           {/* TAB 2: Sepsis Screening & Early Warning Scores */}
           <div className={'tab-panel' + (tab === 'sepsis' ? ' active' : '')} id="panel-sepsis">
-            <div className="sub-nav">
-              <button className={'sub-btn' + (sepsisSub === 'news2' ? ' active' : '')} id="sub-btn-news2" onClick={() => setSepsisSub('news2')}>NEWS2 Score (SSC 2026 Primary Screen)</button>
+            <div className="sub-nav" role="tablist" aria-label="Sepsis Screening Tools">
+              <button type="button" role="tab" aria-selected={sepsisSub === 'news2' ? 'true' : 'false'} aria-controls="sepsis-sub-news2" className={'sub-btn' + (sepsisSub === 'news2' ? ' active' : '')} id="sub-btn-news2" onClick={() => setSepsisSub('news2')}>NEWS2 Score (SSC 2026 Primary Screen)</button>
               {' '}
-              <button className={'sub-btn' + (sepsisSub === 'mews' ? ' active' : '')} id="sub-btn-mews" onClick={() => setSepsisSub('mews')}>MEWS Score</button>
+              <button type="button" role="tab" aria-selected={sepsisSub === 'mews' ? 'true' : 'false'} aria-controls="sepsis-sub-mews" className={'sub-btn' + (sepsisSub === 'mews' ? ' active' : '')} id="sub-btn-mews" onClick={() => setSepsisSub('mews')}>MEWS Score</button>
               {' '}
-              <button className={'sub-btn' + (sepsisSub === 'sirs' ? ' active' : '')} id="sub-btn-sirs" onClick={() => setSepsisSub('sirs')}>SIRS Criteria</button>
+              <button type="button" role="tab" aria-selected={sepsisSub === 'sirs' ? 'true' : 'false'} aria-controls="sepsis-sub-sirs" className={'sub-btn' + (sepsisSub === 'sirs' ? ' active' : '')} id="sub-btn-sirs" onClick={() => setSepsisSub('sirs')}>SIRS Criteria</button>
               {' '}
-              <button className={'sub-btn' + (sepsisSub === 'abx' ? ' active' : '')} id="sub-btn-abx" onClick={() => setSepsisSub('abx')}>Initial Antibiotics by Source</button>
+              <button type="button" role="tab" aria-selected={sepsisSub === 'abx' ? 'true' : 'false'} aria-controls="sepsis-sub-abx" className={'sub-btn' + (sepsisSub === 'abx' ? ' active' : '')} id="sub-btn-abx" onClick={() => setSepsisSub('abx')}>Initial Antibiotics by Source</button>
             </div>
             {/* Sub panel: SIRS Criteria */}
-            <div id="sepsis-sub-sirs" style={{ display: sepsisSub === 'sirs' ? 'block' : 'none' }}>
+            <div id="sepsis-sub-sirs" role="tabpanel" aria-labelledby="sub-btn-sirs" style={{ display: sepsisSub === 'sirs' ? 'block' : 'none' }}>
               <div className="workbench-split">
                 <div className="workbench-inputs">
               <div className="calc-card">
@@ -567,7 +531,7 @@ export default function ScoreHub() {
               </div>
                 </div>
                 <div className="workbench-result">
-              <div className="result-banner">
+              <div className={resultBannerClass(sirs.badgeClass)}>
                 <div className="result-header-row">
                   <div>
                     <span className="result-label">SIRS Score Total:</span>
@@ -616,7 +580,7 @@ export default function ScoreHub() {
               </div>
             </div>
             {/* Sub panel: MEWS */}
-            <div id="sepsis-sub-mews" style={{ display: sepsisSub === 'mews' ? 'block' : 'none' }}>
+            <div id="sepsis-sub-mews" role="tabpanel" aria-labelledby="sub-btn-mews" style={{ display: sepsisSub === 'mews' ? 'block' : 'none' }}>
               <div className="workbench-split">
                 <div className="workbench-inputs">
               <div className="calc-card">
@@ -702,7 +666,7 @@ export default function ScoreHub() {
               </div>
                 </div>
                 <div className="workbench-result">
-              <div className="result-banner">
+              <div className={resultBannerClass(mews.badgeClass)}>
                 <div className="result-header-row">
                   <div>
                     <span className="result-label">MEWS Score Total:</span>
@@ -719,7 +683,7 @@ export default function ScoreHub() {
               </div>
             </div>
             {/* Sub panel: NEWS2 */}
-            <div id="sepsis-sub-news2" style={{ display: sepsisSub === 'news2' ? 'block' : 'none' }}>
+            <div id="sepsis-sub-news2" role="tabpanel" aria-labelledby="sub-btn-news2" style={{ display: sepsisSub === 'news2' ? 'block' : 'none' }}>
               <div className="workbench-split">
                 <div className="workbench-inputs">
               <div className="calc-card">
@@ -856,7 +820,7 @@ export default function ScoreHub() {
               </div>
                 </div>
                 <div className="workbench-result">
-              <div className="result-banner">
+              <div className={resultBannerClass(news2.badgeClass)}>
                 <div className="result-header-row">
                   <div>
                     <span className="result-label">NEWS2 Score Total:</span>
@@ -873,7 +837,7 @@ export default function ScoreHub() {
               </div>
             </div>
             {/* Sub panel: Antibiotics */}
-            <div id="sepsis-sub-abx" style={{ display: sepsisSub === 'abx' ? 'block' : 'none' }}>
+            <div id="sepsis-sub-abx" role="tabpanel" aria-labelledby="sub-btn-abx" style={{ display: sepsisSub === 'abx' ? 'block' : 'none' }}>
               <div className="workbench-split">
                 <div className="workbench-inputs">
               <div className="calc-card">
@@ -899,7 +863,7 @@ export default function ScoreHub() {
               </div>
                 </div>
                 <div className="workbench-result">
-                  <div className="result-banner">
+                  <div className="result-banner result-banner--info">
                     <div className="clinical-guidance-box" id="abx-recommendation-box">
                       <h4 className="abx-rec-title" id="abx-title">{abx.title}</h4>
                       <div id="abx-detail-text" dangerouslySetInnerHTML={html(abx.html)} />
@@ -974,7 +938,7 @@ export default function ScoreHub() {
             </div>
               </div>
               <div className="workbench-result">
-            <div className="result-banner">
+            <div className={resultBannerClass(abcd2.badgeClass)}>
               <div className="result-header-row">
                 <div>
                   <span className="result-label">ABCD2 Total Score:</span>
@@ -990,8 +954,14 @@ export default function ScoreHub() {
               </div>
             </div>
           </div>
-          {/* TAB 4: HEART Score */}
-          <div className={'tab-panel' + (tab === 'heart' ? ' active' : '')} id="panel-heart">
+          {/* TAB 2: Cardiac / ACS (HEART & GRACE) */}
+          <div className={'tab-panel' + (tab === 'cardiac' ? ' active' : '')} id="panel-cardiac">
+            <div className="sub-nav" role="tablist" aria-label="Cardiac / ACS Risk Scores">
+              <button type="button" role="tab" aria-selected={cardiacSub === 'heart' ? 'true' : 'false'} aria-controls="cardiac-sub-heart" className={'sub-btn' + (cardiacSub === 'heart' ? ' active' : '')} id="sub-btn-heart" onClick={() => setCardiacSub('heart')}>HEART Score</button>
+              {' '}
+              <button type="button" role="tab" aria-selected={cardiacSub === 'grace' ? 'true' : 'false'} aria-controls="cardiac-sub-grace" className={'sub-btn' + (cardiacSub === 'grace' ? ' active' : '')} id="sub-btn-grace" onClick={() => setCardiacSub('grace')}>GRACE Score</button>
+            </div>
+            <div id="cardiac-sub-heart" role="tabpanel" aria-labelledby="sub-btn-heart" style={{ display: cardiacSub === 'heart' ? 'block' : 'none' }}>
             <div className="workbench-split">
               <div className="workbench-inputs">
             <div className="calc-card">
@@ -1061,7 +1031,7 @@ export default function ScoreHub() {
             </div>
               </div>
               <div className="workbench-result">
-            <div className="result-banner">
+            <div className={resultBannerClass(heart.badgeClass)}>
               <div className="result-header-row">
                 <div>
                   <span className="result-label">HEART Score Total:</span>
@@ -1077,8 +1047,7 @@ export default function ScoreHub() {
               </div>
             </div>
           </div>
-          {/* TAB 5: GRACE Score */}
-          <div className={'tab-panel' + (tab === 'grace' ? ' active' : '')} id="panel-grace">
+            <div id="cardiac-sub-grace" role="tabpanel" aria-labelledby="sub-btn-grace" style={{ display: cardiacSub === 'grace' ? 'block' : 'none' }}>
             <div className="workbench-split">
               <div className="workbench-inputs">
             <div className="calc-card">
@@ -1139,7 +1108,7 @@ export default function ScoreHub() {
             </div>
               </div>
               <div className="workbench-result">
-            <div className="result-banner">
+            <div className={resultBannerClass(graceRes.badgeClass)}>
               <div className="result-header-row">
                 <div>
                   <span className="result-label">GRACE Score:</span>
@@ -1155,17 +1124,18 @@ export default function ScoreHub() {
               </div>
             </div>
           </div>
-          {/* TAB 6: PE Risk & Probability */}
+          </div>
+          {/* TAB 3: PE Risk & Probability */}
           <div className={'tab-panel' + (tab === 'pe' ? ' active' : '')} id="panel-pe">
-            <div className="sub-nav">
-              <button className={'sub-btn' + (peSub === 'wells' ? ' active' : '')} id="sub-btn-wells" onClick={() => setPeSub('wells')}>Wells' Criteria for PE</button>
+            <div className="sub-nav" role="tablist" aria-label="PE Risk Assessment Tools">
+              <button type="button" role="tab" aria-selected={peSub === 'wells' ? 'true' : 'false'} aria-controls="pe-sub-wells" className={'sub-btn' + (peSub === 'wells' ? ' active' : '')} id="sub-btn-wells" onClick={() => setPeSub('wells')}>Wells' Criteria for PE</button>
               {' '}
-              <button className={'sub-btn' + (peSub === 'geneva' ? ' active' : '')} id="sub-btn-geneva" onClick={() => setPeSub('geneva')}>Revised Geneva Score</button>
+              <button type="button" role="tab" aria-selected={peSub === 'geneva' ? 'true' : 'false'} aria-controls="pe-sub-geneva" className={'sub-btn' + (peSub === 'geneva' ? ' active' : '')} id="sub-btn-geneva" onClick={() => setPeSub('geneva')}>Revised Geneva Score</button>
               {' '}
-              <button className={'sub-btn' + (peSub === 'perc' ? ' active' : '')} id="sub-btn-perc" onClick={() => setPeSub('perc')}>PERC Rule (Rule-Out)</button>
+              <button type="button" role="tab" aria-selected={peSub === 'perc' ? 'true' : 'false'} aria-controls="pe-sub-perc" className={'sub-btn' + (peSub === 'perc' ? ' active' : '')} id="sub-btn-perc" onClick={() => setPeSub('perc')}>PERC Rule (Rule-Out)</button>
             </div>
             {/* Wells Criteria */}
-            <div id="pe-sub-wells" style={{ display: peSub === 'wells' ? 'block' : 'none' }}>
+            <div id="pe-sub-wells" role="tabpanel" aria-labelledby="sub-btn-wells" style={{ display: peSub === 'wells' ? 'block' : 'none' }}>
               <div className="workbench-split">
                 <div className="workbench-inputs">
               <div className="calc-card">
@@ -1238,7 +1208,7 @@ export default function ScoreHub() {
               </div>
                 </div>
                 <div className="workbench-result">
-              <div className="result-banner">
+              <div className={resultBannerClass(wells.badgeClass)}>
                 <div className="result-header-row">
                   <div>
                     <span className="result-label">Wells' PE Score:</span>
@@ -1255,7 +1225,7 @@ export default function ScoreHub() {
               </div>
             </div>
             {/* Geneva Score */}
-            <div id="pe-sub-geneva" style={{ display: peSub === 'geneva' ? 'block' : 'none' }}>
+            <div id="pe-sub-geneva" role="tabpanel" aria-labelledby="sub-btn-geneva" style={{ display: peSub === 'geneva' ? 'block' : 'none' }}>
               <div className="workbench-split">
                 <div className="workbench-inputs">
               <div className="calc-card">
@@ -1326,7 +1296,7 @@ export default function ScoreHub() {
               </div>
                 </div>
                 <div className="workbench-result">
-              <div className="result-banner">
+              <div className={resultBannerClass(geneva.badgeClass)}>
                 <div className="result-header-row">
                   <div>
                     <span className="result-label">Geneva Score Total:</span>
@@ -1343,7 +1313,7 @@ export default function ScoreHub() {
               </div>
             </div>
             {/* PERC Rule */}
-            <div id="pe-sub-perc" style={{ display: peSub === 'perc' ? 'block' : 'none' }}>
+            <div id="pe-sub-perc" role="tabpanel" aria-labelledby="sub-btn-perc" style={{ display: peSub === 'perc' ? 'block' : 'none' }}>
               <div className="workbench-split">
                 <div className="workbench-inputs">
               <div className="calc-card">
@@ -1399,7 +1369,7 @@ export default function ScoreHub() {
               </div>
                 </div>
                 <div className="workbench-result">
-              <div className="result-banner">
+              <div className={resultBannerClass(perc.badgeClass)}>
                 <div className="result-header-row">
                   <div>
                     <span className="result-label">PERC Criteria Met:</span>

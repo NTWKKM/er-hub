@@ -42,14 +42,14 @@
     --highlight-yellow: oklch(94% 0.07 95);
     --highlight-red-bg: oklch(97% 0.02 25);
 
-    /* Domain accents: every theme now shares the navy accent */
-    --stroke-primary: var(--color-accent);
+    /* Domain accents: mapped to clinical domain semantic palette */
+    --stroke-primary: var(--dom-neuro-fg);
     --stroke-hover: var(--color-accent-deep);
-    --stroke-bg-highlight: var(--color-paper-2);
+    --stroke-bg-highlight: var(--dom-neuro-bg);
 
-    --cardiac-primary: var(--color-accent);
+    --cardiac-primary: var(--dom-cardiac-fg);
     --cardiac-hover: var(--color-accent-deep);
-    --cardiac-bg-highlight: var(--color-paper-2);
+    --cardiac-bg-highlight: var(--dom-cardiac-bg);
 
     --success-primary: var(--color-accent);
     --success-hover: var(--color-accent-deep);

@@ -24,8 +24,14 @@ const choose = (w, field, val) => {
 describe('Clinical Score Hub (tools/score-hub.html)', () => {
     test('Loads DOM and initializes without throwing', async () => {
         const w = await load('tools/score-hub.html');
+        assert.equal(w.document.querySelector('.score-quick-chips'), null, 'Redundant quick chips row should be removed');
+        assert.equal($(w, 'tab-btn-sepsis').classList.contains('active'), true, 'Default active tab should be sepsis');
+        assert.equal($(w, 'panel-sepsis').classList.contains('active'), true, 'Default active panel should be sepsis');
+        assert.equal(w.document.querySelectorAll('.tab-bar .tab-btn').length, 5, 'Should have 5 clinical system tabs');
+        assert.ok($(w, 'tab-btn-cardiac'));
+        assert.ok($(w, 'tab-btn-pe'));
+        assert.ok($(w, 'tab-btn-abcd2'));
         assert.ok($(w, 'tab-btn-aws'));
-        assert.ok($(w, 'panel-aws'));
         assert.equal(w.calcAWS, undefined, 'pure React page leaks no legacy window globals');
     });
 
@@ -35,6 +41,7 @@ describe('Clinical Score Hub (tools/score-hub.html)', () => {
         // Default all 0 -> Mild (< 10)
         assert.equal(text(w, 'aws-score-display'), '0 / 67');
         assert.ok(text(w, 'aws-risk-badge').includes('Mild'));
+        assert.ok($(w, 'aws-result-box').classList.contains('result-banner--ok'), 'Mild tier should use result-banner--ok');
 
         // Moderate tier (10 - 19)
         choose(w, 'aws-nausea', '4');
@@ -42,12 +49,14 @@ describe('Clinical Score Hub (tools/score-hub.html)', () => {
         choose(w, 'aws-sweats', '4');
         assert.equal(text(w, 'aws-score-display'), '12 / 67');
         assert.ok(text(w, 'aws-risk-badge').includes('Moderate'));
+        assert.ok($(w, 'aws-result-box').classList.contains('result-banner--warn'), 'Moderate tier should use result-banner--warn');
 
         // Severe tier (>= 20)
         choose(w, 'aws-anxiety', '4');
         choose(w, 'aws-agitation', '7');
         assert.equal(text(w, 'aws-score-display'), '23 / 67');
         assert.ok(text(w, 'aws-risk-badge').includes('Severe'));
+        assert.ok($(w, 'aws-result-box').classList.contains('result-banner--danger'), 'Severe tier should use result-banner--danger');
     });
 
     test('2. Sepsis (SIRS Criteria) evaluation', async () => {
@@ -198,18 +207,30 @@ describe('Clinical Score Hub (tools/score-hub.html)', () => {
         assert.ok(html.includes('เป้าหมาย MAP 60-65 mmHg ในผู้ใหญ่ ≥ 65 ปี'), 'Should include MAP 60-65 mmHg target in elderly');
     });
 
-    test('12. Score search box is removed and quick chips jump directly to tabs', async () => {
+    test('12. Score search box and redundant quick chips are removed; 5 clinical tabs navigate cleanly', async () => {
         const w = await load('tools/score-hub.html');
         assert.equal($(w, 'score-search'), null, 'Search input should be removed');
+        assert.equal(w.document.querySelector('.score-quick-chips'), null, 'Quick chips row should be removed');
 
-        const chips = [...w.document.querySelectorAll('.score-quick-chips .score-chip-btn:not(#score-reset-all)')];
-        // Click HEART chip -> activates HEART tab
-        click(chips.find((b) => b.textContent === 'HEART'));
-        assert.ok($(w, 'tab-btn-heart').classList.contains('active'), 'HEART tab button should be active');
-        assert.ok($(w, 'panel-heart').classList.contains('active'), 'HEART panel should be active');
+        const tabBtns = [...w.document.querySelectorAll('.tab-bar .tab-btn')].map((b) => b.id);
+        assert.deepEqual(tabBtns, ['tab-btn-sepsis', 'tab-btn-cardiac', 'tab-btn-pe', 'tab-btn-abcd2', 'tab-btn-aws']);
+        assert.ok($(w, 'tab-btn-sepsis').classList.contains('active'), 'Sepsis should be default active tab');
+        assert.ok($(w, 'panel-sepsis').classList.contains('active'));
 
-        // Click Wells PE chip -> jumps to PE tab and activates Wells sub-tab
-        click(chips.find((b) => b.textContent === 'Wells PE'));
+        // Click Cardiac / ACS tab -> activates HEART sub-tab by default, switch to GRACE sub-tab
+        click($(w, 'tab-btn-cardiac'));
+        assert.ok($(w, 'tab-btn-cardiac').classList.contains('active'), 'Cardiac tab button should be active');
+        assert.ok($(w, 'panel-cardiac').classList.contains('active'), 'Cardiac panel should be active');
+        assert.equal($(w, 'cardiac-sub-heart').style.display, 'block');
+        assert.equal($(w, 'cardiac-sub-grace').style.display, 'none');
+        assert.equal($(w, 'sub-btn-heart').getAttribute('aria-selected'), 'true');
+        click($(w, 'sub-btn-grace'));
+        assert.equal($(w, 'cardiac-sub-heart').style.display, 'none');
+        assert.equal($(w, 'cardiac-sub-grace').style.display, 'block');
+        assert.equal($(w, 'sub-btn-grace').getAttribute('aria-selected'), 'true');
+
+        // Click PE tab -> activates Wells sub-tab
+        click($(w, 'tab-btn-pe'));
         assert.ok($(w, 'tab-btn-pe').classList.contains('active'), 'PE tab button should be active');
         assert.ok($(w, 'panel-pe').classList.contains('active'), 'PE panel should be active');
         assert.equal($(w, 'pe-sub-wells').style.display, 'block');
@@ -242,22 +263,18 @@ describe('Clinical Score Hub (tools/score-hub.html)', () => {
         assert.equal($(w, 'grace-age').value, '');
     });
 
-    test('14. Phase 3 UI/UX: quick chips and Reset All clear all calculators', async () => {
+    test('14. Phase 3 UI/UX: 5-tab sub-navigation and Reset All clear all calculators', async () => {
         const w = await load('tools/score-hub.html');
-        const chips = [...w.document.querySelectorAll('.score-quick-chips .score-chip-btn:not(#score-reset-all)')];
-        assert.equal(chips.length, 9);
+        assert.equal(w.document.querySelector('.score-quick-chips'), null);
 
-        // Quick chip switches directly to AWS (Wetterling)
-        const awswChip = chips.find((b) => b.textContent === 'AWS (Wetterling)');
-        assert.ok(awswChip);
-        click(awswChip);
+        // Switch to Alcohol / AWS tab -> AWS (Wetterling) sub-tab
+        click($(w, 'tab-btn-aws'));
         assert.ok($(w, 'panel-aws').classList.contains('active'));
+        click($(w, 'sub-btn-aws-wetterling'));
         assert.equal($(w, 'aws-sub-wetterling').style.display, 'block');
 
-        // Quick chip switches directly to Wells PE
-        const wellsChip = chips.find((b) => b.textContent === 'Wells PE');
-        assert.ok(wellsChip);
-        click(wellsChip);
+        // Switch to PE Risk -> Wells PE and dirty it
+        click($(w, 'tab-btn-pe'));
         assert.ok($(w, 'panel-pe').classList.contains('active'));
         assert.equal($(w, 'pe-sub-wells').style.display, 'block');
         click($(w, 'wells-dvt'));
@@ -275,6 +292,11 @@ describe('Clinical Score Hub (tools/score-hub.html)', () => {
         const w = await load('tools/score-hub.html');
         const card = $(w, 'score-summary-card');
         assert.ok(card);
+        // Default active tab is Sepsis -> NEWS2
+        assert.equal(card.getAttribute('data-active-sheet'), 'news2');
+
+        // Switch to Alcohol / AWS -> CIWA-Ar
+        click($(w, 'tab-btn-aws'));
         assert.equal(card.getAttribute('data-active-sheet'), 'ciwa');
         assert.ok(text(w, 'score-summary-heading').includes('Cheat Sheet'));
         assert.ok(text(w, 'cheat-sheet-title').includes('CIWA-Ar'));
@@ -330,8 +352,10 @@ describe('Clinical Score Hub (tools/score-hub.html)', () => {
         assert.ok(text(w, 'sepsis-guidance').includes('Probable/Definite sepsis'));
         assert.ok(text(w, 'sepsis-guidance').includes('1-hr Sepsis bundle'));
 
-        click($(w, 'tab-btn-heart'));
+        click($(w, 'tab-btn-cardiac'));
         assert.equal(card.getAttribute('data-active-sheet'), 'heart');
+        click($(w, 'sub-btn-grace'));
+        assert.equal(card.getAttribute('data-active-sheet'), 'grace');
         click($(w, 'tab-btn-pe'));
         assert.equal(card.getAttribute('data-active-sheet'), 'wells');
         click($(w, 'sub-btn-geneva'));
@@ -343,6 +367,10 @@ describe('Clinical Score Hub (tools/score-hub.html)', () => {
         assert.equal(getActiveCheatSheetKey('aws', { awsSub: 'ciwa' }), 'ciwa');
         assert.equal(getActiveCheatSheetKey('aws', { awsSub: 'aws-wetterling' }), 'aws-wetterling');
         assert.equal(getActiveCheatSheetKey('sepsis', { sepsisSub: 'mews' }), 'mews');
+        assert.equal(getActiveCheatSheetKey('cardiac', { cardiacSub: 'heart' }), 'heart');
+        assert.equal(getActiveCheatSheetKey('cardiac', { cardiacSub: 'grace' }), 'grace');
+        assert.equal(getActiveCheatSheetKey('heart'), 'heart');
+        assert.equal(getActiveCheatSheetKey('grace'), 'grace');
         assert.equal(Object.keys(SCORE_CHEAT_SHEETS).length, 12);
         Object.values(SCORE_CHEAT_SHEETS).forEach((sheet) => {
             assert.ok(sheet.title.length > 0, `${sheet.key} missing title`);

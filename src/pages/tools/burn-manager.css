@@ -65,9 +65,14 @@
             display: grid;
             gap: var(--space-3xs);
         }
-        .burn-live-rate.is-primary { background: var(--color-accent-soft); border-top-color: var(--color-accent); }
+        .burn-live-rate.is-primary {
+            background: var(--dom-burn-bg);
+            border: var(--rule-hair) solid var(--dom-burn-edge);
+            border-top: 3px solid var(--dom-burn-fg);
+        }
         .burn-live-rate-label { font-size: var(--text-xs); font-weight: 600; color: var(--color-muted); }
-        .burn-live-rate.is-primary .burn-live-rate-label { color: var(--color-accent-deep); }
+        .burn-live-rate.is-primary .burn-live-rate-label { color: var(--dom-burn-fg); }
+        .burn-live-rate.is-primary .burn-live-rate-val { color: var(--dom-burn-fg); }
         .burn-live-rate-val { font-family: var(--font-display); font-size: var(--text-xl); font-weight: 700; font-variant-numeric: tabular-nums; color: var(--color-ink); line-height: 1.15; }
         .burn-live-meta-grid {
             display: grid;
@@ -132,10 +137,12 @@
         .slider-row { display: flex; }
         .slider-control { width: 100%; }
 
-        /* Signature: the TBSA panel */
-        .tbsa-banner { display: grid; align-content: space-between; gap: var(--space-sm); background: var(--color-panel); color: var(--color-panel-ink); border-radius: var(--radius-card); padding: var(--space-md); border-top: 4px solid var(--color-deg1); min-width: 0; }
-        .tbsa-banner.severity-moderate { border-top-color: var(--color-deg2); }
-        .tbsa-banner.severity-major, .tbsa-banner.severity-critical { border-top-color: var(--color-deg3); }
+        /* Signature: the TBSA panel tinted dynamically by severity */
+        .tbsa-banner { display: grid; align-content: space-between; gap: var(--space-sm); background: var(--color-panel); color: var(--color-panel-ink); border-radius: var(--radius-card); padding: var(--space-md); border: var(--rule-hair) solid var(--dom-burn-edge); border-top: 4px solid var(--color-deg1); min-width: 0; transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out); }
+        .tbsa-banner.severity-minor { background: color-mix(in oklab, var(--color-panel) 90%, var(--clin-ok-dark)); border-color: var(--clin-ok-edge); border-top-color: var(--color-deg1); }
+        .tbsa-banner.severity-moderate { background: color-mix(in oklab, var(--color-panel) 84%, var(--clin-warn-dark)); border-color: var(--clin-warn-edge); border-top-color: var(--color-deg2); }
+        .tbsa-banner.severity-major { background: color-mix(in oklab, var(--color-panel) 78%, var(--dom-burn-fg)); border-color: var(--dom-burn-edge); border-top-color: var(--color-deg3); }
+        .tbsa-banner.severity-critical { background: var(--clin-danger-dark); border-color: var(--clin-danger-edge); border-top-color: var(--color-deg3); }
         .tbsa-score-group { display: flex; align-items: baseline; gap: var(--space-2xs); }
         .tbsa-big-num { font-family: var(--font-display); font-size: 2.5rem; font-weight: 700; line-height: 1; letter-spacing: var(--tracking-display); font-variant-numeric: tabular-nums; color: var(--color-panel-ink); }
         .tbsa-unit { font-size: var(--text-lg); font-weight: 600; color: var(--color-panel-muted); }

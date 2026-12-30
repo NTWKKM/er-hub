@@ -302,15 +302,19 @@
   thead th { position: sticky; top: var(--bar-h, 48px); z-index: 5; background: var(--color-paper-2); border-bottom: var(--rule-hair) solid var(--color-rule); box-shadow: none; font-size: var(--text-xs); }
   .sig-row th, .footer-note, .score-list div { font-size: var(--text-sm); }
   tbody tr:hover td { background: var(--color-paper-2); }
-  tr.total td { border-top: var(--rule-hair) solid var(--color-rule); background: var(--color-paper-2); }
+  tr.total td { border-top: 2px solid var(--dom-neuro-edge); background: var(--dom-neuro-bg); color: var(--dom-neuro-fg); font-weight: 700; }
+  .total-score-badge { background: var(--dom-neuro-bg); color: var(--dom-neuro-fg); border: var(--rule-hair) solid var(--dom-neuro-edge); border-radius: var(--radius-xs); }
   .footer-note { border-top: var(--rule-hair) solid var(--color-rule-soft); background: var(--color-surface); }
   select.cell, input.cell { min-height: var(--control-h); font-size: var(--text-md); border-color: var(--color-rule); background-color: var(--color-surface); }
+  select.cell:hover, input.cell:hover { border-color: var(--dom-neuro-edge); }
+  select.cell:focus, input.cell:focus { border-color: var(--dom-neuro-fg); background-color: var(--dom-neuro-bg); color: var(--dom-neuro-fg); }
+  select.cell:not([value=""]):valid { background-color: var(--dom-neuro-bg); border-color: var(--dom-neuro-edge); color: var(--dom-neuro-fg); }
   select.cell {
     padding-right: 1.5rem !important;
     background-position: calc(100% - 14px) 50%, calc(100% - 9px) 50%;
     background-size: 5px 5px, 5px 5px;
   }
-  select.cell:focus-visible, input.cell:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 1px; }
+  select.cell:focus-visible, input.cell:focus-visible { outline: 2px solid var(--dom-neuro-fg); outline-offset: 1px; }
   .toolbar-right { align-items: center; }
   .toolbar button { box-shadow: none; min-height: 36px; border-radius: var(--radius-input); }
   .toolbar button.btn-primary { background: var(--color-accent); border-color: var(--color-accent); color: var(--color-accent-ink); box-shadow: none; }

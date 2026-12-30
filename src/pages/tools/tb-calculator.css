@@ -110,10 +110,10 @@
             margin-bottom: var(--space-xs);
         }
 
-        /* Ergonomic Weight Control: borderless recessed surface */
+        /* Ergonomic Weight Control: crisp bordered recessed surface */
         .weight-control-box {
             background: var(--color-paper-2);
-            border: 0;
+            border: 1px solid var(--color-rule);
             box-shadow: none;
             border-radius: var(--radius-input);
             padding: var(--space-sm) var(--space-md);
@@ -205,11 +205,16 @@
         }
 
         .preset-pill.active {
-            background: var(--color-accent-soft, var(--color-paper-2));
-            border-color: var(--color-accent-edge);
-            color: var(--color-accent-deep);
+            background: var(--dom-nephro-fg);
+            border-color: var(--dom-nephro-fg);
+            color: var(--color-on-fill);
             font-weight: 700;
             box-shadow: none;
+        }
+        .preset-pill.active:hover {
+            background: var(--dom-nephro-fg);
+            border-color: var(--dom-nephro-fg);
+            color: var(--color-on-fill);
         }
 
         .preset-pill.tb-reset-btn {
@@ -299,6 +304,11 @@
 
         .result-box.active {
             display: block;
+            background: var(--color-surface);
+            border: var(--rule-hair) solid var(--dom-nephro-edge);
+            border-left: 4px solid var(--dom-nephro-fg);
+            border-radius: var(--radius-card);
+            padding: var(--space-md);
         }
 
         .result-header {
@@ -328,7 +338,7 @@
 
         .fdc-card {
             background: var(--color-paper-2);
-            border: 0;
+            border: var(--rule-hair) solid var(--color-rule-soft);
             box-shadow: none;
             border-radius: var(--radius-input);
             padding: var(--space-sm) var(--space-md);
@@ -336,8 +346,13 @@
         }
 
         .fdc-card.primary-choice {
-            background: var(--color-accent-soft);
-            border: var(--rule-hair) solid var(--color-accent-edge);
+            background: var(--dom-nephro-bg);
+            border: var(--rule-hair) solid var(--dom-nephro-edge);
+            border-left: 4px solid var(--dom-nephro-fg);
+        }
+        .fdc-card.primary-choice .fdc-phase-tag,
+        .fdc-card.primary-choice .fdc-title {
+            color: var(--dom-nephro-fg);
         }
 
         .fdc-phase-tag {

@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 /**
- * Portal register: every order and tool one click away, remembered V1/V2, recent items, search.
+ * Portal register: every order and tool one click away, remembered V1/V2, domain badges, top-bar filters, search.
  */
 import { describe, test, afterAll } from 'vitest';
 import assert from 'node:assert/strict';
@@ -50,21 +50,25 @@ describe('Portal', () => {
     click(key(w, 'rtpa').querySelector('.ver-btn[data-ver="v2"]'));
     assert.equal(hrefOf(w, 'rtpa'), '#/orders/rtpa-v2');
     assert.equal(key(w, 'rtpa').querySelector('.ver-btn[data-ver="v2"]').getAttribute('aria-pressed'), 'true');
-    assert.equal($(w, 'recent').hidden, true, 'choosing a version records nothing');
+    assert.equal($(w, 'recent'), null, 'recent section removed');
     w = await load('/', { storage: { 'er-hub-ver-rtpa': 'v2' } });
     assert.equal(hrefOf(w, 'rtpa'), '#/orders/rtpa-v2');
     w = await load('/', { storage: { 'er-hub-ver-rtpa': 'bogus' } });
     assert.equal(hrefOf(w, 'rtpa'), '#/orders/rtpa');
   });
 
-  test('recent: the last four opened, newest first, unknown or corrupt entries ignored', async () => {
-    let w = await load('/', { storage: { 'er-hub-recent': JSON.stringify(['pe', 'rtpa', 'bogus', 'toString', 'drip', 'tb', 'burn']), 'er-hub-ver-rtpa': 'v2' } });
-    const links = [...$(w, 'recent').querySelectorAll('.recent-link')];
-    assert.deepEqual(links.map((a) => a.dataset.key), ['pe', 'rtpa', 'drip', 'tb']);
-    assert.equal(links[1].getAttribute('href').replace(/^#/, ''), '/orders/rtpa-v2');
-    assert.match(links[1].textContent, /V2$/);
-    w = await load('/', { storage: { 'er-hub-recent': '{not json' } });
-    assert.equal($(w, 'recent').hidden, true);
+  test('recent section is absent and every row carries a valid clinical domain badge', async () => {
+    const valid = new Set(['neuro', 'cardiac', 'pulm', 'resus', 'burn', 'nephro', 'ob', 'tox', 'doc']);
+    const w = await load('/', { storage: { 'er-hub-recent': JSON.stringify(['pe', 'rtpa']) } });
+    assert.equal($(w, 'recent'), null);
+    assert.equal(w.document.querySelectorAll('.recent-link').length, 0);
+    const allRows = rows(w);
+    assert.equal(allRows.length, 22);
+    allRows.forEach((r) => {
+      const dom = r.dataset.domain;
+      assert.ok(valid.has(dom), `invalid domain "${dom}" on ${r.dataset.key}`);
+      assert.equal(r.querySelector('.row-icon').dataset.domain, dom);
+    });
   });
 
   test('search behind the magnifier filters by title, Thai keyword and code, with an empty state', async () => {
@@ -106,11 +110,18 @@ describe('Portal', () => {
     assert.equal($(w, 'hub-search').value, '');
   });
 
-  test('category filter pills filter orders and tools while keeping prototype section collapsed until expanded', async () => {
+  test('category filter pills live inside header.bar, hide while searching, and filter orders/tools', async () => {
     const w = await load('/');
-    const pills = [...w.document.querySelectorAll('.filter-pill')];
+    const bar = w.document.querySelector('header.bar');
+    const filters = bar.querySelector('.hub-filters');
+    assert.ok(filters, '.hub-filters sits inside header.bar');
+    assert.equal(w.document.querySelectorAll('.hub-filters').length, 1);
+    assert.equal(filters.hidden, false);
+    const pills = [...filters.querySelectorAll('.filter-pill')];
     assert.equal(pills.length, 3);
     assert.equal(pills[0].getAttribute('aria-pressed'), 'true');
+    assert.equal(pills[1].getAttribute('aria-label'), 'Standing Orders');
+    assert.equal(pills[2].getAttribute('aria-label'), 'Clinical Tools');
     const shown = () => rows(w).filter((r) => !r.closest('.item').hidden).map((r) => r.dataset.key);
 
     // Collapsed by default: only active items visible, disclosure count tracks active filter
@@ -136,6 +147,14 @@ describe('Portal', () => {
     // Back to All
     click(pills[0]);
     assert.equal(shown().length, 22);
+
+    // Filters hide when searching (.bar.is-searching)
+    click($(w, 'hub-search-btn'));
+    assert.ok(bar.classList.contains('is-searching'));
+    assert.equal(filters.hidden, true);
+    press(w, $(w, 'hub-search'), 'Escape');
+    assert.equal(bar.classList.contains('is-searching'), false);
+    assert.equal(filters.hidden, false);
   });
 
   test('prototype disclosure toggles collapsed by default and reset clears active filter and query', async () => {
@@ -178,6 +197,6 @@ describe('Portal', () => {
     assert.equal(w.document.querySelector('.group--proto').hidden, false);
     assert.equal($(w, 'hub-empty').hidden, true);
     press(w, $(w, 'hub-search'), 'Enter');
-    assert.deepEqual(JSON.parse(w.localStorage.getItem('er-hub-recent')), ['anaphylaxis']);
+    assert.equal(w.localStorage.getItem('er-hub-recent'), null);
   });
 });
