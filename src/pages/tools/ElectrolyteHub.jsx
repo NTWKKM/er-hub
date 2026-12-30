@@ -440,22 +440,44 @@ export default function ElectrolyteHub() {
               />
             </div>
             <div className="el-live-kpis">
-              <div className="el-live-kpi is-accent">
-                <span className="el-live-kpi-label">Corrected Na⁺</span>
-                <strong className="el-live-kpi-val">{v.corrNaHillier}</strong>
-              </div>
-              <div className="el-live-kpi">
-                <span className="el-live-kpi-label">Free Water Def.</span>
-                <strong className="el-live-kpi-val">{v.fwdLitersText}</strong>
-              </div>
-              <div className="el-live-kpi">
-                <span className="el-live-kpi-label">Anion Gap (Corr)</span>
-                <strong className="el-live-kpi-val">{v.gapCorrText}</strong>
-              </div>
-              <div className="el-live-kpi">
-                <span className="el-live-kpi-label">Osmolar Gap</span>
-                <strong className="el-live-kpi-val">{v.osmGapText}</strong>
-              </div>
+              {(() => {
+                const corrNaVal = v.corrNaHillier !== '--' ? parseFloat(v.corrNaHillier) : null;
+                const fwdVal = v.fwdLitersText !== '--' ? parseFloat(v.fwdLitersText) : null;
+                const agVal = v.gapCorrText !== '--' ? parseFloat(v.gapCorrText) : null;
+                const ogVal = v.osmGapText !== '--' ? parseFloat(v.osmGapText) : null;
+                const naTier = v.naContraShow || (corrNaVal !== null && (corrNaVal < 125 || corrNaVal >= 155))
+                  ? ' is-danger'
+                  : (corrNaVal !== null && (corrNaVal < 135 || corrNaVal > 145) ? ' is-warn' : '');
+                const fwdTier = fwdVal !== null && fwdVal >= 4
+                  ? ' is-danger'
+                  : (fwdVal !== null && fwdVal > 0 ? ' is-warn' : '');
+                const agTier = agVal !== null && agVal >= 20
+                  ? ' is-danger'
+                  : (agVal !== null && agVal > 10 ? ' is-warn' : '');
+                const ogTier = ogVal !== null && ogVal >= 20
+                  ? ' is-danger'
+                  : (ogVal !== null && ogVal > 10 ? ' is-warn' : '');
+                return (
+                  <>
+                    <div className={`el-live-kpi is-accent${naTier}`}>
+                      <span className="el-live-kpi-label">Corrected Na⁺</span>
+                      <strong className="el-live-kpi-val">{v.corrNaHillier}</strong>
+                    </div>
+                    <div className={`el-live-kpi${fwdTier}`}>
+                      <span className="el-live-kpi-label">Free Water Def.</span>
+                      <strong className="el-live-kpi-val">{v.fwdLitersText}</strong>
+                    </div>
+                    <div className={`el-live-kpi${agTier}`}>
+                      <span className="el-live-kpi-label">Anion Gap (Corr)</span>
+                      <strong className="el-live-kpi-val">{v.gapCorrText}</strong>
+                    </div>
+                    <div className={`el-live-kpi${ogTier}`}>
+                      <span className="el-live-kpi-label">Osmolar Gap</span>
+                      <strong className="el-live-kpi-val">{v.osmGapText}</strong>
+                    </div>
+                  </>
+                );
+              })()}
             </div>
             <div className="el-live-rows">
               <div className="el-live-row">
