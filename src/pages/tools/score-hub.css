@@ -760,7 +760,11 @@
 }
 .cheat-sheet-sections {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-md);
+}
+.cheat-sheet-section {
+  min-width: 0;
 }
 .cheat-sheet-sections.is-multi {
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 34rem), 1fr));
@@ -798,6 +802,7 @@
 }
 .cheat-sheet-legend-wrap {
   margin-top: var(--space-md);
+  min-width: 0;
 }
 .cheat-sheet-outcome {
   font-size: var(--text-xs);

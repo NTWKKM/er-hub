@@ -1478,28 +1478,30 @@ export default function ScoreHub() {
             {activeCheat.legend && activeCheat.legend.length > 0 && (
               <div className="cheat-sheet-legend-wrap">
                 <h3 className="cheat-sheet-section-title">Risk Stratification &amp; Management</h3>
-                <table className="score-summary-table cheat-sheet-legend-table" id={`cheat-sheet-legend-${activeCheat.key}`}>
-                  <thead>
-                    <tr>
-                      <th scope="col">Score</th>
-                      <th scope="col">Severity / Risk</th>
-                      <th scope="col">{activeCheat.outcomeHeader || 'Outcome / Mortality'}</th>
-                      <th scope="col">Management</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {activeCheat.legend.map((leg, lIdx) => (
-                      <tr key={`${activeCheat.key}-leg-${lIdx}`}>
-                        <td className="score-summary-val">{leg.range}</td>
-                        <td className="score-summary-risk">
-                          <span className={leg.cls}>{leg.label}</span>
-                        </td>
-                        <td className="cheat-sheet-outcome">{leg.outcome || '—'}</td>
-                        <td className="score-summary-mgmt">{leg.management}</td>
+                <div className="score-summary-table-wrap">
+                  <table className="score-summary-table cheat-sheet-legend-table" id={`cheat-sheet-legend-${activeCheat.key}`}>
+                    <thead>
+                      <tr>
+                        <th scope="col">Score</th>
+                        <th scope="col">Severity / Risk</th>
+                        <th scope="col">{activeCheat.outcomeHeader || 'Outcome / Mortality'}</th>
+                        <th scope="col">Management</th>
                       </tr>
-                    ))}
-                  </tbody>
-                </table>
+                    </thead>
+                    <tbody>
+                      {activeCheat.legend.map((leg, lIdx) => (
+                        <tr key={`${activeCheat.key}-leg-${lIdx}`}>
+                          <td className="score-summary-val">{leg.range}</td>
+                          <td className="score-summary-risk">
+                            <span className={leg.cls}>{leg.label}</span>
+                          </td>
+                          <td className="cheat-sheet-outcome">{leg.outcome || '—'}</td>
+                          <td className="score-summary-mgmt">{leg.management}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
               </div>
             )}
             {activeCheat.source && (

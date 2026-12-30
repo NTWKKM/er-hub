@@ -175,8 +175,11 @@ describe('PretermLabor standing order', () => {
     await flush(10);
     assert.equal($(wPre, 'print-area').classList.contains('ob-print-blocked'), false);
 
-    setValue($(wPre, 'hn'), '777777');
     setValue($(wPre, 'weight'), '60');
+    await flush(10);
+    // Valid weight without HN still blocks populated browser print
+    assert.ok($(wPre, 'print-area').classList.contains('ob-print-blocked'));
+    setValue($(wPre, 'hn'), '777777');
     click($(wPre, 'terb-sc'));
     await flush(10);
     assert.equal($(wPre, 'print-area').classList.contains('ob-print-blocked'), false);
@@ -210,8 +213,11 @@ describe('PretermLabor standing order', () => {
     await flush(10);
     assert.match(wSev.document.body.textContent, /เมื่อกด Print order ระบบจะหยุดเตือนก่อนพิมพ์/);
 
-    setValue($(wSev, 'hn'), '999001');
     setValue($(wSev, 'weight'), '60');
+    await flush(10);
+    // Valid weight without HN still blocks populated browser print
+    assert.ok($(wSev, 'print-area').classList.contains('ob-print-blocked'));
+    setValue($(wSev, 'hn'), '999001');
     await flush(10);
     assert.equal($(wSev, 'print-area').classList.contains('ob-print-blocked'), false);
     click($(wSev, 'oab-print'));

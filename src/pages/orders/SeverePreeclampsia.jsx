@@ -122,7 +122,8 @@ export default function SeverePreeclampsia() {
   };
 
   const isBlank = bp.blank;
-  const isPrintValid = uo !== null
+  const isPrintValid = f.hn.trim() !== ''
+    && uo !== null
     && (f.rlsRate.trim() === '' || (rlsNum !== null && Number.isFinite(rlsNum) && rlsNum >= 0 && rlsNum <= 200));
   const printBlocked = !isBlank && !isPrintValid;
   const now = new Date();
@@ -284,7 +285,7 @@ export default function SeverePreeclampsia() {
         {printBlocked && (
           <div className="ob-print-invalid-notice" role="status" aria-hidden="true">
             <strong>ยังไม่สามารถพิมพ์ใบสั่งยาได้ (Incomplete / Invalid Order)</strong>
-            <p>กรุณากรอกน้ำหนัก (30–200 kg) และอัตรา RLS (0–200 mL/h หากระบุ) ให้ครบถ้วนก่อนพิมพ์ หรือกด Blank order เพื่อพิมพ์แบบฟอร์มเปล่า</p>
+            <p>กรุณากรอก HN, น้ำหนัก (30–200 kg) และอัตรา RLS (0–200 mL/h หากระบุ) ให้ครบถ้วนก่อนพิมพ์ หรือกด Blank order เพื่อพิมพ์แบบฟอร์มเปล่า</p>
           </div>
         )}
         <section className={'print-area' + (printBlocked ? ' ob-print-blocked' : '')} id="print-area" aria-label="Printable Severe Preeclampsia Standing Order">

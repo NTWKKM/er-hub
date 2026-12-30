@@ -606,6 +606,10 @@ describe('Clinical Score Hub (tools/score-hub.html)', () => {
         assert.match(mewsHigh.outcome, /5\.4 \(95% CI 2\.8–10\.7\)/);
         assert.match(mewsHigh.outcome, /10\.9 \(95% CI 2\.2–55\.6\)/);
 
+        // Legend table is wrapped inside a horizontally scrollable container on mobile
+        const legendTable = w.document.querySelector('.cheat-sheet-legend-table');
+        assert.ok(legendTable && legendTable.parentElement.classList.contains('score-summary-table-wrap'));
+
         // Scoped cheat sheet print adds is-printing-cheat-sheet and restores on afterprint
         const formContainer = w.document.querySelector('.form-container');
         let classDuringPrint = false;

@@ -157,7 +157,8 @@ export default function PretermLabor() {
 
   const isBlank = bp.blank;
   const rlsNum = f.rlsRate === '' ? null : Number(f.rlsRate);
-  const isPrintValid = vanco !== null
+  const isPrintValid = f.hn.trim() !== ''
+    && vanco !== null
     && (f.ga.trim() === '' || gaValid)
     && (!f.rls || f.rlsRate.trim() === '' || (rlsNum !== null && Number.isFinite(rlsNum) && rlsNum >= 0 && rlsNum <= 500));
   const printBlocked = !isBlank && !isPrintValid;
@@ -392,7 +393,7 @@ export default function PretermLabor() {
         {printBlocked && (
           <div className="ob-print-invalid-notice" role="status" aria-hidden="true">
             <strong>ยังไม่สามารถพิมพ์ใบสั่งยาได้ (Incomplete / Invalid Order)</strong>
-            <p>กรุณากรอกน้ำหนัก (30–200 kg), GA (14–45 สัปดาห์ หากระบุ) และอัตรา RLS (0–500 mL/hr หากเลือก) ให้ครบถ้วนก่อนพิมพ์ หรือกด Blank order เพื่อพิมพ์แบบฟอร์มเปล่า</p>
+            <p>กรุณากรอก HN, น้ำหนัก (30–200 kg), GA (14–45 สัปดาห์ หากระบุ) และอัตรา RLS (0–500 mL/hr หากเลือก) ให้ครบถ้วนก่อนพิมพ์ หรือกด Blank order เพื่อพิมพ์แบบฟอร์มเปล่า</p>
           </div>
         )}
         <section className={'print-area' + (printBlocked ? ' ob-print-blocked' : '')} id="print-area" aria-label="Printable Preterm Labor / PPROM Standing Order">
