@@ -480,16 +480,16 @@ export default function ScoreHub() {
           {/* TAB 2: Sepsis Screening & Early Warning Scores */}
           <div className={'tab-panel' + (tab === 'sepsis' ? ' active' : '')} id="panel-sepsis">
             <div className="sub-nav" role="tablist" aria-label="Sepsis Screening Tools">
-              <button type="button" role="tab" aria-selected={sepsisSub === 'news2' ? 'true' : 'false'} className={'sub-btn' + (sepsisSub === 'news2' ? ' active' : '')} id="sub-btn-news2" onClick={() => setSepsisSub('news2')}>NEWS2 Score (SSC 2026 Primary Screen)</button>
+              <button type="button" role="tab" aria-selected={sepsisSub === 'news2' ? 'true' : 'false'} aria-controls="sepsis-sub-news2" className={'sub-btn' + (sepsisSub === 'news2' ? ' active' : '')} id="sub-btn-news2" onClick={() => setSepsisSub('news2')}>NEWS2 Score (SSC 2026 Primary Screen)</button>
               {' '}
-              <button type="button" role="tab" aria-selected={sepsisSub === 'mews' ? 'true' : 'false'} className={'sub-btn' + (sepsisSub === 'mews' ? ' active' : '')} id="sub-btn-mews" onClick={() => setSepsisSub('mews')}>MEWS Score</button>
+              <button type="button" role="tab" aria-selected={sepsisSub === 'mews' ? 'true' : 'false'} aria-controls="sepsis-sub-mews" className={'sub-btn' + (sepsisSub === 'mews' ? ' active' : '')} id="sub-btn-mews" onClick={() => setSepsisSub('mews')}>MEWS Score</button>
               {' '}
-              <button type="button" role="tab" aria-selected={sepsisSub === 'sirs' ? 'true' : 'false'} className={'sub-btn' + (sepsisSub === 'sirs' ? ' active' : '')} id="sub-btn-sirs" onClick={() => setSepsisSub('sirs')}>SIRS Criteria</button>
+              <button type="button" role="tab" aria-selected={sepsisSub === 'sirs' ? 'true' : 'false'} aria-controls="sepsis-sub-sirs" className={'sub-btn' + (sepsisSub === 'sirs' ? ' active' : '')} id="sub-btn-sirs" onClick={() => setSepsisSub('sirs')}>SIRS Criteria</button>
               {' '}
-              <button type="button" role="tab" aria-selected={sepsisSub === 'abx' ? 'true' : 'false'} className={'sub-btn' + (sepsisSub === 'abx' ? ' active' : '')} id="sub-btn-abx" onClick={() => setSepsisSub('abx')}>Initial Antibiotics by Source</button>
+              <button type="button" role="tab" aria-selected={sepsisSub === 'abx' ? 'true' : 'false'} aria-controls="sepsis-sub-abx" className={'sub-btn' + (sepsisSub === 'abx' ? ' active' : '')} id="sub-btn-abx" onClick={() => setSepsisSub('abx')}>Initial Antibiotics by Source</button>
             </div>
             {/* Sub panel: SIRS Criteria */}
-            <div id="sepsis-sub-sirs" style={{ display: sepsisSub === 'sirs' ? 'block' : 'none' }}>
+            <div id="sepsis-sub-sirs" role="tabpanel" aria-labelledby="sub-btn-sirs" style={{ display: sepsisSub === 'sirs' ? 'block' : 'none' }}>
               <div className="workbench-split">
                 <div className="workbench-inputs">
               <div className="calc-card">
@@ -580,7 +580,7 @@ export default function ScoreHub() {
               </div>
             </div>
             {/* Sub panel: MEWS */}
-            <div id="sepsis-sub-mews" style={{ display: sepsisSub === 'mews' ? 'block' : 'none' }}>
+            <div id="sepsis-sub-mews" role="tabpanel" aria-labelledby="sub-btn-mews" style={{ display: sepsisSub === 'mews' ? 'block' : 'none' }}>
               <div className="workbench-split">
                 <div className="workbench-inputs">
               <div className="calc-card">
@@ -683,7 +683,7 @@ export default function ScoreHub() {
               </div>
             </div>
             {/* Sub panel: NEWS2 */}
-            <div id="sepsis-sub-news2" style={{ display: sepsisSub === 'news2' ? 'block' : 'none' }}>
+            <div id="sepsis-sub-news2" role="tabpanel" aria-labelledby="sub-btn-news2" style={{ display: sepsisSub === 'news2' ? 'block' : 'none' }}>
               <div className="workbench-split">
                 <div className="workbench-inputs">
               <div className="calc-card">
@@ -837,7 +837,7 @@ export default function ScoreHub() {
               </div>
             </div>
             {/* Sub panel: Antibiotics */}
-            <div id="sepsis-sub-abx" style={{ display: sepsisSub === 'abx' ? 'block' : 'none' }}>
+            <div id="sepsis-sub-abx" role="tabpanel" aria-labelledby="sub-btn-abx" style={{ display: sepsisSub === 'abx' ? 'block' : 'none' }}>
               <div className="workbench-split">
                 <div className="workbench-inputs">
               <div className="calc-card">
@@ -957,11 +957,11 @@ export default function ScoreHub() {
           {/* TAB 2: Cardiac / ACS (HEART & GRACE) */}
           <div className={'tab-panel' + (tab === 'cardiac' ? ' active' : '')} id="panel-cardiac">
             <div className="sub-nav" role="tablist" aria-label="Cardiac / ACS Risk Scores">
-              <button type="button" role="tab" aria-selected={cardiacSub === 'heart' ? 'true' : 'false'} className={'sub-btn' + (cardiacSub === 'heart' ? ' active' : '')} id="sub-btn-heart" onClick={() => setCardiacSub('heart')}>HEART Score</button>
+              <button type="button" role="tab" aria-selected={cardiacSub === 'heart' ? 'true' : 'false'} aria-controls="cardiac-sub-heart" className={'sub-btn' + (cardiacSub === 'heart' ? ' active' : '')} id="sub-btn-heart" onClick={() => setCardiacSub('heart')}>HEART Score</button>
               {' '}
-              <button type="button" role="tab" aria-selected={cardiacSub === 'grace' ? 'true' : 'false'} className={'sub-btn' + (cardiacSub === 'grace' ? ' active' : '')} id="sub-btn-grace" onClick={() => setCardiacSub('grace')}>GRACE Score</button>
+              <button type="button" role="tab" aria-selected={cardiacSub === 'grace' ? 'true' : 'false'} aria-controls="cardiac-sub-grace" className={'sub-btn' + (cardiacSub === 'grace' ? ' active' : '')} id="sub-btn-grace" onClick={() => setCardiacSub('grace')}>GRACE Score</button>
             </div>
-            <div id="cardiac-sub-heart" style={{ display: cardiacSub === 'heart' ? 'block' : 'none' }}>
+            <div id="cardiac-sub-heart" role="tabpanel" aria-labelledby="sub-btn-heart" style={{ display: cardiacSub === 'heart' ? 'block' : 'none' }}>
             <div className="workbench-split">
               <div className="workbench-inputs">
             <div className="calc-card">
@@ -1047,7 +1047,7 @@ export default function ScoreHub() {
               </div>
             </div>
           </div>
-            <div id="cardiac-sub-grace" style={{ display: cardiacSub === 'grace' ? 'block' : 'none' }}>
+            <div id="cardiac-sub-grace" role="tabpanel" aria-labelledby="sub-btn-grace" style={{ display: cardiacSub === 'grace' ? 'block' : 'none' }}>
             <div className="workbench-split">
               <div className="workbench-inputs">
             <div className="calc-card">
@@ -1128,14 +1128,14 @@ export default function ScoreHub() {
           {/* TAB 3: PE Risk & Probability */}
           <div className={'tab-panel' + (tab === 'pe' ? ' active' : '')} id="panel-pe">
             <div className="sub-nav" role="tablist" aria-label="PE Risk Assessment Tools">
-              <button type="button" role="tab" aria-selected={peSub === 'wells' ? 'true' : 'false'} className={'sub-btn' + (peSub === 'wells' ? ' active' : '')} id="sub-btn-wells" onClick={() => setPeSub('wells')}>Wells' Criteria for PE</button>
+              <button type="button" role="tab" aria-selected={peSub === 'wells' ? 'true' : 'false'} aria-controls="pe-sub-wells" className={'sub-btn' + (peSub === 'wells' ? ' active' : '')} id="sub-btn-wells" onClick={() => setPeSub('wells')}>Wells' Criteria for PE</button>
               {' '}
-              <button type="button" role="tab" aria-selected={peSub === 'geneva' ? 'true' : 'false'} className={'sub-btn' + (peSub === 'geneva' ? ' active' : '')} id="sub-btn-geneva" onClick={() => setPeSub('geneva')}>Revised Geneva Score</button>
+              <button type="button" role="tab" aria-selected={peSub === 'geneva' ? 'true' : 'false'} aria-controls="pe-sub-geneva" className={'sub-btn' + (peSub === 'geneva' ? ' active' : '')} id="sub-btn-geneva" onClick={() => setPeSub('geneva')}>Revised Geneva Score</button>
               {' '}
-              <button type="button" role="tab" aria-selected={peSub === 'perc' ? 'true' : 'false'} className={'sub-btn' + (peSub === 'perc' ? ' active' : '')} id="sub-btn-perc" onClick={() => setPeSub('perc')}>PERC Rule (Rule-Out)</button>
+              <button type="button" role="tab" aria-selected={peSub === 'perc' ? 'true' : 'false'} aria-controls="pe-sub-perc" className={'sub-btn' + (peSub === 'perc' ? ' active' : '')} id="sub-btn-perc" onClick={() => setPeSub('perc')}>PERC Rule (Rule-Out)</button>
             </div>
             {/* Wells Criteria */}
-            <div id="pe-sub-wells" style={{ display: peSub === 'wells' ? 'block' : 'none' }}>
+            <div id="pe-sub-wells" role="tabpanel" aria-labelledby="sub-btn-wells" style={{ display: peSub === 'wells' ? 'block' : 'none' }}>
               <div className="workbench-split">
                 <div className="workbench-inputs">
               <div className="calc-card">
@@ -1225,7 +1225,7 @@ export default function ScoreHub() {
               </div>
             </div>
             {/* Geneva Score */}
-            <div id="pe-sub-geneva" style={{ display: peSub === 'geneva' ? 'block' : 'none' }}>
+            <div id="pe-sub-geneva" role="tabpanel" aria-labelledby="sub-btn-geneva" style={{ display: peSub === 'geneva' ? 'block' : 'none' }}>
               <div className="workbench-split">
                 <div className="workbench-inputs">
               <div className="calc-card">
@@ -1313,7 +1313,7 @@ export default function ScoreHub() {
               </div>
             </div>
             {/* PERC Rule */}
-            <div id="pe-sub-perc" style={{ display: peSub === 'perc' ? 'block' : 'none' }}>
+            <div id="pe-sub-perc" role="tabpanel" aria-labelledby="sub-btn-perc" style={{ display: peSub === 'perc' ? 'block' : 'none' }}>
               <div className="workbench-split">
                 <div className="workbench-inputs">
               <div className="calc-card">
