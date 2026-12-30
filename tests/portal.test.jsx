@@ -38,6 +38,10 @@ describe('Portal', () => {
     targets.forEach((t) => assert.ok(ROUTES.some((r) => r.path === t), t));
     assert.equal(rows(w).length, 22);
     assert.deepEqual(groups.map((g) => g.querySelector('.group-count').textContent), ['12', '10']);
+    assert.deepEqual(
+      [...groups[0].querySelectorAll('.row[data-key]')].map((r) => r.dataset.key),
+      ['rtpa', 'nstemi', 'drip', 'nihss', 'tb', 'electrolyte', 'burn', 'mgso4', 'homemed', 'score', 'severe-preeclampsia', 'preterm-labor']
+    );
   });
 
   test('V1/V2: V1 by default, a choice is remembered and survives a reload; choosing opens nothing', async () => {

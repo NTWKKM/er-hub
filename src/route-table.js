@@ -47,8 +47,6 @@ export const PORTAL_GROUPS = [
     items: [
       { key: 'rtpa', code: '01', title: 'rt-PA Stroke FAST TRACK', cat: 'Neurology', k: 'stroke อัมพาต tpa alteplase tenecteplase tnk fast track neurology', v1: '/orders/rtpa', v2: '/orders/rtpa-v2', verLabel: 'rt-PA' },
       { key: 'nstemi', code: '02', title: 'NSTEMI Standing Order', cat: 'Cardiac', k: 'acs grace หัวใจ troponin dapt cardiac', v1: '/orders/nstemi', v2: '/orders/nstemi-v2', verLabel: 'NSTEMI' },
-      { key: 'severe-preeclampsia', code: '09', title: 'Severe Preeclampsia Standing Order', cat: 'Obstetric', k: 'severe preeclampsia eclampsia mgso4 labetalol hydralazine ครรภ์เป็นพิษ ความดันสูง ob obstetric', v1: '/orders/severe-preeclampsia' },
-      { key: 'preterm-labor', code: '10', title: 'Preterm Labor / PPROM Standing Order', cat: 'Obstetric', k: 'preterm labor pprom nifedipine terbutaline indomethacin dexamethasone gbs neuroprotection mgso4 คลอดก่อนกำหนด น้ำเดิน ob obstetric', v1: '/orders/preterm-labor' },
       { key: 'drip', code: 'T1', title: 'IV Infusion Drip Calculator', cat: 'Calculator', k: 'infusion pump norepinephrine levophed dopamine drip rate calculator', v1: '/tools/drip-calculator' },
       { key: 'nihss', code: 'T2', title: 'NIHSS Score Sheet', cat: 'Neurology', k: 'stroke score อัมพาต neurology', v1: '/tools/nihss', v2: '/tools/nihss-v2', verLabel: 'NIHSS' },
       { key: 'tb', code: 'T5', title: 'TB Weight-Based Dosing Calculator', cat: 'Calculator', k: 'วัณโรค tuberculosis rifampicin isoniazid ethambutol pyrazinamide calculator', v1: '/tools/tb-calculator' },
@@ -57,6 +55,8 @@ export const PORTAL_GROUPS = [
       { key: 'mgso4', code: 'T6', title: 'MgSO4 Calculator (Pre-eclampsia/Eclampsia)', cat: 'Obstetric', k: 'magnesium preeclampsia eclampsia ครรภ์เป็นพิษ ob obstetric ชัก', v1: '/tools/mgso4-calculator' },
       { key: 'homemed', code: 'T7', title: 'Urgent Clinic Home Medication', cat: 'Documentation', k: 'ยากลับบ้าน home medication urgent clinic prescription documentation', v1: '/tools/home-medication' },
       { key: 'score', code: 'T8', title: 'Clinical Score & Risk Hub', cat: 'Calculator', k: 'wells curb heart score risk calculator', v1: '/tools/score-hub' },
+      { key: 'severe-preeclampsia', code: '09', title: 'Severe Preeclampsia Standing Order', cat: 'Obstetric', k: 'severe preeclampsia eclampsia mgso4 labetalol hydralazine ครรภ์เป็นพิษ ความดันสูง ob obstetric', v1: '/orders/severe-preeclampsia' },
+      { key: 'preterm-labor', code: '10', title: 'Preterm Labor / PPROM Standing Order', cat: 'Obstetric', k: 'preterm labor pprom nifedipine terbutaline indomethacin dexamethasone gbs neuroprotection mgso4 คลอดก่อนกำหนด น้ำเดิน ob obstetric', v1: '/orders/preterm-labor' },
     ],
   },
   {
