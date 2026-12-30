@@ -115,6 +115,14 @@ export function NstemiOrder({ variant, pageCss }) {
   const riskClass = isV2
     ? 'risk-badge' + ({ 'very-high': ' risk-very-high', high: ' risk-high', 'non-high': ' risk-low-mod' }[risk] || '')
     : 'risk-badge' + ({ 'very-high': ' risk-very-high', high: ' risk-high', 'non-high': ' risk-non-high' }[risk] || '');
+  const graceTier = risk === 'very-high'
+    ? 'very-high'
+    : risk === 'high'
+      ? 'high'
+      : risk === 'non-high'
+        ? (graceScore !== null && graceScore > 108 ? 'intermediate' : 'low')
+        : 'unset';
+  const egfrTier = !ci.known ? 'unset' : egfr >= 30 ? 'ok' : egfr >= 15 ? 'warn' : 'danger';
   let riskLabel = '--';
   if (isV2) {
     riskLabel = { 'very-high': 'Very High Risk', high: 'High Risk', 'non-high': 'Low-to-Intermediate Risk' }[risk] || '--';
@@ -317,7 +325,7 @@ export function NstemiOrder({ variant, pageCss }) {
                 </div>
                 <div className="patient-field egfr-field" style={isV2 ? undefined : { maxWidth: '140px', marginLeft: '10px' }}>
                   <label style={{ fontWeight: 'bold', color: cfg.accentColor }}>eGFR:</label>
-                  <div className={isV2 ? 'egfr-badge-box' : undefined} style={isV2 ? undefined : { padding: '6px 8px', fontWeight: 'bold', color: 'var(--clin-danger)', fontSize: 'var(--ns-fs-14, 14px)', background: 'var(--clin-danger-bg)', border: '1px solid var(--clin-danger-edge)', borderRadius: '4px', textAlign: 'center' }}>
+                  <div className={`egfr-badge-box egfr-tier-${egfrTier}`} data-egfr-tier={egfrTier}>
                     <span id="screen-egfr">{egfrText}</span>
                     {' '}
                     <small style={{ fontSize: 'var(--ns-fs-10, 10px)', fontWeight: 'normal', color: 'var(--color-muted)' }}>mL/min</small>
@@ -519,7 +527,7 @@ export function NstemiOrder({ variant, pageCss }) {
         </div>
         {/* ══════════════ RESULTS ══════════════ */}
         <div id="results-container" className="results-container">
-          <div className="grace-summary" aria-live="polite">
+          <div className={`grace-summary grace-tier-${graceTier}`} data-grace-tier={graceTier} aria-live="polite">
             <div className="grace-badge">
               <div>
                 <div className="grace-label">GRACE Score</div>

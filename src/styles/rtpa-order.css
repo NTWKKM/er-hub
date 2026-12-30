@@ -120,10 +120,11 @@
     align-items: center;
     justify-content: center;
     gap: var(--space-xs);
-    border: var(--rule-hair) solid var(--color-rule-soft);
+    border: var(--rule-hair) solid var(--dom-neuro-edge);
+    border-left: 4px solid var(--dom-neuro-fg);
     border-radius: var(--radius-card);
-    background-color: var(--color-surface);
-    color: var(--color-ink);
+    background-color: var(--dom-neuro-bg);
+    color: var(--dom-neuro-fg);
     box-shadow: none;
     font: inherit;
     font-size: 14px;
@@ -134,8 +135,8 @@
 }
 
 .preview-toggle-btn:hover {
-    background-color: var(--color-paper-2);
-    border-color: var(--color-rule);
+    background-color: var(--dom-neuro-bg);
+    border-color: var(--dom-neuro-fg);
 }
 
 .preview-toggle-btn:active {
@@ -143,7 +144,7 @@
 }
 
 .preview-toggle-btn:focus-visible {
-    outline: 2px solid var(--stroke-primary);
+    outline: 2px solid var(--dom-neuro-fg);
     outline-offset: 2px;
 }
 
