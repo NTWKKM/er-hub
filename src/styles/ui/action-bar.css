@@ -15,7 +15,7 @@
   position: fixed; left: 0; right: 0; bottom: 0; z-index: var(--z-toast);
   background: var(--color-surface);
   border-top: var(--rule-hair) solid var(--color-rule-soft);
-  box-shadow: none;
+  box-shadow: var(--shadow-action-bar);
   padding-bottom: env(safe-area-inset-bottom, 0px);
   font-family: var(--font-body); color: var(--color-ink);
 }
