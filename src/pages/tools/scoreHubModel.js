@@ -8,8 +8,8 @@ export const SCORE_REGISTRY = [
   { tabKey: 'sepsis', subKey: 'sirs', title: 'Sepsis: SIRS Criteria', desc: 'Systemic Inflammatory Response Syndrome (เกณฑ์ SIRS)', keywords: ['sirs', 'sepsis', 'ไข้', 'wbc', 'ชีพจรเร็ว'] },
   { tabKey: 'sepsis', subKey: 'abx', title: 'Sepsis: Empiric Antibiotics', desc: 'แนวทางการให้ยาปฏิชีวนะตามตำแหน่งการติดเชื้อ SSC 2026', keywords: ['abx', 'antibiotics', 'ยาฆ่าเชื้อ', 'ยาปฏิชีวนะ', 'ceftriaxone', 'meropenem', 'pip tazo', 'ปอดอักเสบ', 'uti', 'sepsis'] },
   { tabKey: 'abcd2', title: 'ABCD2 Score (TIA)', desc: 'ประเมินความเสี่ยงเกิด Stroke ซ้ำหลัง Transient Ischemic Attack', keywords: ['abcd2', 'tia', 'stroke', 'สมองขาดเลือดชั่วคราว', 'ปากเบี้ยว', 'อ่อนแรงครึ่งซีก'] },
-  { tabKey: 'heart', title: 'HEART Score', desc: 'ประเมินความเสี่ยง MACE ในผู้ป่วยเจ็บแน่นหน้าอก (Chest Pain)', keywords: ['heart', 'chest pain', 'เจ็บหน้าอก', 'แน่นหน้าอก', 'acs', 'mace', 'ecg', 'troponin'] },
-  { tabKey: 'grace', title: 'GRACE Score', desc: 'ประเมินความเสี่ยงและอัตราการเสียชีวิตใน ACS / NSTEMI', keywords: ['grace', 'nstemi', 'stemi', 'acs', 'กล้ามเนื้อหัวใจขาดเลือด', 'killip', 'troponin'] },
+  { tabKey: 'cardiac', subKey: 'heart', title: 'HEART Score', desc: 'ประเมินความเสี่ยง MACE ในผู้ป่วยเจ็บแน่นหน้าอก (Chest Pain)', keywords: ['heart', 'chest pain', 'เจ็บหน้าอก', 'แน่นหน้าอก', 'acs', 'mace', 'ecg', 'troponin'] },
+  { tabKey: 'cardiac', subKey: 'grace', title: 'GRACE Score', desc: 'ประเมินความเสี่ยงและอัตราการเสียชีวิตใน ACS / NSTEMI', keywords: ['grace', 'nstemi', 'stemi', 'acs', 'กล้ามเนื้อหัวใจขาดเลือด', 'killip', 'troponin'] },
   { tabKey: 'pe', subKey: 'wells', title: 'PE: Wells Score', desc: 'ประเมินความน่าจะเป็นของลิ่มเลือดอุดกั้นในปอด (Pulmonary Embolism)', keywords: ['wells', 'pe', 'pulmonary embolism', 'ลิ่มเลือดอุดกั้นปอด', 'เหนื่อยเฉียบพลัน', 'dvt'] },
   { tabKey: 'pe', subKey: 'geneva', title: 'PE: Revised Geneva Score', desc: 'เกณฑ์ Geneva ประเมิน PE probability', keywords: ['geneva', 'pe', 'pulmonary embolism', 'd-dimer'] },
   { tabKey: 'pe', subKey: 'perc', title: 'PE: PERC Rule', desc: 'Pulmonary Embolism Rule-out Criteria (8/8 rule out PE)', keywords: ['perc', 'pe', 'rule out', 'pulmonary embolism'] },
@@ -762,8 +762,8 @@ export function buildSummaryRows({ choices, checks, aws, awsWetterling, news2, m
     { key: 'mews', tabKey: 'sepsis', subKey: 'mews', name: 'MEWS', display: mews.display, badgeClass: mews.badgeClass, badgeText: mews.badgeText, management: mewsManagement(choices) },
     { key: 'sirs', tabKey: 'sepsis', subKey: 'sirs', name: 'SIRS', display: sirs.display, badgeClass: sirs.badgeClass, badgeText: sirs.badgeText, management: sirsManagement(checks) },
     { key: 'abcd2', tabKey: 'abcd2', name: 'ABCD2 (TIA)', display: abcd2.display, badgeClass: abcd2.badgeClass, badgeText: abcd2.badgeText, management: abcd2Management(choices) },
-    { key: 'heart', tabKey: 'heart', name: 'HEART Score', display: heart.display, badgeClass: heart.badgeClass, badgeText: heart.badgeText, management: heartManagement(choices) },
-    { key: 'grace', tabKey: 'grace', name: 'GRACE Score', display: graceRes.display, badgeClass: graceRes.badgeClass, badgeText: graceRes.badgeText, management: graceManagement(graceRes) },
+    { key: 'heart', tabKey: 'cardiac', subKey: 'heart', name: 'HEART Score', display: heart.display, badgeClass: heart.badgeClass, badgeText: heart.badgeText, management: heartManagement(choices) },
+    { key: 'grace', tabKey: 'cardiac', subKey: 'grace', name: 'GRACE Score', display: graceRes.display, badgeClass: graceRes.badgeClass, badgeText: graceRes.badgeText, management: graceManagement(graceRes) },
     { key: 'wells', tabKey: 'pe', subKey: 'wells', name: 'Wells PE', display: pe.wells.display, badgeClass: pe.wells.badgeClass, badgeText: pe.wells.badgeText, management: pe.wells.management },
     { key: 'geneva', tabKey: 'pe', subKey: 'geneva', name: 'Revised Geneva', display: pe.geneva.display, badgeClass: pe.geneva.badgeClass, badgeText: pe.geneva.badgeText, management: pe.geneva.management },
     { key: 'perc', tabKey: 'pe', subKey: 'perc', name: 'PERC Rule', display: pe.perc.display, badgeClass: pe.perc.badgeClass, badgeText: pe.perc.badgeText, management: pe.perc.management },
@@ -1123,9 +1123,10 @@ export const SCORE_CHEAT_SHEETS = {
   },
 };
 
-export function getActiveCheatSheetKey(tab, { awsSub = 'ciwa', sepsisSub = 'news2', peSub = 'wells' } = {}) {
+export function getActiveCheatSheetKey(tab, { awsSub = 'ciwa', sepsisSub = 'news2', cardiacSub = 'heart', peSub = 'wells' } = {}) {
   if (tab === 'aws') return awsSub === 'aws-wetterling' ? 'aws-wetterling' : 'ciwa';
   if (tab === 'sepsis') return SCORE_CHEAT_SHEETS[sepsisSub] ? sepsisSub : 'news2';
+  if (tab === 'cardiac') return cardiacSub === 'grace' ? 'grace' : 'heart';
   if (tab === 'pe') return SCORE_CHEAT_SHEETS[peSub] ? peSub : 'wells';
   return SCORE_CHEAT_SHEETS[tab] ? tab : 'ciwa';
 }
