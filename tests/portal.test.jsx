@@ -36,8 +36,8 @@ describe('Portal', () => {
     });
     const targets = PORTAL_GROUPS.flatMap((g) => g.items.flatMap((i) => [i.v1, i.v2].filter(Boolean)));
     targets.forEach((t) => assert.ok(ROUTES.some((r) => r.path === t), t));
-    assert.equal(rows(w).length, 20);
-    assert.deepEqual(groups.map((g) => g.querySelector('.group-count').textContent), ['10', '10']);
+    assert.equal(rows(w).length, 22);
+    assert.deepEqual(groups.map((g) => g.querySelector('.group-count').textContent), ['12', '10']);
   });
 
   test('V1/V2: V1 by default, a choice is remembered and survives a reload; choosing opens nothing', async () => {
@@ -78,7 +78,7 @@ describe('Portal', () => {
     setValue($(w, 'hub-search'), 'zzzz');
     assert.equal($(w, 'hub-empty').hidden, false);
     setValue($(w, 'hub-search'), '');
-    assert.equal(shown().length, 10, 'collapses back to active 10 when search clears');
+    assert.equal(shown().length, 12, 'collapses back to active 12 when search clears');
     press(w, $(w, 'hub-search'), 'Escape');
     assert.equal($(w, 'hub-find').hidden, true);
   });
@@ -111,13 +111,13 @@ describe('Portal', () => {
 
     // Collapsed by default: only active items visible, disclosure count tracks active filter
     click(pills[1]);
-    assert.equal(shown().length, 2);
+    assert.equal(shown().length, 4);
     assert.match($(w, 'hub-hide-proto').textContent, /Show prototypes \(6\)/);
     click($(w, 'hub-hide-proto'));
-    assert.equal(shown().length, 8);
+    assert.equal(shown().length, 10);
     assert.deepEqual(
       [...w.document.querySelectorAll('.group')].map((g) => g.querySelector('.group-count').textContent),
-      ['2', '6']
+      ['4', '6']
     );
 
     // Clinical Tools only (12 tools: 8 active + 4 prototype)
@@ -131,7 +131,7 @@ describe('Portal', () => {
 
     // Back to All
     click(pills[0]);
-    assert.equal(shown().length, 20);
+    assert.equal(shown().length, 22);
   });
 
   test('prototype disclosure toggles collapsed by default and reset clears active filter and query', async () => {

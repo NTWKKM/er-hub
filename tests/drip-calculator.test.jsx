@@ -126,4 +126,31 @@ describe('Drip calculator', () => {
     assert.equal(text(w, 'ref-source'), '--');
     assert.equal(text(w, 'ref-citation'), '--');
   });
+
+  test('renders unified single-card 2-column layout with concentration below formula and merged result', async () => {
+    const w = await load('tools/drip-calculator.html');
+    const workspace = w.document.querySelector('.form-container.drip-workspace');
+    assert.ok(workspace);
+    const cols = workspace.querySelectorAll('#calc-form .input-layout > .input-column');
+    assert.equal(cols.length, 2);
+    // Column 1: IV drug, Formula, Concentration
+    assert.ok(cols[0].contains($(w, 'drug-select')));
+    assert.ok(cols[0].contains($(w, 'prep-radio-container')));
+    assert.ok(cols[0].contains($(w, 'concentration-display')));
+    assert.equal(
+      Boolean($(w, 'prep-radio-container').compareDocumentPosition($(w, 'concentration-display')) & w.Node.DOCUMENT_POSITION_FOLLOWING),
+      true,
+    );
+    // Column 2: Target Dose, Patient Weight
+    assert.ok(cols[1].contains($(w, 'dose-input')));
+    assert.ok(cols[1].contains($(w, 'dose-slider')));
+    assert.ok(cols[1].contains($(w, 'weight-input')));
+    assert.ok(cols[1].contains($(w, 'weight')));
+    // Merged result panel inside the same single card
+    const resultPanel = workspace.querySelector('.workbench-result');
+    assert.ok(resultPanel);
+    assert.ok(resultPanel.contains($(w, 'result-container')));
+    assert.ok(resultPanel.contains($(w, 'verify-card')));
+    assert.ok(resultPanel.contains($(w, 'drip-empty-prompt')));
+  });
 });
