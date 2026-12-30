@@ -6,8 +6,9 @@ import { BASE_SHEETS } from './sheets.js';
 import pageCss from './score-hub.css?inline';
 import {
   SCORE_REGISTRY, INITIAL_CHOICES, INITIAL_CHECKS, INITIAL_GRACE, SEPSIS_ABX,
-  evalAWS, evalSIRS, evalNEWS2, evalMEWS, evalABCD2, evalHEART, evalGRACE,
-  evalWells, evalGeneva, evalPERC, evalPEResults, buildSummaryRows, formatSummaryText,
+  AWS_WETTERLING_SOMATIC, AWS_WETTERLING_MENTAL, SCORE_CHEAT_SHEETS,
+  evalAWS, evalAWSWetterling, evalSIRS, evalNEWS2, evalMEWS, evalABCD2, evalHEART, evalGRACE,
+  evalWells, evalGeneva, evalPERC, evalPEResults, getActiveCheatSheetKey, formatCheatSheetText,
 } from './scoreHubModel.js';
 
 const html = (s) => ({ __html: s });
@@ -15,15 +16,24 @@ const html = (s) => ({ __html: s });
 // Clinical score and risk hub: CIWA-Ar, sepsis screens, ABCD2, HEART, GRACE, PE scores (React state).
 export default function ScoreHub() {
   const [tab, setTab] = useState('aws');
+  const [awsSub, setAwsSub] = useState('ciwa');
   const [sepsisSub, setSepsisSub] = useState('news2');
   const [peSub, setPeSub] = useState('wells');
   const [choices, setChoices] = useState(INITIAL_CHOICES);
   const [checks, setChecks] = useState(INITIAL_CHECKS);
   const [grace, setGrace] = useState(INITIAL_GRACE);
-  const [summaryCopied, setSummaryCopied] = useState(false);
+  const [cheatCopiedKey, setCheatCopiedKey] = useState(null);
+  const [printingCheat, setPrintingCheat] = useState(false);
   const copyTimerRef = useRef(null);
+  const afterPrintRef = useRef(null);
 
-  useEffect(() => () => { if (copyTimerRef.current) clearTimeout(copyTimerRef.current); }, []);
+  useEffect(() => () => {
+    if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
+    if (afterPrintRef.current && typeof window !== 'undefined') {
+      window.removeEventListener('afterprint', afterPrintRef.current);
+      afterPrintRef.current = null;
+    }
+  }, []);
 
   // Two bands can carry the same points (NEWS2 RR ≤ 8 and ≥ 25 both +3): the highlight follows
   // the band pressed, as the legacy page's event.target did, not every button worth that score.
@@ -87,7 +97,8 @@ export default function ScoreHub() {
     { label: 'Wells PE', tabKey: 'pe', subKey: 'wells' },
     { label: 'PERC', tabKey: 'pe', subKey: 'perc' },
     { label: 'ABCD2', tabKey: 'abcd2' },
-    { label: 'CIWA-Ar', tabKey: 'aws' },
+    { label: 'AWS (Wetterling)', tabKey: 'aws', subKey: 'aws-wetterling' },
+    { label: 'CIWA-Ar', tabKey: 'aws', subKey: 'ciwa' },
   ];
 
   const selectScoreItem = (item) => {
@@ -95,7 +106,8 @@ export default function ScoreHub() {
     // Commit first: the chosen panel is hidden until its tab is active, and a hidden panel cannot be scrolled to.
     flushSync(() => {
       setTab(item.tabKey);
-      if (item.tabKey === 'sepsis' && item.subKey) setSepsisSub(item.subKey);
+      if (item.tabKey === 'aws' && item.subKey) setAwsSub(item.subKey);
+      else if (item.tabKey === 'sepsis' && item.subKey) setSepsisSub(item.subKey);
       else if (item.tabKey === 'pe' && item.subKey) setPeSub(item.subKey);
     });
     const targetPanel = document.getElementById('panel-' + item.tabKey);
@@ -105,6 +117,7 @@ export default function ScoreHub() {
   };
 
   const aws = evalAWS(choices);
+  const awsW = evalAWSWetterling(choices);
   const sirs = evalSIRS(checks);
   const news2 = evalNEWS2(choices);
   const mews = evalMEWS(choices);
@@ -118,14 +131,16 @@ export default function ScoreHub() {
     geneva: evalGeneva(choices, checks),
     perc: evalPERC(checks),
   });
-  const summaryRows = buildSummaryRows({ choices, checks, aws, news2, mews, sirs, abcd2, heart, graceRes, wells, geneva, perc, peResults: { wells, geneva, perc } });
+  const activeCheatKey = getActiveCheatSheetKey(tab, { awsSub, sepsisSub, peSub });
+  const activeCheat = SCORE_CHEAT_SHEETS[activeCheatKey] || SCORE_CHEAT_SHEETS.ciwa;
 
-  const copySummary = () => {
-    const payload = formatSummaryText(summaryRows);
+  const copyCheatSheet = () => {
+    const targetKey = activeCheat.key;
+    const payload = formatCheatSheetText(activeCheat);
     const markCopied = () => {
-      setSummaryCopied(true);
+      setCheatCopiedKey(targetKey);
       if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
-      copyTimerRef.current = setTimeout(() => setSummaryCopied(false), 1800);
+      copyTimerRef.current = setTimeout(() => setCheatCopiedKey(null), 1800);
     };
     if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
       navigator.clipboard.writeText(payload)
@@ -133,6 +148,27 @@ export default function ScoreHub() {
         .catch(() => window.prompt?.('คัดลอกข้อความด้านล่าง:', payload));
     } else {
       window.prompt?.('คัดลอกข้อความด้านล่าง:', payload);
+    }
+  };
+
+  const printCheatSheet = () => {
+    if (typeof window === 'undefined' || typeof window.print !== 'function') return;
+    if (afterPrintRef.current) {
+      window.removeEventListener('afterprint', afterPrintRef.current);
+    }
+    const onAfterPrint = () => {
+      setPrintingCheat(false);
+      afterPrintRef.current = null;
+    };
+    afterPrintRef.current = onAfterPrint;
+    window.addEventListener('afterprint', onAfterPrint, { once: true });
+    flushSync(() => setPrintingCheat(true));
+    try {
+      window.print();
+    } catch {
+      window.removeEventListener('afterprint', onAfterPrint);
+      afterPrintRef.current = null;
+      setPrintingCheat(false);
     }
   };
 
@@ -154,11 +190,11 @@ export default function ScoreHub() {
       sheets={[...BASE_SHEETS, pageCss]}
     >
       <div className="container">
-        <div className="form-container">
+        <div className={'form-container' + (printingCheat ? ' is-printing-cheat-sheet' : '')}>
           <div className="score-quick-chips no-print" role="group" aria-label="ทางลัดคะแนนที่ใช้บ่อย">
             {QUICK_CHIPS.map((c) => {
               const target = SCORE_REGISTRY.find((r) => r.tabKey === c.tabKey && (c.subKey ? r.subKey === c.subKey : !r.subKey));
-              const active = tab === c.tabKey && (c.tabKey === 'sepsis' ? sepsisSub === c.subKey : c.tabKey === 'pe' ? peSub === c.subKey : true);
+              const active = tab === c.tabKey && (c.tabKey === 'aws' ? awsSub === c.subKey : c.tabKey === 'sepsis' ? sepsisSub === c.subKey : c.tabKey === 'pe' ? peSub === c.subKey : true);
               return (
                 <button
                   key={c.label}
@@ -199,8 +235,108 @@ export default function ScoreHub() {
             {' '}
             <button className={'tab-btn' + (tab === 'pe' ? ' active' : '')} onClick={() => setTab('pe')} id="tab-btn-pe" role="tab" aria-selected={tab === 'pe' ? 'true' : 'false'}>PE Risk & Probability</button>
           </div>
-          {/* TAB 1: AWS / CIWA-Ar Score */}
+          {/* TAB 1: AWS (Wetterling 1997 / CIWA-Ar) Score */}
           <div className={'tab-panel' + (tab === 'aws' ? ' active' : '')} id="panel-aws">
+            <div className="sub-nav" role="tablist" aria-label="Alcohol Withdrawal Scales">
+              <button
+                type="button"
+                role="tab"
+                aria-selected={awsSub === 'aws-wetterling' ? 'true' : 'false'}
+                className={'sub-btn' + (awsSub === 'aws-wetterling' ? ' active' : '')}
+                id="sub-btn-aws-wetterling"
+                onClick={() => setAwsSub('aws-wetterling')}
+              >
+                AWS (Wetterling 1997)
+              </button>
+              {' '}
+              <button
+                type="button"
+                role="tab"
+                aria-selected={awsSub === 'ciwa' ? 'true' : 'false'}
+                className={'sub-btn' + (awsSub === 'ciwa' ? ' active' : '')}
+                id="sub-btn-ciwa"
+                onClick={() => setAwsSub('ciwa')}
+              >
+                CIWA-Ar
+              </button>
+            </div>
+            {/* Sub panel: AWS (Wetterling 1997) */}
+            <div id="aws-sub-wetterling" style={{ display: awsSub === 'aws-wetterling' ? 'block' : 'none' }}>
+              <div className="workbench-split">
+                <div className="workbench-inputs">
+                  <div className="calc-card">
+                    <div className="calc-card-title">
+                      <span>AWS (Wetterling et al., 1997) — Somatic (S) Subscale</span>
+                      {' '}
+                      <span className="calc-card-meta">6 ข้อ (เต็ม {awsW.somaticMax} คะแนน)</span>
+                    </div>
+                    <div className="item-grid">
+                      {AWS_WETTERLING_SOMATIC.map((item, idx) => (
+                        <div className="input-group" key={item.id}>
+                          <label htmlFor={item.id}>{`${idx + 1}. ${item.label} (${item.th})`}</label>
+                          {' '}
+                          <input type="hidden" id={item.id} value={choices[item.id]} readOnly />
+                          <div className="choice-group vertical" role="group" aria-label={`${item.label} score`}>
+                            {item.options.map((opt) => (
+                              <button key={opt.val} type="button" {...choiceProps(item.id, opt.val)}>
+                                <span className="choice-text">{`${opt.val} - ${opt.text}`}</span>
+                              </button>
+                            ))}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                  <div className="calc-card">
+                    <div className="calc-card-title">
+                      <span>AWS (Wetterling et al., 1997) — Mental (M) Subscale</span>
+                      {' '}
+                      <span className="calc-card-meta">5 ข้อ (เต็ม {awsW.mentalMax} คะแนน)</span>
+                    </div>
+                    <div className="item-grid">
+                      {AWS_WETTERLING_MENTAL.map((item, idx) => (
+                        <div className="input-group" key={item.id}>
+                          <label htmlFor={item.id}>{`${idx + 1}. ${item.label} (${item.th})`}</label>
+                          {' '}
+                          <input type="hidden" id={item.id} value={choices[item.id]} readOnly />
+                          <div className="choice-group vertical" role="group" aria-label={`${item.label} score`}>
+                            {item.options.map((opt) => (
+                              <button key={opt.val} type="button" {...choiceProps(item.id, opt.val)}>
+                                <span className="choice-text">{`${opt.val} - ${opt.text}`}</span>
+                              </button>
+                            ))}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+                <div className="workbench-result">
+                  <div className="result-banner" id="awsw-result-box">
+                    <div className="result-header-row">
+                      <div>
+                        <span className="result-label">AWS (Wetterling 1997) Total (T = S + M):</span>
+                        <div className="score-val-large" id="awsw-score-display">{awsW.display}</div>
+                        <div className="awsw-subscore-row">
+                          <span>Somatic (S): <strong id="awsw-somatic-val">{`${awsW.somatic} / ${awsW.somaticMax}`}</strong></span>
+                          <span>Mental (M): <strong id="awsw-mental-val">{`${awsW.mental} / ${awsW.mentalMax}`}</strong></span>
+                        </div>
+                      </div>
+                      <div className="result-actions">
+                        <span className={awsW.badgeClass} id="awsw-risk-badge">{awsW.badgeText}</span>
+                        <button type="button" className="sub-btn" id="reset-awsw" aria-label="Reset AWS Wetterling score" onClick={() => resetKeys('awsw-')}>Reset</button>
+                      </div>
+                    </div>
+                    <div className="clinical-guidance-box" id="awsw-guidance">
+                      <h5>แนวทางการรักษา (AWS Wetterling 1997):</h5>
+                      <div id="awsw-treatment-text" dangerouslySetInnerHTML={html(awsW.html)} />
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            {/* Sub panel: CIWA-Ar */}
+            <div id="aws-sub-ciwa" style={{ display: awsSub === 'ciwa' ? 'block' : 'none' }}>
             <div className="workbench-split">
               <div className="workbench-inputs">
             <div className="calc-card">
@@ -374,6 +510,7 @@ export default function ScoreHub() {
               </div>
             </div>
               </div>
+            </div>
             </div>
           </div>
           {/* TAB 2: Sepsis Screening & Early Warning Scores */}
@@ -1279,59 +1416,97 @@ export default function ScoreHub() {
               </div>
             </div>
           </div>
-          {/* Combined Live Score Summary & Management Table */}
-          <section className="score-summary-card" id="score-summary-card" aria-labelledby="score-summary-heading">
+          {/* Quick-Reference Cheat Sheet for Active Score */}
+          <section className="score-summary-card cheat-sheet-card" id="score-summary-card" aria-labelledby="score-summary-heading" data-active-sheet={activeCheat.key}>
             <div className="score-summary-head">
               <div>
-                <h2 id="score-summary-heading" className="score-summary-title">ตารางสรุปคะแนนรวมและแนวทางดูแล</h2>
+                <h2 id="score-summary-heading" className="score-summary-title">Cheat Sheet — ตารางเกณฑ์คะแนนอ้างอิง</h2>
+                <p className="cheat-sheet-subtitle" id="cheat-sheet-title">{activeCheat.title}</p>
               </div>
-              <div className="score-summary-actions no-print">
+              <div className="score-summary-actions cheat-sheet-actions no-print">
                 <button
                   type="button"
-                  id="score-summary-copy"
+                  id="cheat-sheet-copy"
                   className="sub-btn score-summary-copy-btn"
-                  onClick={copySummary}
+                  aria-label="คัดลอกตารางเกณฑ์คะแนน"
+                  onClick={copyCheatSheet}
                 >
-                  {summaryCopied ? 'คัดลอกแล้ว' : 'คัดลอกสรุป'}
+                  {cheatCopiedKey === activeCheat.key ? 'คัดลอกแล้ว' : 'คัดลอก Cheat Sheet'}
+                </button>
+                <button
+                  type="button"
+                  id="cheat-sheet-print"
+                  className="sub-btn score-summary-copy-btn"
+                  aria-label="พิมพ์ตารางเกณฑ์คะแนน"
+                  onClick={printCheatSheet}
+                >
+                  พิมพ์
                 </button>
               </div>
             </div>
-            <div className="score-summary-table-wrap">
-              <table className="score-summary-table" id="score-summary-table">
-                <thead>
-                  <tr>
-                    <th scope="col">Score</th>
-                    <th scope="col">คะแนน</th>
-                    <th scope="col">ความเสี่ยง</th>
-                    <th scope="col">Management</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {summaryRows.map((row) => {
-                    const isActive = tab === row.tabKey && (row.tabKey === 'sepsis' ? sepsisSub === row.subKey : row.tabKey === 'pe' ? peSub === row.subKey : true);
-                    const target = SCORE_REGISTRY.find((r) => r.tabKey === row.tabKey && (row.subKey ? r.subKey === row.subKey : !r.subKey));
-                    return (
-                      <tr key={row.key} id={`summary-row-${row.key}`} className={isActive ? 'is-active' : undefined}>
-                        <td className="score-summary-name">
-                          <button
-                            type="button"
-                            className="score-summary-jump"
-                            onClick={() => selectScoreItem(target || { tabKey: row.tabKey, subKey: row.subKey, title: row.name })}
-                          >
-                            {row.name}
-                          </button>
-                        </td>
-                        <td className="score-summary-val" id={`summary-val-${row.key}`}>{row.display}</td>
-                        <td className="score-summary-risk">
-                          <span className={row.badgeClass} id={`summary-badge-${row.key}`}>{row.badgeText}</span>
-                        </td>
-                        <td className="score-summary-mgmt" id={`summary-mgmt-${row.key}`}>{row.management}</td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
+            {activeCheat.formula && (
+              <div className="cheat-sheet-formula" id="cheat-sheet-formula">{activeCheat.formula}</div>
+            )}
+            <div className={'cheat-sheet-sections' + (activeCheat.sections.length > 1 ? ' is-multi' : '')}>
+              {activeCheat.sections.map((sec, sIdx) => (
+                <div key={`${activeCheat.key}-sec-${sIdx}`} className="cheat-sheet-section">
+                  <h3 className="cheat-sheet-section-title">{sec.heading}</h3>
+                  <div className="score-summary-table-wrap">
+                    <table className="score-summary-table cheat-sheet-table" id={`cheat-sheet-table-${activeCheat.key}-${sIdx}`}>
+                      <thead>
+                        <tr>
+                          {sec.columns.map((col, cIdx) => (
+                            <th key={`${activeCheat.key}-col-${sIdx}-${cIdx}`} scope="col">{col}</th>
+                          ))}
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {sec.rows.map((row, rIdx) => (
+                          <tr key={`${activeCheat.key}-row-${sIdx}-${rIdx}`}>
+                            <th scope="row" className="cheat-sheet-item-cell">{row.item}</th>
+                            {row.cells.map((cell, vIdx) => (
+                              <td key={`${activeCheat.key}-cell-${sIdx}-${rIdx}-${vIdx}`} className={cell === '—' ? 'cheat-sheet-na' : undefined}>{cell}</td>
+                            ))}
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              ))}
             </div>
+            {activeCheat.legend && activeCheat.legend.length > 0 && (
+              <div className="cheat-sheet-legend-wrap">
+                <h3 className="cheat-sheet-section-title">Risk Stratification &amp; Management</h3>
+                <div className="score-summary-table-wrap">
+                  <table className="score-summary-table cheat-sheet-legend-table" id={`cheat-sheet-legend-${activeCheat.key}`}>
+                    <thead>
+                      <tr>
+                        <th scope="col">Score</th>
+                        <th scope="col">Severity / Risk</th>
+                        <th scope="col">{activeCheat.outcomeHeader || 'Outcome / Mortality'}</th>
+                        <th scope="col">Management</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {activeCheat.legend.map((leg, lIdx) => (
+                        <tr key={`${activeCheat.key}-leg-${lIdx}`}>
+                          <td className="score-summary-val">{leg.range}</td>
+                          <td className="score-summary-risk">
+                            <span className={leg.cls}>{leg.label}</span>
+                          </td>
+                          <td className="cheat-sheet-outcome">{leg.outcome || '—'}</td>
+                          <td className="score-summary-mgmt">{leg.management}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            )}
+            {activeCheat.source && (
+              <p className="cheat-sheet-source" id="cheat-sheet-source">{activeCheat.source}</p>
+            )}
           </section>
         </div>
       </div>

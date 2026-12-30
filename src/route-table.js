@@ -14,6 +14,8 @@ export const ROUTES = [
   { path: '/orders/antivenom-v2', legacy: 'orders/antivenom-v2.html' },
   { path: '/orders/sedation', legacy: 'orders/sedation.html' },
   { path: '/orders/anaphylaxis', legacy: 'orders/anaphylaxis.html' },
+  { path: '/orders/severe-preeclampsia', legacy: 'orders/severe-preeclampsia.html' },
+  { path: '/orders/preterm-labor', legacy: 'orders/preterm-labor.html' },
   { path: '/tools/drip-calculator', legacy: 'tools/drip-calculator.html' },
   { path: '/tools/nihss', legacy: 'tools/nihss.html' },
   { path: '/tools/nihss-v2', legacy: 'tools/nihss-v2.html' },
@@ -45,6 +47,8 @@ export const PORTAL_GROUPS = [
     items: [
       { key: 'rtpa', code: '01', title: 'rt-PA Stroke FAST TRACK', cat: 'Neurology', k: 'stroke อัมพาต tpa alteplase tenecteplase tnk fast track neurology', v1: '/orders/rtpa', v2: '/orders/rtpa-v2', verLabel: 'rt-PA' },
       { key: 'nstemi', code: '02', title: 'NSTEMI Standing Order', cat: 'Cardiac', k: 'acs grace หัวใจ troponin dapt cardiac', v1: '/orders/nstemi', v2: '/orders/nstemi-v2', verLabel: 'NSTEMI' },
+      { key: 'severe-preeclampsia', code: '09', title: 'Severe Preeclampsia Standing Order', cat: 'Obstetric', k: 'severe preeclampsia eclampsia mgso4 labetalol hydralazine ครรภ์เป็นพิษ ความดันสูง ob obstetric', v1: '/orders/severe-preeclampsia' },
+      { key: 'preterm-labor', code: '10', title: 'Preterm Labor / PPROM Standing Order', cat: 'Obstetric', k: 'preterm labor pprom nifedipine terbutaline indomethacin dexamethasone gbs neuroprotection mgso4 คลอดก่อนกำหนด น้ำเดิน ob obstetric', v1: '/orders/preterm-labor' },
       { key: 'drip', code: 'T1', title: 'IV Infusion Drip Calculator', cat: 'Calculator', k: 'infusion pump norepinephrine levophed dopamine drip rate calculator', v1: '/tools/drip-calculator' },
       { key: 'nihss', code: 'T2', title: 'NIHSS Score Sheet', cat: 'Neurology', k: 'stroke score อัมพาต neurology', v1: '/tools/nihss', v2: '/tools/nihss-v2', verLabel: 'NIHSS' },
       { key: 'tb', code: 'T5', title: 'TB Weight-Based Dosing Calculator', cat: 'Calculator', k: 'วัณโรค tuberculosis rifampicin isoniazid ethambutol pyrazinamide calculator', v1: '/tools/tb-calculator' },
@@ -76,4 +80,4 @@ export const PORTAL_GROUPS = [
 ];
 
 // Old portal links: index.html?order=<slug> (and #rtpa) opened an order directly.
-export const LEGACY_ORDER_SLUGS = ['rtpa', 'nstemi', 'stemi', 'pe', 'heparin', 'antivenom', 'sedation', 'anaphylaxis'];
+export const LEGACY_ORDER_SLUGS = ['rtpa', 'nstemi', 'stemi', 'pe', 'heparin', 'antivenom', 'sedation', 'anaphylaxis', 'severe-preeclampsia', 'preterm-labor'];

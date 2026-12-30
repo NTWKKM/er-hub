@@ -410,6 +410,164 @@ function checkMgSO4Toxicity({ rr, dtrAbsent, urineOutput }) {
     };
 }
 
+/**
+ * Valid adult obstetric weight range (kg) for standing order calculators.
+ */
+function parseValidObWeight(weightKg) {
+    if (weightKg === '' || weightKg == null || typeof weightKg === 'boolean') return null;
+    const w = Number(weightKg);
+    if (!Number.isFinite(w) || w < 30 || w > 200) return null;
+    return w;
+}
+
+/**
+ * Urine output oliguria threshold at 0.5 mL/kg/h (unrounded exact comparison boundary).
+ * Valid weight range: 30–200 kg; returns null otherwise.
+ *
+ * @param {number|string} weightKg
+ * @returns {{ perHour: number, per4h: number } | null}
+ */
+function calcUrineOutputThreshold(weightKg) {
+    const w = parseValidObWeight(weightKg);
+    if (w === null) return null;
+    return {
+        perHour: w * 0.5,
+        per4h: w * 2
+    };
+}
+
+/**
+ * Vancomycin IV dose for GBS prophylaxis in Preterm Labor / PPROM:
+ * 20 mg/kg IV q 8 hr, capped at 2,000 mg (2 g).
+ * Valid weight range: 30–200 kg; returns null otherwise.
+ *
+ * @param {number|string} weightKg
+ * @returns {{ rawMg: number, doseMg: number, capped: boolean } | null}
+ */
+function calcVancomycinPretermDose(weightKg) {
+    const w = parseValidObWeight(weightKg);
+    if (w === null) return null;
+    const rawMg = w * 20;
+    const capped = rawMg > 2000;
+    return {
+        rawMg,
+        doseMg: capped ? 2000 : rawMg,
+        capped
+    };
+}
+
+/**
+ * MNRH Standing Order — Preterm Labor / PPROM (3-page hospital form).
+ * Audited clinical typo fixes applied:
+ *   - Terbutaline IV max: 45 microdrop/min (was /hr)
+ *   - PPROM latency oral regimen: Amoxicillin / Erythromycin (was amoxycillin)
+ *   - Terbutaline SC 10 mL dilution flagged with clinical safety warning
+ */
+const MNRH_PRETERM_PPROM_SO = {
+    title: 'Standing Order: Preterm Labor / PPROM',
+    source: 'MNRH Hospital Form (Preterm Labor / PPROM, 3 pages)',
+    general: [
+        { id: 'cbc', text: 'CBC' },
+        { id: 'ua', text: 'UA' },
+        { id: 'rvSwab', text: 'Rectovaginal swab for C/S' },
+        { id: 'rls', text: 'RLS 1000 mL IV rate ___ mL/hr', hasRate: true },
+        { id: 'efm', text: 'EFM' },
+        { id: 'tas', text: 'TAS' },
+        { id: 'tvcl', text: 'TVCL' },
+        { id: 'observeUc', text: 'Observe UC' },
+        { id: 'onPad', text: 'On pad observe น้ำเดิน' },
+        { id: 'notifyPed', text: 'Notify pediatrician' }
+    ],
+    tocolytics: {
+        nifedipine: {
+            initial: 'Nifedipine 10 mg oral q 15 min x 4 doses',
+            initialMonitoring: [
+                'Record BP q 15 min',
+                'Record FHR q 1 hr',
+                'If BP < 90/60 mmHg, HR > 120 bpm please hold nifedipine and notify'
+            ],
+            maint20q4h: 'Nifedipine 20 mg oral q 4 hr',
+            cr60Od: 'Nifedipine CR 60 mg oral OD',
+            reloading: 'Reloading nifedipine 10/20 mg oral stat then 20 mg oral q 30 min (max 3 doses)',
+            reloadingMonitoring: [
+                'Record BP q 30 min',
+                'Record FHR q 1 hr',
+                'If BP < 90/60 mmHg, HR > 120 bpm please hold nifedipine and notify'
+            ],
+            off: 'Off nifedipine if no UC in 24 hours',
+            maxDose: 'max dose: 40 mg/hr, 160 mg/day'
+        },
+        terbutalineIV: {
+            order: 'Terbutaline 4 amp (2 mg) + 5% D/W 500 mL IV drip rate 15 microdrop/min titrate 15 microdrop q 15 min until no UC (max 45 microdrop/min)',
+            typoFixNote: 'Corrected from hospital form typo "45 microdrop/hr" to "45 microdrop/min".'
+        },
+        terbutalineSC: {
+            order: 'Terbutaline ½ amp (0.25 mg) dilute with sterile water 10 mL SC then ½ amp q 30 min x 4 doses',
+            safetyWarning: 'คำเตือนความปลอดภัย: ปริมาณ 10 mL สูงผิดปกติสำหรับการฉีดเข้าใต้ผิวหนัง (SC) กรุณาตรวจสอบคำสั่งการเจือจางและช่องทางการให้ยาก่อนบริหารยา'
+        },
+        terbutalineMonitoring: [
+            'DTX, Electrolyte',
+            'Record BP, PR and FHR q 1 hour',
+            'Record I/O',
+            'If BP < 90/60 mmHg, HR > 140 bpm, FHR > 180 bpm please notify'
+        ],
+        terbutalineOff: 'Off terbutaline',
+        indomethacin: {
+            order: 'Indomethacin 50 mg oral then 25 mg q 6 hr (max dose: 200 mg/day)',
+            beforeFields: ['AFI', 'Ductus arteriosus'],
+            off: 'Off indomethacin',
+            afterFields: ['AFI', 'Ductus arteriosus'],
+            gaMaxExclusive: 32,
+            gaWarning: 'GA ≥ 32 สัปดาห์: หลีกเลี่ยง Indomethacin (ความเสี่ยง premature closure of ductus arteriosus และ oligohydramnios)'
+        }
+    },
+    lungMaturity: [
+        { id: 'dexa', text: 'Dexamethasone 6 mg IM q 12 hr x 4 doses' }
+    ],
+    gbsProphylaxis: [
+        { id: 'ampGbs', text: 'Ampicillin 2 g IV stat then 1 g IV q 4 hr' },
+        { id: 'cefazolinGbs', text: 'Cefazolin 2 g IV stat then 1 g q 8 hr' },
+        { id: 'clindaGbs', text: 'Clindamycin 900 mg IV q 8 hr' },
+        { id: 'vancoGbs', text: 'Vancomycin (20 mg/kg) IV q 8 hr (max dose: 2 g)', weightBased: true }
+    ],
+    ppromLatency: {
+        id: 'ppromLatency',
+        ivOrder: 'Ampicillin 2 g IV q 6 hr x 48 hr',
+        oralOrder: 'Then Amoxicillin (250) 1x3 oral pc + Erythromycin (250) 1x4 oral pc until 7 days'
+    },
+    neuroprotection: {
+        id: 'neuroprotection',
+        gaMaxExclusive: 32,
+        gaWarning: 'GA ≥ 32 สัปดาห์: ไม่อยู่ในข้อบ่งชี้มาตรฐานสำหรับ MgSO4 fetal neuroprotection (พิจารณาใช้เฉพาะ GA < 32 wk)',
+        order: '10% MgSO4 4 g + 5% D/W 100 mL IV drip in 20 min then 50% MgSO4 40 g (80 mL) + 5% D/N/2 1000 mL (total 1,080 mL) IV rate 25 mL/hr (nominal 1 g/hr; actual ~0.93 g/hr)',
+        totalVol_mL: 1080,
+        rate_mL_hr: 25,
+        actual_g_hr: 0.93,
+        monitoring: [
+            'Retain Foley catheter',
+            'Record urine output q 1 hr, If < 25 mL/hr please notify',
+            'Record DTR q 1 hr, If DTR < 2+ please notify',
+            'Record RR q 1 hr, If < 14 /min please notify',
+            'Prepare 10% calcium gluconate 1 g at bedside'
+        ]
+    },
+    continuousOrder: {
+        diet: [
+            { id: 'dietRegular', text: 'Regular/ DM/ Low salt diet' },
+            { id: 'dietNpo', text: 'NPO เว้นยา/ระหว่างมื้อ' }
+        ],
+        monitoring: [
+            { id: 'recordVs', text: 'Record V/S', alwaysPrintBullet: true },
+            { id: 'recordIo', text: 'Record I/O' }
+        ],
+        medications: [
+            { id: 'triferdine', text: 'Triferdine 1x1 oral pc' },
+            { id: 'caco3', text: 'CaCO3 (1000) 1x1 oral pc' },
+            { id: 'asa81', text: 'ASA (81) 2x1 oral hs' }
+        ]
+    }
+};
+
 // ─── Exports ─────────────────────────────────────────────────────────────────
 
-export { calcMgSO4Loading, calcMgSO4MaintenanceIV, calcMgSO4IM, calcMgSO4RecurrentBolus, checkMgSO4Toxicity, MAINTENANCE_FORMULAS, MNRH_SEVERE_PE_SO, SERUM_MG_LEVELS, BP_SECOND_LINE, BP_PROTOCOLS, DIAGNOSTIC_CRITERIA, ALTERNATIVE_ANTICONVULSANTS, CALCIUM_ANTIDOTES, TEXTBOOK_VARIATIONS, MGSO4_CONC_50PCT, MGSO4_CONC_10PCT };
+export { calcMgSO4Loading, calcMgSO4MaintenanceIV, calcMgSO4IM, calcMgSO4RecurrentBolus, checkMgSO4Toxicity, calcUrineOutputThreshold, calcVancomycinPretermDose, MAINTENANCE_FORMULAS, MNRH_SEVERE_PE_SO, MNRH_PRETERM_PPROM_SO, SERUM_MG_LEVELS, BP_SECOND_LINE, BP_PROTOCOLS, DIAGNOSTIC_CRITERIA, ALTERNATIVE_ANTICONVULSANTS, CALCIUM_ANTIDOTES, TEXTBOOK_VARIATIONS, MGSO4_CONC_50PCT, MGSO4_CONC_10PCT };

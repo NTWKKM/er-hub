@@ -172,9 +172,9 @@ export default function DripCalculator() {
                       </div>
                       <select id="drug-select" required value={drugId} onChange={(e) => chooseDrug(e.target.value)}><option value="">-- Select High-Alert Drug --</option>{EMERGENCY_DRUG_DATA.map((d) => <option key={d.id} value={d.id}>{d.displayName || d.name}</option>)}</select>
                     </div>
-                    <div className="inline-input-group" style={{ display: "flex", flexDirection: "column", alignItems: "flex-start", gap: "6px" }}>
-                      <label style={{ width: "auto", textAlign: "left", paddingRight: "0" }}>Formula:</label>
-                      <div id="prep-radio-container" className="drip-formula-well" style={{ display: "flex", flexDirection: "column", gap: "4px" }}>
+                    <div className="inline-input-group drip-formula-group">
+                      <label>Formula:</label>
+                      <div id="prep-radio-container" className="drip-formula-well">
                         {!drug ? (
                           <span style={{ color: 'var(--color-muted)', fontSize: '14px', padding: '4px 0', display: 'inline-block' }}>-- Please select a drug first --</span>
                         ) : drug.preparations.length === 1 ? (
@@ -189,8 +189,12 @@ export default function DripCalculator() {
                         )}
                       </div>
                     </div>
+                    <div className="inline-input-group drip-conc-group">
+                      <label>Concentration:</label>
+                      <span id="concentration-display" className="drip-conc-value">{concText}</span>
+                    </div>
                   </div>
-                  {/* Column 2: Dose & Rate */}
+                  {/* Column 2: Dose & Weight */}
                   <div className="input-column">
                     <div className="inline-input-group">
                       <label htmlFor="dose-input">Target Dose:</label>
@@ -223,11 +227,6 @@ export default function DripCalculator() {
                     </div>
                     <div id="esmolol-dual-display" className="esmolol-dual-display" style={{ display: r && r.alt ? 'block' : 'none' }}>
                       <span id="esmolol-alt-value" style={{ fontWeight: "bold", color: "var(--clin-urgent)", fontSize: "var(--dr-fs-13-5, 13.5px)" }}>{r && r.alt ? `เทียบเท่ากับ: ${r.alt}` : ''}</span>
-                    </div>
-                    <div className="inline-input-group">
-                      <label>Concentration:</label>
-                      {' '}
-                      <span id="concentration-display" style={{ padding: "9px 0", fontSize: "var(--dr-fs-15, 15px)", fontWeight: "bold", color: "var(--color-ink-2)", display: "inline-block", verticalAlign: "middle" }}>{concText}</span>
                     </div>
                     <div className="inline-input-group">
                       <label htmlFor="weight-input">Patient Weight (BW):</label>

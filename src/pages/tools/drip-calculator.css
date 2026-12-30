@@ -1,17 +1,17 @@
 /* Hallmark · checked: 2026-12-27 · genre: modern-minimal · shape: app screen · redesign: full · copy: verbatim · system: DESIGN.md Clinical Density · v2.0.0
- * screen: single-column vertical flow (max-width: 960px centered); calm quiet controls so the double-check result panel leads directly below inputs; drop-factor and preset buttons 32px (44px on touch) */
+ * screen: unified single card (max-width: 960px centered); 2-column desktop input grid (drug/formula/concentration | dose/weight) over a hairline-separated result & double-check panel; drop-factor and preset buttons 32px (44px on touch) */
 
 /* Neutral Green theme variables local override */
         .theme-neutral h1 {
             color: var(--clin-ok);
         }
 
-        /* Single-column vertical workbench for Drip Calculator */
+        /* Unified single-card workbench for Drip Calculator */
         .drip-workspace {
             box-sizing: border-box;
             display: grid;
             grid-template-columns: minmax(0, 1fr);
-            gap: var(--space-lg);
+            gap: 0;
             align-items: start;
             width: 100%;
             max-width: 960px;
@@ -24,21 +24,36 @@
         }
         .drip-workspace .workbench-result {
             position: static;
+            border-top: var(--rule-hair) solid var(--color-rule-soft);
+            padding-top: var(--space-md);
+            margin-top: var(--space-md);
         }
         .drip-workspace #calc-form .input-layout {
-            display: flex;
-            flex-direction: column;
+            display: grid;
+            grid-template-columns: minmax(0, 1fr);
             gap: var(--space-md);
             margin-bottom: 0;
         }
+        @media (min-width: 760px) {
+            .drip-workspace #calc-form .input-layout {
+                grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+                gap: var(--space-lg);
+                align-items: start;
+            }
+        }
         .drip-workspace #calc-form .input-column {
             min-width: 0;
+            display: flex;
+            flex-direction: column;
+            gap: var(--space-sm);
         }
-        .drip-workspace #calc-form .inline-input-group:has(.drip-label-row) {
+        .drip-workspace #calc-form .inline-input-group {
             flex-direction: column;
             align-items: stretch;
             gap: var(--space-2xs);
+            margin-bottom: 0;
         }
+        .drip-workspace #calc-form .inline-input-group label,
         .drip-workspace #calc-form .drip-label-row label {
             width: auto;
             text-align: left;
@@ -48,6 +63,26 @@
         .drip-workspace #calc-form .inline-input-group input[type="number"],
         .drip-workspace #calc-form .inline-input-group select {
             min-width: 0;
+        }
+        .drip-workspace #calc-form .drip-formula-well {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+        .drip-workspace #calc-form .drip-conc-group {
+            flex-direction: row;
+            align-items: baseline;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: var(--space-xs);
+            padding-top: var(--space-xs);
+            border-top: var(--rule-hair) solid var(--color-rule-soft);
+        }
+        .drip-conc-value {
+            font-size: var(--dr-fs-15, 15px);
+            font-weight: 700;
+            color: var(--color-ink-2);
+            font-variant-numeric: tabular-nums;
         }
         .drip-workspace #drip-empty-prompt {
             margin-top: 0;
@@ -274,9 +309,9 @@
         }
 
         .esmolol-dual-display {
-            padding-left: 152px;
+            padding-left: 0;
             margin-top: -4px;
-            margin-bottom: var(--space-xs);
+            margin-bottom: var(--space-2xs);
         }
 
         .weight-preset-row {
@@ -394,26 +429,37 @@
         }
 /* Hallmark · pre-emit critique: P4 H4 E4 S4 R4 V4 · weakest: P, left-input / right-sticky-result balance with quiet pills keeps the double-check summary undisputed */
 
-/* ══ Clinical Density & Bento Card Modules, screen only; print uses the rules above unchanged. ══ */
+/* ══ Clinical Density & Unified Card Module, screen only; print uses the rules above unchanged. ══ */
 @media screen {
   :root { --dr-fs-11: var(--text-xs); --dr-fs-12: var(--text-xs); --dr-fs-13: var(--text-sm); --dr-fs-13-5: var(--text-md); --dr-fs-14: var(--text-md); --dr-fs-15: var(--text-md); }
-  #calc-form {
+  .form-container.drip-workspace {
     background: var(--color-surface);
     border-radius: var(--radius-card);
     box-shadow: var(--shadow-card);
     padding: var(--space-lg);
+  }
+  #calc-form {
+    background: transparent;
+    border-radius: 0;
+    box-shadow: none;
+    padding: 0;
   }
   #calc-form .drip-formula-well {
     background: var(--color-paper-2);
     border: 0;
     box-shadow: none;
   }
-  /* Card 2: unified Result + Double-Check flat hairline card */
+  /* Unified Result + Double-Check section inside the single card */
   #result-container {
-    background: var(--color-surface);
-    border-radius: var(--radius-card);
-    box-shadow: var(--shadow-card);
-    padding: var(--space-md) var(--space-lg);
+    background: transparent;
+    border-radius: 0;
+    box-shadow: none;
+    padding: 0;
+  }
+  @media (max-width: 640px) {
+    .form-container.drip-workspace {
+      padding: var(--space-md);
+    }
   }
   #result-container .result-box {
     margin-top: 0;

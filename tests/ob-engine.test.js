@@ -15,6 +15,9 @@ import {
     CALCIUM_ANTIDOTES,
     TEXTBOOK_VARIATIONS,
     MNRH_SEVERE_PE_SO,
+    MNRH_PRETERM_PPROM_SO,
+    calcUrineOutputThreshold,
+    calcVancomycinPretermDose,
     SERUM_MG_LEVELS,
     BP_SECOND_LINE
 } from '../src/engines/ob-engine.js';
@@ -342,5 +345,55 @@ describe('BP escalation sequences and recurrent-seizure step-up (CodeRabbit PR 2
         const rec = calcMgSO4RecurrentBolus();
         assert.equal(rec.infusionStepUpFromG_hr, 1);
         assert.match(rec.infusionStepUp, /1\.5 g\/h/);
+    });
+});
+
+describe('calcUrineOutputThreshold', () => {
+    test('calculates unrounded exact 0.5 mL/kg/h and 4h threshold for valid weights (30-200 kg)', () => {
+        assert.deepEqual(calcUrineOutputThreshold(30), { perHour: 15, per4h: 60 });
+        assert.deepEqual(calcUrineOutputThreshold(60), { perHour: 30, per4h: 120 });
+        assert.deepEqual(calcUrineOutputThreshold(62.5), { perHour: 31.25, per4h: 125 });
+        assert.deepEqual(calcUrineOutputThreshold(200), { perHour: 100, per4h: 400 });
+    });
+
+    test('returns null for out-of-range or invalid weights', () => {
+        for (const bad of [null, undefined, '', false, NaN, 29.9, 200.1, -10, 'abc']) {
+            assert.equal(calcUrineOutputThreshold(bad), null);
+        }
+    });
+});
+
+describe('calcVancomycinPretermDose', () => {
+    test('calculates 20 mg/kg capped at 2,000 mg for valid weights (30-200 kg)', () => {
+        assert.deepEqual(calcVancomycinPretermDose(50), { rawMg: 1000, doseMg: 1000, capped: false });
+        assert.deepEqual(calcVancomycinPretermDose(100), { rawMg: 2000, doseMg: 2000, capped: false });
+        assert.deepEqual(calcVancomycinPretermDose(105), { rawMg: 2100, doseMg: 2000, capped: true });
+        assert.deepEqual(calcVancomycinPretermDose(200), { rawMg: 4000, doseMg: 2000, capped: true });
+    });
+
+    test('returns null for out-of-range or invalid weights', () => {
+        for (const bad of [null, undefined, '', true, NaN, 29, 201, 0, 'xyz']) {
+            assert.equal(calcVancomycinPretermDose(bad), null);
+        }
+    });
+});
+
+describe('MNRH_PRETERM_PPROM_SO', () => {
+    const so = MNRH_PRETERM_PPROM_SO;
+
+    test('contains all sections from the 3-page hospital form with audited fixes', () => {
+        assert.ok(so.general.length >= 10);
+        assert.match(so.tocolytics.terbutalineIV.order, /max 45 microdrop\/min/);
+        assert.ok(so.tocolytics.terbutalineSC.safetyWarning.includes('10 mL'));
+        assert.equal(so.tocolytics.indomethacin.gaMaxExclusive, 32);
+        assert.match(so.ppromLatency.oralOrder, /Amoxicillin/);
+        assert.doesNotMatch(so.ppromLatency.oralOrder, /amoxycillin/i);
+        assert.equal(so.neuroprotection.gaMaxExclusive, 32);
+        assert.equal(so.neuroprotection.totalVol_mL, 1080);
+        assert.equal(so.neuroprotection.actual_g_hr, 0.93);
+        assert.match(so.neuroprotection.order, /~0\.93 g\/hr/);
+        assert.equal(so.lungMaturity.length, 1);
+        assert.equal(so.gbsProphylaxis.length, 4);
+        assert.equal(so.continuousOrder.medications.length, 3);
     });
 });

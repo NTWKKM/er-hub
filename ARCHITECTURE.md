@@ -37,11 +37,13 @@ The standing orders, each a React page (V1 and V2 of antivenom, NSTEMI and rt-PA
 | `antivenom/AntivenomOrder.jsx` (`/orders/antivenom`, `-v2`) | Antivenom Standing Order — hematotoxin/neurotoxin snake categories |
 | `Sedation.jsx` (`/orders/sedation`) | Post-Intubation Sedation |
 | `Anaphylaxis.jsx` (`/orders/anaphylaxis`) | Anaphylaxis Standing Order — Epinephrine IM weight-based, WAO/EAACI 2024 |
+| `SeverePreeclampsia.jsx` (`/orders/severe-preeclampsia`) | Severe Preeclampsia Standing Order — MgSO4 loading/maintenance, UO q4h threshold (`calcUrineOutputThreshold`), Labetalol CI hold |
+| `PretermLabor.jsx` (`/orders/preterm-labor`) | Preterm Labor / PPROM Standing Order — 4-column hospital layout, tocolytics, Vancomycin 20 mg/kg max 2,000 mg (`calcVancomycinPretermDose`), GA ≥ 32 wk alerts |
 
 Every order validates without blocking (`useFieldErrors`) and prints through the shared action bar (`ActionBar`): Print order first stops on a blank required field (the HN, as the old `requestSubmit` did), then validates, renders and prints; a visible clinical warning holds the print for a second press; any edit retracts a rendered order (`useOrderPrint`). Live orders (rt-PA, NSTEMI, antivenom) redraw the sheet on every edit and print what is on it.
 All orders include print-area version/guideline attribution footer (ISMP compliance).
 4 pages (stemi, pe, heparin, sedation) open source PDFs from `docs/` for blank printing.
-3 pages (rtpa, nstemi, antivenom) render blank HTML templates (`useBlankPrint`: the sheet shows the blank form until the next edit or until the print dialog closes).
+5 pages (rtpa, nstemi, antivenom, severe-preeclampsia, preterm-labor) render blank HTML templates (`useBlankPrint`: the sheet shows the blank form until the next edit or until the print dialog closes).
 nstemi, rtpa and antivenom print from the live sheet: the action bar's Print order validates and prints, and Blank order prints the blank template.
 rtpa (V1) and rtpa-v2 (V2) run on `useRtpaOrder` (`src/pages/orders/rtpa/useRtpaOrder.js` + `WeightConfirmDialog.jsx` + `src/styles/rtpa-order.css`, ADR-41): Page 1 and Pages 2–4 sync on every keystroke (no Generate step), a collapsible Live Preview starts collapsed, and `#form-print-btn` (Print Order, beside Clear Form) plus the sticky `#print-btn` are the only print triggers. Both stay disabled until a valid Zero-PHI HN (`isValidHn`: 1–20 ASCII chars, rejecting Thai names/spaces) and a 10–250 kg weight are entered; invalid HNs are quarantined from preview and print. Weights < 35 kg / > 150 kg open an accessible native `<dialog id="weight-confirm-dialog">` (safe default focus on Cancel) per HN + weight + regimen. Raw Ctrl+P on an incomplete or unconfirmed order prints only `#print-incomplete-warning` / `#print-unconfirmed-warning` (`.is-order-incomplete`, `.is-print-unauthorized`). Blank Order sets `.is-blank-print` until the next edit or `afterprint`.
 rtpa Pages 2–4 follow the MNRH paper form (ported from rTPAMNRH): CSS `.chk-sq` / `.chk-circle` boxes instead of ☐/○ glyphs, semantic print CSS classes (no inline styles on rt-PA printed markup), Page 4 column classes (`.p3-col-sub`, `.p3-col-time`, `.p3-col-sig`, `.p3-dtn-cell`), the Page 1 logo cloned into each page header, HN and order date synced via `.sync-patient-hn` / `.sync-order-date` / `.sync-order-time`, and a 4-column Timeline table.
@@ -94,7 +96,7 @@ Auto-sums totals per assessment column via `recalc()` on every input event.
 
 ### Drip Calculator (`src/pages/tools/DripCalculator.jsx`)
 
-IV infusion drip rate calculator for 17 high-alert drugs.
+IV infusion drip rate calculator for 17 high-alert drugs in a unified 2-column layout.
 Bidirectional weight input (number + slider sync; the number field is the dose input, and outside 30–250 kg there is no result for weight-based drugs, ADR-48),
 interactive dose slider and number input coupling, real-time calculation,
 safety color categories, generalized dual units display,
@@ -153,7 +155,8 @@ Features:
 
 Unified emergency medicine scoring and risk stratification tool. Self-contained HTML worksheet with isolated dark / monochrome-safe design system (optimized for JVC greyscale displays), sticky top navigation bar (`ED_COMPONENTS.injectNavBar()`), and tab switching interface.
 Modules:
-- **AWS Score (CIWA-Ar):** 10 clinical items (0-67 total) with Mild (<10), Moderate (10-19), and Severe (≥20) risk tiers, plus symptom-triggered Benzodiazepine protocol including Lorazepam (2-4 mg PO/IV) & Diazepam dosing regimens.
+- **AWS Score (CIWA-Ar + Wetterling 1997):** Sub-tabs inside `#panel-aws` toggle between **CIWA-Ar** (10 items, 0–67 total: Mild ≤9, Moderate 10–19, Severe ≥20) and **AWS (Wetterling et al., 1997)** (`evalAWSWetterling`, 6 Somatic items max 17 + 5 Mental items max 16 = Total `T = S + M` max 33; cutoffs Mild ≤5, Moderate 6–9, Severe ≥10; original table omits exact 100 bpm / 95 mmHg, closed locally as ≤100 / ≤95 = 0 pt).
+- **Active-Sheet Cheat Sheet (`#score-summary-card`, `SCORE_CHEAT_SHEETS`):** Dynamically displays the active score's formula banner, parameter scoring grid(s), 4-column Risk / Outcome / Management legend (including source citation), copy button (`#cheat-sheet-copy`, keyed per sheet via `cheatCopiedKey`), and scoped print button (`#cheat-sheet-print`, toggling `.is-printing-cheat-sheet` until `afterprint` so only `#score-summary-card` prints without altering calculator state). Mobile view (`<= 40rem`) preserves horizontally scrollable tables with visible score headers.
 - **Sepsis Warning Signs & Screening:** NEWS2 (SSC 2026 Primary Screen), MEWS (0-1 Low / 2-4 Med / ≥5 High), and SIRS early warning calculators; `#sepsis-guidance` and `sirsManagement` share the SSC 2026 timing distinction (SIRS ≥ 2 does not confirm sepsis alone: Possible sepsis without shock → rapid workup and IV Abx within 3 hr if infection remains suspected; Probable/Definite sepsis or Septic shock → immediate 1-hr Sepsis bundle / IV Abx within 1 hr; cautious 30 mL/kg fluid in elderly/CHF, target MAP 60–65 mmHg in patients ≥ 65y on Norepinephrine, and active fluid de-resuscitation post-shock), plus initial empiric antibiotics selection categorized by infection source (Unknown, Pulmonary, Intra-abdominal, UTI, Skin/Soft Tissue, CNS).
 - **ABCD2 Score:** TIA 2-day stroke risk calculation (0-7 total, Low/Moderate/High risk).
 - **HEART Score:** ER Chest Pain MACE risk evaluation (0-10 total: Low 0-3 / Mod 4-6 / High 7-10).
