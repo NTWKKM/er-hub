@@ -8,6 +8,7 @@
 
         /* Single-column vertical workbench for Drip Calculator */
         .drip-workspace {
+            box-sizing: border-box;
             display: grid;
             grid-template-columns: minmax(0, 1fr);
             gap: var(--space-lg);
