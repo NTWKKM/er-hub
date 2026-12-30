@@ -2,7 +2,7 @@
 import { test, describe, afterAll } from 'vitest';
 import assert from 'node:assert/strict';
 import { act } from 'react';
-import { load, unload, $, text, set, click } from './helpers/page.jsx';
+import { load, unload, $, text, set, click, flush } from './helpers/page.jsx';
 import {
     INITIAL_CHOICES,
     AWS_WETTERLING_SOMATIC,
@@ -598,6 +598,32 @@ describe('Clinical Score Hub (tools/score-hub.html)', () => {
         assert.equal(wRow.display, '10 / 33');
         assert.equal(wRow.badgeText, 'Severe AWS (≥ 10)');
         assert.ok(formatSummaryText(summary).includes('AWS (Wetterling 1997): 10 / 33'));
+
+        // MEWS reference band includes 40 bpm (≤ 40) and cites Subbe 2001 ORs
+        const mewsHrRow = SCORE_CHEAT_SHEETS.mews.sections[0].rows.find((r) => r.item.startsWith('Heart Rate'));
+        assert.equal(mewsHrRow.cells[1], '≤ 40');
+        const mewsHigh = SCORE_CHEAT_SHEETS.mews.legend.find((l) => l.range === '≥ 5');
+        assert.match(mewsHigh.outcome, /5\.4 \(95% CI 2\.8–10\.7\)/);
+        assert.match(mewsHigh.outcome, /10\.9 \(95% CI 2\.2–55\.6\)/);
+
+        // Scoped cheat sheet print adds is-printing-cheat-sheet and restores on afterprint
+        const formContainer = w.document.querySelector('.form-container');
+        let classDuringPrint = false;
+        const origPrint = w.print;
+        w.print = () => {
+            classDuringPrint = formContainer.classList.contains('is-printing-cheat-sheet');
+        };
+        try {
+            w.document.getElementById('cheat-sheet-print').click();
+            await flush(10);
+            assert.equal(classDuringPrint, true);
+            assert.equal(formContainer.classList.contains('is-printing-cheat-sheet'), true);
+            w.dispatchEvent(new w.Event('afterprint'));
+            await flush(10);
+            assert.equal(formContainer.classList.contains('is-printing-cheat-sheet'), false);
+        } finally {
+            w.print = origPrint;
+        }
     });
 });
 

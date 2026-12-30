@@ -23,9 +23,17 @@ export default function ScoreHub() {
   const [checks, setChecks] = useState(INITIAL_CHECKS);
   const [grace, setGrace] = useState(INITIAL_GRACE);
   const [cheatCopiedKey, setCheatCopiedKey] = useState(null);
+  const [printingCheat, setPrintingCheat] = useState(false);
   const copyTimerRef = useRef(null);
+  const afterPrintRef = useRef(null);
 
-  useEffect(() => () => { if (copyTimerRef.current) clearTimeout(copyTimerRef.current); }, []);
+  useEffect(() => () => {
+    if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
+    if (afterPrintRef.current && typeof window !== 'undefined') {
+      window.removeEventListener('afterprint', afterPrintRef.current);
+      afterPrintRef.current = null;
+    }
+  }, []);
 
   // Two bands can carry the same points (NEWS2 RR ≤ 8 and ≥ 25 both +3): the highlight follows
   // the band pressed, as the legacy page's event.target did, not every button worth that score.
@@ -144,8 +152,23 @@ export default function ScoreHub() {
   };
 
   const printCheatSheet = () => {
-    if (typeof window !== 'undefined' && typeof window.print === 'function') {
+    if (typeof window === 'undefined' || typeof window.print !== 'function') return;
+    if (afterPrintRef.current) {
+      window.removeEventListener('afterprint', afterPrintRef.current);
+    }
+    const onAfterPrint = () => {
+      setPrintingCheat(false);
+      afterPrintRef.current = null;
+    };
+    afterPrintRef.current = onAfterPrint;
+    window.addEventListener('afterprint', onAfterPrint, { once: true });
+    flushSync(() => setPrintingCheat(true));
+    try {
       window.print();
+    } catch {
+      window.removeEventListener('afterprint', onAfterPrint);
+      afterPrintRef.current = null;
+      setPrintingCheat(false);
     }
   };
 
@@ -167,7 +190,7 @@ export default function ScoreHub() {
       sheets={[...BASE_SHEETS, pageCss]}
     >
       <div className="container">
-        <div className="form-container">
+        <div className={'form-container' + (printingCheat ? ' is-printing-cheat-sheet' : '')}>
           <div className="score-quick-chips no-print" role="group" aria-label="ทางลัดคะแนนที่ใช้บ่อย">
             {QUICK_CHIPS.map((c) => {
               const target = SCORE_REGISTRY.find((r) => r.tabKey === c.tabKey && (c.subKey ? r.subKey === c.subKey : !r.subKey));

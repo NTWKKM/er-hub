@@ -683,17 +683,21 @@
 }
 @media (max-width: 40rem) {
   .score-summary-card { padding: var(--space-md); }
-  .score-summary-table-wrap { overflow-x: visible; }
-  .score-summary-table thead { display: none; }
-  .score-summary-table,
-  .score-summary-table tbody,
-  .score-summary-table tr,
-  .score-summary-table td {
+  .cheat-sheet-card .score-summary-table-wrap {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  .score-summary-table-wrap:not(.cheat-sheet-card .score-summary-table-wrap) { overflow-x: visible; }
+  .score-summary-table:not(.cheat-sheet-table):not(.cheat-sheet-legend-table) thead { display: none; }
+  .score-summary-table:not(.cheat-sheet-table):not(.cheat-sheet-legend-table),
+  .score-summary-table:not(.cheat-sheet-table):not(.cheat-sheet-legend-table) tbody,
+  .score-summary-table:not(.cheat-sheet-table):not(.cheat-sheet-legend-table) tr,
+  .score-summary-table:not(.cheat-sheet-table):not(.cheat-sheet-legend-table) td {
     display: block;
     width: 100%;
     box-sizing: border-box;
   }
-  .score-summary-table tbody tr {
+  .score-summary-table:not(.cheat-sheet-table):not(.cheat-sheet-legend-table) tbody tr {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
@@ -701,14 +705,14 @@
     padding: var(--space-sm) 0;
     border-bottom: 1px solid var(--color-rule-soft);
   }
-  .score-summary-table tbody tr.is-active {
+  .score-summary-table:not(.cheat-sheet-table):not(.cheat-sheet-legend-table) tbody tr.is-active {
     margin: 0 -8px;
     padding: var(--space-sm) 8px;
     border-radius: var(--radius-sm);
     width: calc(100% + 16px);
   }
-  .score-summary-table tbody tr:last-child { border-bottom: none; }
-  .score-summary-table td {
+  .score-summary-table:not(.cheat-sheet-table):not(.cheat-sheet-legend-table) tbody tr:last-child { border-bottom: none; }
+  .score-summary-table:not(.cheat-sheet-table):not(.cheat-sheet-legend-table) td {
     padding: 0;
     border-bottom: none;
     width: auto;
@@ -809,6 +813,7 @@
 }
 
 @media print {
+  .form-container.is-printing-cheat-sheet > :not(#score-summary-card) { display: none !important; }
   .score-summary-card {
     background-color: var(--color-print-paper) !important;
     border-color: var(--color-muted) !important;

@@ -34,9 +34,12 @@ const PAGE_CSS = `
 .pt-sub { padding-left: 12px; margin: 0.5px 0; font-size: 9.5px; }
 .pt-foot { margin-top: 4px; font-size: 8.5px; color: #334155; display: flex; justify-content: space-between; gap: 10px; }
 .pt-sig { margin-top: 6px; text-align: right; font-size: 10px; }
+.ob-print-invalid-notice { display: none; }
 @media print {
   .ob-alert, .no-print { display: none !important; }
   .print-area { display: block !important; }
+  .print-area.ob-print-blocked { display: none !important; }
+  .ob-print-invalid-notice { display: block !important; padding: 12mm; font-size: 13px; border: 1px solid #000; }
   .pt-so-table { font-size: 9.2px; line-height: 1.22; }
   .pt-so-table th, .pt-so-table td { padding: 3px 4px; }
   .pt-sub { font-size: 8.7px; }
@@ -139,6 +142,7 @@ export default function PretermLabor() {
 
   const flow = useOrderPrint(generate);
   const edit = fieldSetter(setF, () => {
+    v.clearWarn();
     bp.setBlank(false);
     flow.invalidate();
   });
@@ -152,6 +156,11 @@ export default function PretermLabor() {
   };
 
   const isBlank = bp.blank;
+  const rlsNum = f.rlsRate === '' ? null : Number(f.rlsRate);
+  const isPrintValid = vanco !== null
+    && (f.ga.trim() === '' || gaValid)
+    && (!f.rls || f.rlsRate.trim() === '' || (rlsNum !== null && Number.isFinite(rlsNum) && rlsNum >= 0 && rlsNum <= 500));
+  const printBlocked = !isBlank && !isPrintValid;
   const now = new Date();
   const dt = isBlank ? null : orderDateTime(f.useTime, now);
   const generated = isBlank ? '' : generatedStamp(now);
@@ -380,7 +389,13 @@ export default function PretermLabor() {
         </div>
 
         {/* Live A4 4-Column Hospital Printable Standing Order */}
-        <section className="print-area" id="print-area" aria-label="Printable Preterm Labor / PPROM Standing Order">
+        {printBlocked && (
+          <div className="ob-print-invalid-notice" role="status" aria-hidden="true">
+            <strong>ยังไม่สามารถพิมพ์ใบสั่งยาได้ (Incomplete / Invalid Order)</strong>
+            <p>กรุณากรอกน้ำหนัก (30–200 kg), GA (14–45 สัปดาห์ หากระบุ) และอัตรา RLS (0–500 mL/hr หากเลือก) ให้ครบถ้วนก่อนพิมพ์ หรือกด Blank order เพื่อพิมพ์แบบฟอร์มเปล่า</p>
+          </div>
+        )}
+        <section className={'print-area' + (printBlocked ? ' ob-print-blocked' : '')} id="print-area" aria-label="Printable Preterm Labor / PPROM Standing Order">
           <PrintHeader dept="Emergency / Labor Room" ward="LR" />
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '8px', marginTop: '3px' }}>
             <div>

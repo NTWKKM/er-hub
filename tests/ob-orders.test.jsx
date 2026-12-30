@@ -166,4 +166,60 @@ describe('PretermLabor standing order', () => {
     assert.doesNotMatch($(w, 'print-area').textContent, /888888/);
     assert.doesNotMatch($(w, 'print-area').textContent, /☑/);
   });
+
+  test('PretermLabor gates invalid populated orders from print and clears warning on edit', async () => {
+    const wPre = await loadSync(PretermLabor, '/orders/preterm-labor');
+    vi.spyOn(wPre, 'print').mockImplementation(() => {});
+    assert.ok($(wPre, 'print-area').classList.contains('ob-print-blocked'));
+    click($(wPre, 'oab-blank'));
+    await flush(10);
+    assert.equal($(wPre, 'print-area').classList.contains('ob-print-blocked'), false);
+
+    setValue($(wPre, 'hn'), '777777');
+    setValue($(wPre, 'weight'), '60');
+    click($(wPre, 'terb-sc'));
+    await flush(10);
+    assert.equal($(wPre, 'print-area').classList.contains('ob-print-blocked'), false);
+    assert.equal(wPre.document.querySelectorAll('.ob-alert.clinical-warning').length, 1);
+
+    // Trigger print warning hold on PretermLabor and verify subsequent edit clears it
+    const wPre2 = await loadSync(PretermLabor, '/orders/preterm-labor');
+    vi.spyOn(wPre2, 'print').mockImplementation(() => {});
+    setValue($(wPre2, 'hn'), '777779');
+    setValue($(wPre2, 'weight'), '60');
+    click($(wPre2, 'terb-sc'));
+    await flush(10);
+    click($(wPre2, 'oab-print'));
+    await flush(10);
+    assert.match(wPre2.document.body.textContent, /กด Print order อีกครั้งเพื่อยืนยันการพิมพ์/);
+    assert.equal(wPre2.document.querySelectorAll('.form-container > .clinical-warning:not(.ob-alert)').length, 1);
+    setValue($(wPre2, 'hn'), '777780');
+    await flush(10);
+    assert.doesNotMatch(wPre2.document.body.textContent, /กด Print order อีกครั้งเพื่อยืนยันการพิมพ์/);
+    assert.equal(wPre2.document.querySelectorAll('.form-container > .clinical-warning:not(.ob-alert)').length, 0);
+  });
+
+  test('SeverePreeclampsia aligns Labetalol CI banner, gates invalid print, and clears warning on edit', async () => {
+    const wSev = await loadSync(SeverePreeclampsia, '/orders/severe-preeclampsia');
+    vi.spyOn(wSev, 'print').mockImplementation(() => {});
+    assert.ok($(wSev, 'print-area').classList.contains('ob-print-blocked'));
+    click($(wSev, 'labetalol-ci'));
+    await flush(10);
+    assert.match(wSev.document.body.textContent, /หากเลือก BP ≥ 160\/110 mmHg ด้วย/);
+    click($(wSev, 'severe-htn'));
+    await flush(10);
+    assert.match(wSev.document.body.textContent, /เมื่อกด Print order ระบบจะหยุดเตือนก่อนพิมพ์/);
+
+    setValue($(wSev, 'hn'), '999001');
+    setValue($(wSev, 'weight'), '60');
+    await flush(10);
+    assert.equal($(wSev, 'print-area').classList.contains('ob-print-blocked'), false);
+    click($(wSev, 'oab-print'));
+    await flush(10);
+    assert.ok(wSev.document.querySelector('.form-container > .clinical-warning[role="alert"]'));
+    setValue($(wSev, 'rls-rate'), '25');
+    await flush(10);
+    const warnings = [...wSev.document.querySelectorAll('.form-container > .clinical-warning')];
+    assert.equal(warnings.length, 1);
+  });
 });

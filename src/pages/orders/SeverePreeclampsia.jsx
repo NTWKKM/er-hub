@@ -34,9 +34,12 @@ const PAGE_CSS = `
 .ob-so-ci-flagged { font-weight: 700; }
 .ob-so-foot { margin-top: 6px; font-size: 9.5px; color: #334155; display: flex; justify-content: space-between; gap: 12px; }
 .ob-so-sig { margin-top: 10px; text-align: right; font-size: 10.5px; }
+.ob-print-invalid-notice { display: none; }
 @media print {
   .ob-alert, .ob-screen-only { display: none !important; }
   .print-area { display: block !important; }
+  .print-area.ob-print-blocked { display: none !important; }
+  .ob-print-invalid-notice { display: block !important; padding: 12mm; font-size: 13px; border: 1px solid #000; }
   .ob-so-table { font-size: 10.5px; line-height: 1.32; }
   .ob-so-table th, .ob-so-table td { padding: 4px 6px; }
 }
@@ -105,6 +108,7 @@ export default function SeverePreeclampsia() {
 
   const flow = useOrderPrint(generate);
   const edit = fieldSetter(setF, () => {
+    v.clearWarn();
     bp.setBlank(false);
     flow.invalidate();
   });
@@ -118,6 +122,9 @@ export default function SeverePreeclampsia() {
   };
 
   const isBlank = bp.blank;
+  const isPrintValid = uo !== null
+    && (f.rlsRate.trim() === '' || (rlsNum !== null && Number.isFinite(rlsNum) && rlsNum >= 0 && rlsNum <= 200));
+  const printBlocked = !isBlank && !isPrintValid;
   const now = new Date();
   const dt = isBlank ? null : orderDateTime(f.useTime, now);
   const generated = isBlank ? '' : generatedStamp(now);
@@ -258,7 +265,10 @@ export default function SeverePreeclampsia() {
 
                 {f.labetalolCi && (
                   <div className="ob-alert ob-alert--danger clinical-warning" role="alert" style={{ marginTop: '8px' }}>
-                    <strong>ห้ามใช้ Labetalol!</strong> เมื่อกด Print order ระบบจะหยุดเตือนก่อนพิมพ์ — แนะนำพิจารณา{' '}
+                    <strong>ห้ามใช้ Labetalol!</strong>{' '}
+                    {f.severeHtn
+                      ? <>เมื่อกด Print order ระบบจะหยุดเตือนก่อนพิมพ์ — แนะนำพิจารณา{' '}</>
+                      : <>หากเลือก BP ≥ 160/110 mmHg ด้วย ระบบจะหยุดเตือนก่อนพิมพ์ — แนะนำพิจารณา{' '}</>}
                     <strong>Hydralazine 10 mg IV slow push 2 min</strong> (วัด BP ซ้ำใน 20 min) หรือ <strong>consult Med</strong>
                   </div>
                 )}
@@ -271,7 +281,13 @@ export default function SeverePreeclampsia() {
         </div>
 
         {/* Live A4 Printable Standing Order */}
-        <section className="print-area" id="print-area" aria-label="Printable Severe Preeclampsia Standing Order">
+        {printBlocked && (
+          <div className="ob-print-invalid-notice" role="status" aria-hidden="true">
+            <strong>ยังไม่สามารถพิมพ์ใบสั่งยาได้ (Incomplete / Invalid Order)</strong>
+            <p>กรุณากรอกน้ำหนัก (30–200 kg) และอัตรา RLS (0–200 mL/h หากระบุ) ให้ครบถ้วนก่อนพิมพ์ หรือกด Blank order เพื่อพิมพ์แบบฟอร์มเปล่า</p>
+          </div>
+        )}
+        <section className={'print-area' + (printBlocked ? ' ob-print-blocked' : '')} id="print-area" aria-label="Printable Severe Preeclampsia Standing Order">
           <PrintHeader dept="Emergency / Labor Room" ward="LR" />
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '8px', marginTop: '4px' }}>
             <div>

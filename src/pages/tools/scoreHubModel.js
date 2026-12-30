@@ -892,7 +892,7 @@ export const SCORE_CHEAT_SHEETS = {
         columns: ['Parameter', '3', '2', '1', '0', '1', '2', '3'],
         rows: [
           { item: 'Systolic BP (mmHg)', cells: ['≤ 70', '71–80', '81–100', '101–199', '—', '≥ 200', '—'] },
-          { item: 'Heart Rate (/min)', cells: ['—', '< 40', '41–50', '51–100', '101–110', '111–129', '≥ 130'] },
+          { item: 'Heart Rate (/min)', cells: ['—', '≤ 40', '41–50', '51–100', '101–110', '111–129', '≥ 130'] },
           { item: 'Respiratory Rate (/min)', cells: ['—', '< 9', '—', '9–14', '15–20', '21–29', '≥ 30'] },
           { item: 'Temperature (°C)', cells: ['—', '< 35.0', '—', '35.0–38.4', '—', '≥ 38.5', '—'] },
           { item: 'AVPU Score', cells: ['—', '—', '—', 'Alert', 'Voice', 'Pain', 'Unresp.'] },
@@ -902,7 +902,7 @@ export const SCORE_CHEAT_SHEETS = {
     legend: [
       { range: '0–1', label: 'Low Risk', cls: 'risk-badge risk-low', outcome: 'Low risk (routine obs)', management: 'ประเมิน V/S ตามรอบปกติทุก 4–6 ชม.' },
       { range: '2–4', label: 'Medium Risk', cls: 'risk-badge risk-mod', outcome: 'Increased clinical concern (q1–2h obs)', management: 'รายงานแพทย์/พยาบาลเจ้าของไข้ ประเมิน V/S ซ้ำทุก 1–2 ชม.' },
-      { range: '≥ 5', label: 'High Risk', cls: 'risk-badge risk-vhigh', outcome: 'High risk — ~5–10× higher ICU/mortality risk vs score 0–1 (Subbe 2001)', management: 'ตามแพทย์ฉุกเฉินทันที เฝ้าระวังใกล้ชิด พิจารณา ICU/HDU' },
+      { range: '≥ 5', label: 'High Risk', cls: 'risk-badge risk-vhigh', outcome: 'Death OR 5.4 (95% CI 2.8–10.7); ICU admission OR 10.9 (95% CI 2.2–55.6) (Subbe 2001)', management: 'ตามแพทย์ฉุกเฉินทันที เฝ้าระวังใกล้ชิด พิจารณา ICU/HDU' },
     ],
   },
   sirs: {
