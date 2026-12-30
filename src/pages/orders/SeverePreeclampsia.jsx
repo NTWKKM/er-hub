@@ -22,7 +22,13 @@ const PAGE_CSS = `
 .ob-badge-uo { display: inline-block; padding: 2px 8px; border-radius: 4px; font-weight: 700; font-size: 12.5px; background: var(--clin-ok-bg); color: var(--clin-ok-dark); border: 1px solid var(--clin-ok-edge); font-variant-numeric: tabular-nums; }
 @media screen {
   .form-container { border-top: 3px solid var(--dom-ob-fg); }
+  .input-column { min-width: 0; }
   .input-column h3 { color: var(--dom-ob-fg); background: var(--dom-ob-bg); border-left: 3px solid var(--dom-ob-fg); padding: 4px 8px; border-radius: 4px; }
+  .inline-input-group { gap: 8px; min-width: 0; }
+  .inline-input-group label { width: auto; min-width: 0; max-width: 116px; flex: 0 0 auto; padding-right: 0; text-align: left; }
+  .inline-input-group input[type="text"],
+  .inline-input-group input[type="number"],
+  .inline-input-group select { flex: 1 1 0%; min-width: 0; max-width: 100%; width: 0; box-sizing: border-box; }
   .ob-chk-line:has(input:checked) { background: var(--dom-ob-bg); border-color: var(--dom-ob-edge); box-shadow: inset 3px 0 0 var(--dom-ob-fg); }
 }
 .ob-so-table { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 11px; line-height: 1.38; margin-top: 6px; }

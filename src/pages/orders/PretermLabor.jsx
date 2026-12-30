@@ -25,7 +25,13 @@ const PAGE_CSS = `
 .ob-badge-vanco--ready { background: var(--dom-ob-bg); color: var(--dom-ob-fg); border-color: var(--dom-ob-edge); }
 @media screen {
   .form-container { border-top: 3px solid var(--dom-ob-fg); }
+  .input-column { min-width: 0; }
   .input-column h3 { color: var(--dom-ob-fg); background: var(--dom-ob-bg); border-left: 3px solid var(--dom-ob-fg); padding: 4px 8px; border-radius: 4px; }
+  .inline-input-group { gap: 8px; min-width: 0; }
+  .inline-input-group label { width: auto; min-width: 0; max-width: 116px; flex: 0 0 auto; padding-right: 0; text-align: left; }
+  .inline-input-group input[type="text"],
+  .inline-input-group input[type="number"],
+  .inline-input-group select { flex: 1 1 0%; min-width: 0; max-width: 100%; width: 0; box-sizing: border-box; }
   .ob-sec-label { color: var(--dom-ob-fg); }
   .ob-chk-line:has(input:checked) { background: var(--dom-ob-bg); border-color: var(--dom-ob-edge); box-shadow: inset 3px 0 0 var(--dom-ob-fg); }
 }
