@@ -93,9 +93,9 @@ export default function Mgso4Calculator() {
               <strong id="mg-ci-title" style={{ color: 'var(--color-error)' }}>Myasthenia gravis: ห้ามใช้ MgSO4</strong>
               <ul className="list small" id="alt-med-container">{ALTERNATIVE_ANTICONVULSANTS.map((m) => <li key={m.name}><strong>{m.name}</strong>: {m.dose}</li>)}</ul>
             </section>
-            {/* 1-Screen Split Workbench */}
+            {/* Single-Column Vertical Workbench */}
             <div className="workbench-split">
-              {/* Left: compact inputs & BP ladder */}
+              {/* Inputs & BP ladder */}
               <div className="workbench-inputs">
                 <section className="panel" aria-labelledby="so-inputs-title">
                   <div className="mgso4-head-row">
@@ -126,7 +126,7 @@ export default function Mgso4Calculator() {
                   </div>
                 </section>
               </div>
-              {/* Right: sticky active MgSO4 orders, monitoring & antidote */}
+              {/* Active MgSO4 orders, monitoring & antidote */}
               <div className="workbench-result">
                 <section className="panel" aria-labelledby="so-orders-title">
                   <div className="panel-head">

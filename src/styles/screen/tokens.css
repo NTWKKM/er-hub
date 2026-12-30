@@ -5,7 +5,7 @@
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1); --ease-in: cubic-bezier(0.7, 0, 0.84, 0); --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
   --dur-micro: 150ms; --dur-short: 220ms; --dur-long: 380ms;
   --color-error: oklch(52% 0.19 27); --color-success: oklch(50% 0.12 150);
-  --container: 1120px; --gutter: 24px; --gap-columns: 28px; --section-gap-s: 96px; --section-gap: 120px; --section-gap-l: 144px;
+  --container: 960px; --gutter: 24px; --gap-columns: 28px; --section-gap-s: 96px; --section-gap: 120px; --section-gap-l: 144px;
   --z-base: 1; --z-raised: 10; --z-dropdown: 100; --z-sticky: 200; --z-sticky-nav: 300; --z-modal: 400; --z-toast: 500; --z-tooltip: 600;
   /* Aligned with Swiss Clinical Light Minimal system (src/styles/ui/tokens.css) */
   --color-paper: oklch(97.0% 0.004 252); --color-paper-2: oklch(99.8% 0.001 252); --color-paper-3: oklch(94.8% 0.006 252); --color-surface: oklch(99.8% 0.001 252); --color-field: oklch(99.8% 0.001 252);

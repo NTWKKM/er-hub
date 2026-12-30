@@ -210,15 +210,13 @@ details.disclosure > .disclosure-body { padding: 0 var(--space-lg) var(--space-l
 .tool-tip-btn:hover { background: var(--color-accent-soft); border-color: var(--color-accent); color: var(--color-accent); }
 .tool-tip-btn:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
 
-/* ── Reusable 1-Screen Split Workbench & Info Popover (screen only) ── */
-.workbench-split {
+/* ── Reusable Single-Column Workbench & Info Popover (screen only) ── */
+.workbench-split,
+.workbench-split--even {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(320px, 420px);
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-lg);
   align-items: start;
-}
-.workbench-split--even {
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
 }
 .workbench-inputs {
   display: grid;
@@ -226,20 +224,10 @@ details.disclosure > .disclosure-body { padding: 0 var(--space-lg) var(--space-l
   min-width: 0;
 }
 .workbench-result {
-  position: sticky;
-  top: calc(var(--bar-h, 48px) + var(--space-md));
+  position: static;
   display: grid;
   gap: var(--space-md);
   min-width: 0;
-}
-@media (max-width: 63.99rem) {
-  .workbench-split,
-  .workbench-split--even {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .workbench-result {
-    position: static;
-  }
 }
 
 .info-popover-btn {

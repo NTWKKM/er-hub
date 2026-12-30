@@ -2,6 +2,15 @@
 
 > **Paths (ADR-50, v4.0.0):** the app is now React. Shared CSS moved from `shared/` and `tools/screen/` to `src/styles/`, pages are under `src/pages/`, and the top bar, action bar and validation are React components and hooks. Historical notes below may still name the old static files.
 
+### Single-Column 960px Tools Redesign (2026-12-30)
+
+Converted the 6 active split-workbench calculators (`DripCalculator`, `TbCalculator`, `Mgso4Calculator`, `BurnManager`, `ElectrolyteHub`, `ScoreHub`) from PR #40's 2-column sticky-aside layout into a calm, centered **single-column vertical flow (`max-width: 960px`)** while keeping PR #40's Swiss Clinical Light Minimal aesthetic (48px light `TopBar`, flat 1px hairlines, `?` `GuidelinesPopover`, zero drop shadows, Hallmark Floor tokens, and 100% untouched `@media print` and Prototype files):
+
+- **Shared Tokens & Workbench Base (`src/styles/screen/tokens.css`, `src/styles/screen/tool-screen.css`, `src/styles/base.css`):** set `--container: 960px`, `--bar-max: 960px`, `.container` / `.tool-tip-bar-inner` centered at `max-width: 960px`, `.workbench-split` / `.workbench-split--even` to `grid-template-columns: minmax(0, 1fr)`, and `.workbench-result` to `position: static` (non-sticky).
+- **Drip, TB & MgSO4 (`drip-calculator.css`, `tb-calculator.css`, `Mgso4Calculator.jsx`):** stacked inputs above non-sticky result panels centered at `960px` while keeping compact internal sub-grids (Drip weight presets & stacked `?` popover label row, TB 2-column desktop `.section-grid` with hairline divider collapsing `< 900px`).
+- **Burn Manager & Electrolyte Hub (`BurnManager.jsx`, `burn-manager.css`, `ElectrolyteHub.jsx`, `electrolyte-hub.css`):** removed sticky right asides in favor of a 3-tier vertical flow at `960px` — Patient/Lab inputs -> compact full-width non-sticky Summary strip (Burn horizontal TBSA + 2-col live fluid rates; Electrolyte 4-col Live KPIs + 4-col telemetry rows + single horizontal action row with right-aligned `Guidelines`) -> Accordion modules / Tabs below.
+- **Score Hub (`score-hub.css`):** all 11 score tabs stack Inputs -> full-width non-sticky Result & Interpretation card (`.clinical-guidance-box` capped at `72ch`) -> Summary table centered at `960px`, with wrapped mobile `.sub-nav` and `var(--color-focus)` focus rings.
+
 ### Swiss Clinical Light Minimal Redesign (2026-12-29)
 
 Production-only Swiss Clinical Light Minimal pass across the Portal, Orders (rt-PA V1/V2, NSTEMI V1/V2), and active Clinical Tools (`DripCalculator`, `ElectrolyteHub`, `BurnManager`, `TbCalculator`, `Mgso4Calculator`, `ScoreHub`, `NihssV1/V2`, `HomeMedication`), keeping 100% of `@media print` A4 output and all Prototype/ER NOTE files untouched (`pnpm test`: 39/39 files, 830/830 tests; `pnpm build`: exit 0):

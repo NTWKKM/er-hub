@@ -80,6 +80,7 @@
        reads this var so the nav stays flush regardless of how a page
        overrides body padding (see index.html, which sets this to 0). */
     --page-pad: 14px;
+    --bar-max: 960px;
 }
 
 ::placeholder { color: var(--color-muted); opacity: 1; }
@@ -113,7 +114,8 @@ body {
 
 .container {
     width: 100%;
-    max-width: 1100px;
+    max-width: 960px;
+    margin-inline: auto;
     /* flat: the page frame is not a card; the sections inside it are the surfaces */
     background: transparent;
 }
@@ -810,7 +812,7 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--color-accent);
     padding-bottom: env(safe-area-inset-bottom, 0px);
 }
 .tool-tip-bar-inner {
-    max-width: 1100px;
+    max-width: 960px;
     margin-inline: auto;
     padding: var(--space-xs) var(--space-lg);
     display: flex;
@@ -836,15 +838,13 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--color-accent);
 .tool-tip-btn:hover { background: var(--color-accent-soft); border-color: var(--color-accent-edge); color: var(--color-accent-deep); }
 .tool-tip-btn:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
 
-/* ===== Reusable 1-Screen Split Workbench & Info Popover (screen only) ===== */
-.workbench-split {
+/* ===== Reusable Single-Column Workbench & Info Popover (screen only) ===== */
+.workbench-split,
+.workbench-split--even {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(320px, 420px);
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--space-lg);
     align-items: start;
-}
-.workbench-split--even {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
 }
 .workbench-inputs {
     display: grid;
@@ -852,20 +852,10 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--color-accent);
     min-width: 0;
 }
 .workbench-result {
-    position: sticky;
-    top: calc(var(--bar-h, 48px) + var(--space-md));
+    position: static;
     display: grid;
     gap: var(--space-md);
     min-width: 0;
-}
-@media (max-width: 63.99rem) {
-    .workbench-split,
-    .workbench-split--even {
-        grid-template-columns: minmax(0, 1fr);
-    }
-    .workbench-result {
-        position: static;
-    }
 }
 
 .info-popover-btn {

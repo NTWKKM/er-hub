@@ -324,6 +324,22 @@
 /* ══ Clinical Density (2026-12-06), screen only; the print block above is unchanged. ══ */
 @media screen {
   :root { --sh-fs-11: var(--text-xs); --sh-fs-12: var(--text-xs); --sh-fs-12-5: var(--text-sm); --sh-fs-13: var(--text-sm); }
+  .container {
+    max-width: 960px;
+    margin-inline: auto;
+  }
+  .tool-tip-bar-inner {
+    max-width: 960px;
+  }
+  .sub-nav {
+    flex-wrap: wrap;
+  }
+  .choice-btn:focus-visible,
+  .tab-btn:focus-visible,
+  .sub-btn:focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 2px;
+  }
   .input-group label, .check-item label { font-size: var(--text-sm); }
   .tab-btn, .search-result-title { font-size: var(--text-sm); }
   .calc-card {
@@ -361,6 +377,8 @@
     background: var(--color-paper-2);
   }
   .result-label {
+    display: block;
+    margin-bottom: var(--space-2xs);
     font-size: var(--text-xs);
     font-weight: 700;
     color: var(--color-muted);
@@ -433,6 +451,14 @@
     box-shadow: none;
     margin-top: 0;
     padding: var(--space-md) var(--space-lg);
+    gap: var(--space-md);
+  }
+  .result-header-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: var(--space-sm) var(--space-md);
   }
   .score-val-large { font-size: var(--text-3xl); font-variant-numeric: tabular-nums; color: var(--color-accent); }
   .risk-badge { font-size: var(--text-sm); letter-spacing: 0; }
@@ -444,6 +470,15 @@
     border-radius: 0;
     box-shadow: none;
     padding: var(--space-sm) 0 0;
+  }
+  .clinical-guidance-box:first-child {
+    border-top: 0;
+    padding-top: 0;
+  }
+  .clinical-guidance-box > p,
+  .clinical-guidance-box > ul,
+  .clinical-guidance-box > div {
+    max-width: 72ch;
   }
   .clinical-guidance-box h5 { font-size: var(--text-sm); color: var(--color-ink); }
   .reference-card.no-print {
@@ -497,8 +532,8 @@
   }
   .workbench-split {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(320px, 420px);
-    gap: var(--space-lg);
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-md);
     align-items: start;
   }
   .workbench-inputs {
@@ -507,19 +542,11 @@
     min-width: 0;
   }
   .workbench-result {
-    position: sticky;
-    top: calc(var(--bar-h, 48px) + var(--space-md));
+    position: static;
+    top: auto;
     display: grid;
     gap: var(--space-md);
     min-width: 0;
-  }
-  @media (max-width: 63.99rem) {
-    .workbench-split {
-      grid-template-columns: minmax(0, 1fr);
-    }
-    .workbench-result {
-      position: static;
-    }
   }
   .info-popover-btn {
     display: inline-flex;

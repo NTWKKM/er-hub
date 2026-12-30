@@ -18,7 +18,7 @@
         }
 
         body {
-            --bar-max: 1160px;
+            --bar-max: 960px;
             background-color: var(--paper);
             color: var(--ink);
             font-family: var(--font-ui);
@@ -33,7 +33,7 @@
 
         .container {
             width: 100%;
-            max-width: 1320px;
+            max-width: 960px;
             background: transparent;
             border: 0;
             box-shadow: none;
@@ -43,22 +43,18 @@
             margin-bottom: var(--space-lg);
         }
 
-        /* ══ 1-Screen Split Workbench (>= 64rem) ══ */
+        /* ══ Single-Column Vertical Flow (960px centered) ══ */
         .el-workbench {
-            display: grid;
-            grid-template-columns: minmax(0, 1fr) minmax(300px, 360px);
-            gap: var(--space-lg);
-            align-items: start;
-        }
-        .el-wb-main {
-            min-width: 0;
             display: grid;
             grid-template-columns: minmax(0, 1fr);
             gap: var(--space-md);
+            align-items: start;
+        }
+        .el-workbench > .patient-card,
+        .el-workbench > .tab-bar-container {
+            margin-bottom: 0;
         }
         .el-wb-aside {
-            position: sticky;
-            top: calc(var(--bar-h, 48px) + var(--space-md));
             display: grid;
             gap: var(--space-sm);
             min-width: 0;
@@ -86,7 +82,7 @@
         }
         .el-live-kpis {
             display: grid;
-            grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+            grid-template-columns: repeat(4, minmax(0, 1fr));
             gap: var(--space-xs);
         }
         .el-live-kpi {
@@ -118,7 +114,8 @@
         }
         .el-live-rows {
             display: grid;
-            gap: var(--space-2xs);
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: var(--space-xs) var(--space-md);
             padding-top: var(--space-xs);
             border-top: var(--rule-hair) solid var(--color-rule-soft);
         }
@@ -129,6 +126,7 @@
             gap: var(--space-xs);
             font-size: var(--text-xs);
             color: var(--color-ink-2);
+            min-width: 0;
         }
         .el-live-row strong {
             font-variant-numeric: tabular-nums;
@@ -144,21 +142,24 @@
             line-height: 1.4;
         }
         .el-live-actions {
-            display: grid;
-            grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
             gap: var(--space-xs);
             padding-top: var(--space-xs);
             border-top: var(--rule-hair) solid var(--color-rule-soft);
         }
-        .el-live-actions .btn-primary {
-            grid-column: 1 / -1;
-            justify-content: center;
-        }
         .el-live-actions .btn {
+            width: auto;
+            flex: 0 0 auto;
             justify-content: center;
             min-height: 36px;
-            padding: var(--space-2xs) var(--space-xs);
+            padding: var(--space-2xs) var(--space-sm);
             font-size: var(--text-xs);
+            white-space: nowrap;
+        }
+        .el-live-actions #el-guidelines-btn {
+            margin-left: auto;
         }
         .el-inline-ceiling {
             display: flex;
@@ -172,13 +173,19 @@
             color: var(--color-ink-2);
         }
         .el-inline-ceiling strong { color: var(--color-ink); font-variant-numeric: tabular-nums; }
-        @media (max-width: 63.99rem) {
-            .el-workbench {
+        @media (max-width: 48rem) {
+            .el-live-kpis,
+            .el-live-rows {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+        @media (max-width: 30rem) {
+            .el-live-kpis,
+            .el-live-rows {
                 grid-template-columns: minmax(0, 1fr);
             }
-            .el-wb-aside {
-                position: static;
-                order: -1;
+            .el-live-actions #el-guidelines-btn {
+                margin-left: 0;
             }
         }
 
