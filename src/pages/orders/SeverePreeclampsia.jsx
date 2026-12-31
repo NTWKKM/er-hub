@@ -21,7 +21,15 @@ const PAGE_CSS = `
 .ob-badge-rate--reduced { background: var(--clin-warn-bg); color: var(--clin-warn-dark); border-color: var(--clin-warn-edge); }
 .ob-badge-uo { display: inline-block; padding: 2px 8px; border-radius: 4px; font-weight: 700; font-size: 12.5px; background: var(--clin-ok-bg); color: var(--clin-ok-dark); border: 1px solid var(--clin-ok-edge); font-variant-numeric: tabular-nums; }
 @media screen {
-  .form-container { border-top: 3px solid var(--dom-ob-fg); }
+  .form-container {
+    background: var(--color-surface);
+    border: var(--rule-hair) solid var(--color-rule-soft);
+    border-top: 3px solid var(--dom-ob-fg);
+    border-radius: var(--radius-card);
+    box-shadow: var(--shadow-card);
+    margin-bottom: var(--space-lg);
+  }
+  .form-container .input-layout { margin-bottom: 0; }
   .input-column { min-width: 0; }
   .input-column h3 { color: var(--dom-ob-fg); background: var(--dom-ob-bg); border-left: 3px solid var(--dom-ob-fg); padding: 4px 8px; border-radius: 4px; }
   .inline-input-group { gap: 8px; min-width: 0; }

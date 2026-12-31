@@ -24,7 +24,15 @@ const PAGE_CSS = `
 .ob-badge-vanco { display: inline-block; padding: 1px 6px; border-radius: 4px; font-weight: 700; background: var(--color-paper-2); color: var(--color-muted); border: 1px solid var(--color-rule-soft); font-variant-numeric: tabular-nums; }
 .ob-badge-vanco--ready { background: var(--dom-ob-bg); color: var(--dom-ob-fg); border-color: var(--dom-ob-edge); }
 @media screen {
-  .form-container { border-top: 3px solid var(--dom-ob-fg); }
+  .form-container {
+    background: var(--color-surface);
+    border: var(--rule-hair) solid var(--color-rule-soft);
+    border-top: 3px solid var(--dom-ob-fg);
+    border-radius: var(--radius-card);
+    box-shadow: var(--shadow-card);
+    margin-bottom: var(--space-lg);
+  }
+  .form-container .input-layout { margin-bottom: 0; }
   .input-column { min-width: 0; }
   .input-column h3 { color: var(--dom-ob-fg); background: var(--dom-ob-bg); border-left: 3px solid var(--dom-ob-fg); padding: 4px 8px; border-radius: 4px; }
   .inline-input-group { gap: 8px; min-width: 0; }
