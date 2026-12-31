@@ -2,6 +2,10 @@
 
 > **Paths (ADR-50, v4.0.0):** the app is now React. Shared CSS moved from `shared/` and `tools/screen/` to `src/styles/`, pages are under `src/pages/`, and the top bar, action bar and validation are React components and hooks. Historical notes below may still name the old static files.
 
+### Unified Clinical Blue Theme (2026-12-31)
+
+Unified all 9 `--dom-*` clinical domain tokens in `src/styles/ui/tokens.css` and `src/styles/screen/tokens.css` onto a single **Clinical Blue** palette (`--dom-blue-bg: oklch(94.2% 0.032 258)`, `--dom-blue-edge: oklch(75% 0.085 258)`, `--dom-blue-fg: oklch(36% 0.110 262)`), removing per-domain multi-color coding across the Portal icon badges, Score Hub tabs, and active Orders/Tools while preserving Deep Clinical Navy `TopBar`, Cool Slate Canvas, semantic clinical risk tiers (`--clin-ok/warn/urgent/danger`, including Burn `.tbsa-banner.severity-major` using `--clin-urgent-*`), 960px layout, and 100% untouched `@media print` A4 output.
+
 ### Clinical Color Restoration, Portal Top-Nav Filters & Score Hub 5 Tabs (2026-12-30)
 
 Restored clinical semantic color hierarchy, streamlined Portal navigation, and consolidated Score Hub into 5 clinical-system tabs while preserving 100% of `@media print` A4 rules and leaving all Prototype screens untouched:

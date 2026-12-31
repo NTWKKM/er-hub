@@ -97,16 +97,17 @@
 
   --clin-highlight: oklch(93% 0.09 95);
 
-  /* Clinical domain semantic palette (>= 4.5:1 fg on bg) */
-  --dom-neuro-bg: oklch(94.5% 0.034 298); --dom-neuro-edge: oklch(76% 0.095 298); --dom-neuro-fg: oklch(39% 0.145 298);
-  --dom-cardiac-bg: oklch(94.5% 0.036 22); --dom-cardiac-edge: oklch(76% 0.110 22); --dom-cardiac-fg: oklch(41% 0.165 24);
-  --dom-pulm-bg: oklch(94.5% 0.036 225); --dom-pulm-edge: oklch(75% 0.095 225); --dom-pulm-fg: oklch(39% 0.125 230);
-  --dom-resus-bg: oklch(95.0% 0.042 72); --dom-resus-edge: oklch(77% 0.120 68); --dom-resus-fg: oklch(41% 0.125 55);
-  --dom-burn-bg: oklch(94.8% 0.040 48); --dom-burn-edge: oklch(76% 0.118 46); --dom-burn-fg: oklch(42% 0.148 42);
-  --dom-nephro-bg: oklch(94.5% 0.038 172); --dom-nephro-edge: oklch(75% 0.098 172); --dom-nephro-fg: oklch(38% 0.110 174);
-  --dom-ob-bg: oklch(94.5% 0.035 342); --dom-ob-edge: oklch(76% 0.105 342); --dom-ob-fg: oklch(41% 0.150 344);
-  --dom-tox-bg: oklch(95.0% 0.042 135); --dom-tox-edge: oklch(75% 0.105 140); --dom-tox-fg: oklch(39% 0.115 142);
-  --dom-doc-bg: oklch(94.2% 0.032 258); --dom-doc-edge: oklch(75% 0.085 258); --dom-doc-fg: oklch(36% 0.110 262);
+  /* Unified Clinical Blue domain palette (>= 4.5:1 fg on bg; no per-domain color coding) */
+  --dom-blue-bg: oklch(94.2% 0.032 258); --dom-blue-edge: oklch(75% 0.085 258); --dom-blue-fg: oklch(36% 0.110 262);
+  --dom-neuro-bg: var(--dom-blue-bg); --dom-neuro-edge: var(--dom-blue-edge); --dom-neuro-fg: var(--dom-blue-fg);
+  --dom-cardiac-bg: var(--dom-blue-bg); --dom-cardiac-edge: var(--dom-blue-edge); --dom-cardiac-fg: var(--dom-blue-fg);
+  --dom-pulm-bg: var(--dom-blue-bg); --dom-pulm-edge: var(--dom-blue-edge); --dom-pulm-fg: var(--dom-blue-fg);
+  --dom-resus-bg: var(--dom-blue-bg); --dom-resus-edge: var(--dom-blue-edge); --dom-resus-fg: var(--dom-blue-fg);
+  --dom-burn-bg: var(--dom-blue-bg); --dom-burn-edge: var(--dom-blue-edge); --dom-burn-fg: var(--dom-blue-fg);
+  --dom-nephro-bg: var(--dom-blue-bg); --dom-nephro-edge: var(--dom-blue-edge); --dom-nephro-fg: var(--dom-blue-fg);
+  --dom-ob-bg: var(--dom-blue-bg); --dom-ob-edge: var(--dom-blue-edge); --dom-ob-fg: var(--dom-blue-fg);
+  --dom-tox-bg: var(--dom-blue-bg); --dom-tox-edge: var(--dom-blue-edge); --dom-tox-fg: var(--dom-blue-fg);
+  --dom-doc-bg: var(--dom-blue-bg); --dom-doc-edge: var(--dom-blue-edge); --dom-doc-fg: var(--dom-blue-fg);
 }
 
 /* Print keeps the lighter values and a paper bar: the A4 output does not follow the screen's contrast. */
