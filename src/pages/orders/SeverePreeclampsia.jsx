@@ -30,6 +30,15 @@ const PAGE_CSS = `
     margin-bottom: var(--space-lg);
   }
   .form-container .input-layout { margin-bottom: 0; }
+  #print-area {
+    background: var(--color-surface);
+    border: var(--rule-hair) solid var(--color-rule-soft);
+    border-radius: var(--radius-card);
+    box-shadow: var(--shadow-card);
+    padding: var(--space-lg);
+    margin-bottom: var(--space-lg);
+    box-sizing: border-box;
+  }
   .input-column { min-width: 0; }
   .input-column h3 { color: var(--dom-ob-fg); background: var(--dom-ob-bg); border-left: 3px solid var(--dom-ob-fg); padding: 4px 8px; border-radius: 4px; }
   .inline-input-group { gap: 8px; min-width: 0; }
